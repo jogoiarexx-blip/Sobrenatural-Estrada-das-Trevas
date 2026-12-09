@@ -65,3 +65,34 @@ canvas[tabindex]:active { cursor: grabbing; }
 #team-hud li[data-downed="true"] { color: #e99688; }
 #team-message { color: #e6bd81; margin: .35rem 0 0; }
 #team-message:empty { display: none; }
+
+#combat-reticle {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: min(50%, 58.67vh);
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #f4e9cb;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #171b20;
+  pointer-events: none;
+}
+#combat-reticle.hit { border-color: #a2f0b8; border-radius: 0; }
+#combat-hud {
+  position: absolute;
+  inset-block-end: .6rem;
+  inset-inline-start: min(calc(100% - .6rem), calc(117.33vh - .6rem));
+  transform: translateX(-100%);
+  width: min(17rem, 48%);
+  box-sizing: border-box;
+  background: #232830;
+  padding: .45rem .6rem;
+  font-size: .82rem;
+  pointer-events: none;
+}
+#combat-hud p { margin: .2rem 0; }
+#combat-hud p:empty { display: none; }
+#combat-hud .combat-controls { color: #cec9bf; }
+#combat-ammo { font-weight: bold; }
+#combat-message { color: #e6bd81; }

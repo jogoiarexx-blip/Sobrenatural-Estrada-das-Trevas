@@ -1,5 +1,13 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP05 — 2026-12-09 — V0.4
+
+- Treino de combate em Blackwood com dois ecos fictícios, preparação visual de ataque, dano e encerramento da rodada.
+- Mira sobre o ombro, pistola de pulso, escopeta espectral, recarga, golpe corpo a corpo e esquiva com gasto de fôlego.
+- Vida e munição individuais durante a rodada, HUD de combate e troca de controle quando um aliado disponível precisa assumir.
+- Clipes de combate compartilhados e validação no [relatório do CP05](docs/CP05.md).
+- Próximo checkpoint CP06 / V0.5, com investigação, diário e bestiário.
+
 ## CP04 — 2026-12-09 — V0.3
 
 - Troca de caçador pelas teclas 1–3 ou pelo seletor. Vida, posição e assento são mantidos durante a troca.

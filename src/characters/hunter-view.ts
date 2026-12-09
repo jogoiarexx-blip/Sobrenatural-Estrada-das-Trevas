@@ -2,9 +2,11 @@ import {
   AnimationClip, AnimationMixer, BoxGeometry, CylinderGeometry, Group, Mesh,
   MeshLambertMaterial, NumberKeyframeTrack, SphereGeometry,
 } from 'three'
-import type { BufferGeometry, Material } from 'three'
+import type { AnimationAction, BufferGeometry, Material } from 'three'
 import { hunterIds, hunters } from './exploration'
 import type { HunterId } from './exploration'
+import { combatClips } from '../combat/combat-clips'
+import type { CombatPose } from '../combat/combat-clips'
 
 const colors = {
   jim: { coat: 0x34373e, shirt: 0xb4ad9b, pants: 0x3a5063, hair: 0x513828 },
@@ -80,11 +82,20 @@ export function createHunterViews() {
     piece(head, round, skin, [0, 0, 0], [0.15, 0.192, 0.133])
     piece(head, round, hair, [0, 0.09, -0.025], [0.155, 0.125, 0.135])
     const legs: Group[] = []
+    const weapon = new Group()
+    weapon.visible = false
+    const extension = new Group()
+    weapon.add(extension)
+    piece(weapon, box, 0x344c57, [0, -0.61, 0.04], [0.115, 0.24, 0.12])
+    piece(weapon, box, 0x6eada9, [0, -0.72, 0.053], [0.126, 0.057, 0.132])
+    piece(extension, box, 0x534945, [0, -0.77, 0.056], [0.145, 0.37, 0.144])
+    piece(extension, box, 0xbb9264, [0, -0.93, 0.058], [0.15, 0.065, 0.15])
     for (const side of [-1, 1]) {
       piece(head, box, boot, [side * 0.055, 0.025, 0.119], [0.025, 0.016, 0.019])
       const suffix = side < 0 ? 'left' : 'right'
       const arm = joint(spine, `arm-${suffix}`, side * 0.34, 0.42)
       arm.rotation.z = side * 0.14
+      if (side > 0) arm.add(weapon)
       piece(arm, limb, coat, [0, -0.225, 0], [0.102, 0.54, 0.102])
       piece(arm, round, skin, [0, -0.515, 0], [0.068, 0.093, 0.063])
       const leg = joint(root, `leg-${suffix}`, side * 0.151, 0.94)
@@ -106,6 +117,7 @@ export function createHunterViews() {
     const idleAction = mixer.clipAction(idle).play()
     const walkAction = mixer.clipAction(walk).setEffectiveWeight(0).play()
     let blend = 0
+    let overlay: AnimationAction | undefined
     mixer.update(0)
 
     return {
@@ -114,10 +126,21 @@ export function createHunterViews() {
       setSeated(seated: boolean) {
         for (const leg of legs) leg.visible = !seated
       },
-      animate(speed: number, dt: number) {
+      animate(speed: number, dt: number, pose?: CombatPose) {
+        const clip = pose ? combatClips[pose.clip] : undefined
+        if (overlay?.getClip() !== clip) {
+          overlay?.stop()
+          overlay = clip ? mixer.clipAction(clip).play() : undefined
+          if (overlay) overlay.paused = true
+        }
+        if (overlay && pose) overlay.time = Math.min(0.999, Math.max(0, pose.progress))
+        weapon.visible = !!pose?.weapon
+        extension.visible = pose?.weapon === 'scatter'
+        const weight = pose ? 0.24 : 1
+        overlay?.setEffectiveWeight(1 - weight)
         blend += (Math.min(1, speed / 2) - blend) * (1 - Math.exp(-14 * dt))
-        idleAction.setEffectiveWeight(1 - blend)
-        walkAction.setEffectiveWeight(blend).setEffectiveTimeScale(Math.max(0.6, speed / 3.3))
+        idleAction.setEffectiveWeight((1 - blend) * weight)
+        walkAction.setEffectiveWeight(blend * weight).setEffectiveTimeScale(Math.max(0.6, speed / 3.3))
         mixer.update(dt)
       },
     }

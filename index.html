@@ -39,6 +39,7 @@
               <button id="team-drill" type="button">Treino de resgate</button>
             </div>
           </details>
+          <button id="combat-action" type="button" hidden>Treino de combate</button>
           <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
@@ -56,6 +57,14 @@
           <aside id="team-hud" aria-label="Estado da equipe" hidden>
             <ul></ul>
             <p id="team-message" aria-live="polite"></p>
+          </aside>
+          <span id="combat-reticle" hidden aria-hidden="true"></span>
+          <aside id="combat-hud" aria-label="Estado do combate" hidden>
+            <p id="combat-ammo"></p>
+            <p id="combat-stamina"></p>
+            <p id="combat-remaining"></p>
+            <p id="combat-message" aria-live="polite"></p>
+            <p class="combat-controls">Direito ou Z: mira · Clique ou Espaço com mira: disparo · T: recarga · 4/5: arma · C: golpe · Espaço sem mira: esquiva</p>
           </aside>
           <p id="place-status" aria-live="polite" hidden></p>
         </div>

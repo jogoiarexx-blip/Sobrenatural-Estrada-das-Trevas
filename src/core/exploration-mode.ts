@@ -20,6 +20,7 @@ import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
 import { createTeamMode } from './team-mode'
+import { createCombatMode } from './combat-mode'
 import type { SceneMode } from './scene-mode'
 
 export function createExplorationMode(
@@ -34,7 +35,7 @@ export function createExplorationMode(
   world?: { ground: GroundLayout; stream: SectorStream },
 ): SceneMode {
   const exploration = new Exploration()
-  const input = createExplorationInput(canvas, signal)
+  const input = createExplorationInput(canvas, signal, () => !!combat?.engaged())
   const training = world ? undefined : createTrainingView(resources.box)
   const access = world ? createInteriorAccess(scene, resources.box, signal) : undefined
   const hunters = createHunterViews()
@@ -51,6 +52,14 @@ export function createExplorationMode(
     outsideFree: exitPositionFree,
     seatsChanged: syncSeats,
     canPlay: () => canPlay() && !access?.loading,
+    focus: () => canvas.focus({ preventScroll: true }),
+  }, signal) : undefined
+  const combat = world ? createCombatMode(scene, resources, exploration, {
+    ground: world.ground,
+    usable: () => canPlay() && !car.seatOf(exploration.activeId) &&
+      !roomParty?.inside(exploration.activeId) && !access?.loading,
+    canHandoff: id => !car.seatOf(id) && !roomParty?.inside(id),
+    handoff: id => select(id, true),
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal) : undefined
   const cameraYaw = new Map<HunterId, number>()
@@ -90,7 +99,7 @@ export function createExplorationMode(
   }
 
   function interact() {
-    if (!canPlay() || roomParty?.inside(exploration.activeId) || access?.loading) return
+    if (!canPlay() || combat?.engaged() || roomParty?.inside(exploration.activeId) || access?.loading) return
     const actor = exploration.activeId
     const name = roster[actor].name
     if (!car.stopped) {
@@ -124,7 +133,7 @@ export function createExplorationMode(
   }
 
   async function useDoor() {
-    if (!roomParty || !canPlay() || access?.loading || car.seatOf(exploration.activeId)) return
+    if (!roomParty || !canPlay() || combat?.engaged() || access?.loading || car.seatOf(exploration.activeId)) return
     const id = exploration.activeId
     input.reset()
     exploration.suspend()
@@ -146,9 +155,9 @@ export function createExplorationMode(
       (!team || car.stopped || (!car.seatOf(exploration.activeId) && !car.seatOf(id)))
   }
 
-  function select(id: HunterId) {
+  function select(id: HunterId, emergency = false) {
     const previous = exploration.activeId
-    if (previous === id || !selectable(id)) {
+    if (previous === id || !selectable(id) || (!emergency && combat && !combat.canSwitch())) {
       selector.value = previous
       return
     }
@@ -158,6 +167,7 @@ export function createExplorationMode(
     if (team) exploration.yaw = cameraYaw.get(id) ?? 0
     selector.value = id
     team?.switching(previous, id)
+    combat?.switching(previous)
     carLook = 0
     input.reset()
     hud.clearMessage()
@@ -213,14 +223,30 @@ export function createExplorationMode(
       if (access?.loading) return
       const id = exploration.activeId
       const seat = car.seatOf(id)
+      const room = roomParty?.roomFor(id)
+      const healing = !!team?.playerRecovering()
+      const canFight = !seat && !room && !healing
+      const dodge = combat?.prepare(motion, elapsed, canFight)
+      const walkBlocked = (point: Point) => distanceToCar(car.pose, point) < hunterRadius ||
+        (!!world && !world.stream.isReady(point.z, hunterRadius))
       if (seat) {
         carLook = (carLook + motion.turn * elapsed * 1.9 + motion.look) % (Math.PI * 2)
       } else {
-        const room = roomParty?.roomFor(id)
-        exploration.step(team?.playerRecovering() ? { ...motion, right: 0, forward: 0 } : motion, elapsed, room ? undefined : point =>
-          distanceToCar(car.pose, point) < hunterRadius || (!!world && !world.stream.isReady(point.z, hunterRadius)),
-        room?.ground ?? world?.ground)
-        hunters.views.get(id)!.animate(exploration.hunter.speed, elapsed)
+        if (dodge) {
+          exploration.move(id, dodge, elapsed, walkBlocked, world?.ground)
+        } else {
+          const pace = healing ? 0 : combat?.aiming ? 0.56 : 1
+          const move = pace === 1 ? motion : { ...motion, right: motion.right * pace, forward: motion.forward * pace, sprint: false }
+          exploration.step(move, elapsed, room ? undefined : walkBlocked, room?.ground ?? world?.ground)
+        }
+      }
+      combat?.actions(motion, elapsed, canFight, point =>
+        distanceToCar(car.pose, point) < 0.72 || (!!world && !world.stream.isReady(point.z, 0.72)))
+      const active = exploration.activeId
+      if (!car.seatOf(active)) {
+        const pose = combat?.pose()
+        if (pose && pose.clip !== 'dodge') exploration.hunter.facing = exploration.yaw + Math.PI
+        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose)
       }
       team?.step(elapsed)
       if (team) for (const other of hunterIds) {
@@ -276,15 +302,26 @@ export function createExplorationMode(
         )
       }
       camera.lookAt(x + (room ? interiorOffsetX : 0), seat ? 1 : 1.25, z)
+      if (combat?.aiming && !seat && !room) {
+        const sine = Math.sin(yaw)
+        const cosine = Math.cos(yaw)
+        camera.position.set(x + sine * 3.1 + cosine * 0.68, 1.72, z + cosine * 3.1 - sine * 0.68)
+        camera.lookAt(x - sine * 21, 1.42, z - cosine * 21)
+      }
+      for (const [id, hunter] of hunters.views) {
+        hunter.root.visible = !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
+          Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
+      }
       const point = route.next
       marker.root.visible = !!point
       if (point) marker.root.position.set(point.x, 0.078, point.z)
 
       const now = performance.now()
+      combat?.render(now)
       if (now - lastSnapshot >= 100) {
-        hud.interact.hidden = !!room || !!access?.loading
+        hud.interact.hidden = !!room || !!access?.loading || !!combat?.engaged()
         hud.update(car, route, seat, !room && car.withinReach(position), !canPlay())
-        access?.update(!seat && !room ? nearestDoor(position) : undefined, !!room, !!room && !!access.exitNear(position), canPlay())
+        access?.update(!seat && !room ? nearestDoor(position) : undefined, !!room, !!room && !!access.exitNear(position), canPlay() && !combat?.engaged())
         if (team) {
           team.update()
           for (const option of selector.options) {
@@ -299,6 +336,7 @@ export function createExplorationMode(
             metrics.dataset[`${id}Area`] = roomParty?.inside(id) ? access?.entrance?.place.id : 'outdoor'
           }
         }
+        combat?.update(metrics)
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)
         metrics.dataset.hunter = exploration.activeId
@@ -319,6 +357,7 @@ export function createExplorationMode(
       }
     },
     dispose() {
+      combat?.dispose()
       hunters.dispose()
       carView.dispose()
       access?.leave()

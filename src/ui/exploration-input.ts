@@ -1,3 +1,5 @@
+const combatKeys = new Set(['KeyZ', 'KeyT', 'KeyC', 'Space', 'Digit4', 'Digit5'])
+
 const controls = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
   'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight',
@@ -24,34 +26,56 @@ export function gamepadInput(pad?: Gamepad) {
   }
 }
 
-export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortSignal) {
+export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortSignal, combat = () => false) {
   const held = new Set<string>()
   const listeners = { signal }
   let drag: number | undefined
+  let dragX = 0
   let look = 0
+  let pointerAim = false
+  let pointerFire = false
 
   function reset() {
     held.clear()
     look = 0
+    pointerAim = pointerFire = false
     if (drag !== undefined && canvas.hasPointerCapture(drag)) canvas.releasePointerCapture(drag)
     drag = undefined
   }
 
   canvas.addEventListener('keydown', event => {
-    if (!controls.has(event.code) || event.altKey || event.metaKey || event.ctrlKey) return
+    if ((!controls.has(event.code) && !(combat() && combatKeys.has(event.code))) || event.altKey || event.metaKey || event.ctrlKey) return
     event.preventDefault()
     held.add(event.code)
   }, listeners)
   canvas.addEventListener('keyup', event => held.delete(event.code), listeners)
   canvas.addEventListener('blur', reset, listeners)
+  canvas.addEventListener('contextmenu', event => {
+    if (combat()) event.preventDefault()
+  }, listeners)
+  canvas.addEventListener('mousedown', event => {
+    if (!combat()) return
+    if (event.button === 2) {
+      pointerAim = true
+      dragX = event.clientX
+    }
+    if (event.button === 0) pointerFire = true
+  }, listeners)
+  window.addEventListener('mouseup', event => {
+    if (event.button === 2) pointerAim = false
+    if (event.button === 0) pointerFire = false
+  }, listeners)
   canvas.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || drag !== undefined) return
+    if ((event.button !== 0 && !(event.button === 2 && combat())) || drag !== undefined) return
     canvas.focus({ preventScroll: true })
     drag = event.pointerId
+    dragX = event.clientX
     canvas.setPointerCapture(drag)
   }, listeners)
-  canvas.addEventListener('pointermove', event => {
-    if (event.pointerId === drag) look -= event.movementX * 0.006
+  window.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag && !(pointerAim && event.pointerType === 'mouse')) return
+    look -= (event.clientX - dragX) * 0.006
+    dragX = event.clientX
   }, listeners)
   canvas.addEventListener('lostpointercapture', event => {
     if (event.pointerId === drag) drag = undefined
@@ -63,6 +87,8 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
     read() {
       const pad = navigator.getGamepads?.().find(candidate => candidate?.connected && candidate.mapping === 'standard')
       const gamepad = gamepadInput(pad ?? undefined)
+      const fighting = combat()
+      const aim = fighting && (pointerAim || held.has('KeyZ') || (pad?.buttons[6]?.value ?? 0) > 0.35)
       const motion = {
         right: (down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')) || gamepad.right,
         forward: (down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown')) || gamepad.forward,
@@ -71,6 +97,13 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
         interact: !!pad?.buttons[0]?.pressed,
         door: !!pad?.buttons[2]?.pressed,
         sprint: !!down('ShiftLeft', 'ShiftRight') || gamepad.sprint,
+        aim,
+        fire: aim && (pointerFire || held.has('Space') || (pad?.buttons[7]?.value ?? 0) > 0.35),
+        reload: fighting && (held.has('KeyT') || !!pad?.buttons[3]?.pressed),
+        dodge: fighting && ((!aim && held.has('Space')) || !!pad?.buttons[1]?.pressed),
+        melee: fighting && (held.has('KeyC') || !!pad?.buttons[5]?.pressed),
+        weapon: held.has('Digit4') ? 'pulse' as const : held.has('Digit5') ? 'scatter' as const : undefined,
+        cycleWeapon: fighting && !!pad?.buttons[4]?.pressed,
       }
       look = 0
       return motion
