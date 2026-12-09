@@ -4,13 +4,14 @@ import { boardHunter } from '../fixtures/driver'
 const requestedMs = process.env.CP00_SAMPLE_MS
 const warmupMs = Number(process.env.CP00_WARMUP_MS ?? 2000)
 
-for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05'] as const) {
+for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06'] as const) {
   test(`relatório ${mode} com perfil baixo e viewport 720p`, async ({ page, browser }) => {
     const sampleMs = Number(requestedMs ?? (mode === 'CP03' ? 38_000 : 8000))
     test.setTimeout(warmupMs + sampleMs + 30_000)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(mode === 'CP00' ? './?modo=cp00' : mode === 'CP03' || mode === 'CP04' || mode === 'CP05' ? './' : './?modo=treino')
-    await expect(page.getByRole('status')).toHaveText(mode === 'CP00' ? 'Cena técnica CP00 pronta.' : mode === 'CP03' || mode === 'CP04' || mode === 'CP05' ? 'Blackwood pronta.' : 'Área de treino pronta.')
+    const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
+    await page.goto(blackwood ? './' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
+    await expect(page.getByRole('status')).toHaveText(blackwood ? 'Blackwood pronta.' : mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')
     await expect.poll(async () => Number(await page.locator('#metrics').getAttribute('data-calls'))).toBeGreaterThan(0)
     await page.bringToFront()
     if (mode === 'CP02' || mode === 'CP03') await boardHunter(page, 'jim', 'driver')
@@ -33,6 +34,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05'] as const) {
       await new Promise(resolve => setTimeout(resolve, warmupMs))
       const key = (type: 'keydown' | 'keyup', code: string) =>
         canvas.dispatchEvent(new KeyboardEvent(type, { code }))
+      let inspectAt: ReturnType<typeof setTimeout> | undefined
       let turnAt: ReturnType<typeof setTimeout> | undefined
       if (mode === 'CP05') {
         document.querySelector<HTMLButtonElement>('#combat-action')!.click()
@@ -43,6 +45,14 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05'] as const) {
       else {
         canvas.focus()
         key('keydown', 'KeyW')
+        if (mode === 'CP06') {
+          key('keydown', 'KeyA')
+          turnAt = setTimeout(() => key('keyup', 'KeyA'), 550)
+          inspectAt = setTimeout(() => {
+            key('keydown', 'KeyI')
+            key('keydown', 'KeyW')
+          }, 680)
+        }
         if (mode === 'CP01') {
           key('keydown', 'KeyD')
           turnAt = setTimeout(() => key('keyup', 'KeyD'), 1450)
@@ -64,6 +74,8 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05'] as const) {
         })
       })
       clearTimeout(turnAt)
+      clearTimeout(inspectAt)
+      key('keyup', 'KeyA')
       key('keyup', 'KeyW')
       key('keyup', 'KeyD')
       key('keyup', 'Space')
@@ -77,6 +89,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05'] as const) {
         gpu,
         buffer: [canvas.width, canvas.height],
         frames: intervals.length,
+        recordedClues: mode === 'CP06' ? Number(metrics.dataset.clues) : null,
         combat: mode === 'CP05' ? metrics.dataset.combat : null,
         routeCheckpoints: mode === 'CP02' || mode === 'CP03' ? Number(metrics.dataset.route) : null,
         fpsMedian: round(1000 / percentile(0.5)),
@@ -94,6 +107,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05'] as const) {
     if (mode === 'CP02' && sampleMs >= 8000) expect(stats.routeCheckpoints).toBe(2)
     if (mode === 'CP03' && sampleMs >= 38_000) expect(stats.routeCheckpoints).toBe(3)
     if (mode === 'CP05') expect(stats.combat).toBe('active')
+    if (mode === 'CP06' && sampleMs >= 800) expect(stats.recordedClues).toBe(1)
     console.log(JSON.stringify({ mode, browser: browser.version(), sampleMs, warmupMs, ...stats }))
   })
 }

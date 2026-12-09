@@ -4,6 +4,8 @@ import manifest from '../../public/assets/world/blackwood/region.json'
 import motel from '../../public/assets/world/blackwood/motel-interior.json'
 import posto from '../../public/assets/world/blackwood/posto-interior.json'
 import cabana from '../../public/assets/world/blackwood/cabana-interior.json'
+import { hunterRadius } from '../../src/characters/exploration'
+import { clues } from '../../src/investigation/case-file'
 import { parseManifests } from '../../src/data/manifests'
 import { fitsInTrainingArea } from '../../src/vehicles/car-footprint'
 import { TrainingCar } from '../../src/vehicles/training-car'
@@ -79,4 +81,15 @@ it('valida todas as entradas e os pontos internos contra o mesmo piso de colisã
   }
   expect(() => parseInterior({ ...motel, width: '12' }, landmarks[0]!)).toThrow('Planta')
   expect(() => parseInterior({ ...motel, furniture: [{ x: -3.12, z: 2.85, width: 1, depth: 1, height: 1, color: 5 }] }, landmarks[0]!)).toThrow('Planta')
+})
+
+it('coloca todas as pistas em piso acessível, incluindo as duas alternativas', () => {
+  const { ground } = createBlackwoodLayout(sectors)
+  const interiors = new Map(landmarks.map((place, index) =>
+    [place.id, parseInterior([motel, posto, cabana][index], place).ground] as const))
+  for (const clue of clues) {
+    const surface = clue.area === 'outdoor' ? ground : interiors.get(clue.area)
+    expect(surface, clue.id).toBeDefined()
+    expect(isGroundFree(clue.point, hunterRadius, surface), clue.id).toBe(true)
+  }
 })

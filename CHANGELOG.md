@@ -1,5 +1,12 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP06 — 2026-12-09 — V0.5
+
+- Caso O Quarto 12 em Blackwood, com cinco pistas, inspeção, detector EMF e fontes alternativas de manifestação e vínculo.
+- Diário com locais a investigar, comparação de hipóteses e confirmação baseada em evidências de dois tipos.
+- Bestiário de referência com cinco espécies. Diário versionado em IndexedDB, com gravação transacional e recuperação da cópia anterior. Consulte o [relatório do CP06](docs/CP06.md).
+- Próximo checkpoint CP07 / V0.6, com cinco espécies e resoluções distintas.
+
 ## CP05 — 2026-12-09 — V0.4
 
 - Treino de combate em Blackwood com dois ecos fictícios, preparação visual de ataque, dano e encerramento da rodada.

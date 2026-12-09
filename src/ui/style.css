@@ -96,3 +96,39 @@ canvas[tabindex]:active { cursor: grabbing; }
 #combat-hud .combat-controls { color: #cec9bf; }
 #combat-ammo { font-weight: bold; }
 #combat-message { color: #e6bd81; }
+
+#investigation-field {
+  position: absolute;
+  inset-inline-start: .6rem;
+  inset-block-end: .6rem;
+  max-width: calc(100% - 1.2rem);
+  box-sizing: border-box;
+  background: #232830;
+  border-inline-start: 2px solid #d6a45b;
+  padding: .45rem .6rem;
+  font-size: .88rem;
+}
+#investigation-field p { margin: 0 0 .4rem; color: #f0c990; }
+#investigation-field button, #investigation-field select { margin: .1rem; padding: .35rem .45rem; }
+
+#investigation-journal {
+  width: min(38rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  box-sizing: border-box;
+  padding: clamp(.85rem, 3vw, 1.5rem);
+  background: #20262d;
+  border: 1px solid #757168;
+  color: #e8e4db;
+  border-radius: .35rem;
+}
+#investigation-journal::backdrop { background: rgb(13 16 20 / 73%); }
+#investigation-journal header, #investigation-journal nav { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+#investigation-journal header { justify-content: space-between; }
+#investigation-journal h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 1.7rem); }
+#investigation-journal nav { padding-block: .85rem; border-bottom: 1px solid #555a61; }
+#investigation-journal nav [aria-pressed="true"] { background: #e6bd81; border-color: #e6bd81; color: #171b20; }
+#investigation-journal section { line-height: 1.5; }
+#investigation-journal li { margin-block: .45rem; }
+#investigation-journal li p { margin: 0; }
+#case-analysis { color: #e6bd81; }
+#journal-save { border-top: 1px solid #555a61; padding-top: .7rem; margin: 1rem 0 0; font-size: .88rem; }

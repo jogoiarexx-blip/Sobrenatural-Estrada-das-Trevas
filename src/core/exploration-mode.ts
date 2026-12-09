@@ -20,6 +20,7 @@ import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
 import { createTeamMode } from './team-mode'
+import { createInvestigationMode } from './investigation-mode'
 import { createCombatMode } from './combat-mode'
 import type { SceneMode } from './scene-mode'
 
@@ -33,6 +34,7 @@ export function createExplorationMode(
   signal: AbortSignal,
   canPlay: () => boolean,
   world?: { ground: GroundLayout; stream: SectorStream },
+  resetClock?: () => void,
 ): SceneMode {
   const exploration = new Exploration()
   const input = createExplorationInput(canvas, signal, () => !!combat?.engaged())
@@ -62,6 +64,19 @@ export function createExplorationMode(
     handoff: id => select(id, true),
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal) : undefined
+  const investigation = world ? createInvestigationMode(scene, signal, () => {
+    const id = exploration.activeId
+    const canOpen = canPlay() && !combat?.engaged() && !access?.loading
+    return {
+      point: exploration.hunter.position,
+      area: (roomParty?.inside(id) ? access?.entrance?.place.id : undefined) ?? 'outdoor',
+      canOpen,
+      usable: canOpen && !car.seatOf(id) && exploration.hunter.hp > 0,
+    }
+  }, () => {
+    resetClock?.()
+    if (!document.querySelector<HTMLDialogElement>('#investigation-journal')?.open) canvas.focus({ preventScroll: true })
+  }) : undefined
   const cameraYaw = new Map<HunterId, number>()
   for (const hunter of hunters.views.values()) scene.add(hunter.root)
   if (training) scene.add(training.root)
@@ -198,6 +213,12 @@ export function createExplorationMode(
     } else if (event.code === 'KeyG' && access) {
       event.preventDefault()
       void useDoor()
+    } else if (event.code === 'KeyJ' && investigation) {
+      event.preventDefault()
+      investigation.open()
+    } else if (event.code === 'KeyI' && investigation) {
+      event.preventDefault()
+      investigation.inspect()
     } else if (event.code === 'KeyR' && team && canPlay()) {
       event.preventDefault()
       team.rescue()
@@ -316,6 +337,7 @@ export function createExplorationMode(
       marker.root.visible = !!point
       if (point) marker.root.position.set(point.x, 0.078, point.z)
 
+      investigation?.render(position, (room ? access?.entrance?.place.id : undefined) ?? 'outdoor', !seat && !combat?.engaged() && !access?.loading)
       const now = performance.now()
       combat?.render(now)
       if (now - lastSnapshot >= 100) {
@@ -337,6 +359,7 @@ export function createExplorationMode(
           }
         }
         combat?.update(metrics)
+        investigation?.update(now, metrics)
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)
         metrics.dataset.hunter = exploration.activeId
@@ -357,6 +380,7 @@ export function createExplorationMode(
       }
     },
     dispose() {
+      investigation?.dispose()
       combat?.dispose()
       hunters.dispose()
       carView.dispose()

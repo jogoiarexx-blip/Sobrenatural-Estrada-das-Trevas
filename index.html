@@ -40,11 +40,12 @@
             </div>
           </details>
           <button id="combat-action" type="button" hidden>Treino de combate</button>
+          <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
           <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -66,8 +67,51 @@
             <p id="combat-message" aria-live="polite"></p>
             <p class="combat-controls">Direito ou Z: mira · Clique ou Espaço com mira: disparo · T: recarga · 4/5: arma · C: golpe · Espaço sem mira: esquiva</p>
           </aside>
+          <aside id="investigation-field" aria-label="Investigar" hidden>
+            <p id="evidence-reading" aria-live="polite"></p>
+            <label>Ferramenta <select id="investigation-tool">
+              <option value="inspect">Inspeção</option>
+              <option value="emf">Detector EMF</option>
+            </select></label>
+            <button id="investigate-action" type="button">Investigar (I)</button>
+          </aside>
           <p id="place-status" aria-live="polite" hidden></p>
         </div>
+        <dialog id="investigation-journal" aria-labelledby="journal-title">
+          <header>
+            <h2 id="journal-title">Diário de Blackwood</h2>
+            <button id="journal-close" type="button" autofocus>Fechar</button>
+          </header>
+          <nav aria-label="Seções do diário">
+            <button type="button" data-journal-tab="case" aria-pressed="true">Caso</button>
+            <button type="button" data-journal-tab="evidence" aria-pressed="false">Pistas</button>
+            <button type="button" data-journal-tab="bestiary" aria-pressed="false">Bestiário</button>
+          </nav>
+          <section data-journal-panel="case" aria-labelledby="case-title">
+            <h3 id="case-title">O Quarto 12</h3>
+            <p id="case-opening"></p>
+            <p><label>Equipar ferramenta <select id="journal-tool">
+              <option value="inspect">Inspeção</option>
+              <option value="emf">Detector EMF</option>
+            </select></label></p>
+            <label>Hipótese <select id="hypothesis">
+              <option value="" disabled>Escolha uma hipótese</option>
+            </select></label>
+            <p id="case-analysis" aria-live="polite"></p>
+            <button id="confirm-diagnosis" type="button" disabled>Confirmar diagnóstico</button>
+          </section>
+          <section data-journal-panel="evidence" aria-labelledby="found-title" hidden>
+            <h3 id="found-title">Pistas registradas</h3>
+            <ul id="found-evidence"></ul>
+            <h3>Locais a investigar</h3>
+            <ul id="evidence-leads"></ul>
+          </section>
+          <section data-journal-panel="bestiary" aria-labelledby="bestiary-title" hidden>
+            <h3 id="bestiary-title">Bestiário de referência</h3>
+            <ul id="bestiary-entries"></ul>
+          </section>
+          <p id="journal-save" aria-live="polite"></p>
+        </dialog>
         <p id="status" role="status">Carregando cena 3D…</p>
         <p id="metrics" aria-hidden="true"></p>
       </section>

@@ -68,12 +68,14 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   let lastTime: number | undefined
   let nextMetrics = 0
   const ready = ui.technical ? 'Cena técnica CP00 pronta.' : ui.blackwood ? 'Blackwood pronta.' : 'Área de treino pronta.'
+  const journal = ui.blackwood ? document.querySelector<HTMLDialogElement>('#investigation-journal') : undefined
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(
       scene, camera, resources, canvas, ui.hunter, ui.metrics, signal,
-      () => active && !paused && document.hasFocus(),
+      () => active && !paused && !journal?.open && document.hasFocus(),
       region ? { ground: region.ground, stream } : undefined,
+      resetClock,
     )
   if (ui.technical) {
     canvas.setAttribute('aria-label', 'Cena técnica 3D de uma estrada cercada por árvores')
@@ -129,7 +131,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     if (!active) return
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
-    const canMove = !paused && document.hasFocus()
+    const canMove = !paused && !journal?.open && document.hasFocus()
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
     const { z, direction } = mode.placeCamera(alpha)
     stream.update(z, canMove ? direction : 0)
