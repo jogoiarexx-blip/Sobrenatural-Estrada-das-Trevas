@@ -38,8 +38,11 @@ async function driveTo(page: Page, parkingZ: number) {
 }
 
 async function returnToCar(page: Page) {
-  await walkTo(page, 'x', 3.45)
-  await walkTo(page, 'z', await value(page, 'car-z'))
+  const carX = await value(page, 'car-x')
+  const carZ = await value(page, 'car-z')
+  await walkTo(page, 'x', carX - 3.45)
+  await walkTo(page, 'z', carZ)
+  await walkTo(page, 'x', carX - 1.95)
   await expect(page.getByRole('button', { name: 'Entrar no carro' })).toBeEnabled()
   await page.keyboard.press('KeyF')
   await expect(page.locator('#metrics')).toHaveAttribute('data-seat', 'driver')
