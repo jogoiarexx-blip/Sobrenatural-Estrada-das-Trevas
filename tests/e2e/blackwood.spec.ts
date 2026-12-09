@@ -71,6 +71,8 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
     }).observe(node, { attributes: true, attributeFilter: ['data-ready'] })
   })
   expect(interiorRequests).toEqual([])
+  await page.locator('#team-menu summary').click()
+  await page.getByRole('button', { name: 'Aguardar' }).click()
   await boardHunter(page, 'jim', 'driver')
   await boardHunter(page, 'sam', 'front')
   await page.getByLabel('Caçador').selectOption('jim')

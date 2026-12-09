@@ -15,11 +15,12 @@ export function isHunterId(value: string): value is HunterId {
   return Object.hasOwn(hunters, value)
 }
 
-interface HunterState {
+export interface HunterState {
   position: Point
   previous: Point
   facing: number
   speed: number
+  hp: number
 }
 
 interface Movement {
@@ -32,7 +33,7 @@ interface Movement {
 
 function initialState(id: HunterId): HunterState {
   const position = { x: hunters[id].spawnX, z: 8 }
-  return { position, previous: { ...position }, facing: Math.PI, speed: 0 }
+  return { position, previous: { ...position }, facing: Math.PI, speed: 0, hp: 100 }
 }
 
 export class Exploration {
@@ -47,10 +48,12 @@ export class Exploration {
     return this.states[this.activeId]
   }
 
-  select(id: HunterId): void {
+  select(id: HunterId): boolean {
+    if (this.states[id].hp <= 0) return false
     this.suspend()
     this.activeId = id
     this.suspend()
+    return true
   }
 
   suspend(): void {
@@ -68,21 +71,38 @@ export class Exploration {
     state.speed = 0
   }
 
+  damage(id: HunterId, amount: number): void {
+    if (!Number.isFinite(amount) || amount <= 0) return
+    this.states[id].hp = Math.max(0, this.states[id].hp - amount)
+  }
+
+  revive(id: HunterId): boolean {
+    const state = this.states[id]
+    if (state.hp !== 0) return false
+    state.hp = 35
+    return true
+  }
+
   step(input: Movement, elapsed: number, blocked?: (point: Point) => boolean, ground?: GroundLayout): void {
-    const { position, previous } = this.hunter
-    previous.x = position.x
-    previous.z = position.z
     this.yaw = (this.yaw + input.turn * 1.9 * elapsed + input.look) % (Math.PI * 2)
     const scale = (input.sprint ? 6.2 : 3.65) * elapsed / Math.max(1, Math.hypot(input.right, input.forward))
     const sine = Math.sin(this.yaw)
     const cosine = Math.cos(this.yaw)
-    moveOnGround(position, {
+    this.move(this.activeId, {
       x: (input.right * cosine - input.forward * sine) * scale,
       z: (-input.right * sine - input.forward * cosine) * scale,
-    }, hunterRadius, blocked, ground)
+    }, elapsed, blocked, ground)
+  }
+
+  move(id: HunterId, delta: Point, elapsed: number, blocked?: (point: Point) => boolean, ground?: GroundLayout): void {
+    const state = this.states[id]
+    const { position, previous } = state
+    previous.x = position.x
+    previous.z = position.z
+    if (state.hp > 0) moveOnGround(position, delta, hunterRadius, blocked, ground)
     const dx = position.x - previous.x
     const dz = position.z - previous.z
-    this.hunter.speed = Math.hypot(dx, dz) / elapsed
-    if (this.hunter.speed > 0.001) this.hunter.facing = Math.atan2(dx, dz)
+    state.speed = Math.hypot(dx, dz) / elapsed
+    if (state.speed > 0.001) state.facing = Math.atan2(dx, dz)
   }
 }

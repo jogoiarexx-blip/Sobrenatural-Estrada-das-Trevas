@@ -1,5 +1,13 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP04 — 2026-12-09 — V0.3
+
+- Troca de caçador pelas teclas 1–3 ou pelo seletor. Vida, posição e assento são mantidos durante a troca.
+- Ordens individuais e coletivas de seguir, aguardar, reagrupar e embarcar, com desvio de obstáculos.
+- Companheiros embarcam em assentos de passageiro exclusivos, desembarcam após a saída do jogador e atravessam portas quando alcançam o acesso.
+- Treino de resgate em Blackwood com socorro manual e assistência automática. Validação no [relatório do CP04](docs/CP04.md).
+- Próximo checkpoint CP05 / V0.4, com armas e combate.
+
 ## CP03 — 2026-12-09 — V0.2b
 
 - Primeira rota jogável de Blackwood, com rodovia, malha inicial do centro, praça, floresta, Motel Alvorada, Posto Pinheiro e Cabana da Trilha.

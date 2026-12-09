@@ -60,11 +60,11 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       entrance = undefined
       message('')
     },
-    update(near: Access | undefined, canExit: boolean, usable: boolean) {
-      action.hidden = !near && !room && !loading
-      action.disabled = !usable || loading || (!!room && !canExit)
+    update(near: Access | undefined, inside: boolean, canExit: boolean, usable: boolean) {
+      action.hidden = !near && !inside && !loading
+      action.disabled = !usable || loading || (inside && !canExit)
       action.textContent = loading ? 'Carregando interior…'
-        : room ? 'Sair do interior'
+        : inside ? 'Sair do interior'
           : near ? `Entrar no local: ${near.place.name}` : 'Entrar no local'
     },
   }

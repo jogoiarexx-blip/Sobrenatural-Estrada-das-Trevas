@@ -11,6 +11,7 @@ import type { CarPose } from '../vehicles/car-footprint'
 import { TrainingCar, seats } from '../vehicles/training-car'
 import { TrainingRoute } from '../vehicles/training-route'
 import { createInteriorAccess } from '../world/blackwood/interior-access'
+import { createRoomParty } from '../world/blackwood/room-party'
 import { interiorOffsetX } from '../world/blackwood/interior-view'
 import { blackwoodRoute, nearestDoor } from '../world/blackwood/layout'
 import { isGroundFree } from '../world/training-ground'
@@ -18,6 +19,7 @@ import type { GroundLayout, Point } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
+import { createTeamMode } from './team-mode'
 import type { SceneMode } from './scene-mode'
 
 export function createExplorationMode(
@@ -41,6 +43,17 @@ export function createExplorationMode(
   const route = new TrainingRoute(world ? blackwoodRoute : undefined)
   const marker = createRouteMarker()
   const hud = createVehicleHud()
+  const roomParty = access ? createRoomParty(access, exploration, exitPositionFree) : undefined
+  const team = world && roomParty ? createTeamMode(exploration, car, {
+    ground: world.ground,
+    rooms: roomParty,
+    ready: z => world.stream.isReady(z, hunterRadius),
+    outsideFree: exitPositionFree,
+    seatsChanged: syncSeats,
+    canPlay: () => canPlay() && !access?.loading,
+    focus: () => canvas.focus({ preventScroll: true }),
+  }, signal) : undefined
+  const cameraYaw = new Map<HunterId, number>()
   for (const hunter of hunters.views.values()) scene.add(hunter.root)
   if (training) scene.add(training.root)
   scene.add(carView.root, marker.root)
@@ -68,16 +81,16 @@ export function createExplorationMode(
   function exitPositionFree(point: Point, actor: HunterId): boolean {
     return isGroundFree(point, hunterRadius, world?.ground) &&
       (!world || world.stream.isReady(point.z, hunterRadius)) && distanceToCar(car.pose, point) >= hunterRadius &&
-      hunterIds.every(id => id === actor || car.seatOf(id) ||
+      hunterIds.every(id => id === actor || car.seatOf(id) || roomParty?.inside(id) ||
         Math.hypot(exploration.states[id].position.x - point.x, exploration.states[id].position.z - point.z) >= 2 * hunterRadius)
   }
 
   function carBlocked(pose: CarPose): boolean {
-    return hunterIds.some(id => !car.seatOf(id) && !(access?.room && id === exploration.activeId) && distanceToCar(pose, exploration.states[id].position) < hunterRadius)
+    return hunterIds.some(id => !car.seatOf(id) && !roomParty?.inside(id) && distanceToCar(pose, exploration.states[id].position) < hunterRadius)
   }
 
   function interact() {
-    if (!canPlay() || access?.room || access?.loading) return
+    if (!canPlay() || roomParty?.inside(exploration.activeId) || access?.loading) return
     const actor = exploration.activeId
     const name = roster[actor].name
     if (!car.stopped) {
@@ -92,6 +105,7 @@ export function createExplorationMode(
       }
       exploration.yaw = car.pose.yaw
       exploration.place(actor, point, car.pose.yaw + Math.PI)
+      team?.disembarking()
       hud.message(`${name} saiu do carro.`)
     } else {
       const seat = car.board(actor, exploration.hunter.position)
@@ -101,6 +115,7 @@ export function createExplorationMode(
       }
       carLook = 0
       exploration.suspend()
+      team?.boarding(seat === 'driver')
       hud.message(`${name} entrou. ${seats[seat].name}.`)
     }
     input.reset()
@@ -109,66 +124,56 @@ export function createExplorationMode(
   }
 
   async function useDoor() {
-    if (!access || !canPlay() || access.loading || car.seatOf(exploration.activeId)) return
+    if (!roomParty || !canPlay() || access?.loading || car.seatOf(exploration.activeId)) return
     const id = exploration.activeId
-    const position = exploration.hunter.position
-    if (access.room) {
-      const exit = access.exitNear(position)
-      if (!exit) return
-      const { door } = exit
-      const options = [door.outside, ...[-1.2, 1.2, -2.4, 2.4].map(offset => ({
-        x: door.outside.x + offset, z: door.outside.z + (door.rear ? -0.8 : 0.8),
-      }))]
-      const outside = options.find(point => exitPositionFree(point, id))
-      if (!outside) {
-        access.message('A saída está bloqueada.')
-        return
-      }
-      access.leave()
-      exploration.yaw = 0
-      exploration.place(id, outside, door.rear ? Math.PI : 0)
-      selector.disabled = false
-    } else {
-      const near = nearestDoor(position)
-      if (!near) return
-      input.reset()
-      exploration.suspend()
-      hud.clearMessage()
-      selector.disabled = true
-      const spawn = await access.enter(near)
-      if (signal.aborted) return
-      if (spawn) {
-        exploration.yaw = 0
-        exploration.place(id, spawn, Math.PI)
-      } else {
-        selector.disabled = false
-      }
-    }
     input.reset()
+    exploration.suspend()
+    hud.clearMessage()
+    const passed = await roomParty.use(id)
+    if (signal.aborted) return
+    if (passed) {
+      exploration.yaw = 0
+      input.reset()
+    }
     lastSnapshot = -Infinity
     canvas.focus({ preventScroll: true })
+  }
+
+  function selectable(id: HunterId): boolean {
+    if (id === exploration.activeId) return true
+    return exploration.states[id].hp > 0 && !access?.loading &&
+      (!roomParty || roomParty.sameSpace(exploration.activeId, id)) &&
+      (!team || car.stopped || (!car.seatOf(exploration.activeId) && !car.seatOf(id)))
+  }
+
+  function select(id: HunterId) {
+    const previous = exploration.activeId
+    if (previous === id || !selectable(id)) {
+      selector.value = previous
+      return
+    }
+    hunters.views.get(previous)?.animate(0, 1)
+    cameraYaw.set(previous, exploration.yaw)
+    exploration.select(id)
+    if (team) exploration.yaw = cameraYaw.get(id) ?? 0
+    selector.value = id
+    team?.switching(previous, id)
+    carLook = 0
+    input.reset()
+    hud.clearMessage()
+    lastSnapshot = -Infinity
   }
 
   if (isHunterId(selector.value)) exploration.select(selector.value)
   const listeners = { signal }
   selector.addEventListener('change', () => {
-    if (access?.room || access?.loading) {
-      selector.value = exploration.activeId
-      return
-    }
-    if (!isHunterId(selector.value)) return
-    const previous = hunters.views.get(exploration.activeId)
-    previous?.animate(0, 1)
-    exploration.select(selector.value)
-    carLook = 0
-    input.reset()
-    hud.clearMessage()
-    lastSnapshot = -Infinity
+    if (isHunterId(selector.value)) select(selector.value)
   }, listeners)
   hud.interact.addEventListener('click', interact, listeners)
   access?.action.addEventListener('click', () => void useDoor(), listeners)
   hud.swap.addEventListener('click', () => {
     if (!canPlay() || !car.takeWheel(exploration.activeId)) return
+    team?.boarding(true)
     hud.message(`${roster[exploration.activeId].name} assumiu a direção.`)
     carLook = 0
     input.reset()
@@ -183,6 +188,16 @@ export function createExplorationMode(
     } else if (event.code === 'KeyG' && access) {
       event.preventDefault()
       void useDoor()
+    } else if (event.code === 'KeyR' && team && canPlay()) {
+      event.preventDefault()
+      team.rescue()
+    } else if (team && canPlay()) {
+      const index = ['Digit1', 'Digit2', 'Digit3'].indexOf(event.code)
+      const id = hunterIds[index]
+      if (id) {
+        event.preventDefault()
+        select(id)
+      }
     }
   }, listeners)
 
@@ -201,13 +216,22 @@ export function createExplorationMode(
       if (seat) {
         carLook = (carLook + motion.turn * elapsed * 1.9 + motion.look) % (Math.PI * 2)
       } else {
-        const room = access?.room
-        exploration.step(motion, elapsed, room ? undefined : point =>
+        const room = roomParty?.roomFor(id)
+        exploration.step(team?.playerRecovering() ? { ...motion, right: 0, forward: 0 } : motion, elapsed, room ? undefined : point =>
           distanceToCar(car.pose, point) < hunterRadius || (!!world && !world.stream.isReady(point.z, hunterRadius)),
         room?.ground ?? world?.ground)
         hunters.views.get(id)!.animate(exploration.hunter.speed, elapsed)
       }
-      car.step(id, seat ? motion.forward : 0, seat ? motion.right : 0, elapsed, pose =>
+      team?.step(elapsed)
+      if (team) for (const other of hunterIds) {
+        const state = exploration.states[other]
+        if (other !== id && !car.seatOf(other) && state.hp > 0 &&
+            roomParty?.sameSpace(id, other) && Math.hypot(
+              state.position.x - exploration.hunter.position.x,
+              state.position.z - exploration.hunter.position.z,
+            ) < 44) hunters.views.get(other)!.animate(state.speed, elapsed)
+      }
+      car.step(id, seat && !team?.waitingForPickup() ? motion.forward : 0, seat ? motion.right : 0, elapsed, pose =>
         carBlocked(pose) || (!!world && !world.stream.isReady(pose.z, 2.6)))
       if (car.occupant('driver')) route.update(car.pose)
     },
@@ -219,13 +243,14 @@ export function createExplorationMode(
     },
     placeCamera(alpha) {
       const { position, previous } = exploration.hunter
-      const room = access?.room
+      const room = roomParty?.roomFor(exploration.activeId)
       for (const [id, hunter] of hunters.views) {
         if (car.seatOf(id)) continue
         const state = exploration.states[id]
-        const blend = id === exploration.activeId ? alpha : 1
+        const blend = id === exploration.activeId || !!team ? alpha : 1
+        hunter.root.rotation.z = state.hp <= 0 ? Math.PI * 0.46 : 0
         hunter.root.position.set(
-          MathUtils.lerp(state.previous.x, state.position.x, blend) + (room && id === exploration.activeId ? interiorOffsetX : 0),
+          MathUtils.lerp(state.previous.x, state.position.x, blend) + (roomParty?.inside(id) ? interiorOffsetX : 0),
           0.065,
           MathUtils.lerp(state.previous.z, state.position.z, blend),
         )
@@ -259,9 +284,23 @@ export function createExplorationMode(
       if (now - lastSnapshot >= 100) {
         hud.interact.hidden = !!room || !!access?.loading
         hud.update(car, route, seat, !room && car.withinReach(position), !canPlay())
-        access?.update(!seat && !room ? nearestDoor(position) : undefined, !!access.exitNear(position), canPlay())
-        metrics.dataset.room = access?.loading ? 'loading' : access?.entrance?.place.id ?? 'outdoor'
-        metrics.dataset.streamingZ = (access?.entrance?.door.outside.z ?? z).toFixed(2)
+        access?.update(!seat && !room ? nearestDoor(position) : undefined, !!room, !!room && !!access.exitNear(position), canPlay())
+        if (team) {
+          team.update()
+          for (const option of selector.options) {
+            if (isHunterId(option.value)) option.disabled = !selectable(option.value)
+          }
+          selector.disabled = !!access?.loading || (!!room && !hunterIds.some(id => id !== exploration.activeId && selectable(id)))
+          for (const id of hunterIds) {
+            const state = exploration.states[id]
+            metrics.dataset[`${id}X`] = state.position.x.toFixed(2)
+            metrics.dataset[`${id}Z`] = state.position.z.toFixed(2)
+            metrics.dataset[`${id}Hp`] = String(state.hp)
+            metrics.dataset[`${id}Area`] = roomParty?.inside(id) ? access?.entrance?.place.id : 'outdoor'
+          }
+        }
+        metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
+        metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)
         metrics.dataset.hunter = exploration.activeId
         metrics.dataset.x = (seat ? car.pose.x : position.x).toFixed(2)
         metrics.dataset.z = (seat ? car.pose.z : position.z).toFixed(2)
@@ -275,7 +314,7 @@ export function createExplorationMode(
         lastSnapshot = now
       }
       return {
-        z: access?.entrance?.door.outside.z ?? z,
+        z: room ? roomParty?.portal?.outside.z ?? z : z,
         direction: room ? 0 : (seat ? car.pose.z - car.previous.z : position.z - previous.z) * (world ? 30 : 1),
       }
     },

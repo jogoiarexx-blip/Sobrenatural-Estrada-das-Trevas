@@ -45,9 +45,9 @@ export class TrainingCar {
     return distanceToCar(this.pose, point) <= reach
   }
 
-  board(id: HunterId, point: Point): SeatId | undefined {
-    const seat = seatOrder.find(candidate => !this.occupants[candidate])
-    if (!seat || this.seatOf(id) || !this.stopped || !this.withinReach(point)) return
+  board(id: HunterId, point: Point, preferred?: SeatId): SeatId | undefined {
+    const seat = preferred ?? seatOrder.find(candidate => !this.occupants[candidate])
+    if (!seat || this.occupants[seat] || this.seatOf(id) || !this.stopped || !this.withinReach(point)) return
     this.occupants[seat] = id
     this.speed = 0
     return seat

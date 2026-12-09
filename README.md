@@ -4,7 +4,7 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
-**CP03 / V0.2b** abre a primeira rota jogável de Blackwood. A rodovia liga o Motel Alvorada, o Posto Pinheiro e a Cabana da Trilha. Estacione, saia do carro e aproxime-se das portas para explorar os interiores. A área de treino dos checkpoints anteriores segue em `?modo=treino`.
+**CP04 / V0.3** adiciona companheiros autônomos e troca de protagonista à primeira rota jogável de Blackwood. A rodovia liga o Motel Alvorada, o Posto Pinheiro e a Cabana da Trilha. Os companheiros seguem o caçador ativo, embarcam em assentos livres e atravessam as portas quando alcançam o acesso. Use o menu **Equipe** para ordenar que todos ou um companheiro sigam, aguardem, reagrupem ou embarquem. A área de treino dos checkpoints anteriores segue em `?modo=treino`.
 
 | Ação | Teclado e mouse | Gamepad padrão |
 |---|---|---|
@@ -15,9 +15,11 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 | Entrar ou sair | F junto ao carro ou botão da interface | Botão inferior |
 | Girar câmera | Q/E ou arrastar na cena | Analógico direito |
 | Usar portas | G perto da porta ou botão da interface | Botão esquerdo |
+| Trocar caçador | 1, 2 ou 3 na cena, ou seletor Caçador | Seletor na interface |
+| Socorrer | R perto do caçador caído ou botão Socorrer | Botão na interface |
 | Pausar | Esc na cena ou botão | Botão na interface |
 
-A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. Consulte o [relatório do CP03](docs/CP03.md).
+A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. O **Treino de resgate** fica no menu Equipe, perto do ponto de partida. A recuperação devolve 35 PV, preservados ao trocar de caçador. Consulte o [relatório do CP04](docs/CP04.md).
 
 ## Desenvolvimento
 
@@ -39,7 +41,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood. Veja os [resultados do CP03](docs/CP03.md).
+`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood. Veja os [resultados do CP04](docs/CP04.md).
 
 ## GitHub Pages
 
@@ -66,4 +68,4 @@ O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repo
 
 GDD define o que fazer; documentos especializados definem como e valores de referência. O ROADMAP detalha a ordem do GDD sem substituir seu escopo. Em conflito material, registrar a divergência e propor decisão antes de alterar compromisso de gameplay. Orçamentos não são resultados de benchmark.
 
-O próximo checkpoint é o CP04, com IA de companheiros e troca de protagonista durante a exploração.
+O próximo checkpoint é o CP05, com combate, armas, animações e HUD.
