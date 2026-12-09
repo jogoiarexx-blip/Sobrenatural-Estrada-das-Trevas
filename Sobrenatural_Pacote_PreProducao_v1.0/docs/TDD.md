@@ -1,0 +1,74 @@
+# TDD — Arquitetura técnica
+
+Estado: especificação proposta, sem implementação. Base: [GDD](GDD.md). Referências: [PERFORMANCE](PERFORMANCE.md), [ASSETS](ASSETS.md), [TESTING](TESTING.md).
+
+## Stack e limites
+
+Three.js + TypeScript em modo strict, Vite, WebGL2 como alvo inicial. Fixar versões compatíveis e lockfile no CP00; WebGPU e multiplayer são opcionais futuros. Avaliar biblioteca de física leve (por exemplo Rapier WASM) em spike com colisões e veículos; escolher somente após medir custo de download, CPU e integração. Nenhum backend obrigatório para campanha. GitHub Pages serve arquivos compilados; configurar base relativa ou subcaminho correto, assets via URL resolvida e fallback de rotas por hash quando necessário.
+
+## Organização
+
+```text
+src/
+  core/         # bootstrap, relógio, eventos, serviços
+  world/        # setores, streaming, entidades, clima, navegação
+  characters/   # controle, troca, inventário, animações
+  vehicles/     # física, assentos, combustível, porta-malas
+  ai/           # percepção, decisões, navegação, companheiros
+  combat/       # dano, equipamentos, efeitos, cobertura
+  investigation/# pistas, diário, hipóteses, validação
+  missions/     # diretor, estados, persistência, campanha
+  economy/      # carteira, transações, lojas, propriedades
+  progression/  # XP, domínio, perks, reputação
+  audio/        # buses, vozes, prioridades
+  ui/           # HUD, menus, input, acessibilidade
+  save/         # schema, migrações, recuperação
+  performance/  # métricas, qualidade, budgets
+  data/         # definições tipadas e loaders
+public/assets/  # recursos de runtime otimizados
+ tests/         # unit, integration, e2e, fixtures
+```
+
+O núcleo compõe serviços; sistemas recebem interfaces por injeção explícita. Dados de gameplay não dependem de objetos Three.js. UI lê snapshots e envia comandos; não altera saldo ou HP diretamente. Evitar dependências circulares; eventos tipados e IDs estáveis, não referências de meshes para persistência.
+
+## Loop e sincronização
+
+Simulação física fixa a 30 Hz inicialmente (avaliar 60 Hz para estabilidade do veículo), renderização por requestAnimationFrame com interpolação. Limitar passos de recuperação a 4 e clamp de delta após aba em segundo plano. Pausar single-player ao perder foco por padrão; nenhum acúmulo de XP offline. IA próxima com decisões escalonadas; colisões críticas continuam no tick de física. Simulação regional em eventos/intervalos, sem entidades 3D remotas. Workers podem decodificar dados ou calcular navegação; usar mensagens versionadas, transferíveis e cancelamento, sem bloquear thread principal.
+
+## Contratos de dados mínimos
+
+| Entidade | Campos e invariantes |
+|---|---|
+| CharacterState | id jim/sam/bob, level, xp, skillXP, hp, stamina, status, inventoryId, position, vehicleSeat; exatamente um controlador ativo |
+| PartyState | activeId, sharedWalletCents, discoveredLore, propertyIds, vehicleIds; carteira inteira não negativa |
+| VehicleState | id, transform, fuel, integrity, upgradeIds, trunkInventoryId, seats; assentos exclusivos |
+| MonsterDef | id, species, tier, maxHP, resistances, evidenceIds, counterTags, behaviors, rewardRange |
+| CaseDef | id, seed, region, species, graph, difficulty, clues, deadlines, payout, resolutionVariants |
+| CaseState | id, status, foundClues, unlockedNodes, consequences, settlementId; recompensa uma vez |
+| SectorDef | id, bounds, neighbors, spawnAnchors, nav, assetRefs, interiorLinks |
+| ItemDef | id, category, tags, stackMax, priceCents, modifiers, assetId |
+| SaveEnvelope | schemaVersion, gameVersion, timestamp, slotId, payload, integrityHash |
+
+Usar schemas validados em runtime e IDs estáveis, com referências verificadas na inicialização/testes. Serialização JSON de estados puros, não de geometrias. Seed registrada para geração procedural; substreams separados para casos e clima para não alterar missões por efeitos visuais.
+
+## Diretor de casos
+
+Pipeline: selecionar região e ameaça → escolher template compatível → reservar âncoras e NPCs → instanciar grafo de pistas → validar alcançabilidade, recursos e solução → publicar rumor. Estados: rumor, disponível, aceito, investigando, identificado, preparado, confronto, resolvido/falhou/expirou. Permitir confronto antecipado sem bloquear progresso; não exigir uma pista perdida sem alternativa. Ações finais são idempotentes. Suspender escalada letal de casos ativos durante pausas; prazos de jogo explícitos. Casos concorrentes não podem reservar o mesmo NPC/âncora incompatível.
+
+## IA e combate
+
+Companheiros usam máquina de estados (seguir, investigar, combater, proteger, reagrupar, socorrer, embarcar). Priorizar resgate e perigo imediato; ordens canceláveis, cooldown e watchdog de navegação. Não gastar consumível raro sem permissão configurável. Embarque reserva assento e porta; fallback para reagrupar fora da visão quando preso, jamais teleportar durante confronto visível. Troca de protagonista transfere input/câmera, preserva HP e efeitos e não concede invulnerabilidade.
+
+Monstros: percepção por visão, som e sinais de investigação; comportamento por espécie, fuga e fraquezas. Dano usa eventos tipados, resistências e condição de finalização; não confundir zerar HP com resolver possessão ou purificação. Tabela de balanceamento em BALANCE.
+
+## Streaming e recursos
+
+Setores de 128 m como ponto inicial; manifestos por cidade. Carregamento assíncrono com prioridade, cancelamento e estado loading/ready/failed. Nunca liberar colisão do caminho atual antes de o próximo setor estar pronto. Interiores em cenas isoladas, com entrada/saída e fallback. Cache de recursos por ID e contagem de referências; dispose ao remover último usuário, incluindo texturas e geometria quando não compartilhadas. Em pressão de memória, expulsar LRU não fixados; conservar grupo, setor atual e vizinhos críticos. Ver PERFORMANCE para budgets.
+
+## Persistência
+
+IndexedDB com transação atômica; manter save anterior e slot de backup. Autosave em conclusão de missão, compra, entrada segura e intervalos de exploração; não salvar durante transição inconsistente. Validar checksum para corrupção acidental (não segurança), versões e invariantes; migrações sequenciais testadas. Exportação/importação JSON com limite de tamanho e validação; nunca executar código do save. Se quota falhar, manter backup e avisar. Restaurar grafo de missões, reservas e carteira conjuntamente. Configurações separadas do progresso.
+
+## Build e observabilidade
+
+Scripts previstos: dev, build, preview, typecheck, test, test:e2e, lint e perf:report. CI: instalação pelo lockfile, typecheck, testes, build e smoke de base path. Capturar logs de falha de assets e contadores de setores, entidades, draw calls, triângulos, tempos de CPU e heap quando disponível. Não coletar dados pessoais. Testar contexto WebGL perdido/restaurado e fallback de qualidade; mensagem clara para hardware incompatível. Multiplayer futuro exige arquitetura de autoridade, sincronização e segurança próprias; não prometer P2P automático.

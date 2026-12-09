@@ -1,0 +1,42 @@
+# ROADMAP — Checkpoints canônicos
+
+Estado inicial: somente documentação. Cada etapa é proposta; não há funcionalidades comprovadas. CPs são etapas de implementação, não promessa de data. Correspondência com versões do GDD abaixo; CP00 precede a V0.1. Não confundir versão 2.0 do GDD com versão do jogo.
+
+| CP / versão | Entrega principal | Critério de saída mínimo |
+|---|---|---|
+| CP00 / preparação | Inventário, stack, estrutura modular, scripts, CI, manifestos | typecheck, teste inicial, build e preview; base path; changelog |
+| CP01 / V0.1 | Jim, Sam, Bob, câmera, movimento, input | 3 IDs jogáveis, movimento/colisão, idle, teclado e gamepad básico |
+| CP02 / V0.2a | carro, direção, passageiros | entrar/sair, assentos exclusivos, direção, colisão, câmera, GPS inicial |
+| CP03 / V0.2b | Blackwood, rodovia, motel, posto, cabana | rota completa, interiores, setores e prefetch sem buracos |
+| CP04 / V0.3 | troca de protagonista, IA de companheiros | seguir, ordens, embarcar, resgatar, trocar sem reset de vida |
+| CP05 / V0.4 | combate, armas, animações | mira, recarga, dano, esquiva, estados, HUD funcional |
+| CP06 / V0.5 | investigação, diário, bestiário | pistas, hipóteses, alternativas, registro persistente |
+| CP07 / V0.6 | cinco espécies | fantasma, vampiro, lobisomem, demônio, Wendigo com resoluções distintas |
+| CP08 / V0.7 | diretor dinâmico, eventos e recompensa | 1.000 seeds sem casos insolúveis nos templates testados, pagamento único, save/load |
+| CP09 / V0.8 | economia, comércio, motel, oficina | compra/venda, estoque, combustível, recuperação sem dinheiro |
+| CP10 / V0.9 | progressão, armas, veículos, crafting | XP por uso, domínio por espécie, perks, upgrades, persistência |
+| CP11 / V0.10 | Silent Creek e Raven Falls | três cidades conectadas, GPS, rotas e interiores; reuso de assets |
+| CP12 / V0.11 | clima, dia/noite, eventos rodoviários | mudanças coerentes e impacto na IA, sem bloqueio de caso |
+| CP13 / V0.12 | bunker, propriedades | compra/desbloqueio, armazenamento, melhoria, recuperação de save |
+| CP14 / V0.13 | facções, reputação, NPCs, rede de caçadores | relações persistentes, contratos e consequências; operação de equipe limitada |
+| CP15 / V0.14 | chefes e história da temporada 1 | sete casos narrativos, escolhas, final e pós-campanha |
+| CP16 / V0.15 | polimento, acessibilidade e performance | testes de regressão, orçamento medido, perfis, revisão visual |
+| CP17 / V1.0 | lançamento temporada 1 | build reproduzível, campanha completa, documentação, deploy verificado |
+| CP18 / V1.5 | cidades restantes, criaturas, temporadas 2–5 em etapas | cada região/temporada aprovada individualmente; sem placeholders como final |
+| CP19 / V2.0 | coop até três jogadores e conteúdo adicional | spike de rede, autoridade/sincronização, reconexão e testes; aprovação independente |
+
+## Primeira fatia jogável prioritária
+
+Ao final de CP08, deve ser possível iniciar novo jogo, dirigir com a equipe, chegar a Blackwood, descobrir caso, investigar, preparar ferramentas, derrotar/resolver uma criatura, receber recompensa uma vez, salvar e retornar. CP09–10 ampliam economia e evolução. Qualidade do loop acima de quantidade de cidades. Não esperar CP16 para otimizar: PERFORMANCE aplica desde CP00.
+
+## Dependências e riscos
+
+- Física e assentos antes de streaming rodoviário; streaming antes de expandir mapa.
+- Pistas e finalização antes de geração procedural; dados e transações antes de economia.
+- Rig e animações compartilhados antes de multiplicar NPCs; orçamento por setor antes de novos bairros.
+- Coop não é requisito do MVP, nem garantido por hospedagem estática; avaliar infraestrutura e segurança.
+- Se bloqueado por assets, usar placeholder identificado e registrar pendência; não dar checkpoint visual como final.
+
+## Registro obrigatório por checkpoint
+
+Objetivo, requisitos vinculados, arquivos, critérios cumpridos/não cumpridos, comandos e resultados reais, benchmark ou não medido, risco, hash, status de CI/deploy, pendências. Testes e regras em TESTING/AGENTS. Integrar à main apenas com autorização e validação. O roadmap é atualizado com evidências, não com porcentagens arbitrárias.
