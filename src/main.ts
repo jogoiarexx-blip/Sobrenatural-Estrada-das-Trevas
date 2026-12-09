@@ -8,16 +8,23 @@ const status = document.querySelector<HTMLElement>('#status')!
 const metrics = document.querySelector<HTMLElement>('#metrics')!
 const hunter = document.querySelector<HTMLSelectElement>('#hunter')!
 const controls = document.querySelector<HTMLElement>('#play-controls')!
-const technical = new URLSearchParams(location.search).get('modo') === 'cp00'
+const mode = new URLSearchParams(location.search).get('modo')
+const technical = mode === 'cp00'
+const blackwood = !technical && mode !== 'treino'
+const worldLink = document.querySelector<HTMLAnchorElement>('#world-link')!
 const modeLink = document.querySelector<HTMLAnchorElement>('#mode-link')!
 
 if (technical) {
   hunter.closest('label')!.hidden = true
   pause.textContent = 'Pausar câmera'
-  modeLink.textContent = 'Área de treino'
-  modeLink.href = './'
+  modeLink.hidden = true
 } else {
   metrics.hidden = true
+}
+
+if (!blackwood) {
+  worldLink.textContent = 'Blackwood'
+  worldLink.href = './'
 }
 
 window.addEventListener('pagehide', event => {
@@ -26,7 +33,7 @@ window.addEventListener('pagehide', event => {
 import.meta.hot?.dispose(() => lifecycle.abort())
 
 void import('./core/start-scene')
-  .then(({ startScene }) => startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical }, lifecycle.signal))
+  .then(({ startScene }) => startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical, blackwood }, lifecycle.signal))
   .catch((error: unknown) => {
     if (lifecycle.signal.aborted) return
     status.textContent = error instanceof Error ? error.message : 'Falha ao iniciar a cena 3D.'

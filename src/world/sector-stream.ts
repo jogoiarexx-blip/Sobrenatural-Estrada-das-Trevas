@@ -5,30 +5,51 @@ import { createDemoSector } from './demo-sector'
 import type { SceneResources } from './scene-resources'
 import { sectorRow, selectSectors } from './sector-selection'
 
+export interface SectorVisual {
+  group: ReturnType<typeof createDemoSector>['group']
+  updateDetail(distance: number): void
+  dispose(): void
+}
+
 export class SectorStream {
-  private readonly active = new Map<string, ReturnType<typeof createDemoSector>>()
+  private readonly active = new Map<string, SectorVisual>()
   private desired: SectorDef[] = []
   private queue: SectorDef[] = []
   private row = NaN
   private direction = NaN
+  private predicted = NaN
+  private readonly byRow: Map<number, SectorDef>
 
   constructor(
     private readonly scene: Scene,
     private readonly sectors: readonly SectorDef[],
     private readonly resources: SceneResources,
-  ) {}
+    private readonly build: (definition: SectorDef, resources: SceneResources) => SectorVisual = createDemoSector,
+  ) {
+    this.byRow = new Map(sectors.map(sector => [sector.row, sector]))
+  }
 
   get size(): number {
     return this.active.size
   }
 
+  isReady(z: number, margin = 0): boolean {
+    for (let row = sectorRow(z - margin); row <= sectorRow(z + margin); row += 1) {
+      const definition = this.byRow.get(row)
+      if (!definition || !this.active.has(definition.id)) return false
+    }
+    return true
+  }
+
   update(z: number, direction: number): void {
     const row = sectorRow(z)
     const heading = Math.sign(direction)
-    if (row !== this.row || heading !== this.direction) {
+    const predicted = sectorRow(z + direction * 2.5)
+    if (row !== this.row || heading !== this.direction || predicted !== this.predicted) {
       this.row = row
       this.direction = heading
-      this.desired = selectSectors(this.sectors, z, heading)
+      this.predicted = predicted
+      this.desired = selectSectors(this.sectors, z, direction)
       const keep = new Set(this.desired.map(sector => sector.id))
       for (const [id, sector] of this.active) {
         if (keep.has(id)) continue
@@ -42,7 +63,7 @@ export class SectorStream {
     // A tarefa indivisível é um setor da fixture. O orçamento é cooperativo.
     while (this.queue.length && performance.now() - start < budgets.sectorWorkMs) {
       const definition = this.queue.shift()!
-      const sector = createDemoSector(definition, this.resources)
+      const sector = this.build(definition, this.resources)
       this.active.set(definition.id, sector)
       this.scene.add(sector.group)
     }

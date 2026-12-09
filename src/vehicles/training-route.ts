@@ -1,6 +1,11 @@
 import type { Point } from '../world/training-ground'
 import type { CarPose } from './car-footprint'
 
+export interface Waypoint extends Point {
+  name: string
+  radius: number
+}
+
 export const trainingWaypoints = [
   { x: 5.2, z: -17, name: 'Desvio da barreira', radius: 3.4 },
   { x: 3.6, z: -65, name: 'Fim do percurso', radius: 4.4 },
@@ -9,8 +14,10 @@ export const trainingWaypoints = [
 export class TrainingRoute {
   index = 0
 
+  constructor(private readonly waypoints: readonly Waypoint[] = trainingWaypoints) {}
+
   get next() {
-    return trainingWaypoints[this.index]
+    return this.waypoints[this.index]
   }
 
   update(position: Point): void {

@@ -8,6 +8,7 @@ export function sectorRow(z: number): number {
 export function selectSectors(sectors: readonly SectorDef[], z: number, direction: number): SectorDef[] {
   const current = sectorRow(z)
   const ahead = current + Math.sign(direction)
+  const predicted = sectorRow(z + direction * 2.5)
   return sectors.filter(sector => Math.abs(sector.row - current) <= budgets.farSectors)
     .sort((first, second) => priority(first.row) - priority(second.row) || first.row - second.row)
 
@@ -15,6 +16,7 @@ export function selectSectors(sectors: readonly SectorDef[], z: number, directio
     const distance = Math.abs(row - current)
     if (distance === 0) return 0
     if (row === ahead) return 1
+    if (row === predicted) return 1.5
     return distance + 1 - (Math.sign(row - current) === Math.sign(direction) ? 0.25 : 0)
   }
 }

@@ -6,7 +6,7 @@ test('abre os três caçadores na página publicada e preserva posições', asyn
   const selector = page.getByLabel('Caçador')
   const metrics = page.locator('#metrics')
   const scene = page.locator('canvas[aria-label="Área de treino 3D"]')
-  await page.goto('./')
+  await page.goto('./?modo=treino')
   await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
   await expect(metrics).toHaveAttribute('data-hunter', 'jim')
   await expect(metrics).toHaveAttribute('data-z', '8.00')
@@ -29,7 +29,7 @@ test('abre os três caçadores na página publicada e preserva posições', asyn
 
 test('colisão da barreira, giro da câmera e pausa funcionam pelo teclado', async ({ page }) => {
   const metrics = page.locator('#metrics')
-  await page.goto('./')
+  await page.goto('./?modo=treino')
   await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
   await page.locator('canvas').focus()
   await page.keyboard.down('Shift')
@@ -55,7 +55,7 @@ test('polling de gamepad padrão move o caçador e gira a câmera', async ({ pag
     const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: [] }
     Object.defineProperty(navigator, 'getGamepads', { value: () => [pad] })
   })
-  await page.goto('./')
+  await page.goto('./?modo=treino')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-z', '8.00')
   await page.evaluate(() => {

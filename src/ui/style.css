@@ -20,7 +20,7 @@ canvas[tabindex] { cursor: grab; touch-action: none; }
 canvas[tabindex]:active { cursor: grabbing; }
 
 .playfield { position: relative; }
-#drive-hud, #vehicle-status {
+#drive-hud, #vehicle-status, #place-status {
   position: absolute;
   inset-inline-start: .6rem;
   max-width: calc(100% - 1.2rem);
@@ -31,7 +31,7 @@ canvas[tabindex]:active { cursor: grabbing; }
   pointer-events: none;
 }
 #drive-hud { inset-block-end: .6rem; font-variant-numeric: tabular-nums; }
-#vehicle-status { inset-block-start: .6rem; }
+#vehicle-status, #place-status { inset-block-start: .6rem; }
 #route-arrow:not([hidden]) { display: inline-block; color: #e6bd81; margin-inline: .5rem .2rem; }
 #vehicle-occupancy { color: #c6c6c3; margin: .35rem 0 0; }
-#vehicle-status { color: #e6bd81; }
+#vehicle-status, #place-status { color: #e6bd81; }

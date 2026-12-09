@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "motel",
+  "width": 12,
+  "depth": 9,
+  "height": 3.3,
+  "walls": 11768174,
+  "floor": 9795680,
+  "furniture": [
+    {
+      "x": 1.55,
+      "z": -2.65,
+      "width": 6.2,
+      "depth": 1.1,
+      "height": 1.08,
+      "color": 8343872
+    },
+    {
+      "x": 4.72,
+      "z": -3.76,
+      "width": 2.05,
+      "depth": 1.25,
+      "height": 2.2,
+      "color": 10909266
+    },
+    {
+      "x": 4.54,
+      "z": 2.32,
+      "width": 1.2,
+      "depth": 3.8,
+      "height": 0.81,
+      "color": 7890521
+    },
+    {
+      "x": -4.63,
+      "z": -1.3,
+      "width": 1.55,
+      "depth": 2.4,
+      "height": 0.45,
+      "color": 10050381
+    },
+    {
+      "x": -4.54,
+      "z": -3.49,
+      "width": 1.35,
+      "depth": 0.72,
+      "height": 0.65,
+      "color": 10192994
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "posto",
+  "width": 11,
+  "depth": 9,
+  "height": 3.3,
+  "walls": 10133892,
+  "floor": 7962227,
+  "furniture": [
+    {
+      "x": 1.7,
+      "z": -2.75,
+      "width": 5.75,
+      "depth": 1.15,
+      "height": 1.12,
+      "color": 6912627
+    },
+    {
+      "x": 4.87,
+      "z": -0.4,
+      "width": 0.9,
+      "depth": 3.1,
+      "height": 2.03,
+      "color": 7836039
+    },
+    {
+      "x": 1.9,
+      "z": 1.35,
+      "width": 2.5,
+      "depth": 1.2,
+      "height": 1.37,
+      "color": 10585939
+    },
+    {
+      "x": -4.55,
+      "z": -2.1,
+      "width": 1.4,
+      "depth": 3.8,
+      "height": 1.78,
+      "color": 8626068
+    },
+    {
+      "x": 4.74,
+      "z": 3.15,
+      "width": 1.2,
+      "depth": 1.2,
+      "height": 1.35,
+      "color": 10655345
+    }
+  ]
+}

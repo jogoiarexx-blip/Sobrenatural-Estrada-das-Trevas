@@ -1,18 +1,19 @@
 import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
 
-const sampleMs = Number(process.env.CP00_SAMPLE_MS ?? 8000)
+const requestedMs = process.env.CP00_SAMPLE_MS
 const warmupMs = Number(process.env.CP00_WARMUP_MS ?? 2000)
 
-for (const mode of ['CP00', 'CP01', 'CP02'] as const) {
+for (const mode of ['CP00', 'CP01', 'CP02', 'CP03'] as const) {
   test(`relatório ${mode} com perfil baixo e viewport 720p`, async ({ page, browser }) => {
+    const sampleMs = Number(requestedMs ?? (mode === 'CP03' ? 38_000 : 8000))
     test.setTimeout(warmupMs + sampleMs + 30_000)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(mode === 'CP00' ? './?modo=cp00' : './')
-    await expect(page.getByRole('status')).toHaveText(mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')
+    await page.goto(mode === 'CP00' ? './?modo=cp00' : mode === 'CP03' ? './' : './?modo=treino')
+    await expect(page.getByRole('status')).toHaveText(mode === 'CP00' ? 'Cena técnica CP00 pronta.' : mode === 'CP03' ? 'Blackwood pronta.' : 'Área de treino pronta.')
     await expect.poll(async () => Number(await page.locator('#metrics').getAttribute('data-calls'))).toBeGreaterThan(0)
     await page.bringToFront()
-    if (mode === 'CP02') await boardHunter(page, 'jim', 'driver')
+    if (mode === 'CP02' || mode === 'CP03') await boardHunter(page, 'jim', 'driver')
     const stats = await page.evaluate(async ({ sampleMs, warmupMs, mode }) => {
       const canvas = document.querySelector('canvas')!
       const metrics = document.querySelector<HTMLElement>('#metrics')!
@@ -65,7 +66,7 @@ for (const mode of ['CP00', 'CP01', 'CP02'] as const) {
         gpu,
         buffer: [canvas.width, canvas.height],
         frames: intervals.length,
-        routeCheckpoints: mode === 'CP02' ? Number(metrics.dataset.route) : null,
+        routeCheckpoints: mode === 'CP02' || mode === 'CP03' ? Number(metrics.dataset.route) : null,
         fpsMedian: round(1000 / percentile(0.5)),
         frameP95Ms: round(percentile(0.95)),
         frameP99Ms: round(percentile(0.99)),
@@ -79,6 +80,7 @@ for (const mode of ['CP00', 'CP01', 'CP02'] as const) {
     expect(stats.frames).toBeGreaterThan(0)
     expect(stats.sampledMaxDrawCalls).toBeGreaterThan(0)
     if (mode === 'CP02' && sampleMs >= 8000) expect(stats.routeCheckpoints).toBe(2)
+    if (mode === 'CP03' && sampleMs >= 38_000) expect(stats.routeCheckpoints).toBe(3)
     console.log(JSON.stringify({ mode, browser: browser.version(), sampleMs, warmupMs, ...stats }))
   })
 }

@@ -1,5 +1,5 @@
 import { moveOnGround } from '../world/training-ground'
-import type { Point } from '../world/training-ground'
+import type { GroundLayout, Point } from '../world/training-ground'
 
 export const hunters = {
   jim: { name: 'Jim', spawnX: 0, tall: 1, broad: 1.06 },
@@ -68,7 +68,7 @@ export class Exploration {
     state.speed = 0
   }
 
-  step(input: Movement, elapsed: number, blocked?: (point: Point) => boolean): void {
+  step(input: Movement, elapsed: number, blocked?: (point: Point) => boolean, ground?: GroundLayout): void {
     const { position, previous } = this.hunter
     previous.x = position.x
     previous.z = position.z
@@ -79,7 +79,7 @@ export class Exploration {
     moveOnGround(position, {
       x: (input.right * cosine - input.forward * sine) * scale,
       z: (-input.right * sine - input.forward * cosine) * scale,
-    }, hunterRadius, blocked)
+    }, hunterRadius, blocked, ground)
     const dx = position.x - previous.x
     const dz = position.z - previous.z
     this.hunter.speed = Math.hypot(dx, dz) / elapsed

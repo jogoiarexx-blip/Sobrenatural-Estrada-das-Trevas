@@ -69,6 +69,7 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
         turn: (down('KeyQ') - down('KeyE')) || gamepad.turn,
         look,
         interact: !!pad?.buttons[0]?.pressed,
+        door: !!pad?.buttons[2]?.pressed,
         sprint: !!down('ShiftLeft', 'ShiftRight') || gamepad.sprint,
       }
       look = 0

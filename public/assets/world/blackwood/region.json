@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "sectorSize": 128,
+  "sectors": [
+    {
+      "id": "blackwood-south-5",
+      "row": -5,
+      "seed": 3200,
+      "neighbors": [
+        "blackwood-south-4"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "blackwood-south-4",
+      "row": -4,
+      "seed": 3201,
+      "neighbors": [
+        "blackwood-south-5",
+        "blackwood-south-3"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "blackwood-south-3",
+      "row": -3,
+      "seed": 3202,
+      "neighbors": [
+        "blackwood-south-4",
+        "blackwood-south-2"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "blackwood-south-2",
+      "row": -2,
+      "seed": 3203,
+      "neighbors": [
+        "blackwood-south-3",
+        "blackwood-south-1"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "blackwood-south-1",
+      "row": -1,
+      "seed": 3204,
+      "neighbors": [
+        "blackwood-south-2",
+        "blackwood-north-0"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "blackwood-north-0",
+      "row": 0,
+      "seed": 3205,
+      "neighbors": [
+        "blackwood-south-1",
+        "blackwood-north-1"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "blackwood-north-1",
+      "row": 1,
+      "seed": 3206,
+      "neighbors": [
+        "blackwood-north-0"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    }
+  ]
+}

@@ -25,7 +25,7 @@ O estado inicial era somente documentação. O [relatório do CP00](CP00.md) re�
 | CP18 / V1.5 | cidades restantes, criaturas, temporadas 2–5 em etapas | cada região/temporada aprovada individualmente; sem placeholders como final |
 | CP19 / V2.0 | coop até três jogadores e conteúdo adicional | spike de rede, autoridade/sincronização, reconexão e testes; aprovação independente |
 
-O CP02 cumpriu os critérios de saída na área de treino. Veja a [validação da V0.2a](CP02.md). O próximo checkpoint é o CP03.
+O CP03 entregou a rota inicial de Blackwood. Veja a [validação da V0.2b](CP03.md). O próximo checkpoint é o CP04.
 
 ## Primeira fatia jogável prioritária
 

@@ -1,5 +1,5 @@
 import type { HunterId } from '../characters/exploration'
-import type { Point } from '../world/training-ground'
+import type { GroundLayout, Point } from '../world/training-ground'
 import { carHalfWidth, distanceToCar, fitsInTrainingArea, pointFromCar } from './car-footprint'
 import type { CarPose } from './car-footprint'
 
@@ -24,7 +24,7 @@ export class TrainingCar {
   private readonly occupants: Partial<Record<SeatId, HunterId>> = {}
   speed = 0
 
-  constructor(spawn: CarPose = { x: 5.2, z: 8, yaw: 0 }) {
+  constructor(spawn: CarPose = { x: 5.2, z: 8, yaw: 0 }, private readonly ground?: GroundLayout) {
     this.pose = { ...spawn }
     this.previous = { ...spawn }
   }
@@ -109,7 +109,7 @@ export class TrainingCar {
       candidate.yaw = this.pose.yaw - turn
       candidate.x = this.pose.x - Math.sin(candidate.yaw) * this.speed * substep
       candidate.z = this.pose.z - Math.cos(candidate.yaw) * this.speed * substep
-      if (!fitsInTrainingArea(candidate) || blocked(candidate)) {
+      if (!fitsInTrainingArea(candidate, this.ground) || blocked(candidate)) {
         this.speed = 0
         break
       }

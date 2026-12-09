@@ -11,6 +11,8 @@ import { SectorStream } from '../world/sector-stream'
 import { FixedClock } from './fixed-clock'
 import { createExplorationMode } from './exploration-mode'
 import { createTechnicalMode } from './technical-mode'
+import { createBlackwoodLayout } from '../world/blackwood/layout'
+import { createBlackwoodViews } from '../world/blackwood/sector-view'
 
 interface SceneUi {
   viewport: HTMLElement
@@ -21,6 +23,7 @@ interface SceneUi {
   hunter: HTMLSelectElement
   controls: HTMLElement
   technical: boolean
+  blackwood: boolean
 }
 
 export async function startScene(ui: SceneUi, signal: AbortSignal) {
@@ -31,7 +34,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   let texture: Texture
   let manifests: Manifests
   try {
-    manifests = await loadManifests(signal)
+    manifests = await loadManifests(signal, ui.blackwood ? 'assets/world/blackwood/region.json' : undefined)
     texture = await loadGroundTexture(manifests.ground)
   } catch (error) {
     renderer.dispose()
@@ -53,7 +56,9 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const moon = new DirectionalLight(0xb9c8e5, 1.15)
   moon.position.set(-30, 55, 10)
   scene.add(moon, new HemisphereLight(0x9cb3d0, 0x534a37, 1.25))
-  const stream = new SectorStream(scene, manifests.sectors, resources)
+  const region = ui.blackwood ? createBlackwoodLayout(manifests.sectors) : undefined
+  const views = region ? createBlackwoodViews(resources, region.treesByRow) : undefined
+  const stream = new SectorStream(scene, manifests.sectors, resources, views?.build)
   const clock = new FixedClock()
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = ui.technical && reducedMotion.matches
@@ -62,19 +67,20 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   let frame = 0
   let lastTime: number | undefined
   let nextMetrics = 0
-  const ready = ui.technical ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.'
+  const ready = ui.technical ? 'Cena técnica CP00 pronta.' : ui.blackwood ? 'Blackwood pronta.' : 'Área de treino pronta.'
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(
       scene, camera, resources, canvas, ui.hunter, ui.metrics, signal,
       () => active && !paused && document.hasFocus(),
+      region ? { ground: region.ground, stream } : undefined,
     )
   if (ui.technical) {
     canvas.setAttribute('aria-label', 'Cena técnica 3D de uma estrada cercada por árvores')
     canvas.setAttribute('role', 'img')
   } else {
     canvas.tabIndex = 0
-    canvas.setAttribute('aria-label', 'Área de treino 3D')
+    canvas.setAttribute('aria-label', ui.blackwood ? 'Blackwood 3D' : 'Área de treino 3D')
     canvas.setAttribute('aria-describedby', 'play-controls')
     ui.controls.hidden = false
     ui.hunter.disabled = false
@@ -133,6 +139,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       ui.metrics.dataset.calls = String(calls)
       ui.metrics.dataset.triangles = String(triangles)
       ui.metrics.dataset.sectors = String(stream.size)
+      ui.metrics.dataset.ready = String(stream.isReady(z))
       if (ui.technical) ui.metrics.textContent = `${stream.size} setores ativos · ${calls} draw calls · ${triangles} triângulos`
       nextMetrics = now + 250
     }
@@ -181,6 +188,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     observer.disconnect()
     mode.dispose()
     stream.dispose()
+    views?.dispose()
     resources.dispose()
     renderer.dispose()
     renderer.forceContextLoss()

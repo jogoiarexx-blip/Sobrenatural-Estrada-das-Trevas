@@ -23,10 +23,12 @@
           </select></label>
           <button id="vehicle-action" type="button" disabled hidden>Entrar no carro</button>
           <button id="driver-action" type="button" hidden>Assumir direção</button>
+          <button id="place-action" type="button" hidden>Entrar no local</button>
           <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
+          <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Clique na cena. WASD ou setas para andar ou dirigir, Shift para correr e Q/E ou arraste para girar a câmera. Ao lado do carro, F para entrar ou sair. No gamepad, use os analógicos e o botão inferior.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. No gamepad, use os analógicos e os botões inferior e esquerdo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -36,6 +38,7 @@
             <p id="vehicle-occupancy"></p>
           </div>
           <p id="vehicle-status" aria-live="polite" hidden></p>
+          <p id="place-status" aria-live="polite" hidden></p>
         </div>
         <p id="status" role="status">Carregando cena 3D…</p>
         <p id="metrics" aria-hidden="true"></p>

@@ -1,5 +1,13 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP03 — 2026-12-09 — V0.2b
+
+- Primeira rota jogável de Blackwood, com rodovia, malha inicial do centro, praça, floresta, Motel Alvorada, Posto Pinheiro e Cabana da Trilha.
+- Três interiores com mobília, colisão, entradas e saídas. A cabana tem acesso por duas portas. As plantas são buscadas na entrada e a cena interna é descartada na saída.
+- Streaming da região por setores de 128 m, prefetch por velocidade e proteção de fronteira antes de mover o personagem ou a carroceria.
+- GPS inicial com três pontos e treino preservado em `?modo=treino`. Consulte a [validação do CP03](docs/CP03.md).
+- Próximo checkpoint CP04 / V0.3, com ordens e IA de companheiros.
+
 ## CP02 — 2026-12-09 — V0.2a
 
 - Carro clássico jogável com aceleração, freio, ré, esterço, colisão e câmera de perseguição.

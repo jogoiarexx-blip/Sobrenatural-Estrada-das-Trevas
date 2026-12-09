@@ -91,7 +91,7 @@ export function siteUrl(path: string): URL {
   return new URL(path, new URL(import.meta.env.BASE_URL, document.baseURI))
 }
 
-export async function loadManifests(signal: AbortSignal): Promise<Manifests> {
+export async function loadManifests(signal: AbortSignal, worldPath = 'assets/world/cp00-sectors.json'): Promise<Manifests> {
   async function load(path: string): Promise<unknown> {
     const response = await fetch(siteUrl(path), { signal })
     if (!response.ok) throw new Error(`Falha ao carregar ${path} (HTTP ${response.status}).`)
@@ -99,7 +99,7 @@ export async function loadManifests(signal: AbortSignal): Promise<Manifests> {
   }
   const [catalog, world] = await Promise.all([
     load('assets/catalog.json'),
-    load('assets/world/cp00-sectors.json'),
+    load(worldPath),
   ])
   return parseManifests(catalog, world)
 }

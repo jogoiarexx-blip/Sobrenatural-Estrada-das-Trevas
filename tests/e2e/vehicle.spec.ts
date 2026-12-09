@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
 
 test('mantém três assentos, permite assumir a direção e desembarca sem perder passageiros', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?modo=treino')
   await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
   await expect(page.getByRole('button', { name: 'Entrar no carro' })).toBeDisabled()
   await boardHunter(page, 'jim', 'driver')
@@ -26,7 +26,7 @@ test('mantém três assentos, permite assumir a direção e desembarca sem perde
 })
 
 test('dirige, atualiza o GPS, exige parada para sair e volta à câmera a pé', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?modo=treino')
   await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
   await boardHunter(page, 'jim', 'driver')
   const metrics = page.locator('#metrics')
@@ -50,7 +50,7 @@ test('dirige, atualiza o GPS, exige parada para sair e volta à câmera a pé', 
 })
 
 test('esterça o carro e usa a câmera veicular com o controle da câmera', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?modo=treino')
   await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
   await boardHunter(page, 'jim', 'driver')
   const metrics = page.locator('#metrics')
@@ -78,7 +78,7 @@ test('o botão inferior do gamepad embarca e o analógico aplica aceleração', 
     const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: [{ pressed: false }] }
     Object.defineProperty(navigator, 'getGamepads', { value: () => [pad] })
   })
-  await page.goto('./')
+  await page.goto('./?modo=treino')
   await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
   await page.locator('canvas').focus()
   await page.evaluate(() => Object.assign(navigator.getGamepads()[0]!.axes, { 0: 1 }))

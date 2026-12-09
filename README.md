@@ -4,7 +4,7 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
-**CP02 / V0.2a** acrescenta um carro jogável à área de treino com Jim, Sam e Bob. Escolha o caçador, aproxime-se do carro e pressione F para embarcar. Repita com os demais caçadores para ocupar os assentos de passageiro.
+**CP03 / V0.2b** abre a primeira rota jogável de Blackwood. A rodovia liga o Motel Alvorada, o Posto Pinheiro e a Cabana da Trilha. Estacione, saia do carro e aproxime-se das portas para explorar os interiores. A área de treino dos checkpoints anteriores segue em `?modo=treino`.
 
 | Ação | Teclado e mouse | Gamepad padrão |
 |---|---|---|
@@ -14,9 +14,10 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 | Esterçar | A/D ou setas para esquerda/direita | Analógico esquerdo |
 | Entrar ou sair | F junto ao carro ou botão da interface | Botão inferior |
 | Girar câmera | Q/E ou arrastar na cena | Analógico direito |
+| Usar portas | G perto da porta ou botão da interface | Botão esquerdo |
 | Pausar | Esc na cena ou botão | Botão na interface |
 
-A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os dois pontos do GPS. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. Consulte o [relatório do CP02](docs/CP02.md).
+A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. Consulte o [relatório do CP03](docs/CP03.md).
 
 ## Desenvolvimento
 
@@ -38,7 +39,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, a rota a pé e a rota veicular. Veja os [resultados do CP02](docs/CP02.md).
+`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood. Veja os [resultados do CP03](docs/CP03.md).
 
 ## GitHub Pages
 
@@ -65,4 +66,4 @@ O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repo
 
 GDD define o que fazer; documentos especializados definem como e valores de referência. O ROADMAP detalha a ordem do GDD sem substituir seu escopo. Em conflito material, registrar a divergência e propor decisão antes de alterar compromisso de gameplay. Orçamentos não são resultados de benchmark.
 
-O próximo checkpoint é o CP03, com Blackwood, rodovia, motel, posto e cabana.
+O próximo checkpoint é o CP04, com IA de companheiros e troca de protagonista durante a exploração.
