@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "ground-grain",
+      "category": "shared",
+      "path": "assets/shared/ground-grain.webp",
+      "sha256": "809c219f218433729727b3a6f4697afc5db99f6e4dc33e382b7051f0a993fd02",
+      "license": "CC0-1.0",
+      "origin": "Textura procedural original criada para a fixture CP00, seed 1050",
+      "version": 1,
+      "bytes": 65792,
+      "dependencies": [],
+      "trianglesByLod": [],
+      "materialSlots": 0,
+      "resolution": [
+        512,
+        512
+      ],
+      "format": "webp",
+      "rig": null,
+      "animations": [],
+      "collision": null,
+      "status": "technical-fixture"
+    }
+  ]
+}

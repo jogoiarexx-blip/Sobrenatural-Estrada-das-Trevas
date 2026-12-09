@@ -1,6 +1,6 @@
 # ROADMAP — Checkpoints canônicos
 
-Estado inicial: somente documentação. Cada etapa é proposta; não há funcionalidades comprovadas. CPs são etapas de implementação, não promessa de data. Correspondência com versões do GDD abaixo; CP00 precede a V0.1. Não confundir versão 2.0 do GDD com versão do jogo.
+O estado inicial era somente documentação. O [relatório do CP00](CP00.md) reúne as evidências da preparação. CPs são etapas de implementação, não promessa de data. Correspondência com versões do GDD abaixo; CP00 precede a V0.1. Não confundir versão 2.0 do GDD com versão do jogo.
 
 | CP / versão | Entrega principal | Critério de saída mínimo |
 |---|---|---|
@@ -24,6 +24,8 @@ Estado inicial: somente documentação. Cada etapa é proposta; não há funcion
 | CP17 / V1.0 | lançamento temporada 1 | build reproduzível, campanha completa, documentação, deploy verificado |
 | CP18 / V1.5 | cidades restantes, criaturas, temporadas 2–5 em etapas | cada região/temporada aprovada individualmente; sem placeholders como final |
 | CP19 / V2.0 | coop até três jogadores e conteúdo adicional | spike de rede, autoridade/sincronização, reconexão e testes; aprovação independente |
+
+O CP00 cumpriu os critérios locais de saída. O próximo checkpoint é o CP01.
 
 ## Primeira fatia jogável prioritária
 

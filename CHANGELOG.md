@@ -1,5 +1,13 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP00 — 2026-12-09 — preparação
+
+- Adicionados base modular Three.js, TypeScript estrito e Vite, preview 3D WebGL2, scripts reprodutíveis e workflow GitHub Pages.
+- Adicionados relógio fixo a 30 Hz, carga progressiva de setores, LOD/HLOD, instâncias, reuso de recursos e perfis gráficos.
+- Adicionados catálogo com SHA-256, manifesto dos setores e textura WebP compartilhada.
+- Validação local aprovada com 12 testes unitários/de integração, 4 E2E e 3 amostras da rota técnica. Consulte [comandos, ambiente, resultados e pendências](docs/CP00.md).
+- Próximo checkpoint CP01 (V0.1). Jim, Sam e Bob, câmera, movimento, colisão, idle e controles básicos.
+
 ## Pré-produção 1.0 — 2026-12-09
 
 - Preservado o GDD V2.0 de 45 seções.

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171b20">
+    <title>Sobrenatural: Estradas das Trevas</title>
+  </head>
+  <body>
+    <main>
+      <h1>Sobrenatural: Estradas das Trevas</h1>
+      <section aria-label="Cena técnica CP00">
+        <div class="controls">
+          <label>Qualidade <select id="quality">
+            <option value="low">Baixa</option>
+            <option value="medium">Média</option>
+            <option value="high">Alta</option>
+          </select></label>
+          <button id="pause" type="button" aria-pressed="false" disabled>Pausar câmera</button>
+        </div>
+        <div id="viewport"></div>
+        <p id="status" role="status">Carregando cena técnica…</p>
+        <p id="metrics" aria-hidden="true"></p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
