@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test'
+
+test('abre os três caçadores na página publicada e preserva posições', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  const selector = page.getByLabel('Caçador')
+  const metrics = page.locator('#metrics')
+  const scene = page.locator('canvas[aria-label="Área de treino 3D"]')
+  await page.goto('./')
+  await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
+  await expect(metrics).toHaveAttribute('data-hunter', 'jim')
+  await expect(metrics).toHaveAttribute('data-z', '8.00')
+  await page.locator('canvas').focus()
+  await page.keyboard.down('KeyW')
+  await expect.poll(async () => Number(await metrics.getAttribute('data-z'))).toBeLessThan(6)
+  await page.keyboard.up('KeyW')
+  await selector.selectOption('sam')
+  await expect(metrics).toHaveAttribute('data-hunter', 'sam')
+  await expect(metrics).toHaveAttribute('data-x', '-2.00')
+  await selector.selectOption('bob')
+  await expect(metrics).toHaveAttribute('data-hunter', 'bob')
+  await expect(metrics).toHaveAttribute('data-x', '2.00')
+  await selector.selectOption('jim')
+  await expect(metrics).toHaveAttribute('data-hunter', 'jim')
+  expect(Number(await metrics.getAttribute('data-z'))).toBeLessThan(6)
+  await expect(scene).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('colisão da barreira, giro da câmera e pausa funcionam pelo teclado', async ({ page }) => {
+  const metrics = page.locator('#metrics')
+  await page.goto('./')
+  await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
+  await page.locator('canvas').focus()
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('ArrowUp')
+  await expect(metrics).toHaveAttribute('data-z', '-2.14')
+  await page.keyboard.up('ArrowUp')
+  await page.keyboard.up('Shift')
+  await page.keyboard.down('KeyE')
+  await expect.poll(async () => Number(await metrics.getAttribute('data-yaw'))).toBeLessThan(-0.2)
+  await page.keyboard.up('KeyE')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Retomar jogo' })).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.down('KeyW')
+  await page.waitForTimeout(250)
+  await page.keyboard.up('KeyW')
+  await expect(metrics).toHaveAttribute('data-z', '-2.14')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Pausar jogo' })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('polling de gamepad padrão move o caçador e gira a câmera', async ({ page }) => {
+  await page.addInitScript(() => {
+    const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: [] }
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [pad] })
+  })
+  await page.goto('./')
+  const metrics = page.locator('#metrics')
+  await expect(metrics).toHaveAttribute('data-z', '8.00')
+  await page.evaluate(() => {
+    const pad = navigator.getGamepads()[0]!
+    Object.assign(pad.axes, { 1: -0.95, 2: 0.45 })
+  })
+  await expect.poll(async () => Number(await metrics.getAttribute('data-z'))).toBeLessThan(7.5)
+  await expect.poll(async () => Number(await metrics.getAttribute('data-yaw'))).toBeLessThan(-0.1)
+})

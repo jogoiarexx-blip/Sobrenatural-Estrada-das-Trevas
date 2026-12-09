@@ -1,5 +1,12 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP01 — 2026-12-09 — V0.1
+
+- Jim, Sam e Bob jogáveis na área de treino, com posição individual, câmera em terceira pessoa e animações compartilhadas de idle e caminhada.
+- Movimento orientado pela câmera, corrida, colisão com deslizamento e suporte inicial a teclado, mouse e gamepad padrão.
+- Cena técnica do CP00 disponível em `?modo=cp00`. Validação e medidas registradas no [relatório do CP01](docs/CP01.md).
+- Próximo checkpoint CP02 / V0.2a, com carro, direção e passageiros.
+
 ## CP00 — 2026-12-09 — preparação
 
 - Adicionados base modular Three.js, TypeScript estrito e Vite, preview 3D WebGL2, scripts reprodutíveis e workflow GitHub Pages.

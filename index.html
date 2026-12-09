@@ -9,17 +9,24 @@
   <body>
     <main>
       <h1>Sobrenatural: Estradas das Trevas</h1>
-      <section aria-label="Cena técnica CP00">
+      <section aria-label="Jogo">
         <div class="controls">
+          <label>Caçador <select id="hunter" disabled>
+            <option value="jim">Jim</option>
+            <option value="sam">Sam</option>
+            <option value="bob">Bob</option>
+          </select></label>
           <label>Qualidade <select id="quality">
             <option value="low">Baixa</option>
             <option value="medium">Média</option>
             <option value="high">Alta</option>
           </select></label>
-          <button id="pause" type="button" aria-pressed="false" disabled>Pausar câmera</button>
+          <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
+          <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
+        <p id="play-controls" hidden>Selecione a área de treino para usar WASD ou setas. Shift para correr, Q/E ou arraste para girar a câmera. No gamepad, use os dois analógicos.</p>
         <div id="viewport"></div>
-        <p id="status" role="status">Carregando cena técnica…</p>
+        <p id="status" role="status">Carregando cena 3D…</p>
         <p id="metrics" aria-hidden="true"></p>
       </section>
     </main>

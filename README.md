@@ -4,7 +4,16 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
-**CP00** disponibiliza a base executável com uma cena técnica 3D. O primeiro checkpoint jogável é o CP01.
+**CP01 / V0.1** disponibiliza uma área de treino jogável com Jim, Sam e Bob. Escolha o caçador e selecione a cena 3D para controlar o movimento.
+
+| Ação | Teclado e mouse | Gamepad padrão |
+|---|---|---|
+| Mover | WASD ou setas | Analógico esquerdo ou direcional |
+| Correr | Shift | Clique no analógico esquerdo |
+| Girar câmera | Q/E ou arrastar na cena | Analógico direito |
+| Pausar | Esc na cena ou botão | Botão na interface |
+
+A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. Consulte o [relatório do CP01](docs/CP01.md).
 
 ## Desenvolvimento
 
@@ -26,7 +35,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede a rota técnica em três repetições após o build. Veja parâmetros e resultados no [relatório do CP00](docs/CP00.md).
+`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições da cena técnica e três da área de treino após o build. Veja parâmetros no [relatório do CP00](docs/CP00.md) e os resultados atuais no [relatório do CP01](docs/CP01.md).
 
 ## GitHub Pages
 
@@ -53,4 +62,4 @@ O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repo
 
 GDD define o que fazer; documentos especializados definem como e valores de referência. O ROADMAP detalha a ordem do GDD sem substituir seu escopo. Em conflito material, registrar a divergência e propor decisão antes de alterar compromisso de gameplay. Orçamentos não são resultados de benchmark.
 
-Consulte o [relatório do CP00](docs/CP00.md) antes de iniciar o próximo checkpoint.
+O próximo checkpoint é o CP02, com carro, direção e passageiros.

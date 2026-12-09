@@ -11,7 +11,7 @@ test('build sob subcaminho renderiza e carrega a textura uma vez', async ({ page
     const path = new URL(request.url()).pathname
     if (path.includes('/assets/')) assetRequests.push(path)
   })
-  await page.goto('./')
+  await page.goto('./?modo=cp00')
   await expect(page.getByRole('status')).toHaveText('Cena técnica CP00 pronta.')
   await expect(page.locator('#metrics')).toHaveText(/[1-9]\d* draw calls · [1-9]\d* triângulos/)
   expect(assetRequests.every(path => path.startsWith('/sobrenatural/assets/'))).toBe(true)
@@ -23,7 +23,7 @@ test('build sob subcaminho renderiza e carrega a textura uma vez', async ({ page
 
 test('perfil altera resolução e pausa respeita preferência e teclado', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('./')
+  await page.goto('./?modo=cp00')
   const pause = page.getByRole('button', { name: 'Retomar câmera' })
   await expect(pause).toHaveAttribute('aria-pressed', 'true')
   await pause.focus()
@@ -37,13 +37,13 @@ test('perfil altera resolução e pausa respeita preferência e teclado', async 
 
 test('mostra mensagem quando um asset obrigatório está indisponível', async ({ page }) => {
   await page.route('**/ground-grain.webp', route => route.abort())
-  await page.goto('./')
+  await page.goto('./?modo=cp00')
   await expect(page.getByRole('status')).toHaveText('Não foi possível abrir a textura ground-grain.')
   await expect(page.getByRole('button', { name: 'Pausar câmera' })).toBeDisabled()
 })
 
 test('recupera contexto WebGL2 perdido', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?modo=cp00')
   await expect(page.getByRole('status')).toHaveText('Cena técnica CP00 pronta.')
   await page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
     const extension = canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')

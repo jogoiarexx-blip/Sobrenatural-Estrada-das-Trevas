@@ -9,6 +9,8 @@ import type { Quality } from '../performance/budgets'
 import { createSceneResources, loadGroundTexture } from '../world/scene-resources'
 import { SectorStream } from '../world/sector-stream'
 import { FixedClock } from './fixed-clock'
+import { createExplorationMode } from './exploration-mode'
+import { createTechnicalMode } from './technical-mode'
 
 interface SceneUi {
   viewport: HTMLElement
@@ -16,6 +18,9 @@ interface SceneUi {
   pause: HTMLButtonElement
   status: HTMLElement
   metrics: HTMLElement
+  hunter: HTMLSelectElement
+  controls: HTMLElement
+  technical: boolean
 }
 
 export async function startScene(ui: SceneUi, signal: AbortSignal) {
@@ -51,19 +56,28 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const stream = new SectorStream(scene, manifests.sectors, resources)
   const clock = new FixedClock()
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-  let paused = reducedMotion.matches
+  let paused = ui.technical && reducedMotion.matches
   let contextLost = false
   let active = false
   let frame = 0
   let lastTime: number | undefined
   let nextMetrics = 0
-  let phase = 0
-  let previousPhase = 0
-
-  canvas.setAttribute('aria-label', 'Cena técnica 3D de uma estrada cercada por árvores')
-  canvas.setAttribute('role', 'img')
+  const ready = ui.technical ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.'
+  const mode = ui.technical
+    ? createTechnicalMode(camera)
+    : createExplorationMode(scene, camera, resources, canvas, ui.hunter, ui.metrics, signal)
+  if (ui.technical) {
+    canvas.setAttribute('aria-label', 'Cena técnica 3D de uma estrada cercada por árvores')
+    canvas.setAttribute('role', 'img')
+  } else {
+    canvas.tabIndex = 0
+    canvas.setAttribute('aria-label', 'Área de treino 3D')
+    canvas.setAttribute('aria-describedby', 'play-controls')
+    ui.controls.hidden = false
+    ui.hunter.disabled = false
+  }
   ui.viewport.replaceChildren(canvas)
-  ui.status.textContent = 'Cena técnica CP00 pronta.'
+  ui.status.textContent = ready
   ui.pause.disabled = false
 
   function resize() {
@@ -83,12 +97,13 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
 
   function resetClock() {
     lastTime = undefined
-    previousPhase = phase
+    mode.reset()
     clock.reset()
   }
 
   function updatePauseButton() {
-    ui.pause.textContent = paused ? 'Retomar câmera' : 'Pausar câmera'
+    const subject = ui.technical ? 'câmera' : 'jogo'
+    ui.pause.textContent = `${paused ? 'Retomar' : 'Pausar'} ${subject}`
     ui.pause.setAttribute('aria-pressed', String(paused))
   }
 
@@ -106,22 +121,16 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
     const canMove = !paused && document.hasFocus()
-    const alpha = canMove ? clock.advance(delta, step => {
-      previousPhase = phase
-      phase += step * 0.14
-    }) : 1
-    const interpolated = previousPhase + (phase - previousPhase) * alpha
-    const z = Math.sin(interpolated) * 560
-    camera.position.set(0, 4, z)
-    camera.lookAt(0, 2, z - 60)
-    stream.update(z, canMove ? Math.cos(interpolated) : 0)
+    const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
+    const { z, direction } = mode.placeCamera(alpha)
+    stream.update(z, canMove ? direction : 0)
     renderer.render(scene, camera)
     if (now >= nextMetrics) {
       const { calls, triangles } = renderer.info.render
       ui.metrics.dataset.calls = String(calls)
       ui.metrics.dataset.triangles = String(triangles)
       ui.metrics.dataset.sectors = String(stream.size)
-      ui.metrics.textContent = `${stream.size} setores ativos · ${calls} draw calls · ${triangles} triângulos`
+      if (ui.technical) ui.metrics.textContent = `${stream.size} setores ativos · ${calls} draw calls · ${triangles} triângulos`
       nextMetrics = now + 250
     }
     frame = requestAnimationFrame(render)
@@ -131,16 +140,23 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const observer = new ResizeObserver(resize)
   observer.observe(ui.viewport)
   ui.quality.addEventListener('change', resize, listeners)
-  ui.pause.addEventListener('click', () => {
+  function togglePause() {
     paused = !paused
     resetClock()
     updatePauseButton()
-  }, listeners)
-  reducedMotion.addEventListener('change', event => {
-    paused = event.matches
-    resetClock()
-    updatePauseButton()
-  }, listeners)
+  }
+  ui.pause.addEventListener('click', togglePause, listeners)
+  if (ui.technical) {
+    reducedMotion.addEventListener('change', event => {
+      paused = event.matches
+      resetClock()
+      updatePauseButton()
+    }, listeners)
+  } else {
+    canvas.addEventListener('keydown', event => {
+      if (event.code === 'Escape' && !event.repeat) togglePause()
+    }, listeners)
+  }
   document.addEventListener('visibilitychange', syncLoop, listeners)
   window.addEventListener('focus', resetClock, listeners)
   window.addEventListener('blur', resetClock, listeners)
@@ -153,13 +169,14 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   canvas.addEventListener('webglcontextrestored', () => {
     contextLost = false
     resize()
-    ui.status.textContent = 'Cena técnica CP00 pronta.'
+    ui.status.textContent = ready
     syncLoop()
   }, listeners)
   signal.addEventListener('abort', () => {
     active = false
     cancelAnimationFrame(frame)
     observer.disconnect()
+    mode.dispose()
     stream.dispose()
     resources.dispose()
     renderer.dispose()
