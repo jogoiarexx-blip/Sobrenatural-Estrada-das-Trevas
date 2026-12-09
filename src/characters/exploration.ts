@@ -8,6 +8,7 @@ export const hunters = {
 } as const
 
 export type HunterId = keyof typeof hunters
+export const hunterRadius = 0.36
 export const hunterIds = Object.keys(hunters) as HunterId[]
 
 export function isHunterId(value: string): value is HunterId {
@@ -59,7 +60,15 @@ export class Exploration {
     this.hunter.speed = 0
   }
 
-  step(input: Movement, elapsed: number): void {
+  place(id: HunterId, position: Point, facing: number): void {
+    const state = this.states[id]
+    Object.assign(state.position, position)
+    Object.assign(state.previous, position)
+    state.facing = facing
+    state.speed = 0
+  }
+
+  step(input: Movement, elapsed: number, blocked?: (point: Point) => boolean): void {
     const { position, previous } = this.hunter
     previous.x = position.x
     previous.z = position.z
@@ -70,7 +79,7 @@ export class Exploration {
     moveOnGround(position, {
       x: (input.right * cosine - input.forward * sine) * scale,
       z: (-input.right * sine - input.forward * cosine) * scale,
-    }, 0.36)
+    }, hunterRadius, blocked)
     const dx = position.x - previous.x
     const dz = position.z - previous.z
     this.hunter.speed = Math.hypot(dx, dz) / elapsed

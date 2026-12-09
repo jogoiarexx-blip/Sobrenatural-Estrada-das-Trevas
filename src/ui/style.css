@@ -18,3 +18,20 @@ a { color: #e6bd81; text-underline-offset: .2em; }
 #play-controls { max-width: 70ch; line-height: 1.45; margin-bottom: .8rem; }
 canvas[tabindex] { cursor: grab; touch-action: none; }
 canvas[tabindex]:active { cursor: grabbing; }
+
+.playfield { position: relative; }
+#drive-hud, #vehicle-status {
+  position: absolute;
+  inset-inline-start: .6rem;
+  max-width: calc(100% - 1.2rem);
+  box-sizing: border-box;
+  padding: .55rem .75rem;
+  margin: 0;
+  background: #232830;
+  pointer-events: none;
+}
+#drive-hud { inset-block-end: .6rem; font-variant-numeric: tabular-nums; }
+#vehicle-status { inset-block-start: .6rem; }
+#route-arrow:not([hidden]) { display: inline-block; color: #e6bd81; margin-inline: .5rem .2rem; }
+#vehicle-occupancy { color: #c6c6c3; margin: .35rem 0 0; }
+#vehicle-status { color: #e6bd81; }

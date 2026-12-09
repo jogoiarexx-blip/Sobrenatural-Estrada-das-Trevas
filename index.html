@@ -21,11 +21,22 @@
             <option value="medium">Média</option>
             <option value="high">Alta</option>
           </select></label>
+          <button id="vehicle-action" type="button" disabled hidden>Entrar no carro</button>
+          <button id="driver-action" type="button" hidden>Assumir direção</button>
           <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Selecione a área de treino para usar WASD ou setas. Shift para correr, Q/E ou arraste para girar a câmera. No gamepad, use os dois analógicos.</p>
-        <div id="viewport"></div>
+        <p id="play-controls" hidden>Clique na cena. WASD ou setas para andar ou dirigir, Shift para correr e Q/E ou arraste para girar a câmera. Ao lado do carro, F para entrar ou sair. No gamepad, use os analógicos e o botão inferior.</p>
+        <div class="playfield">
+          <div id="viewport"></div>
+          <div id="drive-hud" hidden aria-label="Painel do carro">
+            <strong id="vehicle-speed">0 km/h</strong>
+            <span id="route-arrow" aria-hidden="true">↑</span>
+            <span id="route-text"></span>
+            <p id="vehicle-occupancy"></p>
+          </div>
+          <p id="vehicle-status" aria-live="polite" hidden></p>
+        </div>
         <p id="status" role="status">Carregando cena 3D…</p>
         <p id="metrics" aria-hidden="true"></p>
       </section>

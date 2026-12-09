@@ -65,7 +65,10 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const ready = ui.technical ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.'
   const mode = ui.technical
     ? createTechnicalMode(camera)
-    : createExplorationMode(scene, camera, resources, canvas, ui.hunter, ui.metrics, signal)
+    : createExplorationMode(
+      scene, camera, resources, canvas, ui.hunter, ui.metrics, signal,
+      () => active && !paused && document.hasFocus(),
+    )
   if (ui.technical) {
     canvas.setAttribute('aria-label', 'Cena técnica 3D de uma estrada cercada por árvores')
     canvas.setAttribute('role', 'img')

@@ -79,6 +79,7 @@ export function createHunterViews() {
     const head = joint(spine, 'head', 0, 0.683)
     piece(head, round, skin, [0, 0, 0], [0.15, 0.192, 0.133])
     piece(head, round, hair, [0, 0.09, -0.025], [0.155, 0.125, 0.135])
+    const legs: Group[] = []
     for (const side of [-1, 1]) {
       piece(head, box, boot, [side * 0.055, 0.025, 0.119], [0.025, 0.016, 0.019])
       const suffix = side < 0 ? 'left' : 'right'
@@ -87,6 +88,7 @@ export function createHunterViews() {
       piece(arm, limb, coat, [0, -0.225, 0], [0.102, 0.54, 0.102])
       piece(arm, round, skin, [0, -0.515, 0], [0.068, 0.093, 0.063])
       const leg = joint(root, `leg-${suffix}`, side * 0.151, 0.94)
+      legs.push(leg)
       piece(leg, limb, pants, [0, -0.372, 0], [0.132, 0.79, 0.129])
       piece(leg, box, boot, [0, -0.84, 0.052], [0.219, 0.2, 0.351])
     }
@@ -109,6 +111,9 @@ export function createHunterViews() {
     return {
       root,
       mixer,
+      setSeated(seated: boolean) {
+        for (const leg of legs) leg.visible = !seated
+      },
       animate(speed: number, dt: number) {
         blend += (Math.min(1, speed / 2) - blend) * (1 - Math.exp(-14 * dt))
         idleAction.setEffectiveWeight(1 - blend)

@@ -1,5 +1,13 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP02 — 2026-12-09 — V0.2a
+
+- Carro clássico jogável com aceleração, freio, ré, esterço, colisão e câmera de perseguição.
+- Entrada e saída com o carro parado, assentos exclusivos e possibilidade de assumir o volante após a saída do motorista.
+- Velocímetro, ocupação visível dos assentos e dois pontos sequenciais de GPS na área de treino.
+- Modelo procedural original com três níveis de detalhe, materiais e geometrias compartilhados. Validação no [relatório do CP02](docs/CP02.md).
+- Próximo checkpoint CP03 / V0.2b, com a primeira rota de Blackwood e interiores.
+
 ## CP01 — 2026-12-09 — V0.1
 
 - Jim, Sam e Bob jogáveis na área de treino, com posição individual, câmera em terceira pessoa e animações compartilhadas de idle e caminhada.

@@ -4,16 +4,19 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
-**CP01 / V0.1** disponibiliza uma área de treino jogável com Jim, Sam e Bob. Escolha o caçador e selecione a cena 3D para controlar o movimento.
+**CP02 / V0.2a** acrescenta um carro jogável à área de treino com Jim, Sam e Bob. Escolha o caçador, aproxime-se do carro e pressione F para embarcar. Repita com os demais caçadores para ocupar os assentos de passageiro.
 
 | Ação | Teclado e mouse | Gamepad padrão |
 |---|---|---|
 | Mover | WASD ou setas | Analógico esquerdo ou direcional |
-| Correr | Shift | Clique no analógico esquerdo |
+| Correr a pé | Shift | Clique no analógico esquerdo |
+| Acelerar, frear e engatar ré | W/S ou setas para cima/baixo | Analógico esquerdo |
+| Esterçar | A/D ou setas para esquerda/direita | Analógico esquerdo |
+| Entrar ou sair | F junto ao carro ou botão da interface | Botão inferior |
 | Girar câmera | Q/E ou arrastar na cena | Analógico direito |
 | Pausar | Esc na cena ou botão | Botão na interface |
 
-A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. Consulte o [relatório do CP01](docs/CP01.md).
+A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os dois pontos do GPS. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. Consulte o [relatório do CP02](docs/CP02.md).
 
 ## Desenvolvimento
 
@@ -35,7 +38,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições da cena técnica e três da área de treino após o build. Veja parâmetros no [relatório do CP00](docs/CP00.md) e os resultados atuais no [relatório do CP01](docs/CP01.md).
+`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, a rota a pé e a rota veicular. Veja os [resultados do CP02](docs/CP02.md).
 
 ## GitHub Pages
 
@@ -62,4 +65,4 @@ O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repo
 
 GDD define o que fazer; documentos especializados definem como e valores de referência. O ROADMAP detalha a ordem do GDD sem substituir seu escopo. Em conflito material, registrar a divergência e propor decisão antes de alterar compromisso de gameplay. Orçamentos não são resultados de benchmark.
 
-O próximo checkpoint é o CP02, com carro, direção e passageiros.
+O próximo checkpoint é o CP03, com Blackwood, rodovia, motel, posto e cabana.
