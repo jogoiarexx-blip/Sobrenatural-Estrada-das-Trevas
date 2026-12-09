@@ -11,14 +11,15 @@ export function createCombatHud() {
   return {
     action,
     announce(text: string) { if (message.textContent !== text) message.textContent = text },
-    update(view: { active: boolean; aim: boolean; hit: boolean; available: boolean; ammo: string; targets: number; energy: number }) {
+    update(view: { hunt: boolean; active: boolean; aim: boolean; hit: boolean; available: boolean; ammo: string; targets: number; energy: number }) {
+      action.hidden = view.hunt
       action.disabled = !view.available
       action.textContent = view.active ? 'Encerrar combate' : 'Treino de combate'
       panel.hidden = !view.active && !message.textContent
       reticle.hidden = !view.aim
       reticle.classList.toggle('hit', view.hit)
       ammo.textContent = view.ammo
-      target.textContent = view.active ? `Ecos restantes · ${view.targets}` : ''
+      target.textContent = view.active ? `${view.hunt ? 'Criaturas ativas' : 'Ecos restantes'} · ${view.targets}` : ''
       stamina.textContent = view.active ? `Fôlego · ${view.energy}%` : ''
     },
   }

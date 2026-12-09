@@ -1,3 +1,4 @@
+import { huntSites } from '../hunts/catalog'
 import { bestiary, caseFile, clues, evidenceNames, speciesIds, toolNames } from '../investigation/case-file'
 import type { Tool } from '../investigation/case-file'
 import { assess, knownSpecies } from '../investigation/journal'
@@ -44,6 +45,9 @@ export function createInvestigationHud(actions: Actions, signal: AbortSignal) {
     const species = bestiary[id]
     return entry(species.name, `${species.signs} ${species.response}`)
   }))
+  const guide = document.querySelector<HTMLElement>('#hunt-guide')!
+  guide.replaceChildren(...huntSites.map(site =>
+    entry(`${site.title} · ${bestiary[site.species].name}`, site.location)))
   for (const id of speciesIds) hypothesis.add(new Option(bestiary[id].name, id))
   openButton.hidden = false
 
@@ -62,9 +66,16 @@ export function createInvestigationHud(actions: Actions, signal: AbortSignal) {
     actions.reset()
     dialog.showModal()
   }
+  function close() {
+    dialog.close()
+    actions.reset()
+  }
   openButton.addEventListener('click', open, listeners)
-  closeButton.addEventListener('click', () => dialog.close(), listeners)
-  dialog.addEventListener('close', () => actions.reset(), listeners)
+  closeButton.addEventListener('click', close, listeners)
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault()
+    close()
+  }, listeners)
   for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-journal-tab]')) {
     button.addEventListener('click', () => setTab(button.dataset.journalTab!), listeners)
   }

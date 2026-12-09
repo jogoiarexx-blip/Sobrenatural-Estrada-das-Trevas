@@ -3,6 +3,8 @@ import { Arsenal, weapons } from '../combat/arsenal'
 import { Encounter, inPractice } from '../combat/encounter'
 import { Maneuvers, dodgeTime, meleeTime } from '../combat/maneuvers'
 import { createPracticeView } from '../combat/practice-view'
+import { createHuntMode } from './hunt-mode'
+import type { Strike } from '../hunts/encounter'
 import { facing, targetAhead } from '../combat/targeting'
 import type { CombatPose } from '../combat/combat-clips'
 import { hunterIds } from '../characters/exploration'
@@ -19,11 +21,13 @@ interface CombatWorld {
   usable(): boolean
   canHandoff(id: HunterId): boolean
   handoff(id: HunterId): void
+  ghostReady(): boolean
   focus(): void
 }
 
 export function createCombatMode(scene: Scene, assets: SceneResources, exploration: Exploration, world: CombatWorld, signal: AbortSignal) {
   const arena = new Encounter(world.ground)
+  const hunts = createHuntMode(scene, assets, world.ground)
   const inventory = new Arsenal()
   const maneuvers = new Maneuvers()
   const sprites = createPracticeView(scene, assets)
@@ -36,7 +40,58 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   let prior: Pick<Motion, 'dodge' | 'melee' | 'reload' | 'fire' | 'cycleWeapon'> =
     { dodge: false, melee: false, reload: false, fire: false, cycleWeapon: false }
 
-  function engaged() { return arena.phase === 'active' }
+  function practice() { return arena.phase === 'active' }
+  function engaged() { return practice() || !!hunts.encounter }
+  function inArena(position: Point) { return hunts.encounter?.within(position) ?? inPractice(position) }
+
+  function resetEncounter() {
+    snapshot.clear()
+    for (const id of hunterIds) snapshot.set(id, exploration.states[id].hp)
+    inventory.reset()
+    maneuvers.reset()
+    shot = mark = 0
+    pendingMelee = undefined
+  }
+
+  function finishHunt(message?: string, restore = true) {
+    const result = message ?? hunts.encounter?.message ?? ''
+    hunts.end(message)
+    if (restore) snapshot.forEach((hp, id) => { exploration.states[id].hp = hp })
+    snapshot.clear()
+    aiming = false
+    pendingMelee = undefined
+    ui.announce(result)
+  }
+
+  function interactHunt() {
+    if (!world.usable() || practice() || exploration.hunter.hp <= 0) return
+    if (hunts.interact(exploration.hunter.position, world.ghostReady())) {
+      resetEncounter()
+      ui.announce('')
+    }
+    world.focus()
+  }
+
+  function attack(strike: Strike, amount: number, range: number, assist: number) {
+    const { position } = exploration.hunter
+    const hunt = hunts.encounter
+    if (hunt) {
+      const target = targetAhead(position, exploration.yaw, hunt.visibleTargets(), hunt.ground.obstacles, range, assist)
+      if (target && hunt.hit(target, strike, amount)) mark = 0.19
+      return
+    }
+    const target = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, range, assist)
+    if (!target) return
+    arena.hit(target, amount)
+    mark = 0.19
+  }
+
+  hunts.action.addEventListener('click', interactHunt, { signal })
+  hunts.stop.addEventListener('click', () => {
+    if (!world.usable() || !hunts.encounter) return
+    finishHunt('Caçada interrompida. Você pode tentar novamente.')
+    world.focus()
+  }, { signal })
 
   function canStart() {
     return world.usable() && inPractice(exploration.hunter.position) && exploration.hunter.hp > 0
@@ -52,16 +107,12 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   }
 
   ui.action.addEventListener('click', () => {
-    if (!world.usable()) return
-    if (engaged()) {
+    if (!world.usable() || hunts.encounter) return
+    if (practice()) {
       close('idle', 'Treino encerrado.')
     } else if (canStart()) {
-      snapshot.clear()
-      for (const id of hunterIds) snapshot.set(id, exploration.states[id].hp)
-      inventory.reset()
-      maneuvers.reset()
+      resetEncounter()
       arena.start()
-      shot = mark = 0
       ui.announce('Enfrente os dois ecos de treino.')
     }
     world.focus()
@@ -70,15 +121,19 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   function damage(id: HunterId, amount: number) {
     if (maneuvers.state(id).dodge > 0 || exploration.states[id].hp <= 0) return
     exploration.damage(id, amount)
-    ui.announce('O eco acertou o caçador.')
+    ui.announce(hunts.encounter ? 'A criatura acertou o caçador.' : 'O eco acertou o caçador.')
   }
 
   return {
     engaged,
+    interactHunt,
     get aiming() { return aiming },
     canSwitch() {
       const { position } = exploration.hunter
-      return !engaged() || !arena.targets.some(echo => echo.phase === 'warning' &&
+      const hunt = hunts.encounter
+      if (hunt) return !hunt.targets.some(actor => actor.behavior === 'warning' &&
+        Math.hypot(actor.x - position.x, actor.z - position.z) < 2.35)
+      return !practice() || !arena.targets.some(echo => echo.phase === 'warning' &&
         Math.hypot(echo.x - position.x, echo.z - position.z) < 2.35)
     },
     switching(previous: HunterId) {
@@ -115,15 +170,14 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     actions(motion: Motion, dt: number, allowActions: boolean, blocked: (point: Point) => boolean) {
       const id = exploration.activeId
       const { position } = exploration.hunter
-      if (engaged() && !inPractice(position)) close('idle', 'Você saiu da área de treino.')
+      if (engaged() && !inArena(position)) {
+        if (hunts.encounter) finishHunt('Você saiu da área da caçada.')
+        else close('idle', 'Você saiu da área de treino.')
+      }
       if (engaged()) {
         if (pendingMelee && pendingMelee.delay <= 0) {
           if (allowActions && pendingMelee.id === id) {
-            const hit = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, 1.75, 0.23)
-            if (hit) {
-              arena.hit(hit, 30)
-              mark = 0.19
-            }
+            attack('melee', 30, 1.75, 0.23)
           }
           pendingMelee = undefined
         }
@@ -143,25 +197,28 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
             if (result === 'empty' && !prior.fire) ui.announce('Carregador vazio. Use T para recarregar.')
             if (result === 'fired') {
               shot = 0.17
-              const hit = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, weapon.reach, weapon.assist)
-              if (hit) {
-                arena.hit(hit, weapon.damage)
-                mark = 0.19
-              }
+              attack(kit.equipped, weapon.damage, weapon.reach, weapon.assist)
             }
           }
         }
       }
-      arena.step(dt, position, amount => damage(id, amount), blocked)
-      if (arena.phase === 'cleared' && snapshot.size) {
+      const hunt = hunts.encounter
+      if (hunt) {
+        hunt.step(dt, position, amount => damage(id, amount), blocked)
+        if (hunt.phase !== 'active') finishHunt(hunt.message, hunt.phase === 'failed')
+      } else {
+        arena.step(dt, position, amount => damage(id, amount), blocked)
+      }
+      if (!hunt && arena.phase === 'cleared' && snapshot.size) {
         snapshot.clear()
         aiming = false
         ui.announce('Treino concluído. Os dois ecos foram dissipados.')
       }
       if (engaged() && exploration.states[id].hp <= 0) {
         const next = hunterIds.find(other => other !== id && exploration.states[other].hp > 0 &&
-          inPractice(exploration.states[other].position) && world.canHandoff(other))
+          inArena(exploration.states[other].position) && world.canHandoff(other))
         if (next) world.handoff(next)
+        else if (hunts.encounter) finishHunt('Equipe incapacitada. Você pode tentar a caçada novamente.')
         else close('failed', 'Equipe incapacitada. Os PV anteriores ao treino foram restaurados.')
       }
       prior = motion
@@ -177,17 +234,23 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       if (shot > 0) return { clip: 'fire', progress: 1 - shot / 0.17, weapon: kit.equipped }
       if (aiming) return { clip: 'aim', progress: 0, weapon: kit.equipped }
     },
-    render(now: number) { sprites.update(arena, now) },
+    render(now: number) {
+      sprites.update(arena, now, !hunts.encounter)
+      hunts.render(now, exploration.hunter.position)
+    },
     update(metrics: HTMLElement) {
       const id = exploration.activeId
       const kit = inventory.state(id)
       const load = kit.loads[kit.equipped]
       const name = weapons[kit.equipped].name
+      const hunt = hunts.encounter
+      hunts.update(exploration.hunter.position, world.usable(), world.ghostReady(), practice(), metrics, performance.now())
       ui.update({
+        hunt: !!hunt,
         active: engaged(), aim: aiming, hit: mark > 0,
         available: engaged() ? world.usable() : canStart(),
         ammo: engaged() ? `${name} · ${load.rounds} / ${load.reserve}${kit.reload > 0 ? ' · Recarregando' : ''}` : '',
-        targets: arena.targets.filter(echo => echo.hp > 0).length,
+        targets: (hunt?.targets ?? arena.targets).filter(echo => echo.hp > 0).length,
         energy: Math.floor(maneuvers.state(id).energy),
       })
       metrics.dataset.combat = arena.phase
@@ -199,6 +262,9 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       metrics.dataset.aim = String(aiming)
       metrics.dataset.energy = String(Math.floor(maneuvers.state(id).energy))
     },
-    dispose() { sprites.dispose() },
+    dispose() {
+      hunts.dispose()
+      sprites.dispose()
+    },
   }
 }

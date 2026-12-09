@@ -4,7 +4,7 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
-**CP06 / V0.5** abre o caso **O Quarto 12** em Blackwood. Consulte **Diário e bestiário** para equipar o detector EMF, localizar pistas e cruzar uma manifestação com um vínculo. O diário salva as pistas, a hipótese e o diagnóstico neste navegador. Abra **Treino de combate** para enfrentar dois ecos fictícios perto da partida. A rodovia liga o Motel Alvorada, o Posto Pinheiro e a Cabana da Trilha. Os companheiros seguem o caçador ativo, embarcam em assentos livres e atravessam as portas quando alcançam o acesso. Use o menu **Equipe** para ordenar que todos ou um companheiro sigam, aguardem, reagrupem ou embarquem. A área de treino dos checkpoints anteriores segue em `?modo=treino`.
+**CP07 / V0.6** traz cinco caçadas em Blackwood. Abra **Diário e bestiário**, depois **Caçadas**, para localizar cada encontro. Registre os vestígios e interaja com as contramedidas usando **B**. **O Quarto 12** começa com a investigação do motel e exige confirmar o diagnóstico no diário. O diário salva as pistas, a hipótese e o diagnóstico desse caso neste navegador. Abra **Treino de combate** para enfrentar dois ecos fictícios perto da partida. A rodovia liga o Motel Alvorada, o Posto Pinheiro e a Cabana da Trilha. Os companheiros seguem o caçador ativo, embarcam em assentos livres e atravessam as portas quando alcançam o acesso. Use o menu **Equipe** para ordenar que todos ou um companheiro sigam, aguardem, reagrupem ou embarquem. A área de treino dos checkpoints anteriores segue em `?modo=treino`.
 
 | Ação | Teclado e mouse | Gamepad padrão |
 |---|---|---|
@@ -21,10 +21,11 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 | Recarregar ou trocar arma no treino | T para recarregar, 4 ou 5 para escolher a arma | Botão superior / botão de ombro esquerdo |
 | Esquivar ou usar golpe corpo a corpo | Espaço sem mira / C | Botão direito / botão de ombro direito |
 | Investigar uma pista | I na cena ou botão Investigar, ao alcance | Botão na interface |
+| Registrar vestígios, iniciar caçada e usar contramedida | B perto do marcador ou botão contextual | Botão na interface |
 | Abrir o diário | J na cena ou botão Diário e bestiário | Botão na interface |
 | Pausar | Esc na cena ou botão | Botão na interface |
 
-A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. O **Treino de resgate** fica no menu Equipe, perto do ponto de partida. A recuperação devolve 35 PV, preservados ao trocar de caçador. Consulte o [relatório do CP06](docs/CP06.md).
+A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. O **Treino de resgate** fica no menu Equipe, perto do ponto de partida. A recuperação devolve 35 PV, preservados ao trocar de caçador. Consulte o [relatório do CP07](docs/CP07.md).
 
 ## Desenvolvimento
 
@@ -46,7 +47,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood, a caminhada da equipe o treino de combate e a coleta inicial da investigação. Veja os [resultados do CP06](docs/CP06.md).
+`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood, a caminhada da equipe, o treino de combate, a coleta de pistas e o encontro da praça. Veja os [resultados do CP07](docs/CP07.md).
 
 ## GitHub Pages
 
@@ -73,4 +74,4 @@ O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repo
 
 GDD define o que fazer; documentos especializados definem como e valores de referência. O ROADMAP detalha a ordem do GDD sem substituir seu escopo. Em conflito material, registrar a divergência e propor decisão antes de alterar compromisso de gameplay. Orçamentos não são resultados de benchmark.
 
-O próximo checkpoint é o CP07, com cinco espécies, contramedidas e resoluções próprias.
+O próximo checkpoint é o CP08, com diretor dinâmico de casos, eventos, recompensa única e save/load.

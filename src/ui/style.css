@@ -132,3 +132,20 @@ canvas[tabindex]:active { cursor: grabbing; }
 #investigation-journal li p { margin: 0; }
 #case-analysis { color: #e6bd81; }
 #journal-save { border-top: 1px solid #555a61; padding-top: .7rem; margin: 1rem 0 0; font-size: .88rem; }
+
+#hunt-hud {
+  position: absolute;
+  inset-inline-start: .6rem;
+  inset-block-start: .6rem;
+  max-width: min(22rem, 55%);
+  box-sizing: border-box;
+  background: #232830;
+  border-inline-start: 2px solid #8bd9d4;
+  padding: .45rem .6rem;
+  font-size: .86rem;
+}
+#hunt-hud p { margin: .3rem 0; }
+#hunt-hud p:empty { display: none; }
+#hunt-hud button { margin: .12rem; padding: .32rem .45rem; }
+#hunt-detail { color: #e6bd81; }
+.playfield:has(#hunt-hud:not([hidden])) #vehicle-status { display: none; }

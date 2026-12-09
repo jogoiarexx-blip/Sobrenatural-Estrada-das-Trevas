@@ -56,12 +56,13 @@ export function createExplorationMode(
     canPlay: () => canPlay() && !access?.loading,
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal) : undefined
-  const combat = world ? createCombatMode(scene, resources, exploration, {
+  const combat: ReturnType<typeof createCombatMode> | undefined = world ? createCombatMode(scene, resources, exploration, {
     ground: world.ground,
     usable: () => canPlay() && !car.seatOf(exploration.activeId) &&
       !roomParty?.inside(exploration.activeId) && !access?.loading,
     canHandoff: id => !car.seatOf(id) && !roomParty?.inside(id),
     handoff: id => select(id, true),
+    ghostReady: () => investigation?.diagnosis === 'fantasma',
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal) : undefined
   const investigation = world ? createInvestigationMode(scene, signal, () => {
@@ -213,6 +214,9 @@ export function createExplorationMode(
     } else if (event.code === 'KeyG' && access) {
       event.preventDefault()
       void useDoor()
+    } else if (event.code === 'KeyB' && combat) {
+      event.preventDefault()
+      combat.interactHunt()
     } else if (event.code === 'KeyJ' && investigation) {
       event.preventDefault()
       investigation.open()

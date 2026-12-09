@@ -29,10 +29,10 @@ export function createPracticeView(scene: Scene, assets: SceneResources) {
   })
 
   return {
-    update(encounter: Encounter, now: number) {
+    update(encounter: Encounter, now: number, visible: boolean) {
       figures.forEach(({ root, ring, face }, index) => {
         const state = encounter.targets[index]!
-        root.visible = (encounter.phase === 'active' || encounter.phase === 'cleared') &&
+        root.visible = visible && (encounter.phase === 'active' || encounter.phase === 'cleared') &&
           (state.hp > 0 || state.time > 0)
         if (!root.visible) return
         root.position.set(state.x, 0, state.z)

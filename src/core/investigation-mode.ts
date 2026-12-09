@@ -123,6 +123,7 @@ export function createInvestigationMode(
 
   return {
     open: hud.open,
+    get diagnosis() { return journal.confirmed },
     inspect,
     render(point: Point, area: Area, onFoot: boolean) {
       for (const { clue, mesh } of markers) {

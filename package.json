@@ -1,6 +1,6 @@
 {
   "name": "sobrenatural-estradas-das-trevas",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "> Toda cidade guarda um segredo. Toda estrada leva a uma nova caçada.",
   "scripts": {
     "test": "vitest run tests/unit tests/integration",

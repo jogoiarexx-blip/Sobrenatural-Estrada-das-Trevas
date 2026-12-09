@@ -6,6 +6,7 @@ import posto from '../../public/assets/world/blackwood/posto-interior.json'
 import cabana from '../../public/assets/world/blackwood/cabana-interior.json'
 import { hunterRadius } from '../../src/characters/exploration'
 import { clues } from '../../src/investigation/case-file'
+import { huntSites } from '../../src/hunts/catalog'
 import { parseManifests } from '../../src/data/manifests'
 import { fitsInTrainingArea } from '../../src/vehicles/car-footprint'
 import { TrainingCar } from '../../src/vehicles/training-car'
@@ -91,5 +92,15 @@ it('coloca todas as pistas em piso acessível, incluindo as duas alternativas', 
     const surface = clue.area === 'outdoor' ? ground : interiors.get(clue.area)
     expect(surface, clue.id).toBeDefined()
     expect(isGroundFree(clue.point, hunterRadius, surface), clue.id).toBe(true)
+  }
+})
+
+it('mantém vestígios, vítimas, contramedidas e criaturas em piso livre nas cinco caçadas', () => {
+  const { ground } = createBlackwoodLayout(sectors)
+  for (const site of huntSites) {
+    const targets = [...site.spawns, site.start, site.device, ...(site.victim ? [site.victim] : []), ...(site.signs?.map(sign => sign.at) ?? [])]
+    for (const point of targets) {
+      expect(isGroundFree(point, 0.72, ground), `${site.species} em ${point.x}, ${point.z}`).toBe(true)
+    }
   }
 })

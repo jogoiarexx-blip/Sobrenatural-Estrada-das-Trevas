@@ -1,5 +1,12 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP07 — 2026-12-09 — V0.6
+
+- Cinco caçadas fixas em Blackwood com vestígios, comportamentos, sinais de ataque e contramedidas por espécie.
+- Purificação do vínculo do fantasma de O Quarto 12 após o diagnóstico, neutralização do ninho dos vampiros, prata fictícia contra o lobisomem, selo de banimento do demônio e resgate com luz ígnea fictícia contra o Wendigo.
+- Guia de locais no diário, HUD de campo, retomada das caçadas abandonadas e reutilização dos controles e do arsenal do jogo. Consulte o [relatório do CP07](docs/CP07.md).
+- Próximo checkpoint CP08 / V0.7, com diretor dinâmico, eventos, recompensa única e save/load.
+
 ## CP06 — 2026-12-09 — V0.5
 
 - Caso O Quarto 12 em Blackwood, com cinco pistas, inspeção, detector EMF e fontes alternativas de manifestação e vínculo.

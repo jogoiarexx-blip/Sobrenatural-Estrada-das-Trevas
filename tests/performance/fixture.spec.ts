@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
+import { reachPlazaHunt } from '../fixtures/hunt-route'
+import { walkTo } from '../fixtures/walk'
 
 const requestedMs = process.env.CP00_SAMPLE_MS
 const warmupMs = Number(process.env.CP00_WARMUP_MS ?? 2000)
 
-for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06'] as const) {
+for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07'] as const) {
   test(`relatório ${mode} com perfil baixo e viewport 720p`, async ({ page, browser }) => {
     const sampleMs = Number(requestedMs ?? (mode === 'CP03' ? 38_000 : 8000))
-    test.setTimeout(warmupMs + sampleMs + 30_000)
+    test.setTimeout(warmupMs + sampleMs + (mode === 'CP07' ? 80_000 : 30_000))
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
     await page.goto(blackwood ? './' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
@@ -18,6 +20,16 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06'] as c
     if (mode === 'CP03') {
       await expect(page.locator('#vehicle-occupancy')).toContainText('Dianteiro · Sam', { timeout: 11_000 })
       await expect(page.locator('#vehicle-occupancy')).toContainText('Traseiro esquerdo · Bob')
+    }
+    if (mode === 'CP07') {
+      await reachPlazaHunt(page)
+      await walkTo(page, 'x', 17)
+      await walkTo(page, 'z', -268)
+      const bounds = (await page.locator('canvas').boundingBox())!
+      await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(bounds.x + bounds.width / 2 + 165, bounds.y + bounds.height / 2)
+      await page.mouse.up()
     }
     const stats = await page.evaluate(async ({ sampleMs, warmupMs, mode }) => {
       const canvas = document.querySelector('canvas')!
@@ -42,7 +54,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06'] as c
         key('keydown', 'Space')
         turnAt = setTimeout(() => key('keyup', 'Space'), 720)
       } else if (mode === 'CP00') document.querySelector<HTMLButtonElement>('#pause')!.click()
-      else {
+      else if (mode !== 'CP07') {
         canvas.focus()
         key('keydown', 'KeyW')
         if (mode === 'CP06') {
@@ -90,6 +102,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06'] as c
         buffer: [canvas.width, canvas.height],
         frames: intervals.length,
         recordedClues: mode === 'CP06' ? Number(metrics.dataset.clues) : null,
+        hunt: mode === 'CP07' ? metrics.dataset.hunt : null,
         combat: mode === 'CP05' ? metrics.dataset.combat : null,
         routeCheckpoints: mode === 'CP02' || mode === 'CP03' ? Number(metrics.dataset.route) : null,
         fpsMedian: round(1000 / percentile(0.5)),
@@ -107,7 +120,16 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06'] as c
     if (mode === 'CP02' && sampleMs >= 8000) expect(stats.routeCheckpoints).toBe(2)
     if (mode === 'CP03' && sampleMs >= 38_000) expect(stats.routeCheckpoints).toBe(3)
     if (mode === 'CP05') expect(stats.combat).toBe('active')
+    if (mode === 'CP07') expect(stats.hunt).toBe('demonio')
     if (mode === 'CP06' && sampleMs >= 800) expect(stats.recordedClues).toBe(1)
-    console.log(JSON.stringify({ mode, browser: browser.version(), sampleMs, warmupMs, ...stats }))
+    const devtools = await page.context().newCDPSession(page)
+    const beforeCollection = (await devtools.send('Runtime.getHeapUsage')).usedSize
+    await devtools.send('HeapProfiler.collectGarbage')
+    const afterCollection = (await devtools.send('Runtime.getHeapUsage')).usedSize
+    await devtools.detach()
+    console.log(JSON.stringify({
+      mode, browser: browser.version(), sampleMs, warmupMs, ...stats,
+      heapBeforeCollectionBytes: beforeCollection, heapAfterCollectionBytes: afterCollection,
+    }))
   })
 }

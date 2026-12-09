@@ -1,23 +1,6 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
-
-async function walkTo(page: Page, axis: 'x' | 'z', target: number, sprint = false) {
-  const start = Number(await page.locator('#metrics').getAttribute(`data-${axis}`))
-  if (Math.abs(target - start) < 0.35) return
-  const sign = Math.sign(target - start)
-  const key = axis === 'x' ? sign > 0 ? 'KeyD' : 'KeyA' : sign > 0 ? 'KeyS' : 'KeyW'
-  if (sprint) await page.keyboard.down('Shift')
-  await page.keyboard.down(key)
-  try {
-    await page.waitForFunction(({ axis, target, sign }) =>
-      sign * (Number(document.querySelector<HTMLElement>('#metrics')?.dataset[axis]) - target) >= -0.3,
-    { axis, target, sign }, { timeout: 16_000 })
-  } finally {
-    await page.keyboard.up(key)
-    if (sprint) await page.keyboard.up('Shift')
-  }
-}
+import { walkTo } from '../fixtures/walk'
 
 test('registra um relato, compara uma hipótese e recupera a cópia anterior do diário', async ({ page }) => {
   await page.goto('./')
@@ -72,7 +55,7 @@ test('registra um relato, compara uma hipótese e recupera a cópia anterior do 
   await expect(dialog.getByText('Bilhete no acostamento')).toBeVisible()
 })
 
-test('usa EMF no motel, cruza a chave com a manifestação e restaura o diagnóstico', async ({ page }) => {
+test('investiga, purifica o vínculo do fantasma e restaura o diagnóstico', async ({ page }) => {
   test.setTimeout(85_000)
   const uncaught: string[] = []
   page.on('pageerror', error => uncaught.push(error.message))
@@ -129,6 +112,18 @@ test('usa EMF no motel, cruza a chave com a manifestação e restaura o diagnós
   await confirm.click()
   await expect(dialog.getByText('Diagnóstico confirmado · Fantasma')).toBeVisible()
   await expect(dialog.getByText('Registro salvo neste navegador.')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Fechar' }).click()
+  await walkTo(page, 'z', -119)
+  await walkTo(page, 'x', 22)
+  await expect(page.getByRole('button', { name: 'Iniciar caçada' })).toBeVisible()
+  await page.keyboard.press('KeyB')
+  await expect(metrics).toHaveAttribute('data-hunt', 'fantasma')
+  await walkTo(page, 'x', 27)
+  await walkTo(page, 'z', -123)
+  await page.getByRole('button', { name: 'Conter manifestação' }).click()
+  await page.getByRole('button', { name: 'Purificar vínculo' }).click()
+  await expect(metrics).toHaveAttribute('data-hunt-done', 'fantasma')
+  await expect(page.locator('#hunt-hud')).toContainText('Vínculo purificado')
   await page.reload()
   await page.getByRole('button', { name: 'Diário e bestiário' }).click()
   await expect(dialog.getByText('Diagnóstico confirmado · Fantasma')).toBeVisible()

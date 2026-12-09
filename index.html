@@ -45,7 +45,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -75,6 +75,13 @@
             </select></label>
             <button id="investigate-action" type="button">Investigar (I)</button>
           </aside>
+          <aside id="hunt-hud" aria-labelledby="hunt-title" hidden>
+            <strong id="hunt-title"></strong>
+            <p id="hunt-status"></p>
+            <p id="hunt-detail" aria-live="polite"></p>
+            <button id="hunt-action" type="button" aria-keyshortcuts="B" hidden></button>
+            <button id="hunt-stop" type="button" hidden>Abandonar caçada</button>
+          </aside>
           <p id="place-status" aria-live="polite" hidden></p>
         </div>
         <dialog id="investigation-journal" aria-labelledby="journal-title">
@@ -85,6 +92,7 @@
           <nav aria-label="Seções do diário">
             <button type="button" data-journal-tab="case" aria-pressed="true">Caso</button>
             <button type="button" data-journal-tab="evidence" aria-pressed="false">Pistas</button>
+            <button type="button" data-journal-tab="hunts" aria-pressed="false">Caçadas</button>
             <button type="button" data-journal-tab="bestiary" aria-pressed="false">Bestiário</button>
           </nav>
           <section data-journal-panel="case" aria-labelledby="case-title">
@@ -105,6 +113,11 @@
             <ul id="found-evidence"></ul>
             <h3>Locais a investigar</h3>
             <ul id="evidence-leads"></ul>
+          </section>
+          <section data-journal-panel="hunts" aria-labelledby="hunt-guide-title" hidden>
+            <h3 id="hunt-guide-title">Caçadas de Blackwood</h3>
+            <p>Use B perto dos marcadores para registrar vestígios, iniciar caçadas e ativar contramedidas.</p>
+            <ul id="hunt-guide"></ul>
           </section>
           <section data-journal-panel="bestiary" aria-labelledby="bestiary-title" hidden>
             <h3 id="bestiary-title">Bestiário de referência</h3>
