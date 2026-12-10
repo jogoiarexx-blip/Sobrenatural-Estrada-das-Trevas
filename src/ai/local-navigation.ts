@@ -1,5 +1,5 @@
 import { hunterRadius } from '../characters/exploration'
-import { isGroundFree } from '../world/training-ground'
+import { isGroundFree, nearbyObstacles } from '../world/training-ground'
 import type { GroundLayout, Point, Rectangle } from '../world/training-ground'
 
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
@@ -34,7 +34,7 @@ export function localPath(start: Point, goal: Point, ground: GroundLayout, parke
     minX: Math.min(start.x, goal.x), maxX: Math.max(start.x, goal.x),
     minZ: Math.min(start.z, goal.z), maxZ: Math.max(start.z, goal.z),
   }, 5)
-  const obstacles = ground.obstacles.filter(box =>
+  const obstacles = Array.from(nearbyObstacles(ground, search.minZ, search.maxZ)).filter(box =>
     box.minX < search.maxX && box.maxX > search.minX && box.minZ < search.maxZ && box.maxZ > search.minZ)
   if (parkedCar) obstacles.push(parkedCar)
   const padded = obstacles.map(box => expand(box, padding))

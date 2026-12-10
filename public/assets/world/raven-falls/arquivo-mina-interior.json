@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "arquivo-mina",
+  "width": 14,
+  "depth": 10,
+  "height": 3.4,
+  "walls": 7958891,
+  "floor": 5919303,
+  "furniture": [
+    {
+      "x": -5.5,
+      "z": -1,
+      "width": 1.3,
+      "depth": 4.8,
+      "height": 2.25,
+      "color": 6901046
+    },
+    {
+      "x": 5.5,
+      "z": -1,
+      "width": 1.3,
+      "depth": 4.8,
+      "height": 2.25,
+      "color": 6901046
+    },
+    {
+      "x": 0,
+      "z": -3.3,
+      "width": 3.6,
+      "depth": 1.8,
+      "height": 0.9,
+      "color": 8216900
+    }
+  ]
+}

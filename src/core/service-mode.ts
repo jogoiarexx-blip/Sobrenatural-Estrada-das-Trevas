@@ -3,12 +3,16 @@ import type { Exploration, HunterId } from '../characters/exploration'
 import { applyMarket, conditionMax, fuelCapacity, goodIds, goods, servicePrices } from '../economy/market'
 import type { Economy, MarketAction } from '../economy/market'
 import type { TrainingCar } from '../vehicles/training-car'
-import { landmarks } from '../world/blackwood/layout'
+import { allLandmarks, cityAt, cityNames } from '../world/region/places'
 import type { Landmark } from '../world/blackwood/layout'
 import { dollars } from './campaign-mode'
 import type { createCampaignMode } from './campaign-mode'
 
-const postoLot = landmarks.find(place => place.id === 'posto')!.lot
+const posto = allLandmarks.find(place => place.id === 'posto')!
+const ravenWorkshop = allLandmarks.find(place => place.id === 'oficina-raven')!
+const shops = [posto.id, 'bar', ravenWorkshop.id]
+const shelters = ['motel', 'bar', 'refugio-raven']
+const placeName = (id: Room) => allLandmarks.find(place => place.id === id)?.name
 const percent = (value: number, maximum: number) => value > 0 ? Math.max(1, Math.floor(100 * value / maximum)) : 0
 
 type Room = Landmark['id'] | undefined
@@ -23,6 +27,7 @@ export function createServiceMode(
 ) {
   const dialog = document.querySelector<HTMLDialogElement>('#services-dialog')!
   const open = document.querySelector<HTMLButtonElement>('#services-open')!
+  const title = document.querySelector<HTMLElement>('#services-title')!
   const close = document.querySelector<HTMLButtonElement>('#services-close')!
   const wallet = document.querySelector<HTMLElement>('#services-wallet')!
   const location = document.querySelector<HTMLElement>('#services-location')!
@@ -71,7 +76,8 @@ export function createServiceMode(
     button({ kind: 'fuel' }, `Encher tanque · ${dollars(servicePrices.fuel)}`),
     button({ kind: 'repair' }, `Reparar carro · ${dollars(servicePrices.repair)}`),
   )
-  motel.replaceChildren(button({ kind: 'rest' }, `Descansar no Motel · ${dollars(servicePrices.rest)}`))
+  const rest = button({ kind: 'rest' }, `Descansar no Motel · ${dollars(servicePrices.rest)}`)
+  motel.replaceChildren(rest)
   const shelter = document.createElement('button')
   shelter.type = 'button'
   shelter.textContent = 'Usar abrigo gratuito'
@@ -84,12 +90,21 @@ export function createServiceMode(
   const condition = () => Math.max(0, campaign.state.economy.condition - Math.floor(wear))
   const inCarReach = () => !activeRoom() && (car.seatOf(party.activeId) || car.withinReach(party.hunter.position))
   function servicePad() {
+    if (!car.stopped) return
     const { x, z } = car.pose
-    return car.stopped && x >= postoLot.minX && x <= postoLot.maxX + 15 && z >= postoLot.minZ && z <= postoLot.maxZ
+    return [posto, ravenWorkshop].find(({ id, lot }) =>
+      x >= lot.minX && x <= lot.maxX + (id === 'posto' ? 15 : 0) && z >= lot.minZ && z <= lot.maxZ)
   }
-  const motelParty = () => hunterIds.filter(id => world.room(id) === 'motel')
+  function atGarage() {
+    const pad = servicePad()
+    return pad && (activeRoom() === pad.id || inCarReach()) ? pad : undefined
+  }
+  function restParty() {
+    const room = activeRoom()
+    return room && shelters.includes(room) ? hunterIds.filter(id => world.room(id) === room) : []
+  }
   function shelterParty() {
-    if (activeRoom() === 'motel') return motelParty()
+    if (activeRoom()) return restParty()
     return hunterIds.filter(id => !world.room(id) && !car.seatOf(id) &&
       Math.hypot(party.states[id].position.x, party.states[id].position.z - 8) <= 12)
   }
@@ -101,12 +116,12 @@ export function createServiceMode(
   function available(command: MarketAction, economy: Economy) {
     const room = activeRoom()
     switch (command.kind) {
-      case 'buy': case 'sell': if (room !== 'posto') return false; break
+      case 'buy': case 'sell': if (!room || !shops.includes(room)) return false; break
       case 'use':
         if (command.good === 'tools' ? !car.stopped || !inCarReach() : party.hunter.hp <= 0 || party.hunter.hp >= 100) return false
         break
-      case 'fuel': case 'repair': if (!servicePad() || (room !== 'posto' && !inCarReach())) return false; break
-      case 'rest': if (room !== 'motel' || !motelParty().some(id => party.states[id].hp < 100)) return false; break
+      case 'fuel': case 'repair': if (!atGarage()) return false; break
+      case 'rest': if (!restParty().some(id => party.states[id].hp < 100)) return false; break
       case 'aid': if (!inCarReach() || !car.stopped) return false; break
       case 'road': return false
     }
@@ -115,26 +130,35 @@ export function createServiceMode(
 
   function render() {
     const room = activeRoom()
+    const city = cityAt(allLandmarks.find(place => place.id === room)?.bounds.minZ ?? (car.seatOf(party.activeId) ? car.pose.z : party.hunter.position.z))
+    title.textContent = city ? `Serviços de ${cityNames[city]}` : 'Serviços na rodovia'
     const adjacent = !!inCarReach()
     const economy = { ...campaign.state.economy, fuel: fuel(), condition: condition() }
     wallet.textContent = `Carteira · ${dollars(campaign.state.wallet)}`
     const vehicle = `Combustível ${percent(economy.fuel, fuelCapacity)}% · Condição ${percent(economy.condition, conditionMax)}%`
-    location.textContent = room === 'posto' ? `Loja do Posto Pinheiro · ${vehicle}`
-      : room === 'motel' ? 'Motel Alvorada · descanso da equipe presente'
-        : adjacent && servicePad() ? `Pátio do Posto Pinheiro · ${vehicle}` : vehicle
-    garage.hidden = !servicePad() || (room !== 'posto' && !adjacent)
-    motel.hidden = room !== 'motel'
+    const inShop = !!room && shops.includes(room)
+    const inShelter = !!room && shelters.includes(room)
+    const garageSite = atGarage()
+    const name = placeName(room)
+    location.textContent = inShop ? `${room === 'posto' ? 'Loja do Posto Pinheiro' : name} · ${vehicle}`
+      : inShelter ? `${name} · descanso da equipe presente`
+        : garageSite ? `Pátio · ${garageSite.name} · ${vehicle}` : vehicle
+    garageTitle.textContent = garageSite?.id === 'posto' ? 'Abastecimento e Oficina Pinheiro' : garageSite?.name ?? ''
+    garage.hidden = !garageSite
+    motel.hidden = !inShelter
+    rest.textContent = room === 'motel' ? `Descansar no Motel · ${dollars(servicePrices.rest)}`
+      : `Descansar · ${dollars(servicePrices.rest)}`
     shelter.hidden = !canShelter(shelterParty())
     rescue.hidden = !adjacent || economy.fuel !== 0
     aid.hidden = rescue.hidden && shelter.hidden
     for (const { good, count } of rows) {
       const item = goods[good]
-      count.textContent = room === 'posto'
+      count.textContent = inShop
         ? `Estoque ${economy.stock[good]} · Equipe ${economy.bag[good]} · Compra ${dollars(item.buy)} · Venda ${dollars(item.sell)}`
         : `Equipe ${economy.bag[good]}`
     }
     for (const { command, node } of nodes) {
-      if (command.kind === 'buy' || command.kind === 'sell') node.hidden = room !== 'posto'
+      if (command.kind === 'buy' || command.kind === 'sell') node.hidden = !inShop
       node.disabled = applying || !campaign.ready || !available(command, economy)
     }
     close.disabled = applying
@@ -162,7 +186,7 @@ export function createServiceMode(
         return
       }
       if (command.kind === 'rest') {
-        for (const id of motelParty()) party.states[id].hp = 100
+        for (const id of restParty()) party.states[id].hp = 100
       } else if (command.kind === 'use' && command.good !== 'tools') {
         const points = command.good === 'medkit' ? 45 : 15
         party.hunter.hp = Math.min(100, party.hunter.hp + points)
@@ -220,7 +244,7 @@ export function createServiceMode(
 
   return {
     open: show,
-    canWorkshop: () => activeRoom() === 'posto' && servicePad(),
+    canWorkshop: () => activeRoom() === 'posto' && servicePad()?.id === 'posto',
     get fuel() { return fuel() },
     get speedFactor() { return Math.min(1, 0.55 + condition() / 15000) },
     track(metres: number, impact: number, elapsed: number) {

@@ -2,6 +2,8 @@ import { hunters } from '../characters/exploration'
 import { seatOrder, seats } from '../vehicles/training-car'
 import type { SeatId, TrainingCar } from '../vehicles/training-car'
 import type { TrainingRoute } from '../vehicles/training-route'
+import type { RegionalGps } from '../world/region/gps'
+import { roadNodes } from '../world/region/roads'
 
 export function createVehicleHud() {
   const hud = document.querySelector<HTMLElement>('#drive-hud')!
@@ -25,7 +27,7 @@ export function createVehicleHud() {
       status.hidden = true
       status.textContent = ''
     },
-    update(car: TrainingCar, route: TrainingRoute, seat: SeatId | undefined, nearby: boolean, suspended: boolean) {
+    update(car: TrainingCar, route: TrainingRoute, seat: SeatId | undefined, nearby: boolean, suspended: boolean, gps?: RegionalGps) {
       interact.textContent = seat ? 'Sair do carro' : 'Entrar no carro'
       interact.disabled = suspended || (!seat && !nearby)
       interact.title = seat || nearby ? '' : 'Aproxime-se do carro para entrar'
@@ -38,13 +40,13 @@ export function createVehicleHud() {
         const hunter = car.occupant(id)
         return hunter ? [`${seats[id].name} · ${hunters[hunter].name}`] : []
       }).join(' | ')
-      const cue = route.guidance(car.pose)
+      const cue = gps?.destination ? gps.guidance(car.pose) : route.guidance(car.pose)
       arrow.hidden = !cue
       if (cue) {
         nav.textContent = `${cue.instruction} · ${cue.name} a ${cue.distance} m`
         arrow.style.transform = `rotate(${cue.relative}rad)`
       } else {
-        nav.textContent = 'Percurso concluído'
+        nav.textContent = gps?.destination ? `Chegada a ${roadNodes[gps.destination].name}` : 'Percurso concluído'
       }
     },
   }

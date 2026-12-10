@@ -1,0 +1,62 @@
+import { landmarks, rectangle } from '../blackwood/layout'
+import type { Landmark, LandmarkId } from '../blackwood/layout'
+
+export const cityNames = { blackwood: 'Blackwood', 'silent-creek': 'Silent Creek', 'raven-falls': 'Raven Falls' } as const
+export type CityId = keyof typeof cityNames
+
+function place(id: LandmarkId, name: string, city: CityId, x: number, z: number,
+  width: number, depth: number, height: number, color: number): Landmark {
+  const entrance = z + depth / 2
+  return {
+    id, name, sign: name.toUpperCase(), color, height,
+    bounds: rectangle(x, z, width, depth),
+    lot: rectangle(x / 2, entrance + 6, Math.abs(x) + 12, 12),
+    doors: [{ id: 'entrada', threshold: { x, z: entrance }, outside: { x, z: entrance + 1.3 } }],
+    interiorPath: `assets/world/${city}/${id}-interior.json`,
+  }
+}
+
+export const silentCreekPlaces = [
+  place('bar', 'Bar do Riacho', 'silent-creek', 17, -933, 15, 10, 3.9, 0x9c7253),
+  place('igreja', 'Igreja da Colina', 'silent-creek', -17, -976, 13, 17, 6.2, 0xa39b80),
+  place('fazenda', 'Fazenda Holloway', 'silent-creek', 21, -864, 18, 13, 4.6, 0x885349),
+]
+export const ravenFallsPlaces = [
+  place('oficina-raven', 'Oficina da Cascata', 'raven-falls', 17, -1443, 19, 12, 4.9, 0x67858a),
+  place('arquivo-mina', 'Arquivo da Mina', 'raven-falls', -17, -1492, 18, 12, 5.5, 0x7e6e5f),
+  place('refugio-raven', 'Refúgio dos Mineiros', 'raven-falls', 20, -1390, 16, 12, 4.1, 0x847969),
+]
+export const regionalPlaces = [...silentCreekPlaces, ...ravenFallsPlaces]
+export const allLandmarks = [...landmarks, ...regionalPlaces]
+
+export const towns = {
+  blackwood: { z: -245, start: -590 },
+  'silent-creek': { z: -916, start: -1040 },
+  'raven-falls': { z: -1428, start: -1534 },
+} as const
+
+export function cityAt(z: number): CityId | undefined {
+  if (z >= towns.blackwood.start) return 'blackwood'
+  if (z >= towns['silent-creek'].start && z <= -830) return 'silent-creek'
+  if (z >= towns['raven-falls'].start && z <= -1350) return 'raven-falls'
+}
+
+export const extensionBuildings = [
+  ...regionalPlaces,
+  { bounds: rectangle(20, -975, 13, 9), height: 3.8, color: 0x746d59 },
+  { bounds: rectangle(41, -941, 13, 10), height: 4, color: 0x6d7980 },
+  { bounds: rectangle(-19, -897, 12, 11), height: 3.8, color: 0x997850 },
+  { bounds: rectangle(-19, -1416, 15, 13), height: 5.4, color: 0x706664 },
+  { bounds: rectangle(23, -1486, 17, 14), height: 7.6, color: 0x645958 },
+  { bounds: rectangle(42, -1451, 15, 10), height: 5.2, color: 0x79615c },
+]
+
+export const regionalTerrain = {
+  creek: rectangle(-1, -1278, 126, 11),
+  bridge: rectangle(0, -1278, 15.2, 15),
+  rails: [-7.25, 7.25].map(x => rectangle(x, -1278, 0.22, 15)),
+  bank: [rectangle(-53, -1278, 22, 10), rectangle(-21, -1278, 26, 10), rectangle(35, -1278, 54, 10)],
+  graves: [-24, -20, -16, -12].flatMap(x => [-998, -1003, -1008].map(z => ({ x, z }))),
+  fields: [rectangle(40, -859, 25, 31), rectangle(42, -903, 24, 24)],
+  cemetery: rectangle(-18, -1004, 17, 19),
+}

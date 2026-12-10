@@ -60,7 +60,7 @@ export function parseInterior(raw: unknown, place: Landmark): Interior {
 }
 
 export async function loadInterior(place: Landmark, signal: AbortSignal): Promise<Interior> {
-  const response = await fetch(siteUrl(`assets/world/blackwood/${place.id}-interior.json`), { signal })
+  const response = await fetch(siteUrl(place.interiorPath ?? `assets/world/blackwood/${place.id}-interior.json`), { signal })
   if (!response.ok) throw new Error('O interior está indisponível.')
   return parseInterior(await response.json(), place)
 }

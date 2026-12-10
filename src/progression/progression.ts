@@ -36,6 +36,7 @@ export interface HunterProgress {
 export interface Progression {
   hunters: Record<HunterId, HunterProgress>
   route: number
+  regionalRoute?: number
   journal: number
   travelIndex: number
   salvage: number
@@ -44,7 +45,7 @@ export interface Progression {
 
 export type HuntUse = 'pulse' | 'scatter' | 'melee' | 'stamina' | 'occult'
 export type HuntActivity = { lead: HunterId; uses: Partial<Record<HunterId, Partial<Record<HuntUse, number>>>> }
-export type Milestone = { type: 'route' | 'journal'; index: number; hunter: HunterId }
+export type Milestone = { type: 'route' | 'regionalRoute' | 'journal'; index: number; hunter: HunterId }
 
 function keyed<K extends string, V>(keys: readonly K[], value: (key: K) => V) {
   return Object.fromEntries(keys.map(key => [key, value(key)])) as Record<K, V>
@@ -102,12 +103,13 @@ export function award(state: Progression, id: HunterId, skill: Skill, amount: nu
 
 export function milestones(state: Progression, events: readonly Milestone[]) {
   for (const event of events) {
-    const maximum = event.type === 'route' ? 3 : 5
+    const maximum = event.type === 'route' ? 3 : event.type === 'regionalRoute' ? 2 : 5
     if (!isHunterId(event.hunter) || !Number.isInteger(event.index) || event.index < 0 || event.index >= maximum) continue
     const bit = 1 << event.index
-    if (state[event.type] & bit) continue
-    const skill = event.type === 'route' ? 'drive' : 'investigate'
-    state = award({ ...state, [event.type]: state[event.type] | bit }, event.hunter, skill, event.type === 'route' ? 28 : 16)
+    const visited = state[event.type] ?? 0
+    if (visited & bit) continue
+    const driving = event.type !== 'journal'
+    state = award({ ...state, [event.type]: visited | bit }, event.hunter, driving ? 'drive' : 'investigate', driving ? 28 : 16)
   }
   return state
 }

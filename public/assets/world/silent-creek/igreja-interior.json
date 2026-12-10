@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "igreja",
+  "width": 10,
+  "depth": 14,
+  "height": 4.4,
+  "walls": 10194807,
+  "floor": 6052172,
+  "furniture": [
+    {
+      "x": -2.9,
+      "z": -3,
+      "width": 2.3,
+      "depth": 0.8,
+      "height": 0.9,
+      "color": 6901042
+    },
+    {
+      "x": -2.9,
+      "z": -1,
+      "width": 2.3,
+      "depth": 0.8,
+      "height": 0.9,
+      "color": 6901042
+    },
+    {
+      "x": -2.9,
+      "z": 1,
+      "width": 2.3,
+      "depth": 0.8,
+      "height": 0.9,
+      "color": 6901042
+    },
+    {
+      "x": -2.9,
+      "z": 3,
+      "width": 2.3,
+      "depth": 0.8,
+      "height": 0.9,
+      "color": 6901042
+    },
+    {
+      "x": 2.9,
+      "z": -3,
+      "width": 2.3,
+      "depth": 0.8,
+      "height": 0.9,
+      "color": 6901042
+    },
+    {
+      "x": 2.9,
+      "z": -1,
+      "width": 2.3,
+      "depth": 0.8,
+      "height": 0.9,
+      "color": 6901042
+    },
+    {
+      "x": 2.9,
+      "z": 1,
+      "width": 2.3,
+      "depth": 0.8,
+      "height": 0.9,
+      "color": 6901042
+    },
+    {
+      "x": 2.9,
+      "z": 3,
+      "width": 2.3,
+      "depth": 0.8,
+      "height": 0.9,
+      "color": 6901042
+    },
+    {
+      "x": 0,
+      "z": -5.9,
+      "width": 4.4,
+      "depth": 1.25,
+      "height": 1,
+      "color": 7624508
+    }
+  ]
+}

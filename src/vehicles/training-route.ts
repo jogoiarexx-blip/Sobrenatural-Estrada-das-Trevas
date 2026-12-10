@@ -28,17 +28,21 @@ export class TrainingRoute {
   guidance(pose: CarPose) {
     const point = this.next
     if (!point) return
-    const dx = point.x - pose.x
-    const dz = point.z - pose.z
-    const angle = Math.atan2(dx, -dz) + pose.yaw
-    const relative = Math.atan2(Math.sin(angle), Math.cos(angle))
-    return {
-      name: point.name,
-      distance: Math.round(Math.hypot(dx, dz)),
-      relative,
-      instruction: Math.abs(relative) > Math.PI * 0.75 ? 'Retorne'
-        : relative > 0.3 ? 'À direita'
-        : relative < -0.3 ? 'À esquerda' : 'Siga em frente',
-    }
+    return guidanceTo(pose, point)
+  }
+}
+
+export function guidanceTo(pose: CarPose, point: Waypoint) {
+  const dx = point.x - pose.x
+  const dz = point.z - pose.z
+  const angle = Math.atan2(dx, -dz) + pose.yaw
+  const relative = Math.atan2(Math.sin(angle), Math.cos(angle))
+  return {
+    name: point.name,
+    distance: Math.round(Math.hypot(dx, dz)),
+    relative,
+    instruction: Math.abs(relative) > Math.PI * 0.75 ? 'Retorne'
+      : relative > 0.3 ? 'À direita'
+      : relative < -0.3 ? 'À esquerda' : 'Siga em frente',
   }
 }

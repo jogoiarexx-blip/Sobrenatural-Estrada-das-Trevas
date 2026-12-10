@@ -1,5 +1,13 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP11 — 2026-12-10 — V0.10
+
+- Rodovia 17 liga Blackwood a Silent Creek e Raven Falls, com desvios de terra, placas e a Ponte da Cascata.
+- GPS com mapa, escolha de destino, preferência por terra, orientação durante a direção e recálculo após desvios.
+- Seis interiores sob demanda, comércio e abrigo no Bar do Riacho e serviços na Oficina da Cascata e no Refúgio dos Mineiros.
+- Colisão indexada por setor, carregamento antecipado pelo próximo trecho do GPS e XP persistente nas duas novas chegadas. [Relatório do CP11](docs/CP11.md)
+- Próximo checkpoint CP12 / V0.11, com clima, ciclo de dia e noite e eventos rodoviários.
+
 ## CP10 — 2026-12-10 — V0.9
 
 - Progressão individual por uso, níveis 1–100, habilidades, pontos de perk e domínio das cinco espécies.

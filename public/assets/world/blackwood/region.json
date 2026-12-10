@@ -3,10 +3,94 @@
   "sectorSize": 128,
   "sectors": [
     {
+      "id": "raven-falls-centro",
+      "row": -12,
+      "seed": 8512,
+      "neighbors": [
+        "raven-falls-norte"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "raven-falls-norte",
+      "row": -11,
+      "seed": 8511,
+      "neighbors": [
+        "raven-falls-centro",
+        "ponte-da-cascata"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "ponte-da-cascata",
+      "row": -10,
+      "seed": 8510,
+      "neighbors": [
+        "raven-falls-norte",
+        "silent-creek-sul"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "silent-creek-sul",
+      "row": -9,
+      "seed": 8509,
+      "neighbors": [
+        "ponte-da-cascata",
+        "silent-creek-centro"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "silent-creek-centro",
+      "row": -8,
+      "seed": 8508,
+      "neighbors": [
+        "silent-creek-sul",
+        "silent-creek-norte"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "silent-creek-norte",
+      "row": -7,
+      "seed": 8507,
+      "neighbors": [
+        "silent-creek-centro",
+        "acesso-silent-creek"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "acesso-silent-creek",
+      "row": -6,
+      "seed": 8506,
+      "neighbors": [
+        "silent-creek-norte",
+        "blackwood-south-5"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
       "id": "blackwood-south-5",
       "row": -5,
       "seed": 3200,
       "neighbors": [
+        "acesso-silent-creek",
         "blackwood-south-4"
       ],
       "assetRefs": [

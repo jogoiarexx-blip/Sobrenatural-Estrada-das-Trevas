@@ -18,6 +18,7 @@ export class SectorStream {
   private row = NaN
   private direction = NaN
   private predicted = NaN
+  private route = NaN
   private readonly byRow: Map<number, SectorDef>
 
   constructor(
@@ -41,15 +42,17 @@ export class SectorStream {
     return true
   }
 
-  update(z: number, direction: number): void {
+  update(z: number, direction: number, nextZ?: number): void {
     const row = sectorRow(z)
     const heading = Math.sign(direction)
     const predicted = sectorRow(z + direction * 2.5)
-    if (row !== this.row || heading !== this.direction || predicted !== this.predicted) {
+    const route = nextZ === undefined ? 0 : Math.sign(nextZ - z)
+    if (route !== this.route || row !== this.row || heading !== this.direction || predicted !== this.predicted) {
+      this.route = route
       this.row = row
       this.direction = heading
       this.predicted = predicted
-      this.desired = selectSectors(this.sectors, z, direction)
+      this.desired = selectSectors(this.sectors, z, direction, nextZ)
       const keep = new Set(this.desired.map(sector => sector.id))
       for (const [id, sector] of this.active) {
         if (keep.has(id)) continue

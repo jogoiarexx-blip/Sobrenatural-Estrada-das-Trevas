@@ -11,14 +11,18 @@ export interface Door {
   rear?: boolean
 }
 
-interface Building {
+export interface Building {
   bounds: Rectangle
   height: number
   color: number
 }
 
+export type LandmarkId = 'motel' | 'posto' | 'cabana' | 'bar' | 'igreja' | 'fazenda' |
+  'oficina-raven' | 'arquivo-mina' | 'refugio-raven'
+
 export interface Landmark extends Building {
-  id: 'motel' | 'posto' | 'cabana'
+  id: LandmarkId
+  interiorPath?: string
   name: string
   sign: string
   doors: readonly Door[]
@@ -74,10 +78,10 @@ export const blackwoodRoute: readonly Waypoint[] = landmarks.map(place => ({
 export const blackwoodBounds: Rectangle = { minX: -61, maxX: 61, minZ: -582, maxZ: 26 }
 export const doorReach = 2.25
 
-export function nearestDoor(point: Point) {
+export function nearestDoor(point: Point, places: readonly Landmark[] = landmarks) {
   let nearest: { place: Landmark; door: Door } | undefined
   let distance = doorReach
-  for (const place of landmarks) {
+  for (const place of places) {
     for (const door of place.doors) {
       const next = Math.hypot(point.x - door.outside.x, point.z - door.outside.z)
       if (next > distance) continue

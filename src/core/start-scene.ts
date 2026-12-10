@@ -11,7 +11,7 @@ import { SectorStream } from '../world/sector-stream'
 import { FixedClock } from './fixed-clock'
 import { createExplorationMode } from './exploration-mode'
 import { createTechnicalMode } from './technical-mode'
-import { createBlackwoodLayout } from '../world/blackwood/layout'
+import { createRegionalLayout } from '../world/region/layout'
 import { createBlackwoodViews } from '../world/blackwood/sector-view'
 
 interface SceneUi {
@@ -56,8 +56,8 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const moon = new DirectionalLight(0xb9c8e5, 1.15)
   moon.position.set(-30, 55, 10)
   scene.add(moon, new HemisphereLight(0x9cb3d0, 0x534a37, 1.25))
-  const region = ui.blackwood ? createBlackwoodLayout(manifests.sectors) : undefined
-  const views = region ? createBlackwoodViews(resources, region.treesByRow) : undefined
+  const region = ui.blackwood ? createRegionalLayout(manifests.sectors) : undefined
+  const views = region ? createBlackwoodViews(resources, region.treesByRow, true) : undefined
   const stream = new SectorStream(scene, manifests.sectors, resources, views?.build)
   const clock = new FixedClock()
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -71,11 +71,13 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const journal = ui.blackwood ? document.querySelector<HTMLDialogElement>('#investigation-journal') : undefined
   const services = ui.blackwood ? document.querySelector<HTMLDialogElement>('#services-dialog') : undefined
   const progression = ui.blackwood ? document.querySelector<HTMLDialogElement>('#progression-dialog') : undefined
+  const gps = ui.blackwood ? document.querySelector<HTMLDialogElement>('#gps-dialog') : undefined
+  const canPlay = () => active && !paused && !journal?.open && !services?.open && !progression?.open && !gps?.open && document.hasFocus()
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(
       scene, camera, resources, canvas, ui.hunter, ui.metrics, signal,
-      () => active && !paused && !journal?.open && !services?.open && !progression?.open && document.hasFocus(),
+      canPlay,
       region ? { ground: region.ground, stream } : undefined,
       resetClock,
     )
@@ -133,10 +135,10 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     if (!active) return
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
-    const canMove = !paused && !journal?.open && !services?.open && !progression?.open && document.hasFocus()
+    const canMove = canPlay()
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
-    const { z, direction } = mode.placeCamera(alpha)
-    stream.update(z, canMove ? direction : 0)
+    const { z, direction, routeZ } = mode.placeCamera(alpha)
+    stream.update(z, canMove ? direction : 0, routeZ)
     renderer.render(scene, camera)
     if (now >= nextMetrics) {
       const { calls, triangles } = renderer.info.render

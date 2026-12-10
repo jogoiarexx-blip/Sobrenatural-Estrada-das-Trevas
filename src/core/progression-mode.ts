@@ -155,7 +155,8 @@ export function createProgressionMode(campaign: ReturnType<typeof createCampaign
   return {
     open: show,
     record(event: Milestone) {
-      if (!(campaign.state.progression[event.type] & (1 << event.index))) {
+      const visited = campaign.state.progression[event.type] ?? 0
+      if (!(visited & (1 << event.index))) {
         const key = `${event.type}-${event.index}`
         if (!queued.has(key)) queued.set(key, event)
       }

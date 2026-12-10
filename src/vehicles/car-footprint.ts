@@ -1,4 +1,4 @@
-import { trainingGround } from '../world/training-ground'
+import { nearbyObstacles, trainingGround } from '../world/training-ground'
 import type { Point, Rectangle } from '../world/training-ground'
 
 export interface CarPose extends Point {
@@ -32,9 +32,12 @@ export function fitsInTrainingArea(pose: CarPose, ground = trainingGround): bool
   const sine = Math.sin(pose.yaw)
   const extentX = carHalfWidth * Math.abs(cosine) + carHalfLength * Math.abs(sine)
   const extentZ = carHalfWidth * Math.abs(sine) + carHalfLength * Math.abs(cosine)
-  return pose.x - extentX >= ground.bounds.minX && pose.x + extentX <= ground.bounds.maxX &&
-    pose.z - extentZ >= ground.bounds.minZ && pose.z + extentZ <= ground.bounds.maxZ &&
-    !ground.obstacles.some(overlaps)
+  if (pose.x - extentX < ground.bounds.minX || pose.x + extentX > ground.bounds.maxX ||
+      pose.z - extentZ < ground.bounds.minZ || pose.z + extentZ > ground.bounds.maxZ) return false
+  for (const box of nearbyObstacles(ground, pose.z - extentZ, pose.z + extentZ)) {
+    if (overlaps(box)) return false
+  }
+  return true
 
   function overlaps(box: Rectangle): boolean {
     const halfX = (box.maxX - box.minX) / 2

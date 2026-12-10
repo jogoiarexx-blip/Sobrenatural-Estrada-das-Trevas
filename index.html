@@ -43,11 +43,13 @@
           <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
           <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
           <button id="progression-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Evolução</button>
+          <button id="gps-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="M" hidden>GPS regional</button>
+          <span id="gps-region" hidden></span>
           <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução e M abre o GPS.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -151,6 +153,16 @@
           <div id="services-aid" hidden></div>
           <ul id="services-goods" aria-label="Suprimentos da equipe"></ul>
           <p id="services-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="gps-dialog" aria-labelledby="gps-title">
+          <header>
+            <h2 id="gps-title">GPS regional</h2>
+            <button id="gps-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p><label>Destino <select id="gps-destination"><option value="">Percurso local de Blackwood</option></select></label></p>
+          <p><label><input type="checkbox" id="gps-rural"> Priorizar estradas de terra</label></p>
+          <div id="gps-map-slot"></div>
+          <p id="gps-status" aria-live="polite"></p>
         </dialog>
         <dialog id="progression-dialog" aria-labelledby="progression-title">
           <header>

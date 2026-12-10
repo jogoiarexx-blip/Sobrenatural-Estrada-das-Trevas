@@ -127,7 +127,7 @@ function validate(raw: unknown, schema: number): Campaign | undefined {
   return { seed, index, phase, evidence, fixedEvidence: fixedEvidence as Campaign['fixedEvidence'], fixedPaid, contractTotal, wallet, economy, progression }
 }
 
-function checksum(state: Omit<Campaign, 'economy' | 'progression'> | Omit<Campaign, 'progression'> | Campaign) {
+function checksum(state: unknown) {
   let hash = 2166136261
   const data = JSON.stringify(state)
   for (let i = 0; i < data.length; i += 1) hash = Math.imul(hash ^ data.charCodeAt(i), 16777619)
@@ -135,7 +135,14 @@ function checksum(state: Omit<Campaign, 'economy' | 'progression'> | Omit<Campai
 }
 
 export function encodeCampaign(state: Campaign) {
-  return { schemaVersion: 3, gameVersion: '0.9.0', timestamp: Date.now(), slotId: 'blackwood', payload: state, integrityHash: checksum(state) }
+  const { regionalRoute, ...legacy } = state.progression
+  const payload = { ...state, progression: legacy }
+  const integrityHash = checksum(payload)
+  const envelope = { schemaVersion: 3, gameVersion: '0.10.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
+  // O envelope preserva o corpo validado pela V0.9 em caso de retorno à versão anterior.
+  return regionalRoute === undefined ? envelope : {
+    ...envelope, regionalRoute, regionalIntegrityHash: checksum([integrityHash, regionalRoute]),
+  }
 }
 
 export function decodeCampaign(raw: unknown) {
@@ -146,5 +153,9 @@ export function decodeCampaign(raw: unknown) {
   const { progression: _progression, ...v2 } = state
   const { economy: _economy, ...v1 } = v2
   const integrity = checksum(raw.schemaVersion === 1 ? v1 : raw.schemaVersion === 2 ? v2 : state)
-  return raw.integrityHash === integrity ? state : undefined
+  if (raw.integrityHash !== integrity) return
+  if (raw.regionalRoute === undefined && raw.regionalIntegrityHash === undefined) return state
+  if (raw.schemaVersion !== 3 || !integer(raw.regionalRoute, 0, 3) ||
+      raw.regionalIntegrityHash !== checksum([integrity, raw.regionalRoute])) return
+  return { ...state, progression: { ...state.progression, regionalRoute: raw.regionalRoute } }
 }

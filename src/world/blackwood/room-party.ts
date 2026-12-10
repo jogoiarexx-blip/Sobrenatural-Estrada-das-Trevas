@@ -5,11 +5,11 @@ import { isGroundFree } from '../training-ground'
 import type { Point } from '../training-ground'
 import type { createInteriorAccess } from './interior-access'
 import { nearestDoor } from './layout'
-import type { Door } from './layout'
+import type { Door, Landmark } from './layout'
 
 type Access = ReturnType<typeof createInteriorAccess>
 
-export function createRoomParty(access: Access, exploration: Exploration, outsideFree: (point: Point, id: HunterId) => boolean) {
+export function createRoomParty(access: Access, exploration: Exploration, outsideFree: (point: Point, id: HunterId) => boolean, places?: readonly Landmark[]) {
   const members = new Set<HunterId>()
   let portal: Door | undefined
 
@@ -62,7 +62,7 @@ export function createRoomParty(access: Access, exploration: Exploration, outsid
         else access.message('')
         return success
       }
-      const near = nearestDoor(position)
+      const near = nearestDoor(position, places)
       if (!near) return false
       if (access.room && access.entrance?.place.id !== near.place.id) {
         access.message('Reagrupe a equipe antes de abrir outro interior.')

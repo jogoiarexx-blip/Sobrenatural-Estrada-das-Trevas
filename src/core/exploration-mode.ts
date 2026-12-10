@@ -4,6 +4,9 @@ import { Exploration, hunterIds, hunterRadius, hunters as roster, isHunterId } f
 import type { HunterId } from '../characters/exploration'
 import { createHunterViews } from '../characters/hunter-view'
 import { createExplorationInput } from '../ui/exploration-input'
+import { createRegionalGps } from '../ui/regional-gps'
+import { allLandmarks } from '../world/region/places'
+import { visitWaypoints } from '../world/region/roads'
 import { createVehicleHud } from '../ui/vehicle-hud'
 import { createCarView, createRouteMarker } from '../vehicles/car-view'
 import { distanceToCar } from '../vehicles/car-footprint'
@@ -50,7 +53,7 @@ export function createExplorationMode(
   const route = new TrainingRoute(world ? blackwoodRoute : undefined)
   const marker = createRouteMarker()
   const hud = createVehicleHud()
-  const roomParty = access ? createRoomParty(access, exploration, exitPositionFree) : undefined
+  const roomParty = access ? createRoomParty(access, exploration, exitPositionFree, allLandmarks) : undefined
   const team = world && roomParty ? createTeamMode(exploration, car, {
     ground: world.ground,
     rooms: roomParty,
@@ -102,6 +105,11 @@ export function createExplorationMode(
     resetClock?.()
     if (!document.querySelector<HTMLDialogElement>('#investigation-journal')?.open) canvas.focus({ preventScroll: true })
   }, index => progression?.record({ type: 'journal', index, hunter: exploration.activeId })) : undefined
+  const regional = world && createRegionalGps(signal, () => canPlay() && !combat?.engaged() && !access?.loading,
+    () => car.pose, () => {
+      resetClock?.()
+      canvas.focus({ preventScroll: true })
+    })
   const cameraYaw = new Map<HunterId, number>()
   for (const hunter of hunters.views.values()) scene.add(hunter.root)
   if (training) scene.add(training.root)
@@ -247,6 +255,9 @@ export function createExplorationMode(
     } else if (event.code === 'KeyL' && services) {
       event.preventDefault()
       services.open()
+    } else if (event.code === 'KeyM' && regional) {
+      event.preventDefault()
+      regional.show()
     } else if (event.code === 'KeyJ' && investigation) {
       event.preventDefault()
       investigation.open()
@@ -325,7 +336,16 @@ export function createExplorationMode(
       }
       const driver = car.occupant('driver')
       if (driver) {
-        if (x !== car.pose.x || z !== car.pose.z) progression?.arrive(x, z, car.pose, driver)
+        if (x !== car.pose.x || z !== car.pose.z) {
+          progression?.arrive(x, z, car.pose, driver)
+          regional?.gps.update(car.pose, elapsed)
+          if (progression) for (const [index, point] of visitWaypoints.entries()) {
+            const inside = Math.hypot(car.pose.x - point.x, car.pose.z - point.z) <= point.radius
+            if (inside && Math.hypot(x - point.x, z - point.z) > point.radius) {
+              progression.record({ type: 'regionalRoute', index, hunter: driver })
+            }
+          }
+        }
         const previousCheckpoint = route.index
         route.update(car.pose)
         if (progression && route.index > previousCheckpoint) {
@@ -384,7 +404,7 @@ export function createExplorationMode(
         hunter.root.visible = !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
           Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
       }
-      const point = route.next
+      const point = regional?.gps.destination ? regional.gps.next : route.next
       marker.root.visible = !!point
       if (point) marker.root.position.set(point.x, 0.078, point.z)
 
@@ -393,8 +413,8 @@ export function createExplorationMode(
       combat?.render(now)
       if (now - lastSnapshot >= 100) {
         hud.interact.hidden = !!room || !!access?.loading || !!combat?.engaged()
-        hud.update(car, route, seat, !room && car.withinReach(position), !canPlay())
-        access?.update(!seat && !room ? nearestDoor(position) : undefined, !!room, !!room && !!access.exitNear(position), canPlay() && !combat?.engaged())
+        hud.update(car, route, seat, !room && car.withinReach(position), !canPlay(), regional?.gps)
+        access?.update(!seat && !room ? nearestDoor(position, allLandmarks) : undefined, !!room, !!room && !!access.exitNear(position), canPlay() && !combat?.engaged())
         if (team) {
           team.update()
           for (const option of selector.options) {
@@ -425,14 +445,22 @@ export function createExplorationMode(
         metrics.dataset.carYaw = car.pose.yaw.toFixed(2)
         metrics.dataset.carSpeed = car.speed.toFixed(2)
         metrics.dataset.route = String(route.index)
+        const city = regional?.update(room ? roomParty?.portal?.outside.z ?? z : z)
+        if (regional) {
+          metrics.dataset.city = city ?? 'highway'
+          metrics.dataset.gps = regional.gps.destination ?? 'local'
+          metrics.dataset.gpsNext = regional.gps.next?.name ?? ''
+        }
         lastSnapshot = now
       }
       return {
         z: room ? roomParty?.portal?.outside.z ?? z : z,
+        routeZ: seat ? regional?.gps.next?.z : undefined,
         direction: room ? 0 : (seat ? car.pose.z - car.previous.z : position.z - previous.z) * (world ? 30 : 1),
       }
     },
     dispose() {
+      regional?.dispose()
       investigation?.dispose()
       combat?.dispose()
       services?.dispose()
