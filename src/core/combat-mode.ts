@@ -1,3 +1,5 @@
+import { combatBenefits } from '../progression/progression'
+import type { HuntActivity, HuntUse } from '../progression/progression'
 import type { createCampaignMode } from './campaign-mode'
 import type { Scene } from 'three'
 import { Arsenal, weapons } from '../combat/arsenal'
@@ -34,6 +36,9 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   const sprites = createPracticeView(scene, assets)
   const ui = createCombatHud()
   const snapshot = new Map<HunterId, number>()
+  const loadouts = new Map<HunterId, ReturnType<typeof combatBenefits>>()
+  const preparations = new Set<string>()
+  let uses: HuntActivity['uses'] = {}
   let shot = 0
   let mark = 0
   let aiming = false
@@ -48,6 +53,13 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   function resetEncounter() {
     snapshot.clear()
     for (const id of hunterIds) snapshot.set(id, exploration.states[id].hp)
+    loadouts.clear()
+    preparations.clear()
+    uses = {}
+    const hunt = hunts.encounter
+    if (hunt) for (const id of hunterIds) {
+      loadouts.set(id, combatBenefits(campaign.state.progression, id, hunt.site.species))
+    }
     inventory.reset()
     maneuvers.reset()
     shot = mark = 0
@@ -56,7 +68,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
 
   function finishHunt(message?: string, restore = true) {
     const result = message ?? hunts.encounter?.message ?? ''
-    hunts.end(message)
+    hunts.end(message, { lead: exploration.activeId, uses })
     if (restore) snapshot.forEach((hp, id) => { exploration.states[id].hp = hp })
     snapshot.clear()
     aiming = false
@@ -64,9 +76,20 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     ui.announce(result)
   }
 
+  function markUse(id: HunterId, skill: HuntUse) {
+    const hunter = uses[id] ??= {}
+    hunter[skill] = Math.min(6, (hunter[skill] ?? 0) + 1)
+  }
+
   function interactHunt() {
     if (!world.usable() || practice() || exploration.hunter.hp <= 0) return
-    if (hunts.interact(exploration.hunter.position, world.ghostReady())) {
+    const id = exploration.activeId
+    const preparation = hunts.encounter?.action(exploration.hunter.position)
+    if (preparation && !preparations.has(preparation)) {
+      preparations.add(preparation)
+      markUse(id, 'occult')
+    }
+    if (hunts.interact(exploration.hunter.position, world.ghostReady(), id, loadouts.get(id)?.rite)) {
       resetEncounter()
       ui.announce('')
     }
@@ -78,7 +101,14 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     const hunt = hunts.encounter
     if (hunt) {
       const target = targetAhead(position, exploration.yaw, hunt.visibleTargets(), hunt.ground.obstacles, range, assist)
-      if (target && hunt.hit(target, strike, amount)) mark = 0.19
+      if (target) {
+        const hp = target.hp
+        const id = exploration.activeId
+        if (hunt.hit(target, strike, amount * (loadouts.get(id)?.[strike] ?? 1))) {
+          mark = 0.19
+          if (target.hp < hp) markUse(id, strike)
+        }
+      }
       return
     }
     const target = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, range, assist)
@@ -120,7 +150,11 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   }, { signal })
 
   function damage(id: HunterId, amount: number) {
-    if (maneuvers.state(id).dodge > 0 || exploration.states[id].hp <= 0) return
+    if (maneuvers.state(id).dodge > 0) {
+      if (hunts.encounter) markUse(id, 'stamina')
+      return
+    }
+    if (exploration.states[id].hp <= 0) return
     exploration.damage(id, amount)
     ui.announce(hunts.encounter ? 'A criatura acertou o caçador.' : 'O eco acertou o caçador.')
   }
@@ -158,7 +192,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
           x: (motion.right * -forward.z + motion.forward * forward.x) / magnitude,
           z: (motion.right * forward.x + motion.forward * forward.z) / magnitude,
         } : forward
-        if (maneuvers.dodge(id, direction)) {
+        if (maneuvers.dodge(id, direction, hunts.encounter ? loadouts.get(id)?.dodgeCost : undefined)) {
           inventory.interrupt(id)
           aiming = false
         }
@@ -187,7 +221,10 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
           if (motion.weapon || (motion.cycleWeapon && !prior.cycleWeapon)) {
             inventory.equip(id, motion.weapon ?? (inventory.state(id).equipped === 'pulse' ? 'scatter' : 'pulse'))
           }
-          if (motion.reload && !prior.reload) inventory.beginReload(id)
+          if (motion.reload && !prior.reload) {
+            const trained = hunts.encounter && inventory.state(id).equipped === 'pulse'
+            inventory.beginReload(id, trained ? loadouts.get(id)?.reload : undefined)
+          }
           if (motion.melee && !prior.melee && maneuvers.melee(id)) {
             inventory.interrupt(id)
             pendingMelee = { id, delay: 0.19 }
@@ -231,7 +268,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       const kit = inventory.state(id)
       if (state.dodge > 0) return { clip: 'dodge', progress: 1 - state.dodge / dodgeTime }
       if (state.attack > 0) return { clip: 'melee', progress: 1 - state.attack / meleeTime }
-      if (kit.reload > 0) return { clip: 'reload', progress: 1 - kit.reload / weapons[kit.equipped].reload, weapon: kit.equipped }
+      if (kit.reload > 0) return { clip: 'reload', progress: 1 - kit.reload / kit.reloadLength, weapon: kit.equipped }
       if (shot > 0) return { clip: 'fire', progress: 1 - shot / 0.17, weapon: kit.equipped }
       if (aiming) return { clip: 'aim', progress: 0, weapon: kit.equipped }
     },

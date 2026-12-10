@@ -86,7 +86,7 @@ export class TrainingCar {
     Object.assign(this.previous, this.pose)
   }
 
-  step(actor: HunterId, throttle: number, steer: number, dt: number, blocked: (pose: CarPose) => boolean, speedFactor = 1): number {
+  step(actor: HunterId, throttle: number, steer: number, dt: number, blocked: (pose: CarPose) => boolean, speedFactor = 1, steering = 1): number {
     this.sync()
     if (this.occupants.driver !== actor) {
       throttle = 0
@@ -103,7 +103,7 @@ export class TrainingCar {
 
     // A 30 Hz, os dois subpassos limitam o avanço por teste de colisão a 25 cm.
     const substep = dt / 2
-    const turn = steer * Math.sign(this.speed) * Math.min(Math.abs(this.speed) / 3.5, 1) * 1.55 * substep
+    const turn = steer * Math.sign(this.speed) * Math.min(Math.abs(this.speed) / 3.5, 1) * 1.55 * steering * substep
     const candidate = { ...this.pose }
     for (let i = 0; i < 2; i += 1) {
       candidate.yaw = this.pose.yaw - turn

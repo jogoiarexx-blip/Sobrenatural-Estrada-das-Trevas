@@ -19,6 +19,7 @@ interface Loadout {
   loads: Record<WeaponId, Load>
   cooldown: number
   reload: number
+  reloadLength: number
 }
 
 function initial(): Loadout {
@@ -29,7 +30,7 @@ function initial(): Loadout {
       scatter: { rounds: weapons.scatter.capacity, reserve: weapons.scatter.supply },
     },
     cooldown: 0,
-    reload: 0,
+    reload: 0, reloadLength: weapons.pulse.reload,
   }
 }
 
@@ -62,12 +63,13 @@ export class Arsenal {
     return 'fired'
   }
 
-  beginReload(id: HunterId): boolean {
+  beginReload(id: HunterId, factor = 1): boolean {
     const kit = this.kits.get(id)!
     const weapon = weapons[kit.equipped]
     const load = kit.loads[kit.equipped]
     if (kit.reload > 0 || load.rounds >= weapon.capacity || load.reserve <= 0) return false
-    kit.reload = weapon.reload
+    kit.reloadLength = weapon.reload * factor
+    kit.reload = kit.reloadLength
     return true
   }
 

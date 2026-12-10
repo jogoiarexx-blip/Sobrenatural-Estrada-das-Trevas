@@ -42,11 +42,12 @@
           <button id="combat-action" type="button" hidden>Treino de combate</button>
           <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
           <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
+          <button id="progression-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Evolução</button>
           <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -150,6 +151,24 @@
           <div id="services-aid" hidden></div>
           <ul id="services-goods" aria-label="Suprimentos da equipe"></ul>
           <p id="services-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="progression-dialog" aria-labelledby="progression-title">
+          <header>
+            <h2 id="progression-title">Evolução da equipe</h2>
+            <button id="progression-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p><label>Ficha de <select id="progression-hunter"></select></label></p>
+          <p id="progression-summary"></p>
+          <details><summary>Habilidades</summary><ul id="progression-stats" class="progression-scores"></ul></details>
+          <details><summary>Domínio por espécie</summary><ul id="progression-mastery" class="progression-scores"></ul></details>
+          <details open><summary>Perks</summary><ul id="progression-perks"></ul></details>
+          <details>
+            <summary>Bancada e melhorias</summary>
+            <p>No motel ou no interior do posto, fabrique suprimentos e calibre as armas. Melhore a aderência com o carro estacionado no pátio do posto.</p>
+            <p id="progression-resources"></p>
+            <section id="progression-workshop" aria-label="Receitas e melhorias"></section>
+          </details>
+          <p id="progression-status" aria-live="polite"></p>
         </dialog>
         <p id="status" role="status">Carregando cena 3D…</p>
         <p id="metrics" aria-hidden="true"></p>

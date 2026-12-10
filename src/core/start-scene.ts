@@ -70,11 +70,12 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const ready = ui.technical ? 'Cena técnica CP00 pronta.' : ui.blackwood ? 'Blackwood pronta.' : 'Área de treino pronta.'
   const journal = ui.blackwood ? document.querySelector<HTMLDialogElement>('#investigation-journal') : undefined
   const services = ui.blackwood ? document.querySelector<HTMLDialogElement>('#services-dialog') : undefined
+  const progression = ui.blackwood ? document.querySelector<HTMLDialogElement>('#progression-dialog') : undefined
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(
       scene, camera, resources, canvas, ui.hunter, ui.metrics, signal,
-      () => active && !paused && !journal?.open && !services?.open && document.hasFocus(),
+      () => active && !paused && !journal?.open && !services?.open && !progression?.open && document.hasFocus(),
       region ? { ground: region.ground, stream } : undefined,
       resetClock,
     )
@@ -132,7 +133,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     if (!active) return
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
-    const canMove = !paused && !journal?.open && !services?.open && document.hasFocus()
+    const canMove = !paused && !journal?.open && !services?.open && !progression?.open && document.hasFocus()
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
     const { z, direction } = mode.placeCamera(alpha)
     stream.update(z, canMove ? direction : 0)

@@ -21,6 +21,8 @@ import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
 import { createTeamMode } from './team-mode'
 import { createInvestigationMode } from './investigation-mode'
+import { steeringFactor } from '../progression/progression'
+import { createProgressionMode } from './progression-mode'
 import { createServiceMode } from './service-mode'
 import { createCampaignMode } from './campaign-mode'
 import { createCombatMode } from './combat-mode'
@@ -76,6 +78,17 @@ export function createExplorationMode(
       canvas.focus({ preventScroll: true })
     },
   }, signal) : undefined
+  const progression = campaign ? createProgressionMode(campaign, {
+    canOpen: () => canPlay() && !combat?.engaged() && !access?.loading,
+    canCraft: () => !!roomParty?.inside(exploration.activeId) && ['motel', 'posto'].includes(access?.entrance?.place.id ?? ''),
+    canImproveCar: () => !!services?.canWorkshop(),
+    atMotel: () => !!roomParty?.inside(exploration.activeId) && access?.entrance?.place.id === 'motel',
+    active: () => exploration.activeId,
+    reset() {
+      resetClock?.()
+      canvas.focus({ preventScroll: true })
+    },
+  }, signal) : undefined
   const investigation = world ? createInvestigationMode(scene, signal, () => {
     const id = exploration.activeId
     const canOpen = canPlay() && !combat?.engaged() && !access?.loading
@@ -88,7 +101,7 @@ export function createExplorationMode(
   }, () => {
     resetClock?.()
     if (!document.querySelector<HTMLDialogElement>('#investigation-journal')?.open) canvas.focus({ preventScroll: true })
-  }) : undefined
+  }, index => progression?.record({ type: 'journal', index, hunter: exploration.activeId })) : undefined
   const cameraYaw = new Map<HunterId, number>()
   for (const hunter of hunters.views.values()) scene.add(hunter.root)
   if (training) scene.add(training.root)
@@ -228,6 +241,9 @@ export function createExplorationMode(
     } else if (event.code === 'KeyB' && combat) {
       event.preventDefault()
       combat.interactHunt()
+    } else if (event.code === 'KeyP' && progression) {
+      event.preventDefault()
+      progression.open()
     } else if (event.code === 'KeyL' && services) {
       event.preventDefault()
       services.open()
@@ -301,12 +317,21 @@ export function createExplorationMode(
       const x = car.pose.x
       const z = car.pose.z
       const impact = car.step(id, canDrive && seat && !team?.waitingForPickup() ? motion.forward : 0, seat ? motion.right : 0, elapsed, pose =>
-        carBlocked(pose) || (!!world && !world.stream.isReady(pose.z, 2.6)), services?.speedFactor)
+        carBlocked(pose) || (!!world && !world.stream.isReady(pose.z, 2.6)), services?.speedFactor,
+      campaign && seat === 'driver' && motion.right ? steeringFactor(campaign.state.progression, id) : 1)
       if (services) {
         const metres = x === car.pose.x && z === car.pose.z ? 0 : Math.hypot(car.pose.x - x, car.pose.z - z)
         services.track(metres, impact, elapsed)
       }
-      if (car.occupant('driver')) route.update(car.pose)
+      const driver = car.occupant('driver')
+      if (driver) {
+        if (x !== car.pose.x || z !== car.pose.z) progression?.arrive(x, z, car.pose, driver)
+        const previousCheckpoint = route.index
+        route.update(car.pose)
+        if (progression && route.index > previousCheckpoint) {
+          progression.record({ type: 'route', index: previousCheckpoint, hunter: driver })
+        }
+      }
     },
     reset() {
       input.reset()
@@ -384,6 +409,7 @@ export function createExplorationMode(
             metrics.dataset[`${id}Area`] = roomParty?.inside(id) ? access?.entrance?.place.id : 'outdoor'
           }
         }
+        progression?.update(now, metrics)
         services?.update(metrics)
         combat?.update(metrics)
         investigation?.update(now, metrics)
@@ -410,6 +436,7 @@ export function createExplorationMode(
       investigation?.dispose()
       combat?.dispose()
       services?.dispose()
+      progression?.dispose()
       campaign?.dispose()
       hunters.dispose()
       carView.dispose()

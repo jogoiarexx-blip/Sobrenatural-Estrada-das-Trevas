@@ -34,10 +34,10 @@ export async function openCampaignStore(initial: Campaign) {
         const old = current ?? previous ?? initial
         const state = action ? applyCampaign(old, action) : old
         result = { state, recovered: !current && !!previous, changed: state !== old }
-        if (!current || !previous || state !== old || primary.result.schemaVersion !== 2) {
+        if (!current || !previous || state !== old || primary.result.schemaVersion !== 3) {
           const envelope = encodeCampaign(state)
           // Os dois registros contêm a mesma liquidação confirmada. A recuperação preserva saldo e recibo juntos.
-          const settled = action && ['settle', 'fixed-settle', 'market'].includes(action.type)
+          const settled = action && ['settle', 'fixed-settle', 'market', 'workshop', 'milestones', 'travel'].includes(action.type)
           data.put(envelope, 'principal')
           if (!previous || settled) data.put(envelope, 'anterior')
           else if (current) data.put(encodeCampaign(current), 'anterior')

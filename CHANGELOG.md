@@ -1,5 +1,12 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP10 — 2026-12-10 — V0.9
+
+- Progressão individual por uso, níveis 1–100, habilidades, pontos de perk e domínio das cinco espécies.
+- Bancada de fabricação, calibração de pistola e escopeta, melhoria de aderência e redistribuição de perks no motel.
+- Save de progressão com migração das campanhas anteriores e crédito único por pista, viagem ou caçada. Consulte o [relatório do CP10](docs/CP10.md).
+- Próximo checkpoint CP11 / V0.10, com Silent Creek e Raven Falls conectadas a Blackwood.
+
 ## CP09 — 2026-12-10 — V0.8
 
 - Loja no Posto Pinheiro com compra, venda, estoque renovado após caçadas e suprimentos utilizáveis.

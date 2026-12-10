@@ -17,7 +17,7 @@ interface FieldContext {
 }
 
 export function createInvestigationMode(
-  scene: Scene, signal: AbortSignal, context: () => FieldContext, reset: () => void,
+  scene: Scene, signal: AbortSignal, context: () => FieldContext, reset: () => void, onClue?: (index: number) => void,
 ) {
   const marker = new RingGeometry(0.16, 0.26, 16).rotateX(-Math.PI / 2)
   const paper = new MeshBasicMaterial({ color: 0xffcf89 })
@@ -112,6 +112,7 @@ export function createInvestigationMode(
     if (!clue) return
     if (clue.tool === tool) {
       change(record(journal, clue.id))
+      onClue?.(clues.findIndex(candidate => candidate.id === clue.id))
       notice = `Pista registrada: ${clue.name}`
       noticeUntil = performance.now() + 2600
     } else {

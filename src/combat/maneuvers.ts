@@ -26,10 +26,10 @@ export class Maneuvers {
     return state
   }
 
-  dodge(id: HunterId, direction: Point): boolean {
+  dodge(id: HunterId, direction: Point, cost = 28): boolean {
     const state = this.state(id)
-    if (state.energy < 28 || state.lock > 0 || state.attack > 0) return false
-    state.energy -= 28
+    if (state.energy < cost || state.lock > 0 || state.attack > 0) return false
+    state.energy -= cost
     state.dodge = dodgeTime
     state.lock = 0.58
     state.direction = direction

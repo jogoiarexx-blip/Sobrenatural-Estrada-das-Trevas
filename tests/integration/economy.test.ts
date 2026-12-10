@@ -65,7 +65,7 @@ test('abastecimento, reparo e estadia debitam valores exatos e suprimentos são 
 
 test('migra o save CP08 preservando a seed e os créditos e recusa edição ou saldos incoerentes', () => {
   const paid = applyCampaign(newCampaign(44), { type: 'fixed-settle', species: 'fantasma' })
-  const { economy: _economy, ...payload } = paid
+  const { economy: _economy, progression: _progression, ...payload } = paid
   const canonical = JSON.stringify(payload)
   let accumulator = 2166136261
   for (let i = 0; i < canonical.length; i += 1) accumulator = Math.imul(accumulator ^ canonical.charCodeAt(i), 16777619)

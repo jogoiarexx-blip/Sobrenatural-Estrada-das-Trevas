@@ -1,3 +1,5 @@
+import type { HunterId } from '../characters/exploration'
+import type { HuntActivity } from '../progression/progression'
 import type { Scene } from 'three'
 import { distance, huntSites } from '../hunts/catalog'
 import type { HuntSite } from '../hunts/catalog'
@@ -80,9 +82,9 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
   return {
     action, stop,
     get encounter() { return encounter },
-    interact(point: Point, ghostReady: boolean) {
+    interact(point: Point, ghostReady: boolean, actor: HunterId, rite = 1) {
       if (encounter) {
-        encounter.counter(point)
+        encounter.counter(point, rite)
         return false
       }
       const candidate = prompt(point, ghostReady)
@@ -95,7 +97,7 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       if (candidate.sign !== undefined) {
         const { site, sign } = candidate
         const command: CampaignAction = isGenerated(site)
-          ? { type: 'evidence', id: campaign.offer.id, sign } : { type: 'fixed-evidence', species: site.species, sign }
+          ? { type: 'evidence', id: campaign.offer.id, sign, actor } : { type: 'fixed-evidence', species: site.species, sign, actor }
         void campaign.dispatch(command).then(saved => say(saved && (seen(site) & (1 << sign))
           ? site.signs![sign]!.text : 'O vestígio ainda não foi salvo. Confira o contrato no diário.'))
         return false
@@ -104,14 +106,14 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       say('')
       return true
     },
-    end(message?: string) {
+    end(message?: string, activity?: HuntActivity) {
       if (!encounter) return
       const outcome = message ?? encounter.message
       if (encounter.phase === 'cleared') {
         const site = encounter.site
         pending = isGenerated(site)
-          ? { site, outcome, command: { type: 'settle', id: campaign.offer.id }, amount: campaign.offer.payout }
-          : { site, outcome, command: { type: 'fixed-settle', species: site.species }, amount: fixedPayout[site.species] }
+          ? { site, outcome, command: { type: 'settle', id: campaign.offer.id, activity }, amount: campaign.offer.payout }
+          : { site, outcome, command: { type: 'fixed-settle', species: site.species, activity }, amount: fixedPayout[site.species] }
         say(outcome)
         void pay()
       } else say(outcome)

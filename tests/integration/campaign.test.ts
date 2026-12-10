@@ -100,7 +100,7 @@ describe('diretor de Blackwood e carteira persistente', () => {
     expect(paid.wallet).toBe(85000)
     expect(applyCampaign(paid, { type: 'fixed-settle', species: 'fantasma' })).toBe(paid)
     const envelope = encodeCampaign(paid)
-    expect(decodeCampaign({ ...envelope, schemaVersion: 3 })).toBeUndefined()
+    expect(decodeCampaign({ ...envelope, schemaVersion: 4 })).toBeUndefined()
     expect(decodeCampaign({ ...envelope, payload: { ...paid, seed: 43 } })).toBeUndefined()
     expect(decodeCampaign(encodeCampaign({ ...paid, wallet: paid.wallet + 1 }))).toBeUndefined()
     expect(decodeCampaign(encodeCampaign({ ...paid, fixedPaid: ['fantasma', 'fantasma'] }))).toBeUndefined()

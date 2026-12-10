@@ -1,3 +1,8 @@
+import type { HunterId } from '../characters/exploration'
+import { award, awardHunt, milestones, newProgression, validateProgression } from '../progression/progression'
+import type { HuntActivity, Milestone, Progression } from '../progression/progression'
+import { applyWorkshop } from '../progression/workshop'
+import type { WorkshopAction } from '../progression/workshop'
 import { applyMarket, newEconomy, restock, validateEconomy } from '../economy/market'
 import type { Economy, MarketAction } from '../economy/market'
 import { speciesIds } from '../investigation/case-file'
@@ -14,24 +19,39 @@ export interface Campaign {
   contractTotal: number
   wallet: number
   economy: Economy
+  progression: Progression
 }
 
 export type CampaignAction =
-  | { type: 'market'; action: MarketAction }
-  | { type: 'accept' | 'next' | 'settle'; id: string }
-  | { type: 'evidence'; id: string; sign: number }
-  | { type: 'fixed-evidence'; species: SpeciesId; sign: number }
-  | { type: 'fixed-settle'; species: SpeciesId }
+  | { type: 'market'; action: MarketAction; actor?: HunterId }
+  | { type: 'workshop'; action: WorkshopAction }
+  | { type: 'milestones'; events: readonly Milestone[] }
+  | { type: 'travel'; id: string; actor: HunterId }
+  | { type: 'accept' | 'next'; id: string }
+  | { type: 'settle'; id: string; activity?: HuntActivity }
+  | { type: 'evidence'; id: string; sign: number; actor?: HunterId }
+  | { type: 'fixed-evidence'; species: SpeciesId; sign: number; actor?: HunterId }
+  | { type: 'fixed-settle'; species: SpeciesId; activity?: HuntActivity }
 
 export function newCampaign(seed: number): Campaign {
-  return { seed, index: 1, phase: 'offered', evidence: 0, fixedEvidence: {}, fixedPaid: [], contractTotal: 0, wallet: 50000, economy: newEconomy() }
+  return { seed, index: 1, phase: 'offered', evidence: 0, fixedEvidence: {}, fixedPaid: [], contractTotal: 0, wallet: 50000, economy: newEconomy(), progression: newProgression() }
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
   if (action.type === 'market') {
     const economy = applyMarket(state.economy, state.wallet, action.action)
-    return economy === state.economy ? state
-      : { ...state, economy, wallet: state.wallet + state.economy.spent - economy.spent }
+    if (economy === state.economy) return state
+    const mechanic = action.action.kind === 'repair' || (action.action.kind === 'use' && action.action.good === 'tools')
+    const progression = mechanic && action.actor && economy.condition - state.economy.condition >= 300 ? award(state.progression, action.actor, 'mechanic', 22) : state.progression
+    return { ...state, economy, progression, wallet: state.wallet + state.economy.spent - economy.spent }
+  }
+  if (action.type === 'workshop') {
+    const result = applyWorkshop(state.progression, state.economy, state.wallet, action.action)
+    return result ? { ...state, ...result, wallet: state.wallet + state.economy.spent - result.economy.spent } : state
+  }
+  if (action.type === 'milestones') {
+    const progression = milestones(state.progression, action.events)
+    return progression === state.progression ? state : { ...state, progression }
   }
   if ('species' in action) {
     const species = action.species
@@ -41,10 +61,17 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
       if (species === 'fantasma' || (action.sign !== 0 && action.sign !== 1) ||
           (state.phase === 'accepted' && generateContract(state.seed, state.index).anchor === species)) return state
       const next = old | (1 << action.sign)
-      return next === old ? state : { ...state, fixedEvidence: { ...state.fixedEvidence, [species]: next } }
+      return next === old ? state : {
+        ...state, fixedEvidence: { ...state.fixedEvidence, [species]: next },
+        progression: action.actor ? award(state.progression, action.actor, 'investigate', 16) : state.progression,
+      }
     }
     if (species !== 'fantasma' && old !== 3) return state
-    return { ...state, fixedPaid: [...state.fixedPaid, species], wallet: state.wallet + fixedPayout[species], economy: { ...state.economy, stock: restock() } }
+    return {
+      ...state, fixedPaid: [...state.fixedPaid, species], wallet: state.wallet + fixedPayout[species],
+      economy: { ...state.economy, stock: restock() },
+      progression: awardHunt(state.progression, species, action.activity, false),
+    }
   }
 
   const contract = generateContract(state.seed, state.index)
@@ -54,14 +81,23 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
     return { ...state, index: state.index + 1, phase: 'offered', evidence: 0 }
   }
   if (state.phase !== 'accepted') return state
+  if (action.type === 'travel') {
+    if (state.progression.travelIndex >= state.index) return state
+    const progression = award({ ...state.progression, travelIndex: state.index }, action.actor, 'drive', 45, 24)
+    return { ...state, progression }
+  }
   if (action.type === 'evidence' && Number.isInteger(action.sign) && action.sign >= 0 && action.sign <= 2) {
     const next = state.evidence | (1 << action.sign)
-    return next === state.evidence ? state : { ...state, evidence: next }
+    return next === state.evidence ? state : {
+      ...state, evidence: next,
+      progression: action.actor ? award(state.progression, action.actor, 'investigate', 16) : state.progression,
+    }
   }
   if (action.type !== 'settle' || !hasProof(state.evidence)) return state
   return {
     ...state, phase: 'settled', contractTotal: state.contractTotal + contract.payout, wallet: state.wallet + contract.payout,
     economy: { ...state.economy, stock: restock() },
+    progression: awardHunt(state.progression, contract.anchor, action.activity, true),
   }
 }
 
@@ -70,7 +106,7 @@ const integer = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
 const isSpecies = (value: unknown): value is SpeciesId => speciesIds.some(species => species === value)
 
-function validate(raw: unknown, legacy: boolean): Campaign | undefined {
+function validate(raw: unknown, schema: number): Campaign | undefined {
   if (!record(raw)) return
   const { seed, index, phase, evidence, fixedEvidence, fixedPaid, contractTotal, wallet } = raw
   if (!integer(seed, 0, 0xffffffff) || !integer(index, 1, 100_000) ||
@@ -81,16 +117,17 @@ function validate(raw: unknown, legacy: boolean): Campaign | undefined {
   if (Object.entries(fixedEvidence).some(([species, mask]) => !isSpecies(species) || species === 'fantasma' || !integer(mask, 1, 3))) return
   if (fixedPaid.some(species => species !== 'fantasma' && fixedEvidence[species] !== 3)) return
   if ((phase === 'offered' && evidence !== 0) || (phase === 'settled' && !hasProof(evidence))) return
-  const economy = legacy ? newEconomy() : validateEconomy(raw.economy)
-  if (!economy) return
+  const economy = schema === 1 ? newEconomy() : validateEconomy(raw.economy)
+  const progression = schema < 3 ? newProgression() : validateProgression(raw.progression)
+  if (!economy || !progression || progression.travelIndex > index) return
   const solved = index - (phase === 'settled' ? 0 : 1)
   const currentPayout = phase === 'settled' ? generateContract(seed, index).payout : 0
   if (contractTotal < Math.max(currentPayout, solved * 29750) || contractTotal > solved * 175000 ||
       wallet !== 50000 + contractTotal + fixedPaid.reduce((sum, species) => sum + fixedPayout[species], 0) - economy.spent) return
-  return { seed, index, phase, evidence, fixedEvidence: fixedEvidence as Campaign['fixedEvidence'], fixedPaid, contractTotal, wallet, economy }
+  return { seed, index, phase, evidence, fixedEvidence: fixedEvidence as Campaign['fixedEvidence'], fixedPaid, contractTotal, wallet, economy, progression }
 }
 
-function checksum(state: Omit<Campaign, 'economy'> | Campaign) {
+function checksum(state: Omit<Campaign, 'economy' | 'progression'> | Omit<Campaign, 'progression'> | Campaign) {
   let hash = 2166136261
   const data = JSON.stringify(state)
   for (let i = 0; i < data.length; i += 1) hash = Math.imul(hash ^ data.charCodeAt(i), 16777619)
@@ -98,14 +135,16 @@ function checksum(state: Omit<Campaign, 'economy'> | Campaign) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  return { schemaVersion: 2, gameVersion: '0.8.0', timestamp: Date.now(), slotId: 'blackwood', payload: state, integrityHash: checksum(state) }
+  return { schemaVersion: 3, gameVersion: '0.9.0', timestamp: Date.now(), slotId: 'blackwood', payload: state, integrityHash: checksum(state) }
 }
 
 export function decodeCampaign(raw: unknown) {
-  if (!record(raw) || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) || raw.slotId !== 'blackwood') return
-  const state = validate(raw.payload, raw.schemaVersion === 1)
+  if (!record(raw) || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3) ||
+      raw.slotId !== 'blackwood') return
+  const state = validate(raw.payload, raw.schemaVersion)
   if (!state) return
-  const { economy: _economy, ...legacy } = state
-  const integrity = checksum(raw.schemaVersion === 1 ? legacy : state)
+  const { progression: _progression, ...v2 } = state
+  const { economy: _economy, ...v1 } = v2
+  const integrity = checksum(raw.schemaVersion === 1 ? v1 : raw.schemaVersion === 2 ? v2 : state)
   return raw.integrityHash === integrity ? state : undefined
 }

@@ -46,7 +46,7 @@ export function createCampaignMode(signal: AbortSignal) {
     if (!ready || busy || signal.aborted) return 'failed'
     busy = true
     message = store ? 'Salvando campanha…' : 'Armazenamento indisponível. Progresso nesta sessão.'
-    const background = command.type === 'market' && command.action.kind === 'road'
+    const background = command.type === 'milestones' || command.type === 'travel' || (command.type === 'market' && command.action.kind === 'road')
     if (!background) render()
     try {
       if (store) {

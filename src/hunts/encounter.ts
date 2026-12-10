@@ -83,23 +83,23 @@ export class HuntEncounter {
     }
   }
 
-  counter(point: Point) {
+  counter(point: Point, rite = 1) {
     if (!this.action(point)) return
     switch (this.site.species) {
       case 'fantasma':
         if (this.containment > 0) this.finish('Vínculo purificado. O Quarto 12 está em paz.')
         else {
-          this.containment = 5
+          this.containment = 5 / rite
           this.targets[0]!.behavior = 'recover'
-          this.targets[0]!.time = 5
-          this.message = 'Manifestação contida por cinco segundos.'
+          this.targets[0]!.time = this.containment
+          this.message = 'Manifestação contida. Purifique o vínculo.'
         }
         break
       case 'vampiro': this.prepared = true; this.message = 'Ninho neutralizado. A regeneração cessou.'; break
       case 'lobisomem': this.prepared = true; this.message = 'Prata fictícia equipada na escopeta da equipe.'; break
       case 'demonio':
         if (this.prepared) {
-          this.channel = 2.6
+          this.channel = 2.6 * rite
           this.message = 'Banimento em curso.'
         } else {
           this.prepared = true

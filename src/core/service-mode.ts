@@ -155,7 +155,7 @@ export function createServiceMode(
         status.textContent = 'Serviço indisponível para o saldo, o estoque ou o estado atual.'
         return
       }
-      const result = await campaign.execute({ type: 'market', action: command })
+      const result = await campaign.execute({ type: 'market', action: command, actor: party.activeId })
       if (signal.aborted) return
       if (result !== 'applied') {
         status.textContent = result === 'ignored' ? 'O saldo ou serviço mudou. Confira os valores.' : 'Falha ao salvar. Tente novamente.'
@@ -220,6 +220,7 @@ export function createServiceMode(
 
   return {
     open: show,
+    canWorkshop: () => activeRoom() === 'posto' && servicePad(),
     get fuel() { return fuel() },
     get speedFactor() { return Math.min(1, 0.55 + condition() / 15000) },
     track(metres: number, impact: number, elapsed: number) {

@@ -11,7 +11,7 @@ export const roadsideFuel = 300_000
 export const conditionMax = 10_000
 export const servicePrices = { fuel: 4500, repair: 6500, rest: 4500 } as const
 const stockLimit = 12
-const bagLimit = 30
+export const bagLimit = 30
 
 export interface Economy {
   stock: Record<Good, number>
