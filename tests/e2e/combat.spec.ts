@@ -18,8 +18,9 @@ test('mira, acerto, recarga, troca de arma e esquiva atualizam o HUD', async ({ 
     await expect.poll(async () => Number(await metrics.getAttribute('data-ammo'))).toBeLessThan(8)
   } finally { await page.keyboard.up('Space') }
   await expect(metrics).not.toHaveAttribute('data-echo-hp', '72,96')
-  const before = Number(await metrics.getAttribute('data-ammo'))
   await page.keyboard.up('KeyZ')
+  await expect(metrics).toHaveAttribute('data-aim', 'false')
+  const before = Number(await metrics.getAttribute('data-ammo'))
   await page.keyboard.down('KeyT')
   await expect(page.locator('#combat-ammo')).toContainText('Recarregando')
   await page.keyboard.up('KeyT')
