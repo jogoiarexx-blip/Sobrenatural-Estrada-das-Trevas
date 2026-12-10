@@ -45,11 +45,13 @@
           <button id="progression-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Evolução</button>
           <button id="gps-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="M" hidden>GPS regional</button>
           <span id="gps-region" hidden></span>
+          <span id="environment-readout" aria-label="Horário e clima" hidden></span>
+          <button id="road-event-action" type="button" aria-keyshortcuts="H" hidden>Evento de estrada</button>
           <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução e M abre o GPS.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -140,6 +142,7 @@
           </section>
           <p id="journal-save" aria-live="polite"></p>
         </dialog>
+        <p id="road-event-message" aria-live="polite" hidden></p>
         <dialog id="services-dialog" aria-labelledby="services-title">
           <header>
             <h2 id="services-title">Serviços de Blackwood</h2>

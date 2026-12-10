@@ -10,6 +10,7 @@ import type { SectorVisual } from '../sector-stream'
 import type { Rectangle } from '../training-ground'
 import { buildings, landmarks, plaza, rectangle, streets } from './layout'
 import type { Landmark, Tree } from './layout'
+import { roadEvents } from '../environment/road-events'
 import { allLandmarks, extensionBuildings, regionalTerrain } from '../region/places'
 import { dirtRoads, regionalPavement, routeSigns } from '../region/roads'
 
@@ -172,6 +173,13 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
             if (z < center - size / 2 || z >= center + size / 2) continue
             body.push({ at: [x, 0.27, z - center], scale: [0.55, 0.54, 0.23], color: 0x8b8a81 })
           }
+        }
+        const wreck = roadEvents.cache.position
+        if (wreck.z >= center - size / 2 && wreck.z < center + size / 2) {
+          const localZ = wreck.z - center
+          body.push({ at: [wreck.x, 0.54, localZ], scale: [1.9, 0.68, 4.4], color: 0x695545 })
+          roofs.push({ at: [wreck.x, 0.98, localZ + 0.24], scale: [1.55, 0.3, 2.1] })
+          doors.push({ at: [wreck.x, 1.16, localZ + 0.16], scale: [1.42, 0.19, 1.63] })
         }
         routeSigns.forEach((item, index) => {
           if (item.z < center - size / 2 || item.z >= center + size / 2) return

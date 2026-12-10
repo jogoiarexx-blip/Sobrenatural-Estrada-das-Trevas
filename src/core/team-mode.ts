@@ -27,6 +27,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
   const recovery = new Recovery()
   const reservations = new Map<HunterId, SeatId>()
   const hud = createTeamHud(exploration, signal, issue)
+  let visibility = 1
   let pickup = 0
   let crewExit = false
   const requestedExit = new Set<HunterId>()
@@ -190,8 +191,9 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
     const { position, facing } = exploration.hunter
     const member = hunterIds.filter(other => other !== leader).indexOf(id)
     const side = member ? 1 : -1
-    const offX = side * 1.54
-    const offZ = -1.8 - member * 0.55
+    const spread = 0.58 + visibility * 0.42
+    const offX = side * 1.54 * spread
+    const offZ = (-1.8 - member * 0.55) * spread
     const candidates = [
       { x: position.x + offX * Math.cos(facing) + offZ * Math.sin(facing),
         z: position.z - offX * Math.sin(facing) + offZ * Math.cos(facing) },
@@ -206,7 +208,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
         distance(exploration.states[other].position, point) > 0.73))
     if (!goal) return
     if (order === 'regroup' && distance(goal, exploration.states[id].position) < 1.1) companions.setOrder(id, 'follow')
-    return destination(id, goal, order === 'regroup' ? 7.6 : 6.8, 0.67, order === 'regroup' ? 'Reagrupando' : 'Seguindo')
+    return destination(id, goal, order === 'regroup' ? 7.6 : 6.8, 0.67, order === 'regroup' ? 'Reagrupando' : visibility < 0.72 ? 'Seguindo de perto' : 'Seguindo')
   }
 
   return {
@@ -231,7 +233,8 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
       if (!pending) pickup = 0
       return pending
     },
-    step(dt: number) {
+    step(dt: number, sight = 1) {
+      visibility = sight
       pickup = Math.max(0, pickup - dt)
       const result = recovery.step(exploration, dt, canReach)
       if (result) {

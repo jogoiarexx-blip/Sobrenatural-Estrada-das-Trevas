@@ -1,5 +1,12 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP12 — 2026-12-10 — V0.11
+
+- Ciclo de amanhecer, dia, entardecer e noite. Neblina, chuva e tempestade por região, com transições graduais e abrigo nos interiores.
+- A pista molhada reduz a resposta do esterço e a frenagem ativa. Companheiros aproximam a formação, e vampiros e Wendigo rastreiam melhor à noite.
+- Veículo abandonado, alerta de desvio no rádio e lanterna com suprimento. Relógio e recibos são registrados no save. [Relatório do CP12](docs/CP12.md)
+- Próximo checkpoint CP13 / V0.12, com bunker e propriedades.
+
 ## CP11 — 2026-12-10 — V0.10
 
 - Rodovia 17 liga Blackwood a Silent Creek e Raven Falls, com desvios de terra, placas e a Ponte da Cascata.

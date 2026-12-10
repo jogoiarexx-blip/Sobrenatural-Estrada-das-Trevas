@@ -1,6 +1,7 @@
 import { cityAt, cityNames } from '../world/region/places'
 import { RegionalGps } from '../world/region/gps'
 import type { Point } from '../world/training-ground'
+import type { Destination } from '../world/region/roads'
 import { destinations, isDestination, roadNodes, roads } from '../world/region/roads'
 
 export function createRegionalGps(signal: AbortSignal, usable: () => boolean, position: () => Point, focus: () => void) {
@@ -106,6 +107,11 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
   return {
     gps,
     show,
+    choose(destination: Destination, useDirt: boolean) {
+      selection.value = destination
+      rural.checked = useDirt
+      gps.select(destination, useDirt, position())
+    },
     update(z: number) {
       open.disabled = !dialog.open && !usable()
       const city = cityAt(z)

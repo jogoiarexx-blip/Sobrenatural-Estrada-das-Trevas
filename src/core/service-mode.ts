@@ -19,6 +19,7 @@ type Room = Landmark['id'] | undefined
 interface ServicesWorld {
   room(id: HunterId): Room
   canOpen(): boolean
+  wait(when: 'morning' | 'evening'): Promise<boolean>
   reset(): void
 }
 
@@ -77,7 +78,14 @@ export function createServiceMode(
     button({ kind: 'repair' }, `Reparar carro · ${dollars(servicePrices.repair)}`),
   )
   const rest = button({ kind: 'rest' }, `Descansar no Motel · ${dollars(servicePrices.rest)}`)
-  motel.replaceChildren(rest)
+  const waitButtons = (['morning', 'evening'] as const).map(when => {
+    const node = document.createElement('button')
+    node.type = 'button'
+    node.textContent = when === 'morning' ? 'Aguardar até as 06h30' : 'Aguardar até as 19h30'
+    node.addEventListener('click', () => void waitTime(when), { signal })
+    return node
+  })
+  motel.replaceChildren(rest, ...waitButtons)
   const shelter = document.createElement('button')
   shelter.type = 'button'
   shelter.textContent = 'Usar abrigo gratuito'
@@ -163,6 +171,21 @@ export function createServiceMode(
     }
     close.disabled = applying
     shelter.disabled = applying
+    for (const node of waitButtons) node.disabled = applying || !campaign.ready
+  }
+
+  async function waitTime(when: 'morning' | 'evening') {
+    const room = activeRoom()
+    if (!dialog.open || applying || !campaign.ready || !room || !shelters.includes(room)) return
+    applying = true
+    render()
+    try {
+      const changed = await flush() && !signal.aborted && await world.wait(when)
+      if (!signal.aborted) status.textContent = changed ? 'Horário atualizado. A equipe pode retomar a viagem.' : 'Horário indisponível. Tente novamente.'
+    } finally {
+      applying = false
+      if (!signal.aborted) render()
+    }
   }
 
   async function apply(command: MarketAction) {
@@ -244,6 +267,7 @@ export function createServiceMode(
 
   return {
     open: show,
+    flush,
     canWorkshop: () => activeRoom() === 'posto' && servicePad()?.id === 'posto',
     get fuel() { return fuel() },
     get speedFactor() { return Math.min(1, 0.55 + condition() / 15000) },

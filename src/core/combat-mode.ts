@@ -21,6 +21,7 @@ type Motion = ReturnType<ReturnType<typeof createExplorationInput>['read']>
 
 interface CombatWorld {
   ground: GroundLayout
+  environment: { readonly visibility: number; readonly period: string }
   usable(): boolean
   canHandoff(id: HunterId): boolean
   handoff(id: HunterId): void
@@ -242,7 +243,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       }
       const hunt = hunts.encounter
       if (hunt) {
-        hunt.step(dt, position, amount => damage(id, amount), blocked)
+        hunt.step(dt, position, amount => damage(id, amount), blocked,
+          world.environment.visibility, world.environment.period === 'night')
         if (hunt.phase !== 'active') finishHunt(hunt.message, hunt.phase === 'failed')
       } else {
         arena.step(dt, position, amount => damage(id, amount), blocked)

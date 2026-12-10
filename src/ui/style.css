@@ -168,3 +168,7 @@ canvas[tabindex]:active { cursor: grabbing; }
 #gps-dialog { width: min(27rem, calc(100% - 2rem)); }
 #gps-map { display: block; max-width: 100%; margin-inline: auto; border: 1px solid #555a61; }
 #gps-region { color: #e6bd81; }
+
+#environment-readout { font-variant-numeric: tabular-nums; color: #c8d7df; }
+#road-event-message { color: #e6bd81; margin-block: .6rem; }
+#services-motel button { margin-inline-end: .35rem; margin-block: .2rem; }

@@ -2,23 +2,34 @@ import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
 import { reachPlazaHunt } from '../fixtures/hunt-route'
 import { walkTo } from '../fixtures/walk'
+import { seedCampaign } from '../fixtures/campaign-save'
+import { newCampaign } from '../../src/missions/campaign'
+import { weatherAt } from '../../src/world/environment/cycle'
 
 const requestedMs = process.env.CP00_SAMPLE_MS
 const warmupMs = Number(process.env.CP00_WARMUP_MS ?? 2000)
 
-for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07', 'CP11'] as const) {
+for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07', 'CP11', 'CP12'] as const) {
   test(`relatório ${mode} com perfil baixo e viewport 720p`, async ({ page, browser }) => {
-    const sampleMs = Number(requestedMs ?? (mode === 'CP11' ? 120_000 : mode === 'CP03' ? 38_000 : 8000))
-    const warmup = mode === 'CP11' && !process.env.CP00_WARMUP_MS ? 30_000 : warmupMs
+    const regional = mode === 'CP11' || mode === 'CP12'
+    const sampleMs = Number(requestedMs ?? (regional ? 120_000 : mode === 'CP03' ? 38_000 : 8000))
+    const warmup = regional && !process.env.CP00_WARMUP_MS ? 30_000 : warmupMs
     test.setTimeout(warmup + sampleMs + (mode === 'CP07' ? 80_000 : 30_000))
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.emulateMedia({ reducedMotion: mode === 'CP12' ? 'no-preference' : 'reduce' })
+    if (mode === 'CP12') {
+      const seed = Array.from({ length: 100 }, (_, i) => i).find(i =>
+        weatherAt(i, 1280, 'woodland') === 'storm' && weatherAt(i, 1280, 'farms') !== 'clear')!
+      await seedCampaign(page, { ...newCampaign(seed), world: { minute: 1280, roadside: 0 } })
+    } else if (mode === 'CP03' || mode === 'CP06') {
+      await seedCampaign(page, newCampaign(1050))
+    }
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
     await page.goto(blackwood ? './' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
     await expect(page.getByRole('status')).toHaveText(blackwood ? 'Blackwood pronta.' : mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')
     await expect.poll(async () => Number(await page.locator('#metrics').getAttribute('data-calls'))).toBeGreaterThan(0)
     await page.bringToFront()
-    if (mode === 'CP02' || mode === 'CP03' || mode === 'CP11') await boardHunter(page, 'jim', 'driver')
-    if (mode === 'CP03' || mode === 'CP11') {
+    if (mode === 'CP02' || mode === 'CP03' || regional) await boardHunter(page, 'jim', 'driver')
+    if (mode === 'CP03' || regional) {
       await expect(page.locator('#vehicle-occupancy')).toContainText('Dianteiro · Sam', { timeout: 11_000 })
       await expect(page.locator('#vehicle-occupancy')).toContainText('Traseiro esquerdo · Bob')
     }
@@ -32,14 +43,14 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       await page.mouse.move(bounds.x + bounds.width / 2 + 165, bounds.y + bounds.height / 2)
       await page.mouse.up()
     }
-    if (mode === 'CP11') {
+    if (regional) {
       await page.keyboard.press('KeyM')
       const dialog = page.getByRole('dialog', { name: 'GPS regional' })
       await dialog.getByLabel('Destino').selectOption('raven-falls')
       await dialog.getByRole('button', { name: 'Fechar' }).click()
       await expect(page.locator('#viewport canvas')).toBeFocused()
     }
-    const stats = await page.evaluate(async ({ sampleMs, warmupMs, mode }) => {
+    const stats = await page.evaluate(async ({ sampleMs, warmupMs, mode, regional }) => {
       const canvas = document.querySelector('canvas')!
       const metrics = document.querySelector<HTMLElement>('#metrics')!
       const gl = canvas.getContext('webgl2')!
@@ -52,6 +63,8 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const cities = new Set<string>()
       let streamGaps = 0
       let stoppedAtEnd = false
+      let rainyFrames = 0
+      const weather = new Set<string>()
 
       // Aquecimento estacionário para começar cada amostra na mesma posição.
       await new Promise(resolve => setTimeout(resolve, warmupMs))
@@ -90,7 +103,9 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
             draws = Math.max(draws, Number(metrics.dataset.calls))
             triangles = Math.max(triangles, Number(metrics.dataset.triangles))
             sectors = Math.max(sectors, Number(metrics.dataset.sectors))
-            if (mode === 'CP11') {
+            if (regional) {
+              if (metrics.dataset.rain === 'true') rainyFrames += 1
+              if (metrics.dataset.weather) weather.add(metrics.dataset.weather)
               const city = metrics.dataset.city
               if (city && city !== 'highway') cities.add(city)
               if (metrics.dataset.ready === 'false') streamGaps += 1
@@ -121,9 +136,13 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         gpu,
         buffer: [canvas.width, canvas.height],
         frames: intervals.length,
-        visitedCities: mode === 'CP11' ? Array.from(cities) : undefined,
-        streamGaps: mode === 'CP11' ? streamGaps : undefined,
-        gpsArrived: mode === 'CP11' ? !metrics.dataset.gpsNext : undefined,
+        visitedCities: regional ? Array.from(cities) : undefined,
+        streamGaps: regional ? streamGaps : undefined,
+        gpsArrived: regional ? !metrics.dataset.gpsNext : undefined,
+        rain: mode === 'CP12' ? rainyFrames : undefined,
+        weather: mode === 'CP12' ? Array.from(weather) : undefined,
+        frameMaxMs: round(intervals.at(-1)!),
+        framesOver100Ms: intervals.filter(n => n > 100).length,
         recordedClues: mode === 'CP06' ? Number(metrics.dataset.clues) : null,
         hunt: mode === 'CP07' ? metrics.dataset.hunt : null,
         combat: mode === 'CP05' ? metrics.dataset.combat : null,
@@ -138,15 +157,19 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         sampledMaxSectors: sectors,
         heapUsedBytes: heap.memory?.usedJSHeapSize ?? null,
       }
-    }, { sampleMs, warmupMs: warmup, mode })
+    }, { sampleMs, warmupMs: warmup, mode, regional })
     expect(stats.frames).toBeGreaterThan(0)
     expect(stats.sampledMaxDrawCalls).toBeGreaterThan(0)
     if (mode === 'CP02' && sampleMs >= 8000) expect(stats.routeCheckpoints).toBe(2)
     if (mode === 'CP03' && sampleMs >= 38_000) expect(stats.routeCheckpoints).toBe(3)
-    if (mode === 'CP11' && sampleMs >= 120_000) {
+    if (regional && sampleMs >= 120_000) {
       expect(stats.visitedCities).toEqual(['blackwood', 'silent-creek', 'raven-falls'])
       expect(stats.streamGaps).toBe(0)
       expect(stats.gpsArrived).toBe(true)
+      if (mode === 'CP12') {
+        expect(stats.weather).toContain('storm')
+        expect(stats.rain).toBeGreaterThan(0)
+      }
     }
     if (mode === 'CP05') expect(stats.combat).toBe('active')
     if (mode === 'CP07') expect(stats.hunt).toBe('demonio')

@@ -37,7 +37,7 @@ export async function openCampaignStore(initial: Campaign) {
         if (!current || !previous || state !== old || primary.result.schemaVersion !== 3) {
           const envelope = encodeCampaign(state)
           // Os dois registros contêm a mesma liquidação confirmada. A recuperação preserva saldo e recibo juntos.
-          const settled = action && ['settle', 'fixed-settle', 'market', 'workshop', 'milestones', 'travel'].includes(action.type)
+          const settled = action && ['settle', 'fixed-settle', 'market', 'workshop', 'milestones', 'travel', 'world-time', 'road-event'].includes(action.type)
           data.put(envelope, 'principal')
           if (!previous || settled) data.put(envelope, 'anterior')
           else if (current) data.put(encodeCampaign(current), 'anterior')

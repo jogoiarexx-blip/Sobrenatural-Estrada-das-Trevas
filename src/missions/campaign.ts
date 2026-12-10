@@ -3,11 +3,19 @@ import { award, awardHunt, milestones, newProgression, validateProgression } fro
 import type { HuntActivity, Milestone, Progression } from '../progression/progression'
 import { applyWorkshop } from '../progression/workshop'
 import type { WorkshopAction } from '../progression/workshop'
-import { applyMarket, newEconomy, restock, validateEconomy } from '../economy/market'
+import { applyMarket, bagLimit, fuelCapacity, newEconomy, restock, validateEconomy } from '../economy/market'
 import type { Economy, MarketAction } from '../economy/market'
 import { speciesIds } from '../investigation/case-file'
 import type { SpeciesId } from '../investigation/case-file'
 import { fixedPayout, generateContract, hasProof } from './director'
+import { maximumMinute, periodAt, startMinute } from '../world/environment/cycle'
+import { eventAvailable, rewardBit } from '../world/environment/road-events'
+import type { RoadReward } from '../world/environment/road-events'
+
+interface WorldProgress {
+  minute: number
+  roadside: number
+}
 
 export interface Campaign {
   seed: number
@@ -20,9 +28,12 @@ export interface Campaign {
   wallet: number
   economy: Economy
   progression: Progression
+  world?: WorldProgress
 }
 
 export type CampaignAction =
+  | { type: 'world-time'; minute: number }
+  | { type: 'road-event'; event: RoadReward; minute: number }
   | { type: 'market'; action: MarketAction; actor?: HunterId }
   | { type: 'workshop'; action: WorkshopAction }
   | { type: 'milestones'; events: readonly Milestone[] }
@@ -38,6 +49,25 @@ export function newCampaign(seed: number): Campaign {
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'world-time' || action.type === 'road-event') {
+    if (!integer(action.minute, startMinute, maximumMinute)) return state
+    const progress = state.world ?? { minute: startMinute, roadside: 0 }
+    const minute = Math.max(progress.minute, action.minute)
+    if (action.type === 'world-time') return minute === progress.minute ? state : {
+      ...state, world: { ...progress, minute },
+    }
+    const event = action.event
+    if ((event !== 'cache' && event !== 'beacon') ||
+        !eventAvailable(event, periodAt(action.minute), 'clear', progress.roadside)) return state
+    const { economy } = state
+    const fuel = event === 'cache' ? Math.min(fuelCapacity, economy.fuel + 180_000) : economy.fuel
+    const medkit = event === 'beacon' ? Math.min(bagLimit, economy.bag.medkit + 1) : economy.bag.medkit
+    if (fuel === economy.fuel && medkit === economy.bag.medkit) return state
+    return {
+      ...state, economy: { ...economy, fuel, bag: { ...economy.bag, medkit } },
+      world: { minute, roadside: progress.roadside | rewardBit(event) },
+    }
+  }
   if (action.type === 'market') {
     const economy = applyMarket(state.economy, state.wallet, action.action)
     if (economy === state.economy) return state
@@ -135,13 +165,15 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { regionalRoute, ...legacy } = state.progression
-  const payload = { ...state, progression: legacy }
+  const { world, progression, ...campaign } = state
+  const { regionalRoute, ...legacy } = progression
+  const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
-  const envelope = { schemaVersion: 3, gameVersion: '0.10.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
-  // O envelope preserva o corpo validado pela V0.9 em caso de retorno à versão anterior.
-  return regionalRoute === undefined ? envelope : {
-    ...envelope, regionalRoute, regionalIntegrityHash: checksum([integrityHash, regionalRoute]),
+  const envelope = { schemaVersion: 3, gameVersion: '0.11.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
+  return {
+    ...envelope,
+    ...(regionalRoute === undefined ? {} : { regionalRoute, regionalIntegrityHash: checksum([integrityHash, regionalRoute]) }),
+    ...(world ? { world, worldIntegrityHash: checksum([integrityHash, world.minute, world.roadside]) } : {}),
   }
 }
 
@@ -154,8 +186,15 @@ export function decodeCampaign(raw: unknown) {
   const { economy: _economy, ...v1 } = v2
   const integrity = checksum(raw.schemaVersion === 1 ? v1 : raw.schemaVersion === 2 ? v2 : state)
   if (raw.integrityHash !== integrity) return
-  if (raw.regionalRoute === undefined && raw.regionalIntegrityHash === undefined) return state
-  if (raw.schemaVersion !== 3 || !integer(raw.regionalRoute, 0, 3) ||
-      raw.regionalIntegrityHash !== checksum([integrity, raw.regionalRoute])) return
-  return { ...state, progression: { ...state.progression, regionalRoute: raw.regionalRoute } }
+  if (raw.regionalRoute !== undefined || raw.regionalIntegrityHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !integer(raw.regionalRoute, 0, 3) ||
+        raw.regionalIntegrityHash !== checksum([integrity, raw.regionalRoute])) return
+    state.progression = { ...state.progression, regionalRoute: raw.regionalRoute }
+  }
+  if (raw.world !== undefined || raw.worldIntegrityHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !record(raw.world) || !integer(raw.world.minute, startMinute, maximumMinute) ||
+        !integer(raw.world.roadside, 0, 3) || raw.worldIntegrityHash !== checksum([integrity, raw.world.minute, raw.world.roadside])) return
+    state.world = { minute: raw.world.minute, roadside: raw.world.roadside }
+  }
+  return state
 }

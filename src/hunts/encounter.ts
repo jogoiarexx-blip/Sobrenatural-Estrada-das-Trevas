@@ -174,11 +174,13 @@ export class HuntEncounter {
     return gap < 0.001 || firstBarrier(origin, { x: (point.x - origin.x) / gap, z: (point.z - origin.z) / gap }, this.ground.obstacles, gap) >= gap
   }
 
-  step(dt: number, point: Point, damage: (amount: number) => void, blocked?: (point: Point) => boolean) {
+  step(dt: number, point: Point, damage: (amount: number) => void, blocked?: (point: Point) => boolean,
+    visibility = 1, night = false) {
     if (this.phase !== 'active') return
     this.elapsed += dt
     this.containment = Math.max(0, this.containment - dt)
     const species = this.site.species
+    const nocturnal = night && (species === 'vampiro' || species === 'wendigo')
     if (species === 'lobisomem' && this.elapsed >= 4) this.transformed = true
     if (this.channel > 0) {
       if (distance(point, this.site.device) > reach) {
@@ -194,7 +196,11 @@ export class HuntEncounter {
     this.perception -= dt
     if (this.perception <= 0) {
       this.perception = 0.10
-      if (this.targets.some(target => target.hp > 0 && distance(target, point) < 19 && this.clear(target, point, distance(target, point)))) {
+      const sight = 19 * (0.72 + visibility * 0.28) + (nocturnal ? 2.5 : 0)
+      if (this.targets.some(target => {
+        const gap = distance(target, point)
+        return target.hp > 0 && gap < sight && this.clear(target, point, gap)
+      })) {
         this.contact.x = point.x
         this.contact.z = point.z
       }
@@ -253,7 +259,7 @@ export class HuntEncounter {
       const length = Math.hypot(x, z)
       if (length < 0.1) continue
       const speed = species === 'lobisomem' ? this.transformed ? 4.1 : 1.8 : species === 'wendigo' ? 4.45 : species === 'fantasma' ? 1.6 : 3.2
-      const step = Math.min(length, dt * speed)
+      const step = Math.min(length, dt * speed * (nocturnal && target.behavior === 'watch' ? 1.06 : 1))
       moveOnGround(target, { x: x / length * step, z: z / length * step }, target.radius, blocked, this.ground)
     }
   }

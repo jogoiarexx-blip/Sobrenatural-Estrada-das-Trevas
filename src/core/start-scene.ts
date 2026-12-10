@@ -12,6 +12,8 @@ import { FixedClock } from './fixed-clock'
 import { createExplorationMode } from './exploration-mode'
 import { createTechnicalMode } from './technical-mode'
 import { createRegionalLayout } from '../world/region/layout'
+import { EnvironmentCycle } from '../world/environment/cycle'
+import { createWeatherView } from '../world/environment/weather-view'
 import { createBlackwoodViews } from '../world/blackwood/sector-view'
 
 interface SceneUi {
@@ -51,11 +53,15 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const resources = createSceneResources(texture)
   const scene = new Scene()
   scene.background = new Color(0x293949)
-  scene.fog = new Fog(0x293949, 100, 430)
+  const fog = new Fog(0x293949, 100, 430)
+  scene.fog = fog
   const camera = new PerspectiveCamera(58, 1, 0.2, 480)
   const moon = new DirectionalLight(0xb9c8e5, 1.15)
   moon.position.set(-30, 55, 10)
-  scene.add(moon, new HemisphereLight(0x9cb3d0, 0x534a37, 1.25))
+  const ambient = new HemisphereLight(0x9cb3d0, 0x534a37, 1.25)
+  scene.add(moon, ambient)
+  const environment = ui.blackwood ? new EnvironmentCycle() : undefined
+  const atmosphere = environment && createWeatherView(scene, fog, moon, ambient, resources)
   const region = ui.blackwood ? createRegionalLayout(manifests.sectors) : undefined
   const views = region ? createBlackwoodViews(resources, region.treesByRow, true) : undefined
   const stream = new SectorStream(scene, manifests.sectors, resources, views?.build)
@@ -78,7 +84,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     : createExplorationMode(
       scene, camera, resources, canvas, ui.hunter, ui.metrics, signal,
       canPlay,
-      region ? { ground: region.ground, stream } : undefined,
+      region && environment ? { ground: region.ground, stream, environment } : undefined,
       resetClock,
     )
   if (ui.technical) {
@@ -95,10 +101,14 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   ui.status.textContent = ready
   ui.pause.disabled = false
 
+  let qualityId: Quality = 'low'
+
   function resize() {
     const { clientWidth: width, clientHeight: height } = ui.viewport
     if (width === 0 || height === 0) return
-    const quality = profiles[ui.quality.value as Quality] ?? profiles.low
+    const requested = ui.quality.value as Quality
+    qualityId = Object.hasOwn(profiles, requested) ? requested : 'low'
+    const quality = profiles[qualityId]
     camera.aspect = width / height
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * quality.scale)
@@ -137,8 +147,9 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     lastTime = now
     const canMove = canPlay()
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
-    const { z, direction, routeZ } = mode.placeCamera(alpha)
+    const { z, direction, routeZ, interior } = mode.placeCamera(alpha)
     stream.update(z, canMove ? direction : 0, routeZ)
+    if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0)
     renderer.render(scene, camera)
     if (now >= nextMetrics) {
       const { calls, triangles } = renderer.info.render
@@ -146,6 +157,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       ui.metrics.dataset.triangles = String(triangles)
       ui.metrics.dataset.sectors = String(stream.size)
       ui.metrics.dataset.ready = String(stream.isReady(z))
+      if (atmosphere) ui.metrics.dataset.rain = String(atmosphere.raining)
       if (ui.technical) ui.metrics.textContent = `${stream.size} setores ativos · ${calls} draw calls · ${triangles} triângulos`
       nextMetrics = now + 250
     }
@@ -194,6 +206,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     observer.disconnect()
     mode.dispose()
     stream.dispose()
+    atmosphere?.dispose()
     views?.dispose()
     resources.dispose()
     renderer.dispose()

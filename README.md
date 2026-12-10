@@ -4,6 +4,8 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+**CP12 / V0.11** introduz horário e clima na campanha. Chuva e tempestade reduzem a resposta da direção e da frenagem, e a equipe segue mais junta quando a visibilidade cai. Vampiros e Wendigo rastreiam melhor à noite. Use **H** no evento de estrada sinalizado. Nos abrigos, abra **Serviços** para aguardar até o próximo amanhecer ou entardecer. [Detalhes do CP12](docs/CP12.md)
+
 **CP11 / V0.10** conecta Blackwood a Silent Creek e Raven Falls pela Rodovia 17. Abra **M** ou **GPS regional**, selecione um destino e, se quiser, priorize os desvios de terra. Use **G** nas portas sinalizadas. Silent Creek tem comércio e descanso no Bar do Riacho. Em Raven Falls, a oficina oferece combustível e reparo, e o Refúgio dos Mineiros oferece descanso. [Detalhes do CP11](docs/CP11.md)
 
 **CP10 / V0.9** adiciona progressão individual a Jim, Sam e Bob. Use **P** ou **Evolução** para acompanhar XP, habilidades, domínio por espécie e perks. Pistas novas, viagens de contrato, pontos do GPS e ações úteis em caçadas fazem avançar o caçador que as realiza. Use a bancada do motel ou do posto para fabricar suprimentos e melhorar armas. Estacione no pátio do Posto Pinheiro para melhorar a aderência.
@@ -28,6 +30,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 | Esquivar ou usar golpe corpo a corpo | Espaço sem mira / C | Botão direito / botão de ombro direito |
 | Investigar uma pista | I na cena ou botão Investigar, ao alcance | Botão na interface |
 | Registrar vestígios, iniciar caçada e usar contramedida | B perto do marcador ou botão contextual | Botão na interface |
+| Responder a um evento próximo | H na cena ou botão do evento | Botão na interface |
 | Abrir o GPS regional | M na cena ou botão GPS regional | Botão na interface |
 | Abrir a evolução | P na cena ou botão Evolução | Botão na interface |
 | Abrir os serviços | L na cena ou botão Serviços | Botão na interface |
@@ -56,7 +59,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood, a caminhada da equipe, o treino de combate, a coleta de pistas e o encontro da praça. O modo CP11 mede a viagem até Raven Falls. Veja os [resultados do CP11](docs/CP11.md).
+`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood, a caminhada da equipe, o treino de combate, a coleta de pistas e o encontro da praça. Os modos CP11 e CP12 medem a viagem até Raven Falls, e o CP12 começa em uma tempestade noturna. Veja os [resultados do CP12](docs/CP12.md).
 
 ## GitHub Pages
 
@@ -83,4 +86,4 @@ O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repo
 
 GDD define o que fazer; documentos especializados definem como e valores de referência. O ROADMAP detalha a ordem do GDD sem substituir seu escopo. Em conflito material, registrar a divergência e propor decisão antes de alterar compromisso de gameplay. Orçamentos não são resultados de benchmark.
 
-O próximo checkpoint é o CP12, com clima, ciclo de dia e noite e eventos rodoviários.
+O próximo checkpoint é o CP13, com bunker e propriedades.

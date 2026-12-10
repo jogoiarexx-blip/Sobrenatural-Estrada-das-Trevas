@@ -25,7 +25,7 @@ O estado inicial era somente documentação. O [relatório do CP00](CP00.md) re�
 | CP18 / V1.5 | cidades restantes, criaturas, temporadas 2–5 em etapas | cada região/temporada aprovada individualmente; sem placeholders como final |
 | CP19 / V2.0 | coop até três jogadores e conteúdo adicional | spike de rede, autoridade/sincronização, reconexão e testes; aprovação independente |
 
-O CP11 ligou Blackwood a Silent Creek e Raven Falls com rotas pavimentadas, desvios de terra, GPS regional e interiores. Veja a [validação da V0.10](CP11.md). O próximo checkpoint é o CP12.
+O CP12 introduziu ciclo de dia e noite, clima regional com efeitos na visibilidade, direção e IA e três eventos opcionais de estrada. Veja a [validação da V0.11](CP12.md). O próximo checkpoint é o CP13.
 
 ## Primeira fatia jogável prioritária
 
