@@ -93,6 +93,7 @@
             <button type="button" data-journal-tab="case" aria-pressed="true">Caso</button>
             <button type="button" data-journal-tab="evidence" aria-pressed="false">Pistas</button>
             <button type="button" data-journal-tab="hunts" aria-pressed="false">Caçadas</button>
+            <button type="button" data-journal-tab="contracts" aria-pressed="false">Contratos</button>
             <button type="button" data-journal-tab="bestiary" aria-pressed="false">Bestiário</button>
           </nav>
           <section data-journal-panel="case" aria-labelledby="case-title">
@@ -118,6 +119,15 @@
             <h3 id="hunt-guide-title">Caçadas de Blackwood</h3>
             <p>Use B perto dos marcadores para registrar vestígios, iniciar caçadas e ativar contramedidas.</p>
             <ul id="hunt-guide"></ul>
+          </section>
+          <section data-journal-panel="contracts" aria-labelledby="campaign-title" hidden>
+            <h3 id="campaign-title">Contratos de Blackwood</h3>
+            <p id="campaign-wallet"></p>
+            <h4 id="campaign-contract"></h4>
+            <p id="campaign-location"></p>
+            <p id="campaign-progress"></p>
+            <button id="campaign-action" type="button" disabled>Aceitar contrato</button>
+            <p id="campaign-save" aria-live="polite"></p>
           </section>
           <section data-journal-panel="bestiary" aria-labelledby="bestiary-title" hidden>
             <h3 id="bestiary-title">Bestiário de referência</h3>

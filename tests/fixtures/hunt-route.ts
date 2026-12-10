@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { boardHunter } from './driver'
 import { walkTo } from './walk'
 
-export async function reachPlazaHunt(page: Page) {
+export async function parkAtPlaza(page: Page) {
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#team-menu summary').click()
@@ -19,6 +19,11 @@ export async function reachPlazaHunt(page: Page) {
   await expect.poll(async () => Math.abs(Number(await metrics.getAttribute('data-car-speed'))), { timeout: 6500 }).toBeLessThanOrEqual(0.35)
   await page.keyboard.press('KeyF')
   await expect(metrics).toHaveAttribute('data-seat', 'foot')
+}
+
+export async function reachPlazaHunt(page: Page) {
+  const metrics = page.locator('#metrics')
+  await parkAtPlaza(page)
   await walkTo(page, 'z', -265)
   await walkTo(page, 'x', 15, true)
   await expect(page.getByRole('button', { name: 'Registrar vestígio' })).toBeVisible()

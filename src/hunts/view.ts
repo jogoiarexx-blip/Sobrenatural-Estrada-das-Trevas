@@ -27,7 +27,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     scene.add(root)
     return { root, body, head, limbs, signal }
   })
-  const cues = [clue, clue, station, station].map(material => {
+  const cues = [clue, clue, clue, station, station].map(material => {
     const cue = new Mesh(assets.box, material)
     cue.scale.set(0.44, 0.045, 0.44)
     cue.rotation.y = Math.PI / 4
@@ -81,17 +81,17 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
       const victim = encounter?.site.victim
       captive.visible = !!victim && !encounter?.rescued && distance(player, victim) < 18
       if (victim && captive.visible) captive.position.set(victim.x, 0, victim.z)
-      for (let index = 0; index < 3; index += 1) {
+      for (let index = 0; index < 4; index += 1) {
         const cue = cues[index]!
         const point = encounter
-          ? index === 2 ? !encounter.rescued ? encounter.site.victim ?? encounter.site.device : encounter.site.device : undefined
-          : index === 2 ? undefined : (seen & (1 << index)) === 0 ? site?.signs?.[index]?.at : undefined
+          ? index === 3 ? !encounter.rescued ? encounter.site.victim ?? encounter.site.device : encounter.site.device : undefined
+          : index === 3 ? undefined : (seen & (1 << index)) === 0 ? site?.signs?.[index]?.at : undefined
         cue.visible = !!point && distance(player, point) < 13
         if (point && cue.visible) cue.position.set(point.x, 0.08, point.z)
       }
     },
     startMarker(point: Point | undefined, player: Point) {
-      const cue = cues[3]!
+      const cue = cues[4]!
       cue.visible = !!point && distance(player, point) < 13
       if (point && cue.visible) cue.position.set(point.x, 0.08, point.z)
     },

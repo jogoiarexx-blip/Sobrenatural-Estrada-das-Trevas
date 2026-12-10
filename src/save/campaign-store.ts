@@ -1,0 +1,52 @@
+import { applyCampaign, decodeCampaign, encodeCampaign } from '../missions/campaign'
+import type { Campaign, CampaignAction } from '../missions/campaign'
+
+const name = 'sobrenatural-campanha'
+const slot = 'campanha'
+
+export async function openCampaignStore(initial: Campaign) {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(name, 1)
+    let blocked = false
+    request.onupgradeneeded = () => request.result.createObjectStore(slot)
+    request.onerror = () => reject(request.error)
+    request.onblocked = () => { blocked = true; reject(new Error('Campanha em uso.')) }
+    request.onsuccess = () => {
+      if (blocked) request.result.close()
+      else resolve(request.result)
+    }
+  })
+  db.onversionchange = () => db.close()
+  function transact(action?: CampaignAction) {
+    return new Promise<{ state: Campaign; recovered: boolean }>((resolve, reject) => {
+      const tx = db.transaction(slot, 'readwrite')
+      const data = tx.objectStore(slot)
+      const primary = data.get('principal')
+      const backup = data.get('anterior')
+      let result: { state: Campaign; recovered: boolean } | undefined
+      backup.onsuccess = () => {
+        const current = decodeCampaign(primary.result)
+        const previous = decodeCampaign(backup.result)
+        if (!current && !previous && (primary.result !== undefined || backup.result !== undefined)) {
+          tx.abort()
+          return
+        }
+        const old = current ?? previous ?? initial
+        const state = action ? applyCampaign(old, action) : old
+        result = { state, recovered: !current && !!previous }
+        if (!current || !previous || state !== old) {
+          const envelope = encodeCampaign(state)
+          // Os dois registros contêm a mesma liquidação confirmada. A recuperação preserva saldo e recibo juntos.
+          const settled = action?.type === 'settle' || action?.type === 'fixed-settle'
+          data.put(envelope, 'principal')
+          if (!previous || settled) data.put(envelope, 'anterior')
+          else if (current) data.put(encodeCampaign(current), 'anterior')
+        }
+      }
+      tx.onabort = () => reject(tx.error ?? new Error('Registro de campanha inválido.'))
+      tx.oncomplete = () => resolve(result!)
+    })
+  }
+
+  return { transact, close: () => db.close() }
+}

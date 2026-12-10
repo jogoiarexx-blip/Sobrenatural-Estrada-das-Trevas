@@ -208,7 +208,10 @@ export class HuntEncounter {
         target.behavior = species === 'wendigo' ? 'retreat' : 'recover'
         target.time = species === 'wendigo' ? 1.5 : 0.8
         const attackReach = species === 'demonio' ? 5.2 : species === 'fantasma' ? 3.8 : 2.65
-        if (gap <= attackReach && this.clear(target, point, gap)) damage(species === 'lobisomem' && this.transformed ? 22 : 15)
+        if (gap <= attackReach && this.clear(target, point, gap)) {
+          const base = species === 'lobisomem' && this.transformed ? 22 : 15
+          damage(Math.round(base * (this.site.threat ?? 1)))
+        }
         continue
       }
       if (target.behavior === 'hidden' || target.behavior === 'recover') {

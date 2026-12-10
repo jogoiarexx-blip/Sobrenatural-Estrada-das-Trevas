@@ -98,7 +98,7 @@ it('coloca todas as pistas em piso acessível, incluindo as duas alternativas', 
 it('mantém vestígios, vítimas, contramedidas e criaturas em piso livre nas cinco caçadas', () => {
   const { ground } = createBlackwoodLayout(sectors)
   for (const site of huntSites) {
-    const targets = [...site.spawns, site.start, site.device, ...(site.victim ? [site.victim] : []), ...(site.signs?.map(sign => sign.at) ?? [])]
+    const targets = [...site.spawns, site.start, site.device, ...(site.victim ? [site.victim] : []), ...(site.signs?.flatMap(sign => sign ? [sign.at] : []) ?? [])]
     for (const point of targets) {
       expect(isGroundFree(point, 0.72, ground), `${site.species} em ${point.x}, ${point.z}`).toBe(true)
     }

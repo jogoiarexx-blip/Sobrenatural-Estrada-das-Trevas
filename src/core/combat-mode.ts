@@ -27,7 +27,7 @@ interface CombatWorld {
 
 export function createCombatMode(scene: Scene, assets: SceneResources, exploration: Exploration, world: CombatWorld, signal: AbortSignal) {
   const arena = new Encounter(world.ground)
-  const hunts = createHuntMode(scene, assets, world.ground)
+  const hunts = createHuntMode(scene, assets, world.ground, signal)
   const inventory = new Arsenal()
   const maneuvers = new Maneuvers()
   const sprites = createPracticeView(scene, assets)

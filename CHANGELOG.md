@@ -1,5 +1,12 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP08 — 2026-12-10 — V0.7
+
+- Diretor determinístico com contratos em Blackwood, variação de ameaça e vestígios, três eventos de estrada e pistas alternativas.
+- Carteira compartilhada de $500, pagamento único por resolução e persistência de contratos e caçadas fixas no IndexedDB, com cópia de recuperação.
+- Validação em 1.000 seeds. Consulte o [relatório do CP08](docs/CP08.md).
+- Próximo checkpoint CP09 / V0.8, com economia, comércio, motel e oficina.
+
 ## CP07 — 2026-12-09 — V0.6
 
 - Cinco caçadas fixas em Blackwood com vestígios, comportamentos, sinais de ataque e contramedidas por espécie.

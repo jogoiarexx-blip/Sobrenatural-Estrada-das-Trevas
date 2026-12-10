@@ -1,7 +1,7 @@
 import type { SpeciesId } from '../investigation/case-file'
 import type { Point } from '../world/training-ground'
 
-interface Sign {
+export interface Sign {
   at: Point
   text: string
 }
@@ -13,8 +13,9 @@ export interface HuntSite {
   start: Point
   device: Point
   victim?: Point
+  threat?: number
   spawns: readonly Point[]
-  signs?: readonly [Sign, Sign]
+  signs?: readonly [Sign, Sign, Sign?]
   color: number
 }
 

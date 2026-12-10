@@ -1,13 +1,16 @@
 import type { Scene } from 'three'
-import type { SpeciesId } from '../investigation/case-file'
 import { distance, huntSites } from '../hunts/catalog'
 import type { HuntSite } from '../hunts/catalog'
 import { HuntEncounter } from '../hunts/encounter'
 import { createHuntView } from '../hunts/view'
+import type { CampaignAction } from '../missions/campaign'
+import { fixedPayout, hasProof } from '../missions/director'
 import type { GroundLayout, Point } from '../world/training-ground'
 import type { SceneResources } from '../world/scene-resources'
+import { createCampaignMode, dollars } from './campaign-mode'
 
-export function createHuntMode(scene: Scene, assets: SceneResources, ground: GroundLayout) {
+export function createHuntMode(scene: Scene, assets: SceneResources, ground: GroundLayout, signal: AbortSignal) {
+  const campaign = createCampaignMode(signal)
   let view: ReturnType<typeof createHuntView> | undefined
   let showing = false
   const panel = document.querySelector<HTMLElement>('#hunt-hud')!
@@ -16,32 +19,62 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
   const details = document.querySelector<HTMLElement>('#hunt-detail')!
   const action = document.querySelector<HTMLButtonElement>('#hunt-action')!
   const stop = document.querySelector<HTMLButtonElement>('#hunt-stop')!
-  const seen = new Map<SpeciesId, number>()
-  const completed = new Set<SpeciesId>()
-  let resultIds = ''
   let encounter: HuntEncounter | undefined
   let nearby: HuntSite | undefined
   let startVisible = false
   let notice = ''
   let noticeUntil = 0
+  let pending: { command: CampaignAction; site: HuntSite; amount: number; outcome: string } | undefined
 
-  function prompt(point: Point, ghostReady: boolean) {
+  function isGenerated(site: HuntSite) { return site === campaign.offer.site }
+  function seen(site: HuntSite) { return isGenerated(site) ? campaign.state.evidence : campaign.state.fixedEvidence[site.species] ?? 0 }
+  function completed(site: HuntSite) {
+    return isGenerated(site) ? campaign.state.phase === 'settled' : campaign.state.fixedPaid.includes(site.species)
+  }
+  function unlock(site: HuntSite, ghostReady: boolean) {
+    if (isGenerated(site)) return hasProof(seen(site))
+    return site.species === 'fantasma' ? ghostReady : seen(site) === 3
+  }
+
+  function near(point: Point) {
+    const { site, anchor } = campaign.offer
+    const reserved = campaign.state.phase === 'accepted'
+    if (pending && distance(point, pending.site.start) <= 21) return pending.site
+    if (reserved && (distance(point, site.start) <= 10 || distance(point, site.signs![2]!.at) <= 5)) return site
+    return huntSites.find(candidate => (!reserved || candidate.species !== anchor) && distance(point, candidate.start) <= 10)
+  }
+
+  function prompt(point: Point, ghostReady: boolean, site = near(point)) {
     if (encounter) {
       const name = encounter.action(point)
       return name ? { name } : undefined
     }
-    const site = huntSites.find(candidate => distance(point, candidate.start) <= 10)
-    if (!site || completed.has(site.species)) return
-    const bits = seen.get(site.species) ?? 0
-    const sign = site.signs?.findIndex((item, i) => !(bits & (1 << i)) && distance(point, item.at) <= 2.25)
-    if (sign !== undefined && sign >= 0) return { name: 'Registrar vestígio', site, sign }
-    const unlocked = site.species === 'fantasma' ? ghostReady : bits === 3
-    if (unlocked && distance(point, site.start) <= 3) return { name: 'Iniciar caçada', site }
+    if (!site || !campaign.ready || campaign.busy) return
+    if (pending) return site === pending.site ? { name: 'Tentar salvar recompensa' } : undefined
+    if (completed(site)) return
+    const bits = seen(site)
+    const sign = site.signs?.findIndex((item, i) => item && !(bits & (1 << i)) && distance(point, item.at) <= 2.25)
+    if (sign !== undefined && sign >= 0) return { name: sign === 2 ? campaign.offer.event.action : 'Registrar vestígio', site, sign }
+    if (unlock(site, ghostReady) && distance(point, site.start) <= 3) return { name: 'Iniciar caçada', site }
   }
 
   function say(message: string) {
     notice = message
-    noticeUntil = performance.now() + 3700
+    noticeUntil = performance.now() + 5000
+  }
+
+  async function pay() {
+    const receipt = pending
+    if (!receipt) return
+    const attempted = await campaign.dispatch(receipt.command)
+    const paid = receipt.command.type === 'fixed-settle' ? campaign.state.fixedPaid.includes(receipt.command.species)
+      : campaign.state.phase === 'settled' || receipt.site !== campaign.offer.site
+    if (!attempted || !paid) {
+      say(`${receipt.outcome} Recompensa pendente. Tente salvar novamente.`)
+      return
+    }
+    say(`${receipt.outcome} Recompensa registrada · ${dollars(receipt.amount)}.`)
+    pending = undefined
   }
 
   return {
@@ -53,11 +86,18 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
         return false
       }
       const candidate = prompt(point, ghostReady)
-      if (!candidate?.site) return false
+      if (!candidate) return false
+      if (pending) {
+        void pay()
+        return false
+      }
+      if (!candidate.site) return false
       if (candidate.sign !== undefined) {
         const { site, sign } = candidate
-        seen.set(site.species, (seen.get(site.species) ?? 0) | (1 << sign))
-        say(site.signs![sign]!.text)
+        const command: CampaignAction = isGenerated(site)
+          ? { type: 'evidence', id: campaign.offer.id, sign } : { type: 'fixed-evidence', species: site.species, sign }
+        void campaign.dispatch(command).then(saved => say(saved && (seen(site) & (1 << sign))
+          ? site.signs![sign]!.text : 'O vestígio ainda não foi salvo. Confira o contrato no diário.'))
         return false
       }
       encounter = new HuntEncounter(candidate.site, ground)
@@ -66,30 +106,39 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
     },
     end(message?: string) {
       if (!encounter) return
+      const outcome = message ?? encounter.message
       if (encounter.phase === 'cleared') {
-        completed.add(encounter.site.species)
-        resultIds = [...completed].join(',')
-      }
-      say(message ?? encounter.message)
+        const site = encounter.site
+        pending = isGenerated(site)
+          ? { site, outcome, command: { type: 'settle', id: campaign.offer.id }, amount: campaign.offer.payout }
+          : { site, outcome, command: { type: 'fixed-settle', species: site.species }, amount: fixedPayout[site.species] }
+        say(outcome)
+        void pay()
+      } else say(outcome)
       encounter = undefined
     },
     update(point: Point, usable: boolean, ghostReady: boolean, practice: boolean, metrics: HTMLElement, now: number) {
-      nearby = usable && !practice ? encounter?.site ?? huntSites.find(site => distance(point, site.start) <= 10) : undefined
-      startVisible = !!nearby && !encounter && !completed.has(nearby.species) &&
-        (nearby.species === 'fantasma' ? ghostReady : seen.get(nearby.species) === 3)
-      panel.hidden = !nearby
-      if (nearby) {
-        const current = prompt(point, ghostReady)
-        const mask = seen.get(nearby.species) ?? 0
-        const count = (mask & 1) + Number(!!(mask & 2))
-        const objective = encounter?.objective ?? (completed.has(nearby.species) ? 'Caçada concluída nesta sessão.'
-          : nearby.species === 'fantasma' && !ghostReady ? 'Confirme o diagnóstico de O Quarto 12 no diário.'
-            : nearby.signs && mask !== 3 ? `Vestígios corroborantes · ${count}/2. Procure os marcadores.`
-              : 'Vá ao ponto de encontro indicado pelo marcador e inicie a caçada.')
+      nearby = usable && !practice ? encounter?.site ?? near(point) : undefined
+      const site = nearby
+      startVisible = !!site && !encounter && !pending && !completed(site) && unlock(site, ghostReady)
+      panel.hidden = !site
+      if (site) {
+        const current = prompt(point, ghostReady, site)
+        const mask = seen(site)
+        const dynamic = isGenerated(site)
+        const count = (mask & 1) + Number(!!(mask & (dynamic ? 6 : 2)))
+        const objective = encounter?.objective ?? (!campaign.ready ? 'Carregando a campanha…'
+          : pending ? 'Registrando a resolução da caçada.'
+            : completed(site) ? 'Caçada concluída. Recompensa registrada.'
+              : !dynamic && site.species === 'fantasma' && !ghostReady ? 'Confirme o diagnóstico de O Quarto 12 no diário.'
+                : site.signs && !unlock(site, ghostReady) ? `Vestígios corroborantes · ${count}/2. Procure os marcadores.`
+                  : 'Vá ao ponto de encontro indicado pelo marcador e inicie a caçada.')
         const channel = encounter?.channel ? ` · Banimento ${encounter.channel.toFixed(1)} s` : ''
         const time = encounter?.containment ? ` · Janela ${encounter.containment.toFixed(1)} s` : ''
         const display = objective + channel + time
-        if (title.textContent !== nearby.title) title.textContent = nearby.title
+        const heading = dynamic && site.signs?.[2] && !(mask & 4) && distance(point, site.signs[2].at) <= 5
+          ? campaign.offer.event.title : site.title
+        if (title.textContent !== heading) title.textContent = heading
         if (status.textContent !== display) status.textContent = display
         const feedback = encounter?.message || (now < noticeUntil ? notice : '')
         if (details.textContent !== feedback) details.textContent = feedback
@@ -98,15 +147,18 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
         stop.hidden = !encounter
       }
       const encounterId = encounter?.site.species ?? ''
-      const evidence = String(nearby ? seen.get(nearby.species) ?? 0 : 0)
+      const evidence = String(site ? seen(site) : 0)
+      const fixedDone = campaign.state.fixedPaid.join(',')
       const hp = encounter?.targets.map(actor => Math.ceil(actor.hp)).join(',') ?? ''
+      const wallet = String(campaign.state.wallet)
       if (metrics.dataset.hunt !== encounterId) metrics.dataset.hunt = encounterId
       if (metrics.dataset.huntEvidence !== evidence) metrics.dataset.huntEvidence = evidence
-      if (metrics.dataset.huntDone !== resultIds) metrics.dataset.huntDone = resultIds
+      if (metrics.dataset.huntDone !== fixedDone) metrics.dataset.huntDone = fixedDone
       if (metrics.dataset.huntHp !== hp) metrics.dataset.huntHp = hp
+      if (metrics.dataset.wallet !== wallet) metrics.dataset.wallet = wallet
     },
     render(now: number, point: Point) {
-      const site = nearby && !completed.has(nearby.species) ? nearby : undefined
+      const site = nearby && !completed(nearby) ? nearby : undefined
       if (!site && !encounter) {
         if (showing) {
           view?.update(now, point, undefined, 0, undefined)
@@ -116,11 +168,13 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
         return
       }
       view ??= createHuntView(scene, assets)
-      const mask = nearby ? seen.get(nearby.species) ?? 0 : 0
-      view.update(now, point, site, mask, encounter)
+      view.update(now, point, site, site ? seen(site) : 0, encounter)
       view.startMarker(startVisible ? site?.start : undefined, point)
       showing = true
     },
-    dispose() { view?.dispose() },
+    dispose() {
+      campaign.dispose()
+      view?.dispose()
+    },
   }
 }
