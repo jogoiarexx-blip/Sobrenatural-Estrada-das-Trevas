@@ -7,7 +7,7 @@ export const roadEvents = {
     action: 'Recolher combustível', done: 'Combustível de reserva recolhido.',
   },
   signal: {
-    position: { x: 8.8, z: -1160 }, title: 'Alerta no rádio',
+    position: { x: 8.8, z: -885 }, title: 'Alerta no rádio',
     action: 'Traçar desvio para Raven Falls', done: 'Desvio traçado. A Rodovia 17 continua aberta.',
   },
   beacon: {

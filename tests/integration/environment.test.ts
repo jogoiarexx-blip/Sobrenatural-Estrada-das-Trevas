@@ -6,6 +6,8 @@ import { eventAvailable, nearbyRoadEvent, roadEvents } from '../../src/world/env
 import { HuntEncounter } from '../../src/hunts/encounter'
 import { huntSites } from '../../src/hunts/catalog'
 import { TrainingCar } from '../../src/vehicles/training-car'
+import { planRoute } from '../../src/world/region/gps'
+import { roadNodes } from '../../src/world/region/roads'
 
 it('atravessa os quatro períodos, a meia-noite e os horários do abrigo', () => {
   expect([329, 330, 420, 1080, 1200, 1440, 1770].map(periodAt))
@@ -66,6 +68,17 @@ it('limita eventos opcionais ao trecho e às condições apropriadas', () => {
   expect(nearbyRoadEvent(roadEvents.beacon.position, 'day', 'rain', 0)).toBeUndefined()
   expect(nearbyRoadEvent(roadEvents.beacon.position, 'night', 'clear', 0)).toBe('beacon')
   expect(nearbyRoadEvent(roadEvents.cache.position, 'night', 'clear', 1)).toBeUndefined()
+})
+
+it('oferece o desvio enquanto ainda há uma entrada útil para a rota de terra', () => {
+  const alert = roadEvents.signal.position
+  for (const offset of [-22, 0, 22]) {
+    const car = { x: 5.2, z: alert.z + offset }
+    expect(nearbyRoadEvent(car, 'night', 'fog', 0)).toBe('signal')
+    const route = planRoute(car, 'raven-falls', true).map(waypoint => waypoint.name)
+    expect(route).toContain(roadNodes.westCreek.name)
+    expect(route).toContain(roadNodes.westMine.name)
+  }
 })
 
 it('grava combustível, suprimento e recibos uma vez, com relógio monotônico', () => {
