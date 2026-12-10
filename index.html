@@ -41,17 +41,19 @@
           </details>
           <button id="combat-action" type="button" hidden>Treino de combate</button>
           <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
+          <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
           <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas em Blackwood. Em Blackwood, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
             <strong id="vehicle-speed">0 km/h</strong>
             <span id="route-arrow" aria-hidden="true">↑</span>
             <span id="route-text"></span>
+            <p id="vehicle-condition" hidden></p>
             <p id="vehicle-occupancy"></p>
           </div>
           <p id="vehicle-status" aria-live="polite" hidden></p>
@@ -134,6 +136,20 @@
             <ul id="bestiary-entries"></ul>
           </section>
           <p id="journal-save" aria-live="polite"></p>
+        </dialog>
+        <dialog id="services-dialog" aria-labelledby="services-title">
+          <header>
+            <h2 id="services-title">Serviços de Blackwood</h2>
+            <button id="services-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p id="services-wallet"></p>
+          <p id="services-location"></p>
+          <p>Compre e venda dentro do Posto Pinheiro. Estacione no acesso do posto para abastecer ou reparar. Descanse dentro do Motel Alvorada.</p>
+          <div id="services-garage" hidden></div>
+          <div id="services-motel" hidden></div>
+          <div id="services-aid" hidden></div>
+          <ul id="services-goods" aria-label="Suprimentos da equipe"></ul>
+          <p id="services-status" aria-live="polite"></p>
         </dialog>
         <p id="status" role="status">Carregando cena 3D…</p>
         <p id="metrics" aria-hidden="true"></p>

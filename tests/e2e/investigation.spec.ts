@@ -55,7 +55,7 @@ test('registra um relato, compara uma hipótese e recupera a cópia anterior do 
   await expect(dialog.getByText('Bilhete no acostamento')).toBeVisible()
 })
 
-test('investiga, purifica o vínculo do fantasma e restaura o diagnóstico', async ({ page }) => {
+test('purifica o fantasma, trata ferimentos no motel e restaura o diagnóstico', async ({ page }) => {
   test.setTimeout(85_000)
   const uncaught: string[] = []
   page.on('pageerror', error => uncaught.push(error.message))
@@ -119,11 +119,23 @@ test('investiga, purifica o vínculo do fantasma e restaura o diagnóstico', asy
   await page.keyboard.press('KeyB')
   await expect(metrics).toHaveAttribute('data-hunt', 'fantasma')
   await walkTo(page, 'x', 27)
+  await walkTo(page, 'z', -121)
+  await expect.poll(async () => Number(await metrics.getAttribute('data-jim-hp')), { timeout: 13_000 }).toBeLessThan(100)
   await walkTo(page, 'z', -123)
   await page.getByRole('button', { name: 'Conter manifestação' }).click()
   await page.getByRole('button', { name: 'Purificar vínculo' }).click()
   await expect(metrics).toHaveAttribute('data-hunt-done', 'fantasma')
   await expect(page.locator('#hunt-hud')).toContainText('Vínculo purificado')
+  await walkTo(page, 'x', 19)
+  await walkTo(page, 'z', -124.45)
+  await expect(page.getByRole('button', { name: 'Entrar no local: Motel Alvorada' })).toBeEnabled()
+  await page.keyboard.press('KeyG')
+  await expect(metrics).toHaveAttribute('data-room', 'motel')
+  await page.keyboard.press('KeyL')
+  const services = page.getByRole('dialog', { name: 'Serviços de Blackwood' })
+  await services.getByRole('button', { name: /Descansar no Motel/ }).click()
+  await expect(services.locator('#services-wallet')).toContainText('$805,00')
+  await expect(metrics).toHaveAttribute('data-jim-hp', '100')
   await page.reload()
   await page.getByRole('button', { name: 'Diário e bestiário' }).click()
   await expect(dialog.getByText('Diagnóstico confirmado · Fantasma')).toBeVisible()

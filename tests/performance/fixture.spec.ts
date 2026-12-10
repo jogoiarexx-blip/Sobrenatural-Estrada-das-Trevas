@@ -104,6 +104,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         recordedClues: mode === 'CP06' ? Number(metrics.dataset.clues) : null,
         hunt: mode === 'CP07' ? metrics.dataset.hunt : null,
         combat: mode === 'CP05' ? metrics.dataset.combat : null,
+        remainingFuel: mode === 'CP03' ? Number(metrics.dataset.fuel) : null,
         routeCheckpoints: mode === 'CP02' || mode === 'CP03' ? Number(metrics.dataset.route) : null,
         fpsMedian: round(1000 / percentile(0.5)),
         frameP95Ms: round(percentile(0.95)),

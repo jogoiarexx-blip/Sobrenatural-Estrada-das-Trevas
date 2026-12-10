@@ -18,12 +18,12 @@ export async function openCampaignStore(initial: Campaign) {
   })
   db.onversionchange = () => db.close()
   function transact(action?: CampaignAction) {
-    return new Promise<{ state: Campaign; recovered: boolean }>((resolve, reject) => {
+    return new Promise<{ state: Campaign; recovered: boolean; changed: boolean }>((resolve, reject) => {
       const tx = db.transaction(slot, 'readwrite')
       const data = tx.objectStore(slot)
       const primary = data.get('principal')
       const backup = data.get('anterior')
-      let result: { state: Campaign; recovered: boolean } | undefined
+      let result: { state: Campaign; recovered: boolean; changed: boolean } | undefined
       backup.onsuccess = () => {
         const current = decodeCampaign(primary.result)
         const previous = decodeCampaign(backup.result)
@@ -33,11 +33,11 @@ export async function openCampaignStore(initial: Campaign) {
         }
         const old = current ?? previous ?? initial
         const state = action ? applyCampaign(old, action) : old
-        result = { state, recovered: !current && !!previous }
-        if (!current || !previous || state !== old) {
+        result = { state, recovered: !current && !!previous, changed: state !== old }
+        if (!current || !previous || state !== old || primary.result.schemaVersion !== 2) {
           const envelope = encodeCampaign(state)
           // Os dois registros contêm a mesma liquidação confirmada. A recuperação preserva saldo e recibo juntos.
-          const settled = action?.type === 'settle' || action?.type === 'fixed-settle'
+          const settled = action && ['settle', 'fixed-settle', 'market'].includes(action.type)
           data.put(envelope, 'principal')
           if (!previous || settled) data.put(envelope, 'anterior')
           else if (current) data.put(encodeCampaign(current), 'anterior')

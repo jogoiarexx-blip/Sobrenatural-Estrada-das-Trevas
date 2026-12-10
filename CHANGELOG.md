@@ -1,5 +1,13 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP09 — 2026-12-10 — V0.8
+
+- Loja no Posto Pinheiro com compra, venda, estoque renovado após caçadas e suprimentos utilizáveis.
+- Combustível e desgaste por deslocamento, desgaste extra por colisão física, abastecimento e reparo no pátio do posto.
+- Descanso no Motel Alvorada, abrigo gratuito para a equipe sem saldo para a diária e combustível de emergência com tanque vazio.
+- Migração dos saves CP08 para preservar contratos, carteira e recompensas. Compras, estoque, suprimentos e estado do carro são persistidos. Consulte o [relatório do CP09](docs/CP09.md).
+- Próximo checkpoint CP10 / V0.9, com progressão por uso e melhorias.
+
 ## CP08 — 2026-12-10 — V0.7
 
 - Diretor determinístico com contratos em Blackwood, variação de ameaça e vestígios, três eventos de estrada e pistas alternativas.

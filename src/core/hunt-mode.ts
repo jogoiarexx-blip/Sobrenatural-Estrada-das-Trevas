@@ -7,10 +7,10 @@ import type { CampaignAction } from '../missions/campaign'
 import { fixedPayout, hasProof } from '../missions/director'
 import type { GroundLayout, Point } from '../world/training-ground'
 import type { SceneResources } from '../world/scene-resources'
-import { createCampaignMode, dollars } from './campaign-mode'
+import { dollars } from './campaign-mode'
+import type { createCampaignMode } from './campaign-mode'
 
-export function createHuntMode(scene: Scene, assets: SceneResources, ground: GroundLayout, signal: AbortSignal) {
-  const campaign = createCampaignMode(signal)
+export function createHuntMode(scene: Scene, assets: SceneResources, ground: GroundLayout, campaign: ReturnType<typeof createCampaignMode>) {
   let view: ReturnType<typeof createHuntView> | undefined
   let showing = false
   const panel = document.querySelector<HTMLElement>('#hunt-hud')!
@@ -173,7 +173,6 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       showing = true
     },
     dispose() {
-      campaign.dispose()
       view?.dispose()
     },
   }

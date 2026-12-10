@@ -1,0 +1,253 @@
+import { hunterIds } from '../characters/exploration'
+import type { Exploration, HunterId } from '../characters/exploration'
+import { applyMarket, conditionMax, fuelCapacity, goodIds, goods, servicePrices } from '../economy/market'
+import type { Economy, MarketAction } from '../economy/market'
+import type { TrainingCar } from '../vehicles/training-car'
+import { landmarks } from '../world/blackwood/layout'
+import type { Landmark } from '../world/blackwood/layout'
+import { dollars } from './campaign-mode'
+import type { createCampaignMode } from './campaign-mode'
+
+const postoLot = landmarks.find(place => place.id === 'posto')!.lot
+const percent = (value: number, maximum: number) => value > 0 ? Math.max(1, Math.floor(100 * value / maximum)) : 0
+
+type Room = Landmark['id'] | undefined
+interface ServicesWorld {
+  room(id: HunterId): Room
+  canOpen(): boolean
+  reset(): void
+}
+
+export function createServiceMode(
+  campaign: ReturnType<typeof createCampaignMode>, car: TrainingCar, party: Exploration, world: ServicesWorld, signal: AbortSignal,
+) {
+  const dialog = document.querySelector<HTMLDialogElement>('#services-dialog')!
+  const open = document.querySelector<HTMLButtonElement>('#services-open')!
+  const close = document.querySelector<HTMLButtonElement>('#services-close')!
+  const wallet = document.querySelector<HTMLElement>('#services-wallet')!
+  const location = document.querySelector<HTMLElement>('#services-location')!
+  const status = document.querySelector<HTMLElement>('#services-status')!
+  const drive = document.querySelector<HTMLElement>('#vehicle-condition')!
+  const shelf = document.querySelector<HTMLElement>('#services-goods')!
+  const garage = document.querySelector<HTMLElement>('#services-garage')!
+  const motel = document.querySelector<HTMLElement>('#services-motel')!
+  const aid = document.querySelector<HTMLElement>('#services-aid')!
+  let distance = 0
+  let wear = 0
+  let flushTimer = 0
+  let writing: Promise<boolean> | undefined
+  let applying = false
+  let wasStopped = true
+
+  const nodes: Array<{ command: MarketAction; node: HTMLButtonElement }> = []
+  function button(command: MarketAction, label: string) {
+    const node = document.createElement('button')
+    node.type = 'button'
+    node.textContent = label
+    node.addEventListener('click', () => void apply(command), { signal })
+    nodes.push({ command, node })
+    return node
+  }
+
+  const rows = goodIds.map(good => {
+    const item = goods[good]
+    const row = document.createElement('li')
+    const title = document.createElement('strong')
+    title.textContent = item.name
+    const count = document.createElement('p')
+    const effect = document.createElement('p')
+    effect.textContent = item.effect
+    const buy = button({ kind: 'buy', good }, `Comprar ${item.name}`)
+    const sell = button({ kind: 'sell', good }, `Vender ${item.name}`)
+    const use = button({ kind: 'use', good }, `Usar ${item.name}`)
+    row.append(title, effect, count, buy, sell, use)
+    return { good, row, count }
+  })
+  shelf.replaceChildren(...rows.map(row => row.row))
+  const garageTitle = document.createElement('h3')
+  garageTitle.textContent = 'Abastecimento e Oficina Pinheiro'
+  garage.replaceChildren(
+    garageTitle,
+    button({ kind: 'fuel' }, `Encher tanque · ${dollars(servicePrices.fuel)}`),
+    button({ kind: 'repair' }, `Reparar carro · ${dollars(servicePrices.repair)}`),
+  )
+  motel.replaceChildren(button({ kind: 'rest' }, `Descansar no Motel · ${dollars(servicePrices.rest)}`))
+  const shelter = document.createElement('button')
+  shelter.type = 'button'
+  shelter.textContent = 'Usar abrigo gratuito'
+  shelter.addEventListener('click', () => void applyShelter(), { signal })
+  const rescue = button({ kind: 'aid' }, 'Solicitar combustível de emergência')
+  aid.replaceChildren(shelter, rescue)
+
+  const activeRoom = () => world.room(party.activeId)
+  const fuel = () => Math.max(0, campaign.state.economy.fuel - Math.floor(distance))
+  const condition = () => Math.max(0, campaign.state.economy.condition - Math.floor(wear))
+  const inCarReach = () => !activeRoom() && (car.seatOf(party.activeId) || car.withinReach(party.hunter.position))
+  function servicePad() {
+    const { x, z } = car.pose
+    return car.stopped && x >= postoLot.minX && x <= postoLot.maxX + 15 && z >= postoLot.minZ && z <= postoLot.maxZ
+  }
+  const motelParty = () => hunterIds.filter(id => world.room(id) === 'motel')
+  function shelterParty() {
+    if (activeRoom() === 'motel') return motelParty()
+    return hunterIds.filter(id => !world.room(id) && !car.seatOf(id) &&
+      Math.hypot(party.states[id].position.x, party.states[id].position.z - 8) <= 12)
+  }
+  function canShelter(ids: readonly HunterId[]) {
+    return campaign.state.wallet < servicePrices.rest && ids.includes(party.activeId) &&
+      ids.some(id => party.states[id].hp < 60)
+  }
+
+  function available(command: MarketAction, economy: Economy) {
+    const room = activeRoom()
+    switch (command.kind) {
+      case 'buy': case 'sell': if (room !== 'posto') return false; break
+      case 'use':
+        if (command.good === 'tools' ? !car.stopped || !inCarReach() : party.hunter.hp <= 0 || party.hunter.hp >= 100) return false
+        break
+      case 'fuel': case 'repair': if (!servicePad() || (room !== 'posto' && !inCarReach())) return false; break
+      case 'rest': if (room !== 'motel' || !motelParty().some(id => party.states[id].hp < 100)) return false; break
+      case 'aid': if (!inCarReach() || !car.stopped) return false; break
+      case 'road': return false
+    }
+    return applyMarket(economy, campaign.state.wallet, command) !== economy
+  }
+
+  function render() {
+    const room = activeRoom()
+    const adjacent = !!inCarReach()
+    const economy = { ...campaign.state.economy, fuel: fuel(), condition: condition() }
+    wallet.textContent = `Carteira · ${dollars(campaign.state.wallet)}`
+    const vehicle = `Combustível ${percent(economy.fuel, fuelCapacity)}% · Condição ${percent(economy.condition, conditionMax)}%`
+    location.textContent = room === 'posto' ? `Loja do Posto Pinheiro · ${vehicle}`
+      : room === 'motel' ? 'Motel Alvorada · descanso da equipe presente'
+        : adjacent && servicePad() ? `Pátio do Posto Pinheiro · ${vehicle}` : vehicle
+    garage.hidden = !servicePad() || (room !== 'posto' && !adjacent)
+    motel.hidden = room !== 'motel'
+    shelter.hidden = !canShelter(shelterParty())
+    rescue.hidden = !adjacent || economy.fuel !== 0
+    aid.hidden = rescue.hidden && shelter.hidden
+    for (const { good, count } of rows) {
+      const item = goods[good]
+      count.textContent = room === 'posto'
+        ? `Estoque ${economy.stock[good]} · Equipe ${economy.bag[good]} · Compra ${dollars(item.buy)} · Venda ${dollars(item.sell)}`
+        : `Equipe ${economy.bag[good]}`
+    }
+    for (const { command, node } of nodes) {
+      if (command.kind === 'buy' || command.kind === 'sell') node.hidden = room !== 'posto'
+      node.disabled = applying || !campaign.ready || !available(command, economy)
+    }
+    close.disabled = applying
+    shelter.disabled = applying
+  }
+
+  async function apply(command: MarketAction) {
+    if (!dialog.open || applying || !campaign.ready) return
+    applying = true
+    status.textContent = 'Registrando…'
+    render()
+    try {
+      if (!await flush() || signal.aborted) {
+        status.textContent = 'Falha ao registrar a viagem. Tente novamente.'
+        return
+      }
+      if (!available(command, campaign.state.economy)) {
+        status.textContent = 'Serviço indisponível para o saldo, o estoque ou o estado atual.'
+        return
+      }
+      const result = await campaign.execute({ type: 'market', action: command })
+      if (signal.aborted) return
+      if (result !== 'applied') {
+        status.textContent = result === 'ignored' ? 'O saldo ou serviço mudou. Confira os valores.' : 'Falha ao salvar. Tente novamente.'
+        return
+      }
+      if (command.kind === 'rest') {
+        for (const id of motelParty()) party.states[id].hp = 100
+      } else if (command.kind === 'use' && command.good !== 'tools') {
+        const points = command.good === 'medkit' ? 45 : 15
+        party.hunter.hp = Math.min(100, party.hunter.hp + points)
+      }
+      status.textContent = command.kind === 'aid' ? 'Combustível de emergência entregue. A viagem pode continuar.' : 'Operação concluída.'
+    } finally {
+      applying = false
+      if (!signal.aborted) render()
+    }
+  }
+
+  function applyShelter() {
+    const ids = shelterParty()
+    if (!dialog.open || applying || !campaign.ready || !canShelter(ids)) return
+    for (const id of ids) party.states[id].hp = Math.max(party.states[id].hp, 60)
+    status.textContent = 'Abrigo gratuito. A equipe presente recuperou até 60 PV.'
+    render()
+  }
+
+  function flush(): Promise<boolean> {
+    if (writing) return writing
+    const travelled = Math.floor(distance)
+    const damage = Math.floor(wear)
+    if (!travelled && !damage) return Promise.resolve(true)
+    if (!campaign.ready || campaign.busy || signal.aborted) return Promise.resolve(false)
+    writing = campaign.execute({ type: 'market', action: { kind: 'road', distance: travelled, wear: damage } }).then(result => {
+      if (result !== 'failed') {
+        distance = Math.max(0, distance - travelled)
+        wear = Math.max(0, wear - damage)
+      }
+      return result !== 'failed'
+    }).finally(() => { writing = undefined })
+    return writing
+  }
+
+  function show() {
+    if (!world.canOpen() || dialog.open || !campaign.ready) return
+    world.reset()
+    status.textContent = ''
+    render()
+    dialog.showModal()
+  }
+  function hide() {
+    if (applying) return
+    dialog.close()
+    world.reset()
+  }
+  open.hidden = false
+  open.addEventListener('click', show, { signal })
+  close.addEventListener('click', hide, { signal })
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault()
+    hide()
+  }, { signal })
+
+  return {
+    open: show,
+    get fuel() { return fuel() },
+    get speedFactor() { return Math.min(1, 0.55 + condition() / 15000) },
+    track(metres: number, impact: number, elapsed: number) {
+      if (metres || impact) {
+        distance += metres * 1000
+        wear += metres * 0.12 + Math.round(impact * 28)
+      }
+      flushTimer = car.stopped && !wasStopped ? 0 : Math.max(0, flushTimer - elapsed)
+      wasStopped = car.stopped
+      if ((distance >= 1 || wear >= 1) && flushTimer <= 0) {
+        flushTimer = car.stopped ? 0.4 : 4
+        void flush()
+      }
+    },
+    update(metrics: HTMLElement) {
+      open.disabled = dialog.open ? false : !world.canOpen() || !campaign.ready
+      drive.hidden = false
+      const gauge = `Combustível ${percent(fuel(), fuelCapacity)}% · Condição ${percent(condition(), conditionMax)}%${fuel() === 0 ? ' · Peça socorro em Serviços' : ''}`
+      if (drive.textContent !== gauge) drive.textContent = gauge
+      const exact = String(fuel())
+      if (metrics.dataset.fuel !== exact) metrics.dataset.fuel = exact
+      const hull = String(condition())
+      if (metrics.dataset.condition !== hull) metrics.dataset.condition = hull
+    },
+    dispose() {
+      dialog.close()
+      open.hidden = true
+      drive.hidden = true
+    },
+  }
+}

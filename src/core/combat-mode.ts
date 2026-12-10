@@ -1,3 +1,4 @@
+import type { createCampaignMode } from './campaign-mode'
 import type { Scene } from 'three'
 import { Arsenal, weapons } from '../combat/arsenal'
 import { Encounter, inPractice } from '../combat/encounter'
@@ -25,9 +26,9 @@ interface CombatWorld {
   focus(): void
 }
 
-export function createCombatMode(scene: Scene, assets: SceneResources, exploration: Exploration, world: CombatWorld, signal: AbortSignal) {
+export function createCombatMode(scene: Scene, assets: SceneResources, exploration: Exploration, world: CombatWorld, signal: AbortSignal, campaign: ReturnType<typeof createCampaignMode>) {
   const arena = new Encounter(world.ground)
-  const hunts = createHuntMode(scene, assets, world.ground, signal)
+  const hunts = createHuntMode(scene, assets, world.ground, campaign)
   const inventory = new Arsenal()
   const maneuvers = new Maneuvers()
   const sprites = createPracticeView(scene, assets)

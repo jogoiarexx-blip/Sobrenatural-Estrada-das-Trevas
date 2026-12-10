@@ -42,27 +42,34 @@ export function createCampaignMode(signal: AbortSignal) {
     action.disabled = !ready || busy || (state.phase === 'settled' && state.index >= 100_000)
   }
 
-  async function dispatch(command: CampaignAction) {
-    if (!ready || busy || signal.aborted) return false
+  async function execute(command: CampaignAction): Promise<'applied' | 'ignored' | 'failed'> {
+    if (!ready || busy || signal.aborted) return 'failed'
     busy = true
     message = store ? 'Salvando campanha…' : 'Armazenamento indisponível. Progresso nesta sessão.'
-    render()
+    const background = command.type === 'market' && command.action.kind === 'road'
+    if (!background) render()
     try {
       if (store) {
         const result = await store.transact(command)
         update(result.state)
         message = result.recovered ? 'Campanha recuperada da cópia anterior.' : 'Campanha salva neste navegador.'
-      } else {
-        update(applyCampaign(state, command))
+        return result.changed ? 'applied' : 'ignored'
       }
-      return true
+      const next = applyCampaign(state, command)
+      const changed = next !== state
+      update(next)
+      return changed ? 'applied' : 'ignored'
     } catch {
       message = 'Falha ao salvar. O registro anterior foi preservado. Tente a ação novamente.'
-      return false
+      return 'failed'
     } finally {
       busy = false
-      render()
+      if (!background || message.startsWith('Falha')) render()
     }
+  }
+
+  async function dispatch(command: CampaignAction) {
+    return await execute(command) !== 'failed'
   }
 
   action.addEventListener('click', () => {
@@ -93,7 +100,7 @@ export function createCampaignMode(signal: AbortSignal) {
     get offer() { return offer },
     get ready() { return ready },
     get busy() { return busy },
-    dispatch,
+    dispatch, execute,
     dispose() { store?.close() },
   }
 }

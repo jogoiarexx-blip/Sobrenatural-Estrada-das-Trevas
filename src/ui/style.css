@@ -111,7 +111,7 @@ canvas[tabindex]:active { cursor: grabbing; }
 #investigation-field p { margin: 0 0 .4rem; color: #f0c990; }
 #investigation-field button, #investigation-field select { margin: .1rem; padding: .35rem .45rem; }
 
-#investigation-journal {
+:is(#investigation-journal, #services-dialog) {
   width: min(38rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   box-sizing: border-box;
@@ -121,10 +121,10 @@ canvas[tabindex]:active { cursor: grabbing; }
   color: #e8e4db;
   border-radius: .35rem;
 }
-#investigation-journal::backdrop { background: rgb(13 16 20 / 73%); }
-#investigation-journal header, #investigation-journal nav { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
-#investigation-journal header { justify-content: space-between; }
-#investigation-journal h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 1.7rem); }
+:is(#investigation-journal, #services-dialog)::backdrop { background: rgb(13 16 20 / 73%); }
+:is(#investigation-journal, #services-dialog) header, #investigation-journal nav { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+:is(#investigation-journal, #services-dialog) header { justify-content: space-between; }
+:is(#investigation-journal, #services-dialog) h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 1.7rem); }
 #investigation-journal nav { padding-block: .85rem; border-bottom: 1px solid #555a61; }
 #investigation-journal nav [aria-pressed="true"] { background: #e6bd81; border-color: #e6bd81; color: #171b20; }
 #investigation-journal section { line-height: 1.5; }
@@ -149,3 +149,10 @@ canvas[tabindex]:active { cursor: grabbing; }
 #hunt-hud button { margin: .12rem; padding: .32rem .45rem; }
 #hunt-detail { color: #e6bd81; }
 .playfield:has(#hunt-hud:not([hidden])) #vehicle-status { display: none; }
+
+#vehicle-condition { color: #e6bd81; margin: .3rem 0 0; }
+#services-dialog button { margin: .15rem; }
+#services-goods { list-style: none; padding: 0; }
+#services-goods li { border-top: 1px solid #555a61; padding-block: .6rem; }
+#services-goods p { margin: .24rem 0; }
+#services-status { color: #e6bd81; min-height: 1.3em; }

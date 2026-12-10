@@ -86,7 +86,7 @@ export class TrainingCar {
     Object.assign(this.previous, this.pose)
   }
 
-  step(actor: HunterId, throttle: number, steer: number, dt: number, blocked: (pose: CarPose) => boolean): void {
+  step(actor: HunterId, throttle: number, steer: number, dt: number, blocked: (pose: CarPose) => boolean, speedFactor = 1): number {
     this.sync()
     if (this.occupants.driver !== actor) {
       throttle = 0
@@ -95,11 +95,11 @@ export class TrainingCar {
     throttle = clampInput(throttle)
     steer = clampInput(steer)
     const opposing = throttle * this.speed < 0
-    const target = opposing ? 0 : throttle * (throttle < 0 ? motion.reverse : motion.forward)
+    const target = opposing ? 0 : throttle * speedFactor * (throttle < 0 ? motion.reverse : motion.forward)
     const rate = opposing ? motion.brake : throttle === 0 ? motion.coast : motion.accelerate
     const delta = target - this.speed
     this.speed += Math.sign(delta) * Math.min(Math.abs(delta), rate * dt)
-    if (!this.speed) return
+    if (!this.speed) return 0
 
     // A 30 Hz, os dois subpassos limitam o avanço por teste de colisão a 25 cm.
     const substep = dt / 2
@@ -109,11 +109,14 @@ export class TrainingCar {
       candidate.yaw = this.pose.yaw - turn
       candidate.x = this.pose.x - Math.sin(candidate.yaw) * this.speed * substep
       candidate.z = this.pose.z - Math.cos(candidate.yaw) * this.speed * substep
-      if (!fitsInTrainingArea(candidate, this.ground) || blocked(candidate)) {
+      const collision = !fitsInTrainingArea(candidate, this.ground)
+      if (collision || blocked(candidate)) {
+        const impact = collision ? Math.abs(this.speed) : 0
         this.speed = 0
-        break
+        return impact > 2.5 ? impact : 0
       }
       Object.assign(this.pose, candidate)
     }
+    return 0
   }
 }

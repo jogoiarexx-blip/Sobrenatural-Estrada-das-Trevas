@@ -21,6 +21,8 @@ import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
 import { createTeamMode } from './team-mode'
 import { createInvestigationMode } from './investigation-mode'
+import { createServiceMode } from './service-mode'
+import { createCampaignMode } from './campaign-mode'
 import { createCombatMode } from './combat-mode'
 import type { SceneMode } from './scene-mode'
 
@@ -56,7 +58,8 @@ export function createExplorationMode(
     canPlay: () => canPlay() && !access?.loading,
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal) : undefined
-  const combat: ReturnType<typeof createCombatMode> | undefined = world ? createCombatMode(scene, resources, exploration, {
+  const campaign = world ? createCampaignMode(signal) : undefined
+  const combat: ReturnType<typeof createCombatMode> | undefined = world && campaign ? createCombatMode(scene, resources, exploration, {
     ground: world.ground,
     usable: () => canPlay() && !car.seatOf(exploration.activeId) &&
       !roomParty?.inside(exploration.activeId) && !access?.loading,
@@ -64,6 +67,14 @@ export function createExplorationMode(
     handoff: id => select(id, true),
     ghostReady: () => investigation?.diagnosis === 'fantasma',
     focus: () => canvas.focus({ preventScroll: true }),
+  }, signal, campaign) : undefined
+  const services = campaign ? createServiceMode(campaign, car, exploration, {
+    room: id => roomParty?.inside(id) ? access?.entrance?.place.id : undefined,
+    canOpen: () => canPlay() && !combat?.engaged() && !access?.loading,
+    reset() {
+      resetClock?.()
+      canvas.focus({ preventScroll: true })
+    },
   }, signal) : undefined
   const investigation = world ? createInvestigationMode(scene, signal, () => {
     const id = exploration.activeId
@@ -217,6 +228,9 @@ export function createExplorationMode(
     } else if (event.code === 'KeyB' && combat) {
       event.preventDefault()
       combat.interactHunt()
+    } else if (event.code === 'KeyL' && services) {
+      event.preventDefault()
+      services.open()
     } else if (event.code === 'KeyJ' && investigation) {
       event.preventDefault()
       investigation.open()
@@ -282,8 +296,16 @@ export function createExplorationMode(
               state.position.z - exploration.hunter.position.z,
             ) < 44) hunters.views.get(other)!.animate(state.speed, elapsed)
       }
-      car.step(id, seat && !team?.waitingForPickup() ? motion.forward : 0, seat ? motion.right : 0, elapsed, pose =>
-        carBlocked(pose) || (!!world && !world.stream.isReady(pose.z, 2.6)))
+      const canDrive = !services || services.fuel > 0
+      if (!canDrive) car.speed = 0
+      const x = car.pose.x
+      const z = car.pose.z
+      const impact = car.step(id, canDrive && seat && !team?.waitingForPickup() ? motion.forward : 0, seat ? motion.right : 0, elapsed, pose =>
+        carBlocked(pose) || (!!world && !world.stream.isReady(pose.z, 2.6)), services?.speedFactor)
+      if (services) {
+        const metres = x === car.pose.x && z === car.pose.z ? 0 : Math.hypot(car.pose.x - x, car.pose.z - z)
+        services.track(metres, impact, elapsed)
+      }
       if (car.occupant('driver')) route.update(car.pose)
     },
     reset() {
@@ -362,6 +384,7 @@ export function createExplorationMode(
             metrics.dataset[`${id}Area`] = roomParty?.inside(id) ? access?.entrance?.place.id : 'outdoor'
           }
         }
+        services?.update(metrics)
         combat?.update(metrics)
         investigation?.update(now, metrics)
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
@@ -386,6 +409,8 @@ export function createExplorationMode(
     dispose() {
       investigation?.dispose()
       combat?.dispose()
+      services?.dispose()
+      campaign?.dispose()
       hunters.dispose()
       carView.dispose()
       access?.leave()
