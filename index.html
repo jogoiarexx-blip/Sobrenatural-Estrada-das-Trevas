@@ -42,6 +42,8 @@
           <button id="combat-action" type="button" hidden>Treino de combate</button>
           <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
           <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
+          <button id="network-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Rede de caçadores</button>
+          <button id="contact-action" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Conversar</button>
           <button id="property-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="U" hidden>Propriedades</button>
           <button id="progression-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Evolução</button>
           <button id="gps-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="M" hidden>GPS regional</button>
@@ -52,7 +54,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -167,6 +169,11 @@
           <p><label><input type="checkbox" id="gps-rural"> Priorizar estradas de terra</label></p>
           <div id="gps-map-slot"></div>
           <p id="gps-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="network-dialog" aria-labelledby="network-title">
+          <header><h2 id="network-title">Rede de caçadores</h2><button id="network-close" type="button" autofocus>Fechar</button></header>
+          <div id="network-content"></div>
+          <p id="network-status" aria-live="polite"></p>
         </dialog>
         <dialog id="property-dialog" aria-labelledby="property-title">
           <header>

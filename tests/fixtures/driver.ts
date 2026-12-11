@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 export async function boardHunter(page: Page, hunter: 'jim' | 'sam' | 'bob', seat: string) {
-  await page.getByLabel('Caçador').selectOption(hunter)
+  await page.getByRole('combobox', { name: 'Caçador', exact: true }).selectOption(hunter)
   await page.locator('canvas').focus()
   await page.keyboard.down('KeyD')
   try {

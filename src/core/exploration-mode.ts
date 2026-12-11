@@ -22,6 +22,7 @@ import type { GroundLayout, Point } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
+import { createNetworkMode } from './network-mode'
 import { createPropertyMode } from './property-mode'
 import { isProperty } from '../economy/properties'
 import { createTeamMode } from './team-mode'
@@ -151,6 +152,19 @@ export function createExplorationMode(
       }
     },
     flush: () => services?.flush() ?? Promise.resolve(true),
+    focus() {
+      resetClock?.()
+      canvas.focus({ preventScroll: true })
+    },
+  }, signal)
+  const network = world && campaign && createNetworkMode(scene, resources, campaign, {
+    usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
+    position: () => car.seatOf(exploration.activeId) || roomParty?.inside(exploration.activeId)
+      ? undefined : exploration.hunter.position,
+    outdoorView: () => roomParty?.inside(exploration.activeId) ? undefined
+      : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position,
+    minute: () => Math.max(world.environment.minute, campaign.state.world?.minute ?? 0),
+    ready: z => world.stream.isReady(z),
     focus() {
       resetClock?.()
       canvas.focus({ preventScroll: true })
@@ -300,6 +314,9 @@ export function createExplorationMode(
     } else if (event.code === 'KeyB' && combat) {
       event.preventDefault()
       combat.interactHunt()
+    } else if (event.code === 'KeyV' && network) {
+      event.preventDefault()
+      network.open()
     } else if (event.code === 'KeyU' && property) {
       event.preventDefault()
       property.show()
@@ -489,6 +506,7 @@ export function createExplorationMode(
             metrics.dataset[`${id}Area`] = roomParty?.inside(id) ? access?.entrance?.place.id : 'outdoor'
           }
         }
+        network?.update()
         property?.update()
         environment?.update(metrics)
         progression?.update(now, metrics)
@@ -523,6 +541,7 @@ export function createExplorationMode(
       }
     },
     dispose() {
+      network?.dispose()
       property?.dispose()
       environment?.dispose()
       regional?.dispose()

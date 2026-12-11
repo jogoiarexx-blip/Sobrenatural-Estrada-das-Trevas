@@ -65,7 +65,8 @@ test('abastecimento, reparo e estadia debitam valores exatos e suprimentos são 
 
 test('migra o save CP08 preservando a seed e os créditos e recusa edição ou saldos incoerentes', () => {
   const paid = applyCampaign(newCampaign(44), { type: 'fixed-settle', species: 'fantasma' })
-  const { economy: _economy, progression: _progression, ...payload } = paid
+  const { relations: _relations, ...previous } = paid
+  const { economy: _economy, progression: _progression, ...payload } = previous
   const canonical = JSON.stringify(payload)
   let accumulator = 2166136261
   for (let i = 0; i < canonical.length; i += 1) accumulator = Math.imul(accumulator ^ canonical.charCodeAt(i), 16777619)
@@ -73,7 +74,7 @@ test('migra o save CP08 preservando a seed e os créditos e recusa edição ou s
     schemaVersion: 1, gameVersion: '0.7.0', timestamp: 1, slotId: 'blackwood', payload,
     integrityHash: (accumulator >>> 0).toString(16),
   }
-  expect(decodeCampaign(legacy)).toEqual(paid)
+  expect(decodeCampaign(legacy)).toEqual(previous)
   expect(decodeCampaign({ ...legacy, payload: { ...payload, wallet: 50000 } })).toBeUndefined()
   expect(decodeCampaign(encodeCampaign({ ...paid, economy: { ...paid.economy, fuel: -1 } }))).toBeUndefined()
   expect(decodeCampaign(encodeCampaign({ ...paid, economy: { ...paid.economy, spent: 1 } }))).toBeUndefined()

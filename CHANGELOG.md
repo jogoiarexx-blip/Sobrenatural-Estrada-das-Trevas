@@ -1,5 +1,12 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP14 — 2026-12-11 — V0.13
+
+- Sete facções, três contatos em campo e reputação regional com consequências persistentes.
+- Patrocínio opcional de contratos, proteção ou compartilhamento de relatos e recuperação de relações por contratos independentes.
+- Recrutamento e envio de uma operação por vez. Custos, risco, suprimentos e recibos ficam no save. [Relatório do CP14](docs/CP14.md)
+- Próximo checkpoint CP15 / V0.14, com chefes e história da primeira temporada.
+
 ## CP13 — 2026-12-11 — V0.12
 
 - Bunker dos Caçadores em Blackwood, com acesso pelo primeiro caso resolvido ou compra. Cabana da Trilha, Garagem da Cascata e Fazenda Holloway passam a oferecer depósitos após a compra.

@@ -9,10 +9,10 @@ import { weatherAt } from '../../src/world/environment/cycle'
 const requestedMs = process.env.CP00_SAMPLE_MS
 const warmupMs = Number(process.env.CP00_WARMUP_MS ?? 2000)
 
-for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07', 'CP11', 'CP12', 'CP13'] as const) {
+for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07', 'CP11', 'CP12', 'CP13', 'CP14'] as const) {
   test(`relatório ${mode} com perfil baixo e viewport 720p`, async ({ page, browser }) => {
     const regional = mode === 'CP11' || mode === 'CP12'
-    const longSample = regional || mode === 'CP13'
+    const longSample = regional || mode === 'CP13' || mode === 'CP14'
     const sampleMs = Number(requestedMs ?? (longSample ? 120_000 : mode === 'CP03' ? 38_000 : 8000))
     const warmup = longSample && !process.env.CP00_WARMUP_MS ? 30_000 : warmupMs
     test.setTimeout(warmup + sampleMs + (mode === 'CP07' ? 80_000 : 30_000))
@@ -24,7 +24,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const seed = Array.from({ length: 100 }, (_, i) => i).find(i =>
         weatherAt(i, 1280, 'woodland') === 'storm' && weatherAt(i, 1280, 'farms') !== 'clear')!
       await seedCampaign(page, { ...newCampaign(seed), world: { minute: 1280, roadside: 0 } })
-    } else if (mode === 'CP03' || mode === 'CP06') {
+    } else if (mode === 'CP03' || mode === 'CP06' || mode === 'CP14') {
       await seedCampaign(page, newCampaign(1050))
     }
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
@@ -61,6 +61,12 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       await page.keyboard.press('KeyG')
       await expect(page.locator('#metrics')).toHaveAttribute('data-room', 'bunker')
     }
+    if (mode === 'CP14') {
+      await page.locator('#viewport canvas').focus()
+      await walkTo(page, 'z', -8, true)
+      await walkTo(page, 'x', -7.5, true)
+      await expect(page.getByRole('button', { name: 'Conversar com Mara Voss' })).toBeEnabled()
+    }
     const stats = await page.evaluate(async ({ sampleMs, warmupMs, mode, regional }) => {
       const canvas = document.querySelector('canvas')!
       const metrics = document.querySelector<HTMLElement>('#metrics')!
@@ -89,7 +95,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         key('keydown', 'Space')
         turnAt = setTimeout(() => key('keyup', 'Space'), 720)
       } else if (mode === 'CP00') document.querySelector<HTMLButtonElement>('#pause')!.click()
-      else if (mode === 'CP13') key('keydown', 'KeyQ')
+      else if (mode === 'CP13' || mode === 'CP14') key('keydown', 'KeyQ')
       else if (mode !== 'CP07') {
         canvas.focus()
         key('keydown', 'KeyW')
@@ -156,6 +162,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         weather: mode === 'CP12' ? Array.from(weather) : undefined,
         frameMaxMs: round(intervals.at(-1)!),
         framesOver100Ms: intervals.filter(n => n > 100).length,
+        contact: mode === 'CP14' ? !document.querySelector<HTMLButtonElement>('#contact-action')?.hidden : undefined,
         room: mode === 'CP13' ? metrics.dataset.room : undefined,
         recordedClues: mode === 'CP06' ? Number(metrics.dataset.clues) : null,
         hunt: mode === 'CP07' ? metrics.dataset.hunt : null,
@@ -185,6 +192,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         expect(stats.rain).toBeGreaterThan(0)
       }
     }
+    if (mode === 'CP14') expect(stats.contact).toBe(true)
     if (mode === 'CP13') expect(stats.room).toBe('bunker')
     if (mode === 'CP05') expect(stats.combat).toBe('active')
     if (mode === 'CP07') expect(stats.hunt).toBe('demonio')

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('abre os três caçadores na página publicada e preserva posições', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  const selector = page.getByLabel('Caçador')
+  const selector = page.getByRole('combobox', { name: 'Caçador', exact: true })
   const metrics = page.locator('#metrics')
   const scene = page.locator('canvas[aria-label="Área de treino 3D"]')
   await page.goto('./?modo=treino')

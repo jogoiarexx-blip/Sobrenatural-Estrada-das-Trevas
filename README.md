@@ -4,6 +4,8 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+**CP14 / V0.13** acrescenta facções, reputação e a rede de caçadores. Use **V** para ver o patrocínio disponível, conversar com um contato próximo e enviar um caçador recrutado para uma operação. [Detalhes do CP14](docs/CP14.md)
+
 **CP13 / V0.12** acrescenta o Bunker dos Caçadores e a aquisição da cabana, garagem e fazenda. Conclua o primeiro caso e vá ao bunker em Blackwood para desbloqueá-lo. Pressione **U** para gerenciar propriedades. Dentro de um imóvel adquirido, transfira suprimentos, instale melhorias e grave uma cópia de segurança. [Detalhes do CP13](docs/CP13.md)
 
 **CP12 / V0.11** introduz horário e clima na campanha. Chuva e tempestade reduzem a resposta da direção e da frenagem, e a equipe segue mais junta quando a visibilidade cai. Vampiros e Wendigo rastreiam melhor à noite. Use **H** no evento de estrada sinalizado. Nos abrigos, abra **Serviços** para aguardar até o próximo amanhecer ou entardecer. [Detalhes do CP12](docs/CP12.md)
@@ -32,6 +34,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 | Esquivar ou usar golpe corpo a corpo | Espaço sem mira / C | Botão direito / botão de ombro direito |
 | Investigar uma pista | I na cena ou botão Investigar, ao alcance | Botão na interface |
 | Registrar vestígios, iniciar caçada e usar contramedida | B perto do marcador ou botão contextual | Botão na interface |
+| Abrir a rede ou falar com um contato | V na cena ou botão da interface | Botão na interface |
 | Abrir as propriedades | U na cena ou botão Propriedades | Botão na interface |
 | Responder a um evento próximo | H na cena ou botão do evento | Botão na interface |
 | Abrir o GPS regional | M na cena ou botão GPS regional | Botão na interface |
@@ -62,7 +65,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood, a caminhada da equipe, o treino de combate, a coleta de pistas e o encontro da praça. Os modos CP11 e CP12 medem a viagem até Raven Falls, e o CP12 começa em uma tempestade noturna. O modo CP13 mede o interior do bunker. Veja os [resultados do CP13](docs/CP13.md).
+`npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood, a caminhada da equipe, o treino de combate, a coleta de pistas e o encontro da praça. Os modos CP11 e CP12 medem a viagem até Raven Falls, e o CP12 começa em uma tempestade noturna. O modo CP13 mede o interior do bunker. O modo CP14 mede a cena ao redor de Mara. Veja os [resultados do CP14](docs/CP14.md).
 
 ## GitHub Pages
 
@@ -89,4 +92,4 @@ O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repo
 
 GDD define o que fazer; documentos especializados definem como e valores de referência. O ROADMAP detalha a ordem do GDD sem substituir seu escopo. Em conflito material, registrar a divergência e propor decisão antes de alterar compromisso de gameplay. Orçamentos não são resultados de benchmark.
 
-O próximo checkpoint é o CP14, com facções, reputação, NPCs e rede de caçadores.
+O próximo checkpoint é o CP15, com chefes e a história da primeira temporada.

@@ -1,0 +1,210 @@
+import type { Scene } from 'three'
+import { canRecruit, chanceFor, contacts, emptyRelations, factions, factionIds, nearestContact, regions, sponsorFor } from '../network/relations'
+import type { ContactId, RegionId } from '../network/relations'
+import { createContactView } from '../network/contact-view'
+import type { SceneResources } from '../world/scene-resources'
+import type { Point } from '../world/training-ground'
+import { goods } from '../economy/market'
+import { earnedBunker } from '../missions/campaign'
+import type { CampaignAction } from '../missions/campaign'
+import { formatClock, timeScale } from '../world/environment/cycle'
+import { dollars } from './campaign-mode'
+import type { createCampaignMode } from './campaign-mode'
+
+interface NetworkWorld {
+  usable(): boolean
+  position(): Point | undefined
+  outdoorView(): Point | undefined
+  minute(): number
+  ready(z: number): boolean
+  focus(): void
+}
+
+const signed = (amount: number) => amount > 0 ? `+${amount}` : String(amount)
+
+export function createNetworkMode(scene: Scene, resources: SceneResources, campaign: ReturnType<typeof createCampaignMode>,
+  world: NetworkWorld, signal: AbortSignal) {
+  const dialog = document.querySelector<HTMLDialogElement>('#network-dialog')!
+  const open = document.querySelector<HTMLButtonElement>('#network-open')!
+  const close = document.querySelector<HTMLButtonElement>('#network-close')!
+  const interact = document.querySelector<HTMLButtonElement>('#contact-action')!
+  const content = document.querySelector<HTMLElement>('#network-content')!
+  const status = document.querySelector<HTMLElement>('#network-status')!
+  const view = createContactView(scene, resources)
+  let contact: ContactId | undefined
+  let busy = false
+  let rendered: typeof campaign.state | undefined
+
+  function awayContact() {
+    const run = campaign.state.relations?.active
+    return run && world.minute() < run.until ? run.hunter : undefined
+  }
+
+  function nearby() {
+    const point = world.position()
+    const id = point && nearestContact(point, 2.8)
+    return id && id !== awayContact() && world.ready(contacts[id].point.z) ? id : undefined
+  }
+
+  function paragraph(parent: HTMLElement, label: string) {
+    const node = document.createElement('p')
+    node.textContent = label
+    parent.append(node)
+  }
+
+  function button(parent: HTMLElement, label: string, enabled: boolean, action: CampaignAction) {
+    const node = document.createElement('button')
+    node.type = 'button'
+    node.textContent = label
+    node.disabled = busy || !enabled
+    node.onclick = () => void execute(action)
+    parent.append(node)
+  }
+
+  function section(label: string) {
+    const group = document.createElement('section')
+    const heading = document.createElement('h3')
+    heading.textContent = label
+    group.append(heading)
+    content.append(group)
+    return group
+  }
+
+  function render() {
+    const state = campaign.state
+    const relations = state.relations ?? emptyRelations
+    const minute = Math.floor(world.minute())
+    rendered = state
+    content.replaceChildren()
+    close.disabled = busy
+    if (contact && contact !== awayContact()) {
+      const local = section(contacts[contact].name)
+      const { faction, region, report } = contacts[contact]
+      paragraph(local, `${factions[faction].name} · ${regions[region]}`)
+      paragraph(local, report)
+      if (!relations.trusted[contact]) {
+        paragraph(local, `Compartilhar aproxima a facção (+10) e desagrada ${factions[factions[faction].rival].name} (−5). Proteger a fonte dá mais confiança local (+9).`)
+        button(local, 'Compartilhar o relato', true, { type: 'network', action: { kind: 'trust', contact, stance: 'share' } })
+        button(local, 'Proteger a fonte', true, { type: 'network', action: { kind: 'trust', contact, stance: 'protect' } })
+      } else {
+        paragraph(local, relations.trusted[contact] === 'protect' ? 'A identidade da fonte ficou em sigilo.' : 'O relato foi entregue à facção.')
+        if (!relations.recruits.includes(contact)) {
+          const eligible = earnedBunker(state)
+          if (!eligible) paragraph(local, 'Conclua um caso para recrutar este contato.')
+          else if ((relations.factions[faction] ?? 0) < 0) paragraph(local, 'Recupere a confiança da facção para recrutar este contato.')
+          button(local, `Recrutar ${contacts[contact].name}`, canRecruit(relations, contact, eligible),
+            { type: 'network', action: { kind: 'recruit', contact } })
+        }
+      }
+    }
+    const missions = section('Contratos')
+    if (state.phase === 'offered') {
+      const sponsor = sponsorFor(state.seed, state.index)
+      const faction = factions[sponsor]
+      const eligible = (relations.factions[sponsor] ?? 0) > -25
+      paragraph(missions, `${campaign.offer.site.title} · ${dollars(campaign.offer.payout)}`)
+      paragraph(missions, eligible ? `Ao concluir, ${faction.name} ganha +15 de relação e ${factions[faction.rival].name} perde 9.`
+        : `${faction.name} recusou o apoio. Conclua o contrato independente pelo Diário para recuperar 4 pontos de relação.`)
+      button(missions, `Aceitar com apoio de ${faction.name}`, eligible, { type: 'sponsored', id: campaign.offer.id })
+    } else if (state.phase === 'accepted') {
+      paragraph(missions, relations.patron ? `Patrocínio atual · ${factions[relations.patron].name}` : 'Contrato independente em campo.')
+    } else {
+      paragraph(missions, 'Busque o próximo contrato no Diário.')
+    }
+
+    const operations = section('Operações')
+    const run = relations.active
+    if (run) {
+      const task = contacts[run.hunter]
+      paragraph(operations, `${task.name} · ${task.task} · ${run.chance}% de chance`)
+      if (minute < run.until) {
+        const seconds = Math.ceil((run.until - minute) / timeScale)
+        paragraph(operations, `Retorno às ${formatClock(run.until)}. Avance cerca de ${seconds} s fora do menu.`)
+      }
+      button(operations, 'Receber relatório da operação', minute >= run.until,
+        { type: 'network', action: { kind: 'collect', id: run.id, minute } })
+    } else {
+      if (relations.last) {
+        const task = contacts[relations.last.hunter]
+        paragraph(operations, relations.last.success
+          ? `${task.name} trouxe ${task.units} × ${goods[task.good].name}.`
+          : `${task.name} voltou sem suprimentos. A reputação local caiu 2 pontos.`)
+      }
+      if (!relations.recruits.length) paragraph(operations, 'Converse com os contatos em campo para formar a rede.')
+      if (minute < relations.cooldown) paragraph(operations, `Próximo envio às ${formatClock(relations.cooldown)}.`)
+      for (const id of relations.recruits) {
+        const task = contacts[id]
+        paragraph(operations, `${task.name} · ${dollars(task.price)} · ${chanceFor(relations, id)}% · até ${task.units} × ${goods[task.good].name}`)
+        button(operations, `Enviar para ${task.task.toLowerCase()}`, state.wallet >= task.price && minute >= relations.cooldown,
+          { type: 'network', action: { kind: 'deploy', contact: id, minute } })
+      }
+    }
+
+    const rep = document.createElement('details')
+    const summary = document.createElement('summary')
+    summary.textContent = 'Reputação e relações'
+    rep.append(summary)
+    for (const [id, name] of Object.entries(regions)) paragraph(rep, `${name} · ${signed(relations.regions[id as RegionId] ?? 0)}`)
+    for (const id of factionIds) paragraph(rep, `${factions[id].name} · ${signed(relations.factions[id] ?? 0)}`)
+    content.append(rep)
+  }
+
+  async function execute(action: CampaignAction) {
+    if (!dialog.open || busy) return
+    busy = true
+    render()
+    try {
+      const result = await campaign.execute(action)
+      if (!signal.aborted) status.textContent = result === 'applied' ? 'Gravado no save da campanha.'
+        : result === 'ignored' ? 'A ação ficou indisponível. Confira a missão, o estoque ou o saldo.' : 'Falha ao gravar. Tente novamente.'
+    } finally {
+      busy = false
+      if (!signal.aborted) render()
+    }
+  }
+
+  function show(useContact = false) {
+    if (dialog.open || !campaign.ready || !world.usable()) return
+    contact = useContact ? nearby() : undefined
+    if (useContact && !contact) return
+    world.focus()
+    status.textContent = ''
+    render()
+    dialog.showModal()
+  }
+
+  function hide() {
+    if (busy) return
+    dialog.close()
+    world.focus()
+  }
+
+  open.hidden = false
+  open.addEventListener('click', () => show(), { signal })
+  interact.addEventListener('click', () => show(true), { signal })
+  close.addEventListener('click', hide, { signal })
+  dialog.addEventListener('cancel', event => { event.preventDefault(); hide() }, { signal })
+
+  return {
+    open() { show(!!nearby()) },
+    update() {
+      view.update(world.outdoorView(), awayContact(), world.ready)
+      const local = nearby()
+      interact.hidden = !local
+      if (local) {
+        const label = `Conversar com ${contacts[local].name}`
+        if (interact.textContent !== label) interact.textContent = label
+      }
+      const disabled = !dialog.open && (!campaign.ready || !world.usable())
+      open.disabled = disabled
+      interact.disabled = disabled
+      if (dialog.open && !busy && rendered !== campaign.state) render()
+    },
+    dispose() {
+      view.dispose()
+      dialog.close()
+      open.hidden = true
+      interact.hidden = true
+    },
+  }
+}

@@ -79,7 +79,8 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const progression = ui.blackwood ? document.querySelector<HTMLDialogElement>('#progression-dialog') : undefined
   const gps = ui.blackwood ? document.querySelector<HTMLDialogElement>('#gps-dialog') : undefined
   const property = ui.blackwood ? document.querySelector<HTMLDialogElement>('#property-dialog') : undefined
-  const canPlay = () => active && !paused && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && document.hasFocus()
+  const network = ui.blackwood ? document.querySelector<HTMLDialogElement>('#network-dialog') : undefined
+  const canPlay = () => active && !paused && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && document.hasFocus()
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(

@@ -124,11 +124,12 @@ test('um veterano resolve um combate equivalente em menos acertos preservando as
 test('migra a carteira CP09 sem conceder XP retroativo e valida o novo registro', () => {
   const accumulated = apply(newCampaign(28), { type: 'fixed-settle', species: 'fantasma' },
     { type: 'market', action: { kind: 'buy', good: 'medkit' } })
-  const { progression: _progression, ...payload } = accumulated
+  const { relations: _relations, ...previous } = accumulated
+  const { progression: _progression, ...payload } = previous
   let hash = 2166136261
   for (const char of JSON.stringify(payload)) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
   const legacy = { schemaVersion: 2, gameVersion: '0.8.0', slotId: 'blackwood', payload, integrityHash: (hash >>> 0).toString(16) }
-  expect(decodeCampaign(legacy)).toEqual(accumulated)
+  expect(decodeCampaign(legacy)).toEqual(previous)
   expect(decodeCampaign({ ...legacy, payload: { ...payload, wallet: 90000 } })).toBeUndefined()
   accumulated.progression.hunters.jim.mastery.wendigo = 101
   expect(decodeCampaign(encodeCampaign(accumulated))).toBeUndefined()

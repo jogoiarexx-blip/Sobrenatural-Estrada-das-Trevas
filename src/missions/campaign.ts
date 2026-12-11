@@ -1,3 +1,5 @@
+import { applyNetwork, contractRelations, emptyRelations, sponsorFor, validateRelations } from '../network/relations'
+import type { NetworkAction, Relations } from '../network/relations'
 import { applyProperty, validateEstate } from '../economy/properties'
 import type { Estate, PropertyAction, PropertyId } from '../economy/properties'
 import type { HunterId } from '../characters/exploration'
@@ -32,9 +34,12 @@ export interface Campaign {
   progression: Progression
   world?: WorldProgress
   estate?: Estate
+  relations?: Relations
 }
 
 export type CampaignAction =
+  | { type: 'network'; action: NetworkAction }
+  | { type: 'sponsored'; id: string }
   | { type: 'property'; action: PropertyAction }
   | { type: 'checkpoint'; site: PropertyId }
   | { type: 'world-time'; minute: number }
@@ -56,6 +61,17 @@ export function newCampaign(seed: number): Campaign {
 export const earnedBunker = (state: Campaign) => state.contractTotal > 0 || state.fixedPaid.length > 0
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'network') {
+    const world = state.world ?? { minute: startMinute, roadside: 0 }
+    const result = applyNetwork(state.relations ?? emptyRelations, state.economy, state.wallet, state.seed,
+      earnedBunker(state), world.minute, action.action)
+    if (!result) return state
+    const { relations, economy, minute } = result
+    return { ...state, relations, economy,
+      wallet: state.wallet + state.economy.spent - economy.spent,
+      ...(minute > world.minute ? { world: { ...world, minute } } : {}),
+    }
+  }
   if (action.type === 'checkpoint') return state
   if (action.type === 'property') {
     const next = applyProperty(state.estate ?? {}, state.economy, state.wallet, earnedBunker(state), action.action)
@@ -113,11 +129,19 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
       ...state, fixedPaid: [...state.fixedPaid, species], wallet: state.wallet + fixedPayout[species],
       economy: { ...state.economy, stock: restock() },
       progression: awardHunt(state.progression, species, action.activity, false),
+      relations: contractRelations(state.relations ?? emptyRelations, false),
     }
   }
 
   const contract = generateContract(state.seed, state.index)
   if (contract.id !== action.id) return state
+  if (action.type === 'sponsored' && state.phase === 'offered') {
+    const relation = state.relations ?? emptyRelations
+    const patron = sponsorFor(state.seed, state.index)
+    return (relation.factions[patron] ?? 0) <= -25 ? state : {
+      ...state, phase: 'accepted', relations: { ...relation, patron },
+    }
+  }
   if (action.type === 'accept' && state.phase === 'offered') return { ...state, phase: 'accepted' }
   if (action.type === 'next' && state.phase === 'settled' && state.index < 100_000) {
     return { ...state, index: state.index + 1, phase: 'offered', evidence: 0 }
@@ -140,6 +164,7 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
     ...state, phase: 'settled', contractTotal: state.contractTotal + contract.payout, wallet: state.wallet + contract.payout,
     economy: { ...state.economy, stock: restock() },
     progression: awardHunt(state.progression, contract.anchor, action.activity, true),
+    relations: contractRelations(state.relations ?? emptyRelations, true, sponsorFor(state.seed, state.index)),
   }
 }
 
@@ -177,14 +202,15 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { world, estate, progression, ...campaign } = state
+  const { world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
-  const envelope = { schemaVersion: 3, gameVersion: '0.12.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
+  const envelope = { schemaVersion: 3, gameVersion: '0.13.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
     ...(regionalRoute === undefined ? {} : { regionalRoute, regionalIntegrityHash: checksum([integrityHash, regionalRoute]) }),
+    ...(relations ? { relations, relationsHash: checksum([integrityHash, relations]) } : {}),
     ...(estate ? { estate, estateIntegrityHash: checksum([integrityHash, estate]) } : {}),
     ...(world ? { world, worldIntegrityHash: checksum([integrityHash, world.minute, world.roadside]) } : {}),
   }
@@ -214,6 +240,12 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.relations !== undefined || raw.relationsHash !== undefined) {
+    const relations = validateRelations(raw.relations)
+    if (raw.schemaVersion !== 3 || !relations || raw.relationsHash !== checksum([integrity, relations]) ||
+        (relations.patron && (state.phase !== 'accepted' || relations.patron !== sponsorFor(state.seed, state.index)))) return
+    state.relations = relations
   }
   return state
 }
