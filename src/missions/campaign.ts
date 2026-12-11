@@ -1,3 +1,5 @@
+import { applyProperty, validateEstate } from '../economy/properties'
+import type { Estate, PropertyAction, PropertyId } from '../economy/properties'
 import type { HunterId } from '../characters/exploration'
 import { award, awardHunt, milestones, newProgression, validateProgression } from '../progression/progression'
 import type { HuntActivity, Milestone, Progression } from '../progression/progression'
@@ -29,9 +31,12 @@ export interface Campaign {
   economy: Economy
   progression: Progression
   world?: WorldProgress
+  estate?: Estate
 }
 
 export type CampaignAction =
+  | { type: 'property'; action: PropertyAction }
+  | { type: 'checkpoint'; site: PropertyId }
   | { type: 'world-time'; minute: number }
   | { type: 'road-event'; event: RoadReward; minute: number }
   | { type: 'market'; action: MarketAction; actor?: HunterId }
@@ -48,7 +53,14 @@ export function newCampaign(seed: number): Campaign {
   return { seed, index: 1, phase: 'offered', evidence: 0, fixedEvidence: {}, fixedPaid: [], contractTotal: 0, wallet: 50000, economy: newEconomy(), progression: newProgression() }
 }
 
+export const earnedBunker = (state: Campaign) => state.contractTotal > 0 || state.fixedPaid.length > 0
+
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'checkpoint') return state
+  if (action.type === 'property') {
+    const next = applyProperty(state.estate ?? {}, state.economy, state.wallet, earnedBunker(state), action.action)
+    return next ? { ...state, ...next, wallet: state.wallet + state.economy.spent - next.economy.spent } : state
+  }
   if (action.type === 'world-time' || action.type === 'road-event') {
     if (!integer(action.minute, startMinute, maximumMinute)) return state
     const progress = state.world ?? { minute: startMinute, roadside: 0 }
@@ -165,14 +177,15 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { world, progression, ...campaign } = state
+  const { world, estate, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
-  const envelope = { schemaVersion: 3, gameVersion: '0.11.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
+  const envelope = { schemaVersion: 3, gameVersion: '0.12.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
     ...(regionalRoute === undefined ? {} : { regionalRoute, regionalIntegrityHash: checksum([integrityHash, regionalRoute]) }),
+    ...(estate ? { estate, estateIntegrityHash: checksum([integrityHash, estate]) } : {}),
     ...(world ? { world, worldIntegrityHash: checksum([integrityHash, world.minute, world.roadside]) } : {}),
   }
 }
@@ -195,6 +208,12 @@ export function decodeCampaign(raw: unknown) {
     if (raw.schemaVersion !== 3 || !record(raw.world) || !integer(raw.world.minute, startMinute, maximumMinute) ||
         !integer(raw.world.roadside, 0, 3) || raw.worldIntegrityHash !== checksum([integrity, raw.world.minute, raw.world.roadside])) return
     state.world = { minute: raw.world.minute, roadside: raw.world.roadside }
+  }
+  if (raw.estate !== undefined || raw.estateIntegrityHash !== undefined) {
+    if (raw.schemaVersion !== 3) return
+    const estate = validateEstate(raw.estate)
+    if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
+    state.estate = estate
   }
   return state
 }

@@ -23,24 +23,30 @@ export async function openCampaignStore(initial: Campaign) {
       const data = tx.objectStore(slot)
       const primary = data.get('principal')
       const backup = data.get('anterior')
+      const reserve = data.get('reserva-propriedade')
       let result: { state: Campaign; recovered: boolean; changed: boolean } | undefined
-      backup.onsuccess = () => {
+      reserve.onsuccess = () => {
         const current = decodeCampaign(primary.result)
         const previous = decodeCampaign(backup.result)
-        if (!current && !previous && (primary.result !== undefined || backup.result !== undefined)) {
+        const safe = current || previous ? undefined : decodeCampaign(reserve.result)
+        if (!current && !previous && !safe &&
+            (primary.result !== undefined || backup.result !== undefined || reserve.result !== undefined)) {
           tx.abort()
           return
         }
-        const old = current ?? previous ?? initial
+        const old = current ?? previous ?? safe ?? initial
         const state = action ? applyCampaign(old, action) : old
-        result = { state, recovered: !current && !!previous, changed: state !== old }
-        if (!current || !previous || state !== old || primary.result.schemaVersion !== 3) {
+        const checkpoint = action?.type === 'checkpoint' && !!state.estate?.[action.site]
+        const propertyChanged = action?.type === 'property' && state !== old
+        result = { state, recovered: !current && !!(previous || safe), changed: state !== old || checkpoint }
+        if (checkpoint || !current || !previous || state !== old || primary.result.schemaVersion !== 3) {
           const envelope = encodeCampaign(state)
           // Os dois registros contêm a mesma liquidação confirmada. A recuperação preserva saldo e recibo juntos.
           const settled = action && ['settle', 'fixed-settle', 'market', 'workshop', 'milestones', 'travel', 'world-time', 'road-event'].includes(action.type)
           data.put(envelope, 'principal')
-          if (!previous || settled) data.put(envelope, 'anterior')
+          if (checkpoint || propertyChanged || !previous || settled) data.put(envelope, 'anterior')
           else if (current) data.put(encodeCampaign(current), 'anterior')
+          if (checkpoint || propertyChanged) data.put(envelope, 'reserva-propriedade')
         }
       }
       tx.onabort = () => reject(tx.error ?? new Error('Registro de campanha inválido.'))

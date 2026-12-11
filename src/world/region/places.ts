@@ -27,7 +27,8 @@ export const ravenFallsPlaces = [
   place('refugio-raven', 'Refúgio dos Mineiros', 'raven-falls', 20, -1390, 16, 12, 4.1, 0x847969),
 ]
 export const regionalPlaces = [...silentCreekPlaces, ...ravenFallsPlaces]
-export const allLandmarks = [...landmarks, ...regionalPlaces]
+export const bunker = place('bunker', 'Bunker dos Caçadores', 'blackwood', -20, -48, 17, 12, 2.8, 0x62625c)
+export const allLandmarks = [...landmarks, bunker, ...regionalPlaces]
 
 export const towns = {
   blackwood: { z: -245, start: -590 },
@@ -42,6 +43,7 @@ export function cityAt(z: number): CityId | undefined {
 }
 
 export const extensionBuildings = [
+  bunker,
   ...regionalPlaces,
   { bounds: rectangle(20, -975, 13, 9), height: 3.8, color: 0x746d59 },
   { bounds: rectangle(41, -941, 13, 10), height: 4, color: 0x6d7980 },

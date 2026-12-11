@@ -55,6 +55,7 @@ export function createCampaignMode(signal: AbortSignal) {
         message = result.recovered ? 'Campanha recuperada da cópia anterior.' : 'Campanha salva neste navegador.'
         return result.changed ? 'applied' : 'ignored'
       }
+      if (command.type === 'checkpoint') return 'failed'
       const next = applyCampaign(state, command)
       const changed = next !== state
       update(next)

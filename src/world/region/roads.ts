@@ -17,6 +17,7 @@ const lane = 1.5
 const ruralLane = -38
 export const roadNodes = {
   north: { x: lane, z: 23, name: 'Rodovia 17' },
+  bunker: { x: lane, z: -38, name: 'Bunker dos Caçadores' },
   motel: { x: lane, z: -124.7, name: 'Motel Alvorada' },
   blackwood: { x: lane, z: towns.blackwood.z, name: cityNames.blackwood },
   cabana: { x: lane, z: -507.7, name: 'Cabana da Trilha' },
@@ -36,7 +37,7 @@ export const roadNodes = {
 
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
-  'north', 'motel', 'blackwood', 'cabana', 'junction', 'farm', 'silent-creek',
+  'north', 'bunker', 'motel', 'blackwood', 'cabana', 'junction', 'farm', 'silent-creek',
   'church', 'bridge', 'refuge', 'raven-falls', 'mine', 'end',
 ]
 const dirtLinks = [
@@ -58,7 +59,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 })
 
 export const destinations = [
-  'blackwood', 'motel', 'cabana', 'silent-creek', 'farm', 'church', 'raven-falls', 'refuge', 'mine',
+  'blackwood', 'bunker', 'motel', 'cabana', 'silent-creek', 'farm', 'church', 'raven-falls', 'refuge', 'mine',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]
 export const isDestination = (id: string): id is Destination => destinations.some(item => item === id)

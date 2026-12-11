@@ -42,6 +42,7 @@
           <button id="combat-action" type="button" hidden>Treino de combate</button>
           <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
           <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
+          <button id="property-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="U" hidden>Propriedades</button>
           <button id="progression-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Evolução</button>
           <button id="gps-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="M" hidden>GPS regional</button>
           <span id="gps-region" hidden></span>
@@ -51,7 +52,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -162,10 +163,20 @@
             <h2 id="gps-title">GPS regional</h2>
             <button id="gps-close" type="button" autofocus>Fechar</button>
           </header>
-          <p><label>Destino <select id="gps-destination"><option value="">Percurso local de Blackwood</option></select></label></p>
+          <p><label for="gps-destination">Destino</label> <select id="gps-destination"><option value="">Percurso local de Blackwood</option></select></p>
           <p><label><input type="checkbox" id="gps-rural"> Priorizar estradas de terra</label></p>
           <div id="gps-map-slot"></div>
           <p id="gps-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="property-dialog" aria-labelledby="property-title">
+          <header>
+            <h2 id="property-title">Propriedades da equipe</h2>
+            <button id="property-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p><label for="property-selection">Local</label> <select id="property-selection"></select></p>
+          <p id="property-summary"></p>
+          <section id="property-controls" aria-label="Instalações e depósito"></section>
+          <p id="property-status" aria-live="polite"></p>
         </dialog>
         <dialog id="progression-dialog" aria-labelledby="progression-title">
           <header>
@@ -179,7 +190,7 @@
           <details open><summary>Perks</summary><ul id="progression-perks"></ul></details>
           <details>
             <summary>Bancada e melhorias</summary>
-            <p>No motel ou no interior do posto, fabrique suprimentos e calibre as armas. Melhore a aderência com o carro estacionado no pátio do posto.</p>
+            <p>Fabrique suprimentos e calibre as armas no motel, no posto ou na bancada montada no bunker. Melhore a aderência com o carro estacionado no pátio do posto.</p>
             <p id="progression-resources"></p>
             <section id="progression-workshop" aria-label="Receitas e melhorias"></section>
           </details>

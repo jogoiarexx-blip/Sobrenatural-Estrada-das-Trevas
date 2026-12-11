@@ -1,5 +1,12 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP13 — 2026-12-11 — V0.12
+
+- Bunker dos Caçadores em Blackwood, com acesso pelo primeiro caso resolvido ou compra. Cabana da Trilha, Garagem da Cascata e Fazenda Holloway passam a oferecer depósitos após a compra.
+- Transferência de suprimentos, ampliação de depósito, bancada de fabricação e enfermaria no bunker.
+- Cópia de segurança nas propriedades, com recuperação de propriedade, saldo e estoque na mesma campanha. [Relatório do CP13](docs/CP13.md)
+- Próximo checkpoint CP14 / V0.13, com facções, reputação, NPCs e rede de caçadores.
+
 ## CP12 — 2026-12-10 — V0.11
 
 - Ciclo de amanhecer, dia, entardecer e noite. Neblina, chuva e tempestade por região, com transições graduais e abrigo nos interiores.

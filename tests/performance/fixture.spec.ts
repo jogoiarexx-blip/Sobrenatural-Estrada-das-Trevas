@@ -3,20 +3,24 @@ import { boardHunter } from '../fixtures/driver'
 import { reachPlazaHunt } from '../fixtures/hunt-route'
 import { walkTo } from '../fixtures/walk'
 import { seedCampaign } from '../fixtures/campaign-save'
-import { newCampaign } from '../../src/missions/campaign'
+import { applyCampaign, newCampaign } from '../../src/missions/campaign'
 import { weatherAt } from '../../src/world/environment/cycle'
 
 const requestedMs = process.env.CP00_SAMPLE_MS
 const warmupMs = Number(process.env.CP00_WARMUP_MS ?? 2000)
 
-for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07', 'CP11', 'CP12'] as const) {
+for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07', 'CP11', 'CP12', 'CP13'] as const) {
   test(`relatório ${mode} com perfil baixo e viewport 720p`, async ({ page, browser }) => {
     const regional = mode === 'CP11' || mode === 'CP12'
-    const sampleMs = Number(requestedMs ?? (regional ? 120_000 : mode === 'CP03' ? 38_000 : 8000))
-    const warmup = regional && !process.env.CP00_WARMUP_MS ? 30_000 : warmupMs
+    const longSample = regional || mode === 'CP13'
+    const sampleMs = Number(requestedMs ?? (longSample ? 120_000 : mode === 'CP03' ? 38_000 : 8000))
+    const warmup = longSample && !process.env.CP00_WARMUP_MS ? 30_000 : warmupMs
     test.setTimeout(warmup + sampleMs + (mode === 'CP07' ? 80_000 : 30_000))
     await page.emulateMedia({ reducedMotion: mode === 'CP12' ? 'no-preference' : 'reduce' })
-    if (mode === 'CP12') {
+    if (mode === 'CP13') {
+      const eligible = applyCampaign(newCampaign(1050), { type: 'fixed-settle', species: 'fantasma' })
+      await seedCampaign(page, applyCampaign(eligible, { type: 'property', action: { kind: 'unlock', site: 'bunker' } }))
+    } else if (mode === 'CP12') {
       const seed = Array.from({ length: 100 }, (_, i) => i).find(i =>
         weatherAt(i, 1280, 'woodland') === 'storm' && weatherAt(i, 1280, 'farms') !== 'clear')!
       await seedCampaign(page, { ...newCampaign(seed), world: { minute: 1280, roadside: 0 } })
@@ -50,6 +54,13 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       await dialog.getByRole('button', { name: 'Fechar' }).click()
       await expect(page.locator('#viewport canvas')).toBeFocused()
     }
+    if (mode === 'CP13') {
+      await page.locator('#viewport canvas').focus()
+      await walkTo(page, 'z', -40.7, true)
+      await walkTo(page, 'x', -20, true)
+      await page.keyboard.press('KeyG')
+      await expect(page.locator('#metrics')).toHaveAttribute('data-room', 'bunker')
+    }
     const stats = await page.evaluate(async ({ sampleMs, warmupMs, mode, regional }) => {
       const canvas = document.querySelector('canvas')!
       const metrics = document.querySelector<HTMLElement>('#metrics')!
@@ -78,6 +89,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         key('keydown', 'Space')
         turnAt = setTimeout(() => key('keyup', 'Space'), 720)
       } else if (mode === 'CP00') document.querySelector<HTMLButtonElement>('#pause')!.click()
+      else if (mode === 'CP13') key('keydown', 'KeyQ')
       else if (mode !== 'CP07') {
         canvas.focus()
         key('keydown', 'KeyW')
@@ -125,6 +137,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       key('keyup', 'KeyA')
       key('keyup', 'KeyW')
       key('keyup', 'KeyD')
+      key('keyup', 'KeyQ')
       key('keyup', 'Space')
       key('keyup', 'KeyZ')
       intervals.sort((a, b) => a - b)
@@ -143,6 +156,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         weather: mode === 'CP12' ? Array.from(weather) : undefined,
         frameMaxMs: round(intervals.at(-1)!),
         framesOver100Ms: intervals.filter(n => n > 100).length,
+        room: mode === 'CP13' ? metrics.dataset.room : undefined,
         recordedClues: mode === 'CP06' ? Number(metrics.dataset.clues) : null,
         hunt: mode === 'CP07' ? metrics.dataset.hunt : null,
         combat: mode === 'CP05' ? metrics.dataset.combat : null,
@@ -171,6 +185,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         expect(stats.rain).toBeGreaterThan(0)
       }
     }
+    if (mode === 'CP13') expect(stats.room).toBe('bunker')
     if (mode === 'CP05') expect(stats.combat).toBe('active')
     if (mode === 'CP07') expect(stats.hunt).toBe('demonio')
     if (mode === 'CP06' && sampleMs >= 800) expect(stats.recordedClues).toBe(1)

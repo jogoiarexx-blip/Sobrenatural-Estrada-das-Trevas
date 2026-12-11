@@ -22,6 +22,8 @@ import type { GroundLayout, Point } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
+import { createPropertyMode } from './property-mode'
+import { isProperty } from '../economy/properties'
 import { createTeamMode } from './team-mode'
 import { createInvestigationMode } from './investigation-mode'
 import { steeringFactor } from '../progression/progression'
@@ -87,7 +89,8 @@ export function createExplorationMode(
   }, signal) : undefined
   const progression = campaign ? createProgressionMode(campaign, {
     canOpen: () => canPlay() && !combat?.engaged() && !access?.loading,
-    canCraft: () => !!roomParty?.inside(exploration.activeId) && ['motel', 'posto'].includes(access?.entrance?.place.id ?? ''),
+    canCraft: () => !!roomParty?.inside(exploration.activeId) && (['motel', 'posto'].includes(access?.entrance?.place.id ?? '') ||
+      (access?.entrance?.place.id === 'bunker' && !!campaign.state.estate?.bunker?.improvements.includes('workshop'))),
     canImproveCar: () => !!services?.canWorkshop(),
     atMotel: () => !!roomParty?.inside(exploration.activeId) && access?.entrance?.place.id === 'motel',
     active: () => exploration.activeId,
@@ -124,6 +127,32 @@ export function createExplorationMode(
     route: destination => regional?.choose(destination, true),
     focus: () => {
       input.reset()
+      canvas.focus({ preventScroll: true })
+    },
+  }, signal)
+  function propertyInterior() {
+    const id = roomParty?.inside(exploration.activeId) ? access?.entrance?.place.id : undefined
+    return isProperty(id) ? id : undefined
+  }
+  const property = campaign && createPropertyMode(campaign, {
+    usable: () => canPlay() && !combat?.engaged() && !access?.loading &&
+      !car.seatOf(exploration.activeId) && exploration.hunter.hp > 0,
+    site() {
+      if (roomParty?.inside(exploration.activeId)) return propertyInterior()
+      const id = nearestDoor(exploration.hunter.position, allLandmarks)?.place.id
+      return isProperty(id) ? id : undefined
+    },
+    inside: propertyInterior,
+    canTreat: () => hunterIds.some(id => roomParty?.inside(id) && exploration.states[id].hp > 0 && exploration.states[id].hp < 75),
+    treat() {
+      for (const id of hunterIds) {
+        const state = exploration.states[id]
+        if (roomParty?.inside(id) && state.hp > 0) state.hp = Math.max(state.hp, 75)
+      }
+    },
+    flush: () => services?.flush() ?? Promise.resolve(true),
+    focus() {
+      resetClock?.()
       canvas.focus({ preventScroll: true })
     },
   }, signal)
@@ -203,6 +232,11 @@ export function createExplorationMode(
     input.reset()
     exploration.suspend()
     hud.clearMessage()
+    if (!roomParty.inside(id) && nearestDoor(exploration.hunter.position, allLandmarks)?.place.id === 'bunker' &&
+        !campaign?.state.estate?.bunker) {
+      property?.show()
+      return
+    }
     const passed = await roomParty.use(id)
     if (signal.aborted) return
     if (passed) {
@@ -266,6 +300,9 @@ export function createExplorationMode(
     } else if (event.code === 'KeyB' && combat) {
       event.preventDefault()
       combat.interactHunt()
+    } else if (event.code === 'KeyU' && property) {
+      event.preventDefault()
+      property.show()
     } else if (event.code === 'KeyP' && progression) {
       event.preventDefault()
       progression.open()
@@ -452,6 +489,7 @@ export function createExplorationMode(
             metrics.dataset[`${id}Area`] = roomParty?.inside(id) ? access?.entrance?.place.id : 'outdoor'
           }
         }
+        property?.update()
         environment?.update(metrics)
         progression?.update(now, metrics)
         services?.update(metrics)
@@ -485,6 +523,7 @@ export function createExplorationMode(
       }
     },
     dispose() {
+      property?.dispose()
       environment?.dispose()
       regional?.dispose()
       investigation?.dispose()
