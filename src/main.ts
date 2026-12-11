@@ -1,4 +1,6 @@
 import './ui/style.css'
+import './ui/campaign-style.css'
+import { createShell } from './ui/shell'
 
 const lifecycle = new AbortController()
 const viewport = document.querySelector<HTMLElement>('#viewport')!
@@ -11,6 +13,7 @@ const controls = document.querySelector<HTMLElement>('#play-controls')!
 const mode = new URLSearchParams(location.search).get('modo')
 const technical = mode === 'cp00'
 const blackwood = !technical && mode !== 'treino'
+if (blackwood) document.body.classList.add('campaign-ui')
 const worldLink = document.querySelector<HTMLAnchorElement>('#world-link')!
 const modeLink = document.querySelector<HTMLAnchorElement>('#mode-link')!
 
@@ -32,9 +35,31 @@ window.addEventListener('pagehide', event => {
 })
 import.meta.hot?.dispose(() => lifecycle.abort())
 
-void import('./core/start-scene')
-  .then(({ startScene }) => startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical, blackwood }, lifecycle.signal))
-  .catch((error: unknown) => {
-    if (lifecycle.signal.aborted) return
-    status.textContent = error instanceof Error ? error.message : 'Falha ao iniciar a cena 3D.'
-  })
+const game = document.querySelector<HTMLElement>('#game-interface')!
+let shell: ReturnType<typeof createShell> | undefined
+
+function launchScene() {
+  game.dataset.loading = 'true'
+  void import('./core/start-scene')
+    .then(async ({ startScene }) => {
+      await startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical, blackwood, shell }, lifecycle.signal)
+      status.classList.add('scene-ready')
+      viewport.querySelector('canvas')?.focus({ preventScroll: true })
+    })
+    .catch((error: unknown) => {
+      if (lifecycle.signal.aborted) return
+      status.textContent = error instanceof Error ? error.message : 'Falha ao iniciar a cena 3D.'
+    })
+    .finally(() => { game.dataset.loading = 'false' })
+}
+
+if (blackwood) {
+  const interactions = document.querySelector('#driving-interactions')!
+  for (const id of ['vehicle-action', 'driver-action', 'place-action', 'team-rescue', 'contact-action', 'road-event-action']) {
+    interactions.append(document.getElementById(id)!)
+  }
+  game.hidden = true
+  document.querySelector<HTMLElement>('#launcher')!.hidden = false
+  const direct = new URLSearchParams(location.search).get('jogar') === '1'
+  shell = createShell(quality, lifecycle.signal, launchScene, direct)
+} else launchScene()

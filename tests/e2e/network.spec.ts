@@ -7,7 +7,7 @@ test('conversa com Mara, recruta, recebe a patrulha e preserva o patroc√≠nio ap√
   test.setTimeout(65_000)
   const state = applyCampaign(newCampaign(1050), { type: 'fixed-settle', species: 'fantasma' })
   await seedCampaign(page, state)
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#viewport canvas').focus()

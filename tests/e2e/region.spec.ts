@@ -36,7 +36,7 @@ test('conecta as três cidades, abre os interiores sob demanda e persiste visita
     if (match?.[2]) arrivals.push(match[2])
   })
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await expect(metrics).toHaveAttribute('data-city', 'blackwood')

@@ -13,6 +13,7 @@ test('build sob subcaminho renderiza e carrega a textura uma vez', async ({ page
   })
   await page.goto('./?modo=cp00')
   await expect(page.getByRole('status')).toHaveText('Cena técnica CP00 pronta.')
+  await expect(page.locator('#launcher')).toBeHidden()
   await expect(page.locator('#metrics')).toHaveText(/[1-9]\d* draw calls · [1-9]\d* triângulos/)
   expect(assetRequests.every(path => path.startsWith('/sobrenatural/assets/'))).toBe(true)
   expect(assetRequests.filter(path => path.endsWith('ground-grain.webp'))).toHaveLength(1)

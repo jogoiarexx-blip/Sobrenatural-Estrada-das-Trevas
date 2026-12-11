@@ -8,9 +8,26 @@
   </head>
   <body>
     <main>
-      <h1>Sobrenatural: Estradas das Trevas</h1>
-      <section aria-label="Jogo">
+      <section id="launcher" aria-labelledby="launcher-title" hidden>
+        <div class="launcher-content">
+          <h1 id="launcher-title">Sobrenatural<span>Estradas das Trevas</span></h1>
+          <nav aria-label="Menu inicial">
+            <button id="continue-game" type="button" disabled>Continuar</button>
+            <button id="new-game" type="button">Novo jogo</button>
+            <button id="load-game" type="button" disabled>Carregar campanha</button>
+            <button id="launcher-settings" type="button">Configurações</button>
+            <button id="launcher-credits" type="button">Créditos</button>
+          </nav>
+        </div>
+        <nav class="launcher-links" aria-label="Modos extras">
+          <a href="?modo=treino">Área de treino</a>
+          <a href="?modo=cp00">Cena técnica</a>
+        </nav>
+      </section>
+      <h1 id="technical-heading">Sobrenatural: Estradas das Trevas</h1>
+      <section id="game-interface" aria-label="Jogo">
         <div class="controls">
+          <span class="game-brand" aria-hidden="true">Estradas das Trevas</span>
           <label>Caçador <select id="hunter" disabled>
             <option value="jim">Jim</option>
             <option value="sam">Sam</option>
@@ -41,6 +58,7 @@
           </details>
           <button id="combat-action" type="button" hidden>Treino de combate</button>
           <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
+          <button id="inventory-open" type="button" aria-haspopup="dialog" hidden>Inventário</button>
           <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
           <button id="network-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Rede de caçadores</button>
           <button id="contact-action" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Conversar</button>
@@ -57,11 +75,21 @@
         <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
+          <aside id="navigation-hud" aria-label="Orientação" hidden>
+            <div class="compass"><span>N</span><span id="compass-heading"></span></div>
+            <div id="mini-map" role="img" aria-label="Posição e rota no minimapa">
+              <div id="mini-roads"></div><div id="mini-route"></div><div id="mini-marker"></div>
+              <span id="mini-player" aria-hidden="true">▲</span>
+            </div>
+            <p id="mini-target"></p>
+          </aside>
+          <div id="driving-interactions" aria-label="Interações próximas"></div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
             <strong id="vehicle-speed">0 km/h</strong>
             <span id="route-arrow" aria-hidden="true">↑</span>
             <span id="route-text"></span>
             <p id="vehicle-condition" hidden></p>
+            <label id="drive-fuel-label" hidden>Combustível <meter id="drive-fuel" min="0" max="100" value="100"></meter></label>
             <p id="vehicle-occupancy"></p>
           </div>
           <p id="vehicle-status" aria-live="polite" hidden></p>
@@ -73,6 +101,7 @@
           <aside id="combat-hud" aria-label="Estado do combate" hidden>
             <p id="combat-ammo"></p>
             <p id="combat-stamina"></p>
+            <label id="energy-label" hidden>Fôlego <meter id="energy-meter" min="0" max="100" value="100"></meter></label>
             <p id="combat-remaining"></p>
             <p id="combat-message" aria-live="polite"></p>
             <p class="combat-controls">Direito ou Z: mira · Clique ou Espaço com mira: disparo · T: recarga · 4/5: arma · C: golpe · Espaço sem mira: esquiva</p>
@@ -157,7 +186,10 @@
           <div id="services-garage" hidden></div>
           <div id="services-motel" hidden></div>
           <div id="services-aid" hidden></div>
-          <ul id="services-goods" aria-label="Suprimentos da equipe"></ul>
+<section aria-labelledby="inventory-heading">
+            <h3 id="inventory-heading" tabindex="-1">Inventário da equipe</h3>
+            <ul id="services-goods" aria-label="Suprimentos da equipe"></ul>
+          </section>
           <p id="services-status" aria-live="polite"></p>
         </dialog>
         <dialog id="gps-dialog" aria-labelledby="gps-title">
@@ -203,9 +235,50 @@
           </details>
           <p id="progression-status" aria-live="polite"></p>
         </dialog>
+        <aside id="game-loading" aria-hidden="true">
+          <div class="loading-dot"></div><span>Carregando Blackwood</span>
+        </aside>
         <p id="status" role="status">Carregando cena 3D…</p>
         <p id="metrics" aria-hidden="true"></p>
       </section>
+      <dialog id="pause-dialog" class="shell-dialog" aria-labelledby="pause-title">
+        <h2 id="pause-title">Jogo pausado</h2>
+        <button id="pause-resume" type="button" autofocus>Retomar jogo</button>
+        <button id="pause-settings" type="button">Configurações</button>
+        <button id="pause-title-menu" type="button">Voltar ao menu inicial</button>
+      </dialog>
+      <dialog id="settings-dialog" class="shell-dialog" aria-labelledby="settings-title">
+        <header><h2 id="settings-title">Configurações</h2><button data-close type="button" autofocus>Fechar</button></header>
+        <fieldset>
+          <legend>Vídeo</legend>
+          <label for="settings-quality">Perfil gráfico</label>
+          <select id="settings-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select>
+          <button type="button" id="settings-fullscreen">Ativar tela cheia</button>
+          <p id="fullscreen-status" aria-live="polite"></p>
+          <label><input id="settings-motion" type="checkbox"> Reduzir movimento da interface</label>
+        </fieldset>
+        <fieldset>
+          <legend>Som</legend>
+          <label class="range-setting">Sons da interface <input id="settings-volume" type="range" min="0" max="100" step="5"><output aria-hidden="true"></output></label>
+        </fieldset>
+        <fieldset>
+          <legend>Controles</legend>
+          <label class="range-setting">Sensibilidade horizontal <input id="settings-sensitivity" type="range" min="50" max="175" step="5"><output aria-hidden="true"></output></label>
+          <label><input id="settings-invert" type="checkbox"> Inverter rotação horizontal</label>
+          <p>WASD ou setas para mover e dirigir. Q/E, mouse ou analógico direito movem a câmera. F interage com o carro, G abre portas e B age em caçadas.</p>
+        </fieldset>
+      </dialog>
+      <dialog id="credits-dialog" class="shell-dialog" aria-labelledby="credits-title">
+        <header><h2 id="credits-title">Créditos</h2><button data-close type="button" autofocus>Fechar</button></header>
+        <p>Sobrenatural: Estradas das Trevas é um projeto original de investigação e terror rodoviário.</p>
+        <p>Captura de Blackwood e sons da interface produzidos no projeto. Motor 3D Three.js.</p>
+        <p><a href="./third-party-notices.txt">Licenças de terceiros</a></p>
+      </dialog>
+      <dialog id="load-dialog" class="shell-dialog" aria-labelledby="load-title">
+        <header><h2 id="load-title">Carregar campanha</h2><button data-close type="button" autofocus>Fechar</button></header>
+        <p><label for="profile-list">Campanha salva</label> <select id="profile-list"></select></p>
+        <button type="button" id="load-confirm">Carregar</button>
+      </dialog>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

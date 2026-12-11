@@ -1,0 +1,91 @@
+import type { Point } from '../world/training-ground'
+import { roadNodes, roads } from '../world/region/roads'
+import type { Waypoint } from '../vehicles/training-route'
+
+const viewSize = 128
+const center = viewSize / 2
+const pixelsPerMeter = 1.65
+const directions = ['S', 'SO', 'O', 'NO', 'N', 'NE', 'L', 'SE'] as const
+
+export function createNavigationHud() {
+  const panel = document.querySelector<HTMLElement>('#navigation-hud')!
+  const map = document.querySelector<HTMLElement>('#mini-map')!
+  const roadLayer = document.querySelector<HTMLElement>('#mini-roads')!
+  const routeLayer = document.querySelector<HTMLElement>('#mini-route')!
+  const marker = document.querySelector<HTMLElement>('#mini-marker')!
+  const pin = document.querySelector<HTMLElement>('#mini-player')!
+  const heading = document.querySelector<HTMLElement>('#compass-heading')!
+  const target = document.querySelector<HTMLElement>('#mini-target')!
+
+  function line(parent: HTMLElement) {
+    const el = document.createElement('i')
+    el.setAttribute('aria-hidden', 'true')
+    parent.append(el)
+    return el
+  }
+
+  const roadLines = roads.map(road => {
+    const node = line(roadLayer)
+    if (road.dirt) node.className = 'dirt'
+    return node
+  })
+  const routeLines = Array.from({ length: roads.length }, () => line(routeLayer))
+  const project = (point: Point, centerPoint: Point) => ({
+    x: center + (point.x - centerPoint.x) * pixelsPerMeter,
+    z: center - (point.z - centerPoint.z) * pixelsPerMeter,
+  })
+  let previousX: number | undefined
+  let previousZ: number | undefined
+  let previousRoute: readonly Point[] | undefined
+  let previousWaypoint: Waypoint | undefined
+
+  function segment(node: HTMLElement, a: Point, b: Point, origin: Point) {
+    const from = project(a, origin)
+    const to = project(b, origin)
+    if ((from.x < -1 && to.x < -1) || (from.x > viewSize && to.x > viewSize) ||
+        (from.z < -1 && to.z < -1) || (from.z > viewSize && to.z > viewSize)) {
+      node.hidden = true
+      return
+    }
+    const dx = to.x - from.x
+    const dy = to.z - from.z
+    node.hidden = false
+    node.style.width = `${Math.hypot(dx, dy)}px`
+    node.style.transform = `translate(${from.x}px, ${from.z}px) rotate(${Math.atan2(dy, dx)}rad)`
+  }
+
+  return {
+    update(position: Point, yaw: number, route: readonly Point[] | undefined, waypoint: Waypoint | undefined, inside: boolean) {
+      panel.hidden = inside
+      if (inside) return
+      const angle = Math.round(((yaw % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)) * 180 / Math.PI)
+      const direction = directions[Math.round(angle / 45) % directions.length]!
+      if (heading.textContent !== direction) heading.textContent = direction
+      pin.style.transform = `translate(-50%, -50%) rotate(${180 + angle}deg)`
+      const distance = waypoint && Math.round(Math.hypot(waypoint.x - position.x, waypoint.z - position.z))
+      const label = waypoint ? `${waypoint.name} · ${distance} m` : ''
+      if (target.textContent !== label) {
+        target.textContent = label
+        map.setAttribute('aria-label', label ? `Posição do caçador. Próximo ponto: ${label}` : 'Posição do caçador no minimapa')
+      }
+      const x = Math.round(position.x * 2) / 2
+      const z = Math.round(position.z * 2) / 2
+      if (x === previousX && z === previousZ && route === previousRoute && waypoint === previousWaypoint) return
+      previousX = x; previousZ = z; previousRoute = route; previousWaypoint = waypoint
+      const origin = { x, z }
+      roads.forEach(({ from, to }, index) => segment(roadLines[index]!, roadNodes[from], roadNodes[to], origin))
+      let prior = origin
+      routeLines.forEach((node, index) => {
+        const point = route?.[index] ?? (index === 0 ? waypoint : undefined)
+        if (point) { segment(node, prior, point, origin); prior = point } else node.hidden = true
+      })
+      if (waypoint) {
+        const point = project(waypoint, origin)
+        marker.style.left = `${Math.max(8, Math.min(viewSize - 8, point.x))}px`
+        marker.style.top = `${Math.max(8, Math.min(viewSize - 8, point.z))}px`
+      }
+      marker.hidden = !waypoint
+    },
+    dispose() { panel.hidden = true; roadLayer.replaceChildren(); routeLayer.replaceChildren() },
+  }
+}

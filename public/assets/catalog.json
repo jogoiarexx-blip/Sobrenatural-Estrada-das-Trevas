@@ -22,6 +22,28 @@
       "animations": [],
       "collision": null,
       "status": "technical-fixture"
+    },
+    {
+      "id": "blackwood-menu",
+      "category": "ui",
+      "path": "assets/ui/blackwood.webp",
+      "sha256": "36aa143900ac1ea101527c091dfd4430fb33cd763d5b4ebca9111b4a86a367a5",
+      "license": "Uso no projeto Sobrenatural",
+      "origin": "Captura de Blackwood no RV01, com cenário e modelos originais do CP14. HUD ocultado na captura.",
+      "version": 1,
+      "bytes": 11774,
+      "dependencies": [],
+      "trianglesByLod": [],
+      "materialSlots": 0,
+      "resolution": [
+        960,
+        540
+      ],
+      "format": "webp",
+      "rig": null,
+      "animations": [],
+      "collision": null,
+      "status": "interface"
     }
   ]
 }

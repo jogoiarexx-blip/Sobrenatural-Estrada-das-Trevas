@@ -10,7 +10,7 @@ test('libera o bunker, armazena e amplia o depósito, e recupera a reserva da pr
   await seedCampaign(page, ready)
   const bunkerRequests: string[] = []
   page.on('request', request => { if (request.url().endsWith('/bunker-interior.json')) bunkerRequests.push(request.url()) })
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.locator('#metrics')).toHaveAttribute('data-ready', 'true')
   await page.locator('#viewport canvas').focus()
   await walkTo(page, 'z', -40.7, true)
@@ -79,7 +79,7 @@ test('instala a bancada e a enfermaria do bunker e usa ambas com a equipe presen
   state = applyCampaign(state, { type: 'fixed-settle', species: 'demonio' })
   state = applyCampaign(state, { type: 'property', action: { kind: 'unlock', site: 'bunker' } })
   await seedCampaign(page, { ...state, progression: { ...state.progression, salvage: 1 } })
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#team-menu summary').click()

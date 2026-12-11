@@ -1,3 +1,4 @@
+import { cameraSensitivity } from './preferences'
 const combatKeys = new Set(['KeyZ', 'KeyT', 'KeyC', 'Space', 'Digit4', 'Digit5'])
 
 const controls = new Set([
@@ -92,8 +93,8 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
       const motion = {
         right: (down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')) || gamepad.right,
         forward: (down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown')) || gamepad.forward,
-        turn: (down('KeyQ') - down('KeyE')) || gamepad.turn,
-        look,
+        turn: ((down('KeyQ') - down('KeyE')) || gamepad.turn) * cameraSensitivity(),
+        look: look * cameraSensitivity(),
         interact: !!pad?.buttons[0]?.pressed,
         door: !!pad?.buttons[2]?.pressed,
         sprint: !!down('ShiftLeft', 'ShiftRight') || gamepad.sprint,

@@ -1,3 +1,4 @@
+import { createNavigationHud } from '../ui/navigation-hud'
 import { MathUtils } from 'three'
 import type { PerspectiveCamera, Scene } from 'three'
 import { Exploration, hunterIds, hunterRadius, hunters as roster, isHunterId } from '../characters/exploration'
@@ -118,6 +119,7 @@ export function createExplorationMode(
       resetClock?.()
       canvas.focus({ preventScroll: true })
     })
+  const navigation = world && createNavigationHud()
   const environment = world && campaign && createEnvironmentMode(scene, resources, world.environment, campaign, {
     point: () => roomParty?.inside(exploration.activeId) ? undefined
       : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position,
@@ -490,7 +492,12 @@ export function createExplorationMode(
       combat?.render(now)
       if (now - lastSnapshot >= 100) {
         hud.interact.hidden = !!room || !!access?.loading || !!combat?.engaged()
-        hud.update(car, route, seat, !room && car.withinReach(position), !canPlay(), regional?.gps)
+        hud.update(car, route, seat, !room && car.withinReach(position), !canPlay(), regional?.gps, services?.fuel)
+        const contract = campaign?.state.phase === 'accepted' ? campaign.offer.site : undefined
+        const next = regional?.gps.destination ? regional.gps.next
+          : contract ? { ...contract.start, name: contract.title, radius: 6 } : route.next
+        navigation?.update(seat ? car.pose : position, seat ? heading : exploration.yaw,
+          regional?.gps.destination ? regional.gps.remaining : undefined, next, !!room)
         access?.update(!seat && !room ? nearestDoor(position, allLandmarks) : undefined, !!room, !!room && !!access.exitNear(position), canPlay() && !combat?.engaged())
         if (team) {
           team.update()
@@ -541,6 +548,7 @@ export function createExplorationMode(
       }
     },
     dispose() {
+      navigation?.dispose()
       network?.dispose()
       property?.dispose()
       environment?.dispose()

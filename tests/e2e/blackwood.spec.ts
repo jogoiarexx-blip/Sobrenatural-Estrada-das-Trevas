@@ -63,7 +63,7 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
     firstAttempt = false
     return request.fulfill({ status: 503, body: 'Temporariamente indisponível' })
   })
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')

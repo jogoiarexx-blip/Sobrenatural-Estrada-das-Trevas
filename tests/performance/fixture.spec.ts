@@ -28,7 +28,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       await seedCampaign(page, newCampaign(1050))
     }
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
-    await page.goto(blackwood ? './' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
+    await page.goto(blackwood ? './?jogar=1' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
     await expect(page.getByRole('status')).toHaveText(blackwood ? 'Blackwood pronta.' : mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')
     await expect.poll(async () => Number(await page.locator('#metrics').getAttribute('data-calls'))).toBeGreaterThan(0)
     await page.bringToFront()

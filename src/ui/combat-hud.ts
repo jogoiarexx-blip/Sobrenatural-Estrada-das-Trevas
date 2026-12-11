@@ -5,6 +5,8 @@ export function createCombatHud() {
   const ammo = document.querySelector<HTMLElement>('#combat-ammo')!
   const target = document.querySelector<HTMLElement>('#combat-remaining')!
   const stamina = document.querySelector<HTMLElement>('#combat-stamina')!
+  const energy = document.querySelector<HTMLMeterElement>('#energy-meter')!
+  const energyLabel = document.querySelector<HTMLElement>('#energy-label')!
   const message = document.querySelector<HTMLElement>('#combat-message')!
   action.hidden = false
 
@@ -20,6 +22,10 @@ export function createCombatHud() {
       reticle.classList.toggle('hit', view.hit)
       ammo.textContent = view.ammo
       target.textContent = view.active ? `${view.hunt ? 'Criaturas ativas' : 'Ecos restantes'} · ${view.targets}` : ''
+      energy.value = view.energy
+      const campaign = document.body.classList.contains('campaign-ui')
+      energyLabel.hidden = !campaign || !view.active
+      stamina.hidden = campaign
       stamina.textContent = view.active ? `Fôlego · ${view.energy}%` : ''
     },
   }

@@ -41,11 +41,15 @@ const record = (value: unknown): value is Record<string, unknown> =>
 
 export function parseManifests(catalog: unknown, world: unknown): Manifests {
   if (!record(catalog) || catalog.schemaVersion !== 1 || !Array.isArray(catalog.assets) ||
-      catalog.assets.length !== 1 || !record(world) || world.schemaVersion !== 1 ||
+      !record(world) || world.schemaVersion !== 1 ||
       world.sectorSize !== budgets.sectorSize || !Array.isArray(world.sectors)) {
     throw new Error('Versão ou estrutura inválida nos manifestos da cena.')
   }
-  const ground: unknown = catalog.assets[0]
+  const assetIds = catalog.assets.map((entry: unknown) => record(entry) ? entry.id : undefined)
+  if (!assetIds.every(validId) || new Set(assetIds).size !== assetIds.length) {
+    throw new Error('Identificador inválido ou duplicado no catálogo de assets.')
+  }
+  const ground: unknown = catalog.assets.find((entry: unknown) => record(entry) && entry.id === 'ground-grain')
   if (!record(ground) || ground.id !== 'ground-grain' || ground.category !== 'shared' ||
       typeof ground.path !== 'string' || !/^assets\/shared\/[a-z0-9-]+\.webp$/.test(ground.path) ||
       typeof ground.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(ground.sha256) ||
