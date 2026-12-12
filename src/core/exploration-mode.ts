@@ -55,6 +55,7 @@ export function createExplorationMode(
 ): SceneMode {
   const exploration = new Exploration()
   const wheel = world ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : null
+  const bag = wheel?.querySelector<HTMLButtonElement>('[value=bag]')
   const flashlight = new SpotLight(0xffefd0, 32, 23, .43, .58, 1.45)
   flashlight.visible = false
   if (wheel) scene.add(flashlight, flashlight.target)
@@ -70,7 +71,7 @@ export function createExplorationMode(
       selector.dispatchEvent(new Event('change'))
     }
     canvas.focus({ preventScroll: true })
-    if (choice === 'bag') services?.open()
+    if (choice === 'bag') services?.openInventory()
   }, { signal })
   const input = createExplorationInput(canvas, signal, () => !!combat?.engaged(), !!world)
   const training = world ? undefined : createTrainingView(resources.box)
@@ -399,7 +400,7 @@ export function createExplorationMode(
       for (const item of wheel.querySelectorAll<HTMLButtonElement>('button:not([value=close])')) {
         item.setAttribute('aria-pressed', String(item.value === 'light' ? lightOn : item.value === tool))
       }
-      wheel.querySelector<HTMLButtonElement>('[value=bag]')!.disabled = document.querySelector<HTMLButtonElement>('#inventory-open')!.disabled
+      if (bag) bag.disabled = !campaign?.ready
       input.reset()
       wheel.showModal()
     } else if (event.code === 'KeyX' || (world && event.code === 'KeyE')) {
@@ -680,6 +681,7 @@ export function createExplorationMode(
         }
         progression?.update(now, metrics)
         services?.update(metrics)
+        if (wheel?.open && bag) bag.disabled = !campaign?.ready
         combat?.update(metrics)
         investigation?.update(now, metrics)
         access?.switchAvailable(position, !!room && canPlay())
