@@ -25,19 +25,55 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   const w = maxX - minX
   const d = maxZ - minZ
   const h = room.height
+  const cabin = room.doorways.some(entry => entry.door.id === 'varanda')
+  const table = cabin ? room.furniture[3] : undefined
   const pieces: Piece[] = [
     { x: 0, y: -0.05, z: 0, w, d, h: 0.1, tint: room.floor },
     { x: 0, y: h + 0.08, z: 0, w, d, h: 0.16, tint: room.walls },
     ...[minX, maxX].map(x => ({
       x, y: h / 2, z: 0, w: 0.18, h, d, tint: room.walls,
     })),
-    ...room.furniture.map(item => ({
+    ...room.furniture.filter(item => item !== table).map(item => ({
       x: item.x, y: item.height / 2, z: item.z,
       w: item.width, d: item.depth, h: item.height, tint: item.color,
     })),
   ]
   const lit: Piece[] = []
-  if (room.doorways.some(entry => entry.door.id === 'varanda')) {
+  if (cabin) {
+    const timber = 0x523728
+    if (table) {
+      const { x, z, width, depth, height } = table
+      pieces.push({ x, z, y: height - .06, w: width, h: .12, d: depth, tint: table.color })
+      for (const side of [-1, 1]) {
+        for (const end of [-1, 1]) {
+          pieces.push({ x: x + side * (width / 2 - .12), y: height / 2, z: z + end * (depth / 2 - .12),
+            w: .105, h: height, d: .105, tint: timber })
+        }
+        pieces.push({ x: x + side * .39, y: height + .072, z, w: .34, h: .145, d: .44, tint: 0x4c2b22 })
+        pieces.push({ x: x + side * .39, y: height + .072, z: z + .009, w: .32, h: .101, d: .44, tint: 0xc6b690 })
+      }
+    }
+    pieces.push({ x: .45, y: .012, z: -.4, w: 3.8, d: 3.4, h: .022, tint: 0x723735 })
+    pieces.push({ x: .45, y: .029, z: -.4, w: 3.55, d: 3.15, h: .018, tint: 0xb08c5d })
+    pieces.push({ x: .45, y: .045, z: -.4, w: 3.44, d: 3.04, h: .016, tint: 0x602f2c })
+    for (const x of [minX + .14, maxX - .14]) {
+      lit.push({ x, y: 1.74, z: -.65, w: .05, h: 1.42, d: 2.18, tint: 0x8b9fa8 })
+      for (const dz of [-1, 0, 1]) {
+        pieces.push({ x, y: 1.74, z: -.65 + dz, w: .13, h: 1.58, d: .09, tint: timber })
+      }
+      for (const y of [1, 1.74, 2.48]) {
+        pieces.push({ x, y, z: -.65, w: .15, h: .1, d: 2.32, tint: timber })
+      }
+      for (const side of [-1, 1]) {
+        for (let fold = 0; fold < 4; fold++) {
+          pieces.push({ x: x - Math.sign(x) * (.13 + .035 * (fold % 2)), y: 1.76,
+            z: -.65 + side * (.81 + fold * .12), w: .09, h: 1.86, d: .13, tint: fold % 2 ? 0x683d31 : 0x925644 })
+        }
+      }
+    }
+    for (const z of [-3, -.65, 1.7]) {
+      pieces.push({ x: 0, y: h - .13, z, w, h: .22, d: .18, tint: timber })
+    }
     // Keep every projection within the collision footprints of the bed and sofa.
     const [bed, sofa] = room.furniture
     if (bed && sofa) {
