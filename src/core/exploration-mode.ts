@@ -1,5 +1,5 @@
 import { createStreetView } from '../world/region/street-view'
-import { InstancedMesh, MathUtils, Object3D } from 'three'
+import { InstancedMesh, MathUtils, Object3D, SpotLight } from 'three'
 import { createNavigationHud } from '../ui/navigation-hud'
 import type { PerspectiveCamera, Scene } from 'three'
 import { Exploration, hunterIds, hunterRadius, hunters as roster, isHunterId } from '../characters/exploration'
@@ -54,6 +54,22 @@ export function createExplorationMode(
   resetClock?: () => void,
 ): SceneMode {
   const exploration = new Exploration()
+  const wheel = world ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : null
+  const flashlight = new SpotLight(0xffefd0, 32, 23, .43, .58, 1.45)
+  flashlight.visible = false
+  if (wheel) scene.add(flashlight, flashlight.target)
+  let lightOn = false
+  wheel?.addEventListener('close', () => {
+    const choice = wheel.returnValue
+    if (choice === 'light') lightOn = !lightOn
+    if (choice === 'inspect' || choice === 'emf') {
+      const selector = document.querySelector<HTMLSelectElement>('#investigation-tool')!
+      selector.value = choice
+      selector.dispatchEvent(new Event('change'))
+    }
+    canvas.focus({ preventScroll: true })
+    if (choice === 'bag') document.getElementById('inventory-open')!.click()
+  }, { signal })
   const input = createExplorationInput(canvas, signal, () => !!combat?.engaged(), !!world)
   const training = world ? undefined : createTrainingView(resources.box)
   const access = world ? createInteriorAccess(scene, resources.box, signal, resources.surfaces) : undefined
@@ -373,7 +389,17 @@ export function createExplorationMode(
   }, listeners)
   canvas.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return
-    if (event.code === 'KeyX' || (world && event.code === 'KeyE')) {
+    if (event.code === 'KeyY' && wheel && canPlay() && !access?.loading && !combat?.engaged() && !car.seatOf(exploration.activeId)) {
+      event.preventDefault()
+      wheel.returnValue = ''
+      const tool = document.querySelector<HTMLSelectElement>('#investigation-tool')!.value
+      for (const item of wheel.querySelectorAll<HTMLButtonElement>('button:not([value=close])')) {
+        item.setAttribute('aria-pressed', String(item.value === 'light' ? lightOn : item.value === tool))
+      }
+      wheel.querySelector<HTMLButtonElement>('[value=bag]')!.disabled = document.querySelector<HTMLButtonElement>('#inventory-open')!.disabled
+      input.reset()
+      wheel.showModal()
+    } else if (event.code === 'KeyX' || (world && event.code === 'KeyE')) {
       event.preventDefault()
       refreshAction()?.click()
     } else if (event.code === 'KeyF') {
@@ -572,6 +598,12 @@ export function createExplorationMode(
           if (!combat?.aiming) camera.lookAt(x, 1.63, z)
         }
       }
+      flashlight.visible = lightOn && !seat
+      if (flashlight.visible) {
+        const originX = x + (room ? interiorOffsetX : 0)
+        flashlight.position.set(originX + Math.cos(yaw) * .24, 1.47, z - Math.sin(yaw) * .24)
+        flashlight.target.position.set(originX - Math.sin(yaw) * 8, .78, z - Math.cos(yaw) * 8)
+      }
       shadows.count = 0
       if (!room) shadow(px, pz, heading, 3.8, 7.3)
       for (const [id, hunter] of hunters.views) {
@@ -658,6 +690,10 @@ export function createExplorationMode(
     },
     dispose() {
       primary?.removeAttribute('data-primary')
+      wheel?.close()
+      flashlight.removeFromParent()
+      flashlight.target.removeFromParent()
+      flashlight.dispose()
       street?.dispose()
       navigation?.dispose()
       network?.dispose()

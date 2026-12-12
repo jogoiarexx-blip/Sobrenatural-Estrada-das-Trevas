@@ -386,3 +386,27 @@
   background: linear-gradient(120deg, #13171afa, #20292df0);
   border-radius: .35rem;
 }
+
+.campaign-ui #equipment-wheel {
+  width: min(25rem, 90vw, 88dvh);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #15191ff0 26%, #202a30eb 27% 59%, #101418f5 60%);
+  border: 1px solid #b69664;
+}
+#equipment-wheel form {
+  display: grid;
+  height: 100%;
+  grid-template: repeat(3, 1fr) / 38% 24% 38%;
+  align-items: center;
+  justify-items: center;
+}
+#equipment-wheel button { padding: .6em .35em; font-size: clamp(.68rem, 2.9vmin, .95rem); }
+#equipment-wheel [value=inspect] { grid-area: 1 / 1 / 2 / 4; }
+#equipment-wheel [value=emf] { grid-area: 2 / 3; }
+#equipment-wheel [value=light] { grid-area: 2 / 1; }
+#equipment-wheel [value=bag] { grid-area: 3 / 1 / 4 / 4; }
+#equipment-wheel [value=close] { grid-area: 2 / 2; border-radius: 50%; width: 2.6em; }
+#equipment-wheel [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }

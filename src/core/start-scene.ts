@@ -94,7 +94,8 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const property = ui.blackwood ? document.querySelector<HTMLDialogElement>('#property-dialog') : undefined
   const season = ui.blackwood ? document.querySelector<HTMLDialogElement>('#season-dialog') : undefined
   const network = ui.blackwood ? document.querySelector<HTMLDialogElement>('#network-dialog') : undefined
-  const canPlay = () => active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !season?.open && document.hasFocus()
+  const equipment = ui.blackwood ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : undefined
+  const canPlay = () => !equipment?.open && active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !season?.open && document.hasFocus()
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(
