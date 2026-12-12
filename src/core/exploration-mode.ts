@@ -10,7 +10,8 @@ import { allLandmarks } from '../world/region/places'
 import { visitWaypoints } from '../world/region/roads'
 import { createVehicleHud } from '../ui/vehicle-hud'
 import { createCarView, createRouteMarker } from '../vehicles/car-view'
-import { distanceToCar } from '../vehicles/car-footprint'
+import { trafficGround } from '../world/region/traffic-ground'
+import { distanceToCar, overlapsCar } from '../vehicles/car-footprint'
 import type { CarPose } from '../vehicles/car-footprint'
 import { TrainingCar, seats } from '../vehicles/training-car'
 import { TrainingRoute } from '../vehicles/training-route'
@@ -19,7 +20,7 @@ import { createRoomParty } from '../world/blackwood/room-party'
 import { interiorOffsetX } from '../world/blackwood/interior-view'
 import { blackwoodRoute, nearestDoor } from '../world/blackwood/layout'
 import { isGroundFree } from '../world/training-ground'
-import type { GroundLayout, Point } from '../world/training-ground'
+import type { GroundLayout, Point, Rectangle } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
@@ -55,9 +56,20 @@ export function createExplorationMode(
   const training = world ? undefined : createTrainingView(resources.box)
   const access = world ? createInteriorAccess(scene, resources.box, signal, resources.surfaces) : undefined
   const hunters = createHunterViews(resources.surfaces)
-  const car = new TrainingCar(undefined, world?.ground)
   const readyStreet = (z: number) => !!world?.stream.isReady(z, 2.3)
   const street = world && createStreetView(scene, resources, readyStreet)
+  const ground = world && street ? trafficGround(world.ground, street.traffic) : undefined
+  const car = new TrainingCar(undefined, ground)
+  const trafficOccupied = (box: Rectangle) => {
+    if (overlapsCar(car.pose, box)) return true
+    for (const id of hunterIds) {
+      const p = exploration.states[id].position
+      if (p.z > box.minZ - hunterRadius && p.z < box.maxZ + hunterRadius &&
+          p.x > box.minX - hunterRadius && p.x < box.maxX + hunterRadius &&
+          !car.seatOf(id) && !roomParty?.inside(id)) return true
+    }
+    return false
+  }
   const streetBlocked = (x: number, z: number) => {
     if (Math.hypot(x - car.pose.x, z - car.pose.z) < 3.1) return true
     for (const id of hunterIds) {
@@ -84,7 +96,7 @@ export function createExplorationMode(
   const hud = createVehicleHud()
   const roomParty = access ? createRoomParty(access, exploration, exitPositionFree, allLandmarks) : undefined
   const team = world && roomParty ? createTeamMode(exploration, car, {
-    ground: world.ground,
+    ground: ground ?? world.ground,
     rooms: roomParty,
     ready: z => world.stream.isReady(z, hunterRadius),
     outsideFree: exitPositionFree,
@@ -226,7 +238,7 @@ export function createExplorationMode(
   }
 
   function exitPositionFree(point: Point, actor: HunterId): boolean {
-    return isGroundFree(point, hunterRadius, world?.ground) &&
+    return isGroundFree(point, hunterRadius, ground) &&
       (!world || world.stream.isReady(point.z, hunterRadius)) && distanceToCar(car.pose, point) >= hunterRadius &&
       hunterIds.every(id => id === actor || car.seatOf(id) || roomParty?.inside(id) ||
         Math.hypot(exploration.states[id].position.x - point.x, exploration.states[id].position.z - point.z) >= 2 * hunterRadius)
@@ -399,7 +411,7 @@ export function createExplorationMode(
       const room = roomParty?.roomFor(id)
       environment?.step(elapsed, room ? roomParty?.portal?.outside.z ?? 8 : seat ? car.pose.z : exploration.hunter.position.z,
         !combat?.engaged())
-      if (world && !room) street?.step(elapsed, seat ? car.pose : exploration.hunter.position, world.environment, readyStreet, streetBlocked)
+      if (world && !room) street?.step(elapsed, seat ? car.pose : exploration.hunter.position, world.environment, readyStreet, streetBlocked, trafficOccupied)
       const healing = !!team?.playerRecovering()
       const canFight = !seat && !room && !healing
       const dodge = combat?.prepare(motion, elapsed, canFight)
@@ -409,11 +421,11 @@ export function createExplorationMode(
         carLook = (carLook + motion.turn * elapsed * 1.9 + motion.look) % (Math.PI * 2)
       } else {
         if (dodge) {
-          exploration.move(id, dodge, elapsed, walkBlocked, world?.ground)
+          exploration.move(id, dodge, elapsed, walkBlocked, ground)
         } else {
           const pace = healing ? 0 : combat?.aiming ? 0.56 : 1
           const move = pace === 1 ? motion : { ...motion, right: motion.right * pace, forward: motion.forward * pace, sprint: false }
-          exploration.step(move, elapsed, room ? undefined : walkBlocked, room?.ground ?? world?.ground)
+          exploration.step(move, elapsed, room ? undefined : walkBlocked, room?.ground ?? ground)
         }
       }
       combat?.actions(motion, elapsed, canFight, point =>
@@ -553,6 +565,7 @@ export function createExplorationMode(
         environment?.update(metrics)
         if (street) {
           metrics.dataset.residents = String(street.counts.residents)
+          metrics.dataset.braking = String(street.traffic.filter(c => c.visible && c.braking).length)
           metrics.dataset.traffic = String(street.counts.traffic)
           metrics.dataset.parked = String(street.counts.parked)
         }

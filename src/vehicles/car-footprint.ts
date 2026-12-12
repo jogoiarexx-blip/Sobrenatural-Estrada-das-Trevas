@@ -35,18 +35,21 @@ export function fitsInTrainingArea(pose: CarPose, ground = trainingGround): bool
   if (pose.x - extentX < ground.bounds.minX || pose.x + extentX > ground.bounds.maxX ||
       pose.z - extentZ < ground.bounds.minZ || pose.z + extentZ > ground.bounds.maxZ) return false
   for (const box of nearbyObstacles(ground, pose.z - extentZ, pose.z + extentZ)) {
-    if (overlaps(box)) return false
+    if (overlapsCar(pose, box, cosine, sine, extentX, extentZ)) return false
   }
   return true
+}
 
-  function overlaps(box: Rectangle): boolean {
-    const halfX = (box.maxX - box.minX) / 2
-    const halfZ = (box.maxZ - box.minZ) / 2
-    const dx = box.minX + halfX - pose.x
-    const dz = box.minZ + halfZ - pose.z
-    // Testa os dois eixos da pista e os dois eixos locais do carro.
-    return Math.abs(dx) < extentX + halfX && Math.abs(dz) < extentZ + halfZ &&
-      Math.abs(dx * cosine - dz * sine) < carHalfWidth + halfX * Math.abs(cosine) + halfZ * Math.abs(sine) &&
-      Math.abs(dx * sine + dz * cosine) < carHalfLength + halfX * Math.abs(sine) + halfZ * Math.abs(cosine)
-  }
+export function overlapsCar(pose: CarPose, box: Rectangle,
+  cosine = Math.cos(pose.yaw), sine = Math.sin(pose.yaw),
+  extentX = carHalfWidth * Math.abs(cosine) + carHalfLength * Math.abs(sine),
+  extentZ = carHalfWidth * Math.abs(sine) + carHalfLength * Math.abs(cosine)): boolean {
+  const halfX = (box.maxX - box.minX) / 2
+  const halfZ = (box.maxZ - box.minZ) / 2
+  const dx = box.minX + halfX - pose.x
+  const dz = box.minZ + halfZ - pose.z
+  // Testa os dois eixos da pista e os dois eixos locais do carro.
+  return Math.abs(dx) < extentX + halfX && Math.abs(dz) < extentZ + halfZ &&
+    Math.abs(dx * cosine - dz * sine) < carHalfWidth + halfX * Math.abs(cosine) + halfZ * Math.abs(sine) &&
+    Math.abs(dx * sine + dz * cosine) < carHalfLength + halfX * Math.abs(sine) + halfZ * Math.abs(cosine)
 }

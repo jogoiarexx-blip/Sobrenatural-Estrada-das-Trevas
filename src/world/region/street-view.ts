@@ -23,7 +23,7 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
     batch.setMatrixAt(batch.count, part.matrix)
     batch.setColorAt(batch.count++, tint.setHex(color))
   }
-  function sedan(x: number, z: number, color: number, parkedCar: boolean, close: boolean) {
+  function sedan(x: number, z: number, color: number, parkedCar: boolean, close: boolean, braking = false) {
     function panel(a: number, y: number, b: number, w: number, h: number, d: number, shade: number) {
       if (parkedCar) box(x+b,y,z-a,d,h,w,shade)
       else box(x+a,y,z+b,w,h,d,shade)
@@ -35,7 +35,7 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
       panel(0,.32,side*1.36,1.89,.57,.57,0x191a1f)
       panel(side*.61,.74,2.11,.42,.19,.04,parkedCar ? 0xa6a59a : 0xfff1be)
       if (!close) continue
-      panel(side*.62,.74,-2.11,.46,.18,.04,0xbc3326)
+      panel(side*.62,.74,-2.11,.46,.18,.04,braking ? 0xff3927 : 0x76221f)
       panel(side*.81,1.17,-.25,.04,.49,.12,color)
       for (const axle of sides) panel(side*.95,.32,axle*1.36,.04,.31,.31,0x928d82)
     }
@@ -55,7 +55,7 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
       }
       for (const c of life.traffic) {
         if (!c.visible) continue
-        sedan(c.x,c.z,c.color,false,Math.abs(c.z-z) < 36)
+        sedan(c.x,c.z,c.color,false,Math.abs(c.z-z) < 36,c.braking)
         counts.traffic++
       }
       for (const p of life.residents) {

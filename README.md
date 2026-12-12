@@ -3,6 +3,8 @@
 > Toda cidade guarda um segredo. Toda estrada leva a uma nova caçada.
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
+**CP16.4 • Trânsito** adiciona colisões na rodovia, filas e verificação da porta de saída. [Como testar](docs/CP16-transito.md)
+
 **CP16.3 • Vida nas ruas** traz trânsito na Rodovia 17 e moradores nos bairros, no motel e no posto. [Como testar e medições](docs/CP16-vida.md)
 
 

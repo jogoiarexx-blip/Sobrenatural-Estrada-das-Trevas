@@ -1,5 +1,7 @@
 import { districtPlaces } from './places'
-import type { Point } from '../training-ground'
+import { placeSedan } from './traffic-ground'
+import { rectangle } from '../blackwood/layout'
+import type { Point, Rectangle } from '../training-ground'
 import type { EnvironmentCycle } from '../environment/cycle'
 
 const paints = [0x984739, 0x486978, 0xc79d58, 0x537a67, 0xc6bba6, 0x464b65]
@@ -17,11 +19,12 @@ export function createStreetLife() {
   })))
   // The seam lies beyond both playable ends of the road.
   const traffic = Array.from({length: 9}, (_, i) => ({
-    x: -2.45, z: -45 - i * 200, speed: 10, color: paints[i % paints.length]!, visible: false,
+    x: -2.45, z: -45 - i * 200, speed: 10, braking: false, bounds: placeSedan(rectangle(0,0,0,0), -2.45, -45 - i * 200),
+    color: paints[i % paints.length]!, visible: false,
   }))
   return { residents, traffic,
     step(dt: number, focus: Point, sky: Pick<EnvironmentCycle, 'period' | 'weather'>,
-      ready: (z: number) => boolean, blocked: (x: number, z: number) => boolean) {
+      ready: (z: number) => boolean, blocked: (x: number, z: number) => boolean, occupied?: (box: Rectangle) => boolean) {
       const quiet = sky.period === 'night' || sky.weather === 'storm'
       for (const person of residents) {
         person.visible = (person.late || !quiet) && Math.abs(person.z - focus.z) < 62 &&
@@ -45,8 +48,15 @@ export function createStreetLife() {
         const near = Math.abs(car.z - focus.z) < (quiet ? 66 : 94)
         const stop = gap < 13 || (near && (blocked(car.x, car.z + 4) || blocked(car.x, car.z + 8)))
         car.speed = stop ? Math.max(0, car.speed - 16 * dt) : Math.min(quiet ? 7 : 10, car.speed + 3 * dt)
+        // The lookahead can miss a player entering from the side. Check the
+        // actual footprint even when a distant teammate is outside the LOD.
+        const next = car.z + car.speed * dt
+        const contact = occupied?.(placeSedan(car.bounds, car.x, next))
+        car.braking = stop || !!contact
+        if (contact) car.speed = 0
         car.z += car.speed * dt
         if (car.z > 135) car.z -= 1800
+        placeSedan(car.bounds, car.x, car.z)
         car.visible = near && ready(car.z)
       }
     },
