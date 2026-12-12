@@ -254,7 +254,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['investigate-action', 'hunt-action', 'place-action', 'team-rescue',
+  const actions = ['investigate-action', 'hunt-action', 'place-action', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -354,6 +354,11 @@ export function createExplorationMode(
   const listeners = { signal }
   selector.addEventListener('change', () => {
     if (isHunterId(selector.value)) select(selector.value)
+  }, listeners)
+  document.getElementById('room-light')!.addEventListener('click', () => {
+    if (!canPlay() || !roomParty?.inside(exploration.activeId)) return
+    access?.toggleLight(exploration.hunter.position)
+    canvas.focus({ preventScroll: true })
   }, listeners)
   hud.interact.addEventListener('click', interact, listeners)
   access?.action.addEventListener('click', () => void useDoor(), listeners)
@@ -622,6 +627,7 @@ export function createExplorationMode(
         services?.update(metrics)
         combat?.update(metrics)
         investigation?.update(now, metrics)
+        access?.switchAvailable(position, !!room && canPlay())
         refreshAction()
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)

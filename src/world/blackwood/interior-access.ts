@@ -16,6 +16,12 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
   let view: ReturnType<typeof createInteriorView> | undefined
   let entrance: Access | undefined
   let loading = false
+  const light = document.querySelector<HTMLButtonElement>('#room-light')!
+  let lit = true
+  function nearSwitch(point: Point) {
+    return room?.doorways.some(({ threshold }) =>
+      Math.hypot(point.x - threshold.x - 1.1, point.z - threshold.z) < 1.35)
+  }
 
   function message(text: string) {
     status.textContent = text
@@ -24,6 +30,16 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
 
   return {
     action,
+    switchAvailable(point: Point, usable: boolean) {
+      light.hidden = !usable || !nearSwitch(point)
+    },
+    toggleLight(point: Point) {
+      if (!view || !nearSwitch(point)) return
+      lit = !lit
+      view.setLighting(lit)
+      light.textContent = lit ? 'Apagar luz' : 'Acender luz'
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: 'switch' }))
+    },
     get room() { return room },
     get entrance() { return entrance },
     get loading() { return loading },
@@ -54,6 +70,9 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       }
     },
     leave() {
+      light.hidden = true
+      light.textContent = 'Apagar luz'
+      lit = true
       view?.dispose()
       view = undefined
       room = undefined

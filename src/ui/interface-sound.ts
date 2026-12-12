@@ -24,12 +24,13 @@ export function createInterfaceSound(signal: AbortSignal) {
   }
   document.addEventListener('field-cue', event => {
     const cue = (event as CustomEvent<string>).detail
+    if (cue === 'switch') play(780, 145, .04, 'triangle')
     if (cue === 'door') play(158, 54, .34, 'triangle')
     if (cue === 'record') play(480, 860, .18)
     if (cue === 'emf') play(1120, 670, .24, 'triangle')
   }, { signal })
   document.addEventListener('click', event => {
-    if (event.target instanceof Element && event.target.closest('#place-action, #investigate-action')) return
+    if (event.target instanceof Element && event.target.closest('#place-action, #investigate-action, #room-light')) return
     if (event.isTrusted && event.target instanceof Element && event.target.closest('button, summary, #launcher a')) play()
   }, { signal })
   signal.addEventListener('abort', () => { if (audio) void audio.close().catch(() => undefined) }, { once: true })

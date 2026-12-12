@@ -83,6 +83,10 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
       { x: doorway.threshold.x, y: (h + 2.18) / 2, z, w: 1.44, h: h - 2.18, d: 0.18, tint: room.walls },
     )
     const inside = z < 0 ? 1 : -1
+    pieces.push({ x: doorway.threshold.x + 1.1, y: 1.34, z: z + inside * .115,
+      w: .19, h: .28, d: .065, tint: 0xe2d6b9 })
+    lit.push({ x: doorway.threshold.x + 1.1, y: 1.35, z: z + inside * .16,
+      w: .08, h: .12, d: .04, tint: 0xffd695 })
     for (const y of [.57, 1.58]) pieces.push({
       x: doorway.threshold.x, y, z: z + inside * .09, w: 1.14, h: .77, d: .045, tint: 0x37403b,
     })
@@ -97,6 +101,10 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   root.add(...batches)
   return {
     root,
+    setLighting(lit: boolean) {
+      lamps.color.setHex(lit ? 0xffd591 : 0x534941)
+      surface.color.setHex(lit ? 0xffffff : 0x8798af)
+    },
     dispose() {
       root.removeFromParent()
       batches.forEach(mesh => mesh.dispose())
