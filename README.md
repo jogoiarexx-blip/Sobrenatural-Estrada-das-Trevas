@@ -4,7 +4,13 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
-**Interações em Blackwood** — Aproxime-se e pressione **X** ou clique no botão destacado para pegar uma pista, entrar ou sair, resgatar uma vítima ou interagir com o carro. O detector EMF exige selecionar a ferramenta. Os atalhos G, I, B e F continuam disponíveis.
+## V2.0 em desenvolvimento
+
+Acompanhe o [roteiro QA01–16](ROADMAP_V2.md), a [auditoria com capturas](AUDITORIA_V2.md) e os [testes do PR](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks).
+
+Na campanha, **Y** abre a roda de equipamentos quando o caçador está a pé e fora de combate. Selecione inspeção, EMF, lanterna ou inventário. Segure **K** para reduzir a altura e andar devagar. Use vírgula e ponto para girar a câmera ou arraste o mouse. Na área de treino, Q e E também giram. O perfil Ultra é opcional.
+
+**Interações em Blackwood** — Aproxime-se e pressione **E** ou **X** ou clique no botão destacado para pegar uma pista, entrar ou sair, resgatar uma vítima ou interagir com o carro. O detector EMF exige selecionar a ferramenta. Os atalhos G, I, B e F continuam disponíveis.
 
 **CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar** ou **Novo jogo**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
 

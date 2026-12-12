@@ -1,5 +1,13 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## V2.0 em desenvolvimento
+
+- Ação E com X alternativo, seleção radial Y, passo furtivo K, inspeção de procedência e lanterna.
+- Câmera com limite de obstáculos, cabine do carro com inclinação, interior da cabana, venezianas e interruptores.
+- Audição e memória das criaturas, variação de silhueta, postura da vítima e sons sintetizados.
+- Qualidade Ultra, validação de recarga de setores e testes de navegadores no PR.
+- Consulte [escopo e pendências](ROADMAP_V2.md). Versão em avaliação, sem migração de formato de campanha.
+
 ## CP16 — V0.15 em validação
 
 - [CP16.5](docs/CP16-imersao.md) integra RV01, objetivos recolhíveis, atalhos, minimapa com edifícios e nova iluminação da Rodovia 17.
