@@ -59,6 +59,7 @@ test('renderiza tempestade no exterior, protege o interior e salva a espera sem 
   await services.getByRole('button', { name: 'Fechar' }).click()
   await expect(metrics).toHaveAttribute('data-period', 'dawn')
   await page.reload()
+  await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 20000 })
   await expect(metrics).toHaveAttribute('data-period', 'dawn')
   await page.getByRole('button', { name: 'Diário e bestiário' }).click()
   await page.getByRole('button', { name: 'Contratos', exact: true }).click()
@@ -91,6 +92,7 @@ test('recolhe a reserva de combustível do acostamento e mantém o recibo após 
   await expect(action).toBeHidden()
 
   await page.reload()
+  await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 20000 })
   await expect(metrics).toHaveAttribute('data-fuel', String(fuel + 180_000))
   expect((await savedRoad(page)).receipt).toBe(1)
 })

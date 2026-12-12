@@ -98,6 +98,7 @@ test('conecta as três cidades, abre os interiores sob demanda e persiste visita
   await expect(metrics).toHaveAttribute('data-xp', '140')
 
   await page.reload()
+  await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 45000 })
   await expect(metrics).toHaveAttribute('data-xp', '140')
   await expect(metrics).toHaveAttribute('data-fuel', '1800000')
   await expect(page.locator('#campaign-wallet')).toContainText('$410,00')

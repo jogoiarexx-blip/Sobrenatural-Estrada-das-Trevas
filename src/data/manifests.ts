@@ -42,19 +42,25 @@ const record = (value: unknown): value is Record<string, unknown> =>
 
 export function parseManifests(catalog: unknown, world: unknown): Manifests {
   if (!record(catalog) || catalog.schemaVersion !== 1 || !Array.isArray(catalog.assets) ||
-      (catalog.assets.length < 1 || catalog.assets.length > 3) || !record(world) || world.schemaVersion !== 1 ||
+      catalog.assets.length < 1 || !record(world) || world.schemaVersion !== 1 ||
       world.sectorSize !== budgets.sectorSize || !Array.isArray(world.sectors)) {
     throw new Error('Versão ou estrutura inválida nos manifestos da cena.')
   }
-  const ground = validateTexture(catalog.assets[0], 'ground-grain')
-  if (catalog.assets.length === 3) {
-    const menu = catalog.assets[2]
-    if (!record(menu) || menu.id !== 'blackwood-menu' || menu.category !== 'ui' ||
-        menu.path !== 'assets/ui/blackwood.webp' || !menu.license || !menu.origin || menu.format !== 'webp') {
-      throw new Error('Registro inválido para a capa.')
-    }
+  const assetIds = catalog.assets.map((entry: unknown) => record(entry) ? entry.id : undefined)
+  if (!assetIds.every(validId) || new Set(assetIds).size !== assetIds.length) {
+    throw new Error('Identificador inválido ou duplicado no catálogo de assets.')
   }
-  const surfaces = catalog.assets.length >= 2 ? validateTexture(catalog.assets[1], 'materials') : undefined
+  const menu = catalog.assets.find((entry: unknown) => record(entry) && entry.id === 'blackwood-menu')
+  if (menu && (menu.category !== 'ui' || menu.path !== 'assets/ui/blackwood.webp' ||
+      !menu.license || !menu.origin || menu.format !== 'webp')) {
+    throw new Error('Registro inválido para a capa.')
+  }
+  const ground = validateTexture(
+    catalog.assets.find((entry: unknown) => record(entry) && entry.id === 'ground-grain'),
+    'ground-grain',
+  )
+  const materials = catalog.assets.find((entry: unknown) => record(entry) && entry.id === 'materials')
+  const surfaces = materials ? validateTexture(materials, 'materials') : undefined
   if (surfaces && (surfaces.path === ground.path || surfaces.resolution[0] !== 512 || surfaces.resolution[1] !== 256)) {
     throw new Error('Atlas de superfícies inválido.')
   }
