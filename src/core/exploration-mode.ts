@@ -59,8 +59,10 @@ export function createExplorationMode(
   flashlight.visible = false
   if (wheel) scene.add(flashlight, flashlight.target)
   let lightOn = false
-  wheel?.addEventListener('close', () => {
-    const choice = wheel.returnValue
+  wheel?.querySelector('form')!.addEventListener('submit', event => {
+    event.preventDefault()
+    const choice = event.submitter instanceof HTMLButtonElement ? event.submitter.value : ''
+    wheel.close()
     if (choice === 'light') lightOn = !lightOn
     if (choice === 'inspect' || choice === 'emf') {
       const selector = document.querySelector<HTMLSelectElement>('#investigation-tool')!
@@ -68,7 +70,7 @@ export function createExplorationMode(
       selector.dispatchEvent(new Event('change'))
     }
     canvas.focus({ preventScroll: true })
-    if (choice === 'bag') document.getElementById('inventory-open')!.click()
+    if (choice === 'bag') services?.open()
   }, { signal })
   const input = createExplorationInput(canvas, signal, () => !!combat?.engaged(), !!world)
   const training = world ? undefined : createTrainingView(resources.box)
@@ -391,7 +393,6 @@ export function createExplorationMode(
     if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return
     if (event.code === 'KeyY' && wheel && canPlay() && !access?.loading && !combat?.engaged() && !car.seatOf(exploration.activeId)) {
       event.preventDefault()
-      wheel.returnValue = ''
       const tool = document.querySelector<HTMLSelectElement>('#investigation-tool')!.value
       for (const item of wheel.querySelectorAll<HTMLButtonElement>('button:not([value=close])')) {
         item.setAttribute('aria-pressed', String(item.value === 'light' ? lightOn : item.value === tool))
