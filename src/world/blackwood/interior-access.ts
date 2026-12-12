@@ -82,9 +82,10 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
     update(near: Access | undefined, inside: boolean, canExit: boolean, usable: boolean) {
       action.hidden = !near && !inside && !loading
       action.disabled = !usable || loading || (inside && !canExit)
-      action.textContent = loading ? 'Carregando interior…'
+      const label = loading ? 'Carregando interior…'
         : inside ? 'Sair do interior'
           : near ? `Entrar no local: ${near.place.name}` : 'Entrar no local'
+      if (action.textContent !== label) action.textContent = label
     },
   }
 }
