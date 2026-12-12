@@ -51,6 +51,20 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
       trees.push({ x, z, size, shade: .9 + (size - 4) * .1 })
     }
   }
+  // Frame the south approach while preserving driveways and both shoulders.
+  const grove = treesByRow.get(0)
+  if (grove) {
+    const random = seededRandom(76219)
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 60; i++) {
+        const x = side * (10 + random() * 21)
+        const z = 17 - random() * 78
+        if (side < 0 && z < -27) continue
+        if (grove.some(t => Math.hypot(t.x-x,t.z-z)<3.2)) continue
+        grove.push({ x,z,size:5+random()*9,shade:.7+random()*.55 })
+      }
+    }
+  }
   const obstacles = [
     ...parked.map(p => rectangle(p.x, p.z, 4.2, 1.82)),
     ...allBuildings.map(building => building.bounds),

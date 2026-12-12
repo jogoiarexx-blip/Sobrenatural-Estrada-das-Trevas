@@ -17,7 +17,7 @@ test('aceita contrato, investiga um evento alternativo e recupera o pagamento ú
       return original(array)
     }
   }, seed)
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const journal = page.getByRole('dialog', { name: 'Diário de Blackwood' })
   async function board() {
     await page.getByRole('button', { name: 'Diário e bestiário' }).click()

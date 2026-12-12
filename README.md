@@ -3,6 +3,9 @@
 > Toda cidade guarda um segredo. Toda estrada leva a uma nova caçada.
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
+
+**CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar** ou **Novo jogo**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
+
 **CP16.4 • Trânsito** adiciona colisões na rodovia, filas e verificação da porta de saída. [Como testar](docs/CP16-transito.md)
 
 **CP16.3 • Vida nas ruas** traz trânsito na Rodovia 17 e moradores nos bairros, no motel e no posto. [Como testar e medições](docs/CP16-vida.md)
@@ -15,6 +18,8 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 **CP16 / V0.15** adiciona a investigação noturna **Frequência perdida**, neblina ligada aos níveis de detalhe, iluminação dos postes e novos detalhes no carro, nos caçadores e nas três cidades. Consulte o caso em **N** e pare perto das torres para sintonizar com **H**. [Guia e medições](docs/CP16.md)
 
 **CP15 / V0.14** traz O despertar. Abra **Temporada** com **N**, marque o destino no GPS e procure o boletim a pé na entrada do Motel Alvorada. Use **N** para confirmar relatos e escolhas, **B** para vestígios e caçadas. [Guia e validação](docs/CP15.md)
+
+**RV01 / visual-overhaul** adiciona menu inicial, campanhas independentes, pausa, HUD em tela inteira, minimapa ligado ao GPS e configurações persistentes. Use **Continuar** para abrir o save ativo, **Carregar campanha** para escolher outro e **Esc** para pausar na cena. [Validação do RV01](docs/RV01.md) · [Roadmap visual](docs/ROADMAP_VISUAL.md)
 
 **CP14 / V0.13** acrescenta facções, reputação e a rede de caçadores. Use **V** para ver o patrocínio disponível, conversar com um contato próximo e enviar um caçador recrutado para uma operação. [Detalhes do CP14](docs/CP14.md)
 
@@ -55,7 +60,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 | Abrir o diário | J na cena ou botão Diário e bestiário | Botão na interface |
 | Pausar | Esc na cena ou botão | Botão na interface |
 
-A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. O **Treino de resgate** fica no menu Equipe, perto do ponto de partida. A recuperação devolve 35 PV, preservados ao trocar de caçador. Consulte o [relatório do CP10](docs/CP10.md).
+A cena técnica original pode ser aberta pelo link **Cena técnica** no menu inicial ou por `?modo=cp00`. Use `?jogar=1` para abrir diretamente o progresso ativo. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. O **Treino de resgate** fica no menu Equipe, perto do ponto de partida. A recuperação devolve 35 PV, preservados ao trocar de caçador. Consulte o [relatório do CP10](docs/CP10.md).
 
 ## Desenvolvimento
 

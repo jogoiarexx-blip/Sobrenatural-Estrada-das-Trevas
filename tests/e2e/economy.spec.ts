@@ -6,7 +6,7 @@ import { walkTo } from '../fixtures/walk'
 
 test('abastece e repara no Posto Pinheiro, negocia suprimentos e recarrega o saldo', async ({ page }) => {
   test.setTimeout(100_000)
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#team-menu summary').click()
@@ -86,7 +86,7 @@ test('socorro gratuito permite voltar à estrada com carteira e tanque vazios', 
     }
   }), data)
 
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await expect(metrics).toHaveAttribute('data-fuel', '0')

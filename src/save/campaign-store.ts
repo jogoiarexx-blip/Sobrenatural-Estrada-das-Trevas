@@ -1,3 +1,4 @@
+import { databaseFor } from './profile'
 import { applyCampaign, decodeCampaign, encodeCampaign } from '../missions/campaign'
 import type { Campaign, CampaignAction } from '../missions/campaign'
 
@@ -6,7 +7,7 @@ const slot = 'campanha'
 
 export async function openCampaignStore(initial: Campaign) {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(name, 1)
+    const request = indexedDB.open(databaseFor(name), 1)
     let blocked = false
     request.onupgradeneeded = () => request.result.createObjectStore(slot)
     request.onerror = () => reject(request.error)

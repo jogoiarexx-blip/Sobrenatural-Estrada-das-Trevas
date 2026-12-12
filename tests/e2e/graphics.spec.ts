@@ -1,3 +1,4 @@
+import { changeQuality } from '../fixtures/quality'
 import { expect, test } from '@playwright/test'
 import { newCampaign } from '../../src/missions/campaign'
 import { weatherAt } from '../../src/world/environment/cycle'
@@ -8,12 +9,12 @@ test('neblina noturna, mudança de perfil, torre da rodovia e retomada', async (
   test.setTimeout(55000)
   const seed = Array.from({ length: 100 }, (_, i) => i).find(i => weatherAt(i, 1280, 'woodland') === 'clear')!
   await seedCampaign(page, { ...newCampaign(seed), world: { minute: 1280, roadside: 0 } })
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-fog-far', '150')
-  await page.locator('#quality').selectOption('high')
+  await changeQuality(page, 'high')
   await expect(metrics).toHaveAttribute('data-fog-far', '220')
-  await page.locator('#quality').selectOption('low')
+  await changeQuality(page, 'low')
   await page.locator('canvas').focus()
   for (const z of [-32,-61,-87]) await walkTo(page, 'z', z, true)
   await walkTo(page, 'x', -3.8)

@@ -44,6 +44,28 @@
       "animations": [],
       "collision": null,
       "status": "runtime"
+    },
+    {
+      "id": "blackwood-menu",
+      "category": "ui",
+      "path": "assets/ui/blackwood.webp",
+      "sha256": "0e5ab69d9c12f6fe38714246c7c20c6946f8ac1b67f74f95239019209eac01da",
+      "license": "Uso no projeto Sobrenatural",
+      "origin": "Captura original da campanha em Blackwood no CP16.5, sem interface.",
+      "version": 1,
+      "bytes": 86156,
+      "dependencies": [],
+      "trianglesByLod": [],
+      "materialSlots": 0,
+      "resolution": [
+        1280,
+        720
+      ],
+      "format": "webp",
+      "rig": null,
+      "animations": [],
+      "collision": null,
+      "status": "interface"
     }
   ]
 }

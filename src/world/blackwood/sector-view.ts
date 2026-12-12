@@ -1,5 +1,5 @@
 import {
-  CanvasTexture, Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  CanvasTexture, Color, Group, LOD, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   Object3D, PlaneGeometry, SRGBColorSpace,
 } from 'three'
 import type { BufferGeometry, Material } from 'three'
@@ -139,6 +139,16 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           lights.push({ at: [x - side * 2.2, 4.86, z - center], scale: [.72, .16, .45] })
           details.push({ at: [x, .41, z - center], scale: [.34, .82, .34], color: 0x55585b })
           halos.push({ at: [side * 3.55, .08, z - center], scale: [8, 13, 1], flat: true })
+        }
+      }
+      if (center === 0 && regional) {
+        for (const side of [-1,1]) {
+          const end = side < 0 ? -25 : -55
+          for (let z = -5; z > end; z -= 4) {
+            details.push({ at: [side*8.5,.52,z], scale:[.16,1.04,.16],color:0x866346 })
+            details.push({ at: [side*8.5,1.03,z], scale:[.175,.12,.175],color:0xdcc998 })
+            for (const y of [.38,.83]) details.push({ at:[side*8.58,y,z-2],scale:[.11,.14,4],color:0x9a7351 })
+          }
         }
       }
       // Crosswalks, side-street markings and lamps use existing sector batches.
@@ -322,7 +332,30 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         scale: [tree.size * 0.22, tree.size * 0.83, tree.size * 0.22],
         color: tint.setScalar(tree.shade).getHex(),
       }))
-      batch(close, resources.pine, resources.leaves, crowns)
+      if (definition.row === 0) {
+        const shade: Part[] = trees.filter(t=>Math.abs(t.x)<25).map(t => ({
+          at:[t.x+.75,.04,t.z+1.5],scale:[t.size*.72,t.size,1],flat:true,
+        }))
+        batch(close,resources.ground,resources.shadow,shade)
+      }
+      if (definition.row === 0) {
+        // Four outer groves switch back to full detail when explored on foot.
+        batch(close, resources.pine, resources.leaves, crowns.filter(p => Math.abs(p.at[0]) < 28))
+        for (const side of [-1,1]) for (const half of [-1,1]) {
+          const x = side * 45, z = half * 32
+          const grove = crowns.filter(p => side*p.at[0] >= 28 && Math.sign(p.at[2]) === half)
+          if (!grove.length) continue
+          const lod = new LOD()
+          lod.position.set(x,0,z)
+          for (const geometry of [resources.pine, resources.simpleCrown]) {
+            const group = new Group()
+            group.position.set(-x,0,-z)
+            batch(group,geometry,resources.leaves,grove)
+            lod.addLevel(group,geometry === resources.pine ? 0 : 39,.1)
+          }
+          close.add(lod)
+        }
+      } else batch(close, resources.pine, resources.leaves, crowns)
       batch(middle, resources.simpleCrown, resources.leaves, crowns)
       batch(far, resources.canopyProxy, resources.leaves, trees
         .filter((_, index) => index % 4 === 0)

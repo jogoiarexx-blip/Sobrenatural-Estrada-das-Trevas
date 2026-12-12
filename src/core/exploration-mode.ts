@@ -1,5 +1,6 @@
 import { createStreetView } from '../world/region/street-view'
 import { InstancedMesh, MathUtils, Object3D } from 'three'
+import { createNavigationHud } from '../ui/navigation-hud'
 import type { PerspectiveCamera, Scene } from 'three'
 import { Exploration, hunterIds, hunterRadius, hunters as roster, isHunterId } from '../characters/exploration'
 import type { HunterId } from '../characters/exploration'
@@ -71,15 +72,16 @@ export function createExplorationMode(
     return false
   }
   const streetBlocked = (x: number, z: number) => {
+    // A hunter beside the lane may be within sight but clear of the sedan.
     if (Math.hypot(x - car.pose.x, z - car.pose.z) < 3.1) return true
     for (const id of hunterIds) {
       const p = exploration.states[id].position
-      if (!car.seatOf(id) && !roomParty?.inside(id) && Math.hypot(x - p.x, z - p.z) < 2.2) return true
+      if (!car.seatOf(id) && !roomParty?.inside(id) && Math.abs(x - p.x) < 1.48 && Math.abs(z - p.z) < 2.55) return true
     }
     return false
   }
   const carView = createCarView(resources.box, resources.surfaces)
-  const shadows = new InstancedMesh(resources.ground, resources.shadow, 4)
+  const shadows = new InstancedMesh(resources.ground, resources.shadow, 7)
   shadows.frustumCulled = false
   shadows.renderOrder = 2
   scene.add(shadows)
@@ -154,6 +156,7 @@ export function createExplorationMode(
       resetClock?.()
       canvas.focus({ preventScroll: true })
     })
+  const navigation = world && createNavigationHud()
   const environment = world && campaign && createEnvironmentMode(scene, resources, world.environment, campaign, {
     point: () => roomParty?.inside(exploration.activeId) ? undefined
       : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position,
@@ -508,7 +511,7 @@ export function createExplorationMode(
       street?.draw(x, z, !!room)
       const yaw = seat ? heading + carLook : exploration.yaw
       const distance = seat ? 8.4 : reducedMotion.matches ? 6.3 : 5.8
-      camera.position.set(x + Math.sin(yaw) * distance, seat ? 4.4 : 3.2, z + Math.cos(yaw) * distance)
+      camera.position.set(x + Math.sin(yaw) * distance, seat ? 4.1 : 2.85, z + Math.cos(yaw) * distance)
       if (room) {
         const bounds = room.ground.bounds
         camera.position.set(
@@ -517,7 +520,7 @@ export function createExplorationMode(
           MathUtils.clamp(z + Math.cos(yaw) * 3.3, bounds.minZ + 0.35, bounds.maxZ - 0.35),
         )
       }
-      camera.lookAt(x + (room ? interiorOffsetX : 0), seat ? 1 : 1.25, z)
+      camera.lookAt(x + (room ? interiorOffsetX : 0), seat ? 1.38 : room ? 1.25 : 1.63, z)
       if (combat?.aiming && !seat && !room) {
         const sine = Math.sin(yaw)
         const cosine = Math.cos(yaw)
@@ -531,6 +534,7 @@ export function createExplorationMode(
           Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
         if (hunter.root.visible && !car.seatOf(id) && !room && !roomParty?.inside(id)) {
           shadow(hunter.root.position.x, hunter.root.position.z, 0, 1.48, 1.13)
+          shadow(hunter.root.position.x-.24, hunter.root.position.z+.62, -.36, 1.24, 2.84)
         }
       }
       shadows.instanceMatrix.needsUpdate = true
@@ -543,7 +547,12 @@ export function createExplorationMode(
       combat?.render(now)
       if (now - lastSnapshot >= 100) {
         hud.interact.hidden = !!room || !!access?.loading || !!combat?.engaged()
-        hud.update(car, route, seat, !room && car.withinReach(position), !canPlay(), regional?.gps)
+        hud.update(car, route, seat, !room && car.withinReach(position), !canPlay(), regional?.gps, services?.fuel)
+        const contract = campaign?.state.phase === 'accepted' ? campaign.offer.site : undefined
+        const next = regional?.gps.destination ? regional.gps.next
+          : contract ? { ...contract.start, name: contract.title, radius: 6 } : route.next
+        navigation?.update(seat ? car.pose : position, seat ? heading : exploration.yaw,
+          regional?.gps.destination ? regional.gps.remaining : undefined, next, !!room)
         access?.update(!seat && !room ? nearestDoor(position, allLandmarks) : undefined, !!room, !!room && !!access.exitNear(position), canPlay() && !combat?.engaged())
         if (team) {
           team.update()
@@ -602,6 +611,7 @@ export function createExplorationMode(
     },
     dispose() {
       street?.dispose()
+      navigation?.dispose()
       network?.dispose()
       property?.dispose()
       environment?.dispose()

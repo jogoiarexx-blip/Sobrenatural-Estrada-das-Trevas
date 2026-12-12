@@ -26,7 +26,7 @@ async function walk(page: Page, field: 'x' | 'z', target: number) {
 }
 
 test('ordens coletivas e individuais mudam o acompanhamento', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   await order(page, 'Aguardar')
   const metrics = page.locator('#metrics')
@@ -45,7 +45,7 @@ test('ordens coletivas e individuais mudam o acompanhamento', async ({ page }) =
 
 test('embarque e desembarque automáticos mantêm assentos exclusivos e levam a equipe ao interior', async ({ page }) => {
   test.setTimeout(54_000)
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   await boardHunter(page, 'jim', 'driver')
   const panel = page.locator('#vehicle-occupancy')
@@ -85,7 +85,7 @@ test('embarque e desembarque automáticos mantêm assentos exclusivos e levam a 
 })
 
 test('socorro manual e alternância conservam os 35 PV na mesma posição', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   await order(page, 'Aguardar')
   await page.locator('#team-menu summary').click()
@@ -113,7 +113,7 @@ test('socorro manual e alternância conservam os 35 PV na mesma posição', asyn
 })
 
 test('um companheiro disponível socorre o incapacitado autonomamente', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   await page.locator('#team-menu summary').click()
   await page.getByLabel('Ordem para').selectOption('sam')
@@ -125,7 +125,7 @@ test('um companheiro disponível socorre o incapacitado autonomamente', async ({
 })
 
 test('a ordem Embarcar ocupa o assento de passageiro mesmo com o motorista a pé', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   await order(page, 'Embarcar', 'sam')
   await expect(page.getByLabel('Estado da equipe')).toContainText('Sam · 100 PV · No carro', { timeout: 10_000 })

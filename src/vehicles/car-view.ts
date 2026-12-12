@@ -59,8 +59,12 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
         [[side * 0.919, 0.72, 0.24], [0.018, 0.25, 0.018]],
       ] satisfies Part[]),
     ]),
-    batch(wheelGeometry, tires, wheelParts(0.4, 0.235, 0.85), true),
-    batch(rimGeometry, trim, wheelParts(0.255, 0.03, 0.96), true),
+    batch(wheelGeometry, tires, [
+      ...wheelParts(.4,.235,.85), ...wheelParts(.193,.022,.981),
+    ], true),
+    batch(rimGeometry, trim, [
+      ...wheelParts(.255,.03,.96), ...wheelParts(.088,.028,.993),
+    ], true),
     batch(box, headlights, [-1, 1].map(side => [[side * 0.64, 0.81, -2.226], [0.37, 0.17, 0.056]])),
     batch(box, tailLights, [-1, 1].map(side => [[side * 0.62, 0.81, 2.206], [0.42, 0.148, 0.05]])),
   )

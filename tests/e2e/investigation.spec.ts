@@ -3,7 +3,7 @@ import { boardHunter } from '../fixtures/driver'
 import { walkTo } from '../fixtures/walk'
 
 test('registra um relato, compara uma hipótese e recupera a cópia anterior do diário', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   const dialog = page.getByRole('dialog', { name: 'Diário de Blackwood' })
   await expect(metrics).toHaveAttribute('data-ready', 'true')
@@ -59,7 +59,7 @@ test('purifica o fantasma, trata ferimentos no motel e restaura o diagnóstico',
   test.setTimeout(85_000)
   const uncaught: string[] = []
   page.on('pageerror', error => uncaught.push(error.message))
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#team-menu summary').click()

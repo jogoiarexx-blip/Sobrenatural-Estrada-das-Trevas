@@ -12,6 +12,11 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   focus(): void
 }) {
   const launch = document.querySelector<HTMLButtonElement>('#season-open')!
+  const card = document.querySelector<HTMLDetailsElement>('#chapter-card')!
+  const title = document.querySelector('#chapter-title')!
+  const goal = document.querySelector<HTMLButtonElement>('#chapter-goal')!
+  card.open = window.innerWidth > 700 && window.innerHeight > 510
+  goal.addEventListener('click', open, { signal })
   const dialog = document.querySelector<HTMLDialogElement>('#season-dialog')!
   const content = document.querySelector<HTMLElement>('#season-content')!
   function add<T extends keyof HTMLElementTagNameMap>(tag: T, label: string) {
@@ -88,6 +93,12 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const atClue = scene?.at && point && distance(point, scene.at) <= 6
     const report = scene?.fixed ? campaign.state.fixedPaid.includes(scene.fixed) : scene?.choices
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
+    const name = scene ? scene.title : 'Epílogo'
+    const hint = atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
+      stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
+    if (title.textContent !== name) title.textContent = name
+    if (goal.textContent !== hint) goal.textContent = hint
+    card.hidden = !campaign.ready || !world.usable()
     if (launch.textContent !== text) launch.textContent = text
     launch.disabled = !campaign.ready || !world.usable()
   } }

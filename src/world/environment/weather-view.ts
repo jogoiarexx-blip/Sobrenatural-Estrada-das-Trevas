@@ -124,12 +124,13 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
       const density = cycle.mist
       const range = sightRange(time, density, quality)
       sky.lerpColors(a.sky, b.sky, t).lerp(overcast, density * (0.56 - 0.32 * range.night))
-      horizon.update(range.night, density)
+      const dusk = Math.max(0, 1 - Math.abs(time - 1065) / 125)
+      horizon.update(range.night, density, dusk)
       background.copy(sky)
       fog.color.copy(sky)
-      fog.near = range.near
+      fog.near = range.near * (1 - .7 * dusk)
       fog.far = range.far
-      resources.pool.opacity = 0.32 * range.night
+      resources.pool.opacity = 0.32 * range.night + .1 * dusk
       resources.window.color.lerpColors(dayGlass, nightGlass, range.night)
       // Encurta a projeção dentro da parte totalmente encoberta pela neblina.
       setFar(camera, Math.min(480, 8 * Math.ceil((fog.far + 42) / 8)))
@@ -139,7 +140,7 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
       light.color.lerpColors(a.sun, b.sun, t).lerp(neutralSun, density * 0.58)
       light.intensity = (a.directed + (b.directed - a.directed) * t) * (1 - density * 0.32) + pulse
       ambient.color.copy(skyLight).lerp(overcast, density * 0.18)
-      ambient.intensity = a.ambient + (b.ambient - a.ambient) * t + pulse * 0.45 + 0.36 + range.night * .26
+      ambient.intensity = a.ambient + (b.ambient - a.ambient) * t + pulse * 0.45 + 0.36 + range.night * .26 + dusk * .62
       resources.asphalt.color.lerpColors(dryRoad, wetRoad, cycle.wetness)
     },
     dispose() {

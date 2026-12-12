@@ -18,7 +18,7 @@ test('renderiza tempestade no exterior, protege o interior e salva a espera sem 
     if (message.type() === 'error') errors.push(message.text())
   })
   await seedCampaign(page, { ...accepted, world: { minute: 1280, roadside: 0 } })
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-weather', 'storm')
   await expect(metrics).toHaveAttribute('data-period', 'night')
@@ -68,7 +68,7 @@ test('renderiza tempestade no exterior, protege o interior e salva a espera sem 
 
 test('recolhe a reserva de combustível do acostamento e mantém o recibo após recarregar', async ({ page }) => {
   test.setTimeout(95_000)
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await boardHunter(page, 'jim', 'driver')

@@ -2,6 +2,7 @@
 
 ## CP16 — V0.15 em validação
 
+- [CP16.5](docs/CP16-imersao.md) integra RV01, objetivos recolhíveis, atalhos, minimapa com edifícios e nova iluminação da Rodovia 17.
 - [CP16.4](docs/CP16-transito.md) integra os sedãs em movimento às colisões do carro e da equipe e destaca as lanternas durante a frenagem.
 - [CP16.3](docs/CP16-vida.md) adiciona moradores, trânsito ambiente e carros estacionados com colisão.
 - Três bairros com ruas de acesso e retorno, pátios, vegetação e interiores sob demanda. [Guia dos bairros](docs/CP16-bairros.md)
@@ -14,6 +15,12 @@
 
 - Sete casos de O despertar, encontros regionais, resgate na mina e Wendigo Branco em duas fases.
 - Escolhas persistentes com efeitos na reputação, três epílogos e exploração livre. [Guia do CP15](docs/CP15.md)
+
+## RV01 — 2026-12-11 — visual-overhaul
+
+- Menu de abertura e pausa integrada, saves isolados por perfil, configurações persistentes e créditos.
+- Cena de tela inteira, HUD contextual com vida, fôlego, munição e instrumentos de direção, e minimapa ligado ao GPS e ao contrato.
+- Painéis integrados para diário, bestiário, inventário, propriedades, serviços, rede e evolução. [Relatório RV01](docs/RV01.md) · [Roadmap visual](docs/ROADMAP_VISUAL.md)
 
 ## CP14 — 2026-12-11 — V0.13
 

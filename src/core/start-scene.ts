@@ -1,6 +1,7 @@
 import {
   Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three'
+import type { createShell } from '../ui/shell'
 import type { Texture } from 'three'
 import type { Manifests } from '../data/manifests'
 import { loadManifests } from '../data/manifests'
@@ -27,6 +28,7 @@ interface SceneUi {
   controls: HTMLElement
   technical: boolean
   blackwood: boolean
+  shell?: ReturnType<typeof createShell>
 }
 
 export async function startScene(ui: SceneUi, signal: AbortSignal) {
@@ -92,7 +94,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const property = ui.blackwood ? document.querySelector<HTMLDialogElement>('#property-dialog') : undefined
   const season = ui.blackwood ? document.querySelector<HTMLDialogElement>('#season-dialog') : undefined
   const network = ui.blackwood ? document.querySelector<HTMLDialogElement>('#network-dialog') : undefined
-  const canPlay = () => active && !paused && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !season?.open && document.hasFocus()
+  const canPlay = () => active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !season?.open && document.hasFocus()
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(
@@ -116,6 +118,11 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   ui.pause.disabled = false
 
   let qualityId: Quality = 'low'
+  let riding = false
+  let scale = 1
+  let frames = 0
+  let slowFrames = 0
+  let stableWindows = 0
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = ui.viewport
@@ -125,7 +132,10 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const quality = profiles[qualityId]
     camera.aspect = width / height
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * quality.scale)
+    // O perfil baixo reduz a área de desenho 3D dentro do carro, com o HUD na resolução da janela.
+    const lowPixels = riding ? 754 * 424 : 845 * 476
+    const lowBudget = ui.blackwood && qualityId === 'low' ? Math.min(1, Math.sqrt(lowPixels / (width * height))) : 1
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * quality.scale * lowBudget * (qualityId === 'low' ? scale : 1))
     renderer.setSize(width, height, false)
     const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
     if (surfaces && surfaces.anisotropy !== anisotropy) {
@@ -151,7 +161,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   }
 
   function syncLoop() {
-    const shouldRun = !contextLost && !document.hidden
+    const shouldRun = !contextLost && !document.hidden && (ui.shell?.visible ?? true)
     if (shouldRun === active) return
     active = shouldRun
     resetClock()
@@ -164,8 +174,26 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
     const canMove = canPlay()
+    // Only adjust the low preset, with hysteresis. Never scale DOM or change simulation time.
+    if (ui.blackwood && canMove && qualityId === 'low' && delta > 0 && delta < .15) {
+      if (delta > .026) slowFrames++
+      if (++frames === 45) {
+        stableWindows = slowFrames === 0 ? stableWindows + 1 : 0
+        const previous = scale
+        if (slowFrames >= 6) scale = Math.max(.84, scale - .08)
+        else if (stableWindows >= 5) { scale = Math.min(1, scale + .08); stableWindows = 0 }
+        frames = slowFrames = 0
+        if (previous !== scale) resize()
+      }
+    }
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
     const { z, direction, routeZ, interior } = mode.placeCamera(alpha)
+    const seat = ui.metrics.dataset.seat
+    const inVehicle = ui.blackwood && !!seat && seat !== 'foot'
+    if (inVehicle !== riding) {
+      riding = inVehicle
+      if (qualityId === 'low') resize()
+    }
     if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0)
     stream.update(z, canMove ? direction : 0, routeZ, fog.far)
     renderer.render(scene, camera)
@@ -188,11 +216,17 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   observer.observe(ui.viewport)
   ui.quality.addEventListener('change', resize, listeners)
   function togglePause() {
+    if (ui.shell) { ui.shell.togglePause(); return }
     paused = !paused
     resetClock()
     updatePauseButton()
   }
   ui.pause.addEventListener('click', togglePause, listeners)
+  ui.shell?.onPauseChange(() => {
+    resetClock()
+    ui.pause.setAttribute('aria-pressed', String(ui.shell?.paused ?? false))
+    syncLoop()
+  })
   if (ui.technical) {
     reducedMotion.addEventListener('change', event => {
       paused = event.matches
@@ -201,7 +235,9 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     }, listeners)
   } else {
     canvas.addEventListener('keydown', event => {
-      if (event.code === 'Escape' && !event.repeat) togglePause()
+      if (event.code !== 'Escape' || event.repeat) return
+      event.preventDefault()
+      togglePause()
     }, listeners)
   }
   document.addEventListener('visibilitychange', syncLoop, listeners)
@@ -210,6 +246,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault()
     contextLost = true
+    ui.status.classList.remove('scene-ready')
     ui.status.textContent = 'Contexto gráfico perdido. Aguardando recuperação…'
     syncLoop()
   }, listeners)
@@ -217,6 +254,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     contextLost = false
     resize()
     ui.status.textContent = ready
+    ui.status.classList.add('scene-ready')
     syncLoop()
   }, listeners)
   signal.addEventListener('abort', () => {

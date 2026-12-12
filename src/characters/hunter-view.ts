@@ -161,6 +161,23 @@ export function createHunterViews(atlas?: Texture) {
     }
     if (id === 'jim') piece(spine, box, 0x704e39, [0, .38, -.193], [.435, .065, .025])
     if (id === 'sam') piece(spine, box, 0x756c54, [0, .16, -.352], [.27, .164, .042])
+    // Rounded shoulders and articulated-looking knees remain in the joint batches.
+    for (const side of [-1,1]) {
+      piece(spine, small, coat, [side*.303,.42,0],[.139,.119,.148])
+      piece(spine, box, boot, [side*.236,.008,-.127],[.112,.115,.121])
+      piece(spine, box, 0x927757, [side*.236,.037,-.19],[.084,.026,.009])
+      piece(head, small, hair, [side*.126,.046,-.041],[.036,.071,.068])
+      if (id === 'jim') piece(spine, box, 0x765641, [side*.18,.24,-.181],[.056,.45,.045])
+    }
+    for (const leg of legs) {
+      piece(leg, small, pants, [0,-.405,.018],[.135,.144,.132])
+      piece(leg, limb, boot, [0,-.743,0],[.132,.137,.134])
+    }
+    if (id === 'jim') {
+      piece(spine, box, 0x543b2c, [.12,.15,-.218],[.28,.203,.097])
+      piece(spine, box, 0x865c3e, [.12,.21,-.275],[.293,.093,.034])
+      piece(spine, box, 0xdcb87c, [.12,.158,-.298],[.049,.047,.012])
+    }
     pack(root)
     const mixer = new AnimationMixer(root)
     const idleAction = mixer.clipAction(idle).play()
