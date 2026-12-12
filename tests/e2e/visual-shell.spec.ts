@@ -89,3 +89,14 @@ test('cena ocupa a janela, objetivo recolhe e barra abre a temporada', async ({p
     expect(await page.locator('#viewport canvas').boundingBox()).toMatchObject({x:0,y:0,width,height})
   }
 })
+
+test('perfil Ultra persiste e aumenta a resolução da campanha', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#launcher-settings').click()
+  await page.locator('#settings-quality').selectOption('ultra')
+  await page.reload()
+  await expect(page.locator('#quality')).toHaveValue('ultra')
+  await page.locator('#new-game').click()
+  await expect(page.locator('#metrics')).toHaveAttribute('data-ready', 'true', { timeout: 15000 })
+  await expect.poll(() => page.locator('#viewport canvas').evaluate(canvas => (canvas as HTMLCanvasElement).width)).toBeGreaterThan(1280)
+})

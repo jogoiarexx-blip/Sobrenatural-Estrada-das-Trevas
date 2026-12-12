@@ -19,6 +19,8 @@ test('registra um relato, compara uma hipótese e recupera a cópia anterior do 
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Pistas', exact: true }).click()
   await expect(dialog.getByText('Bilhete no acostamento')).toBeVisible()
+  await dialog.getByText('Examinar procedência').click()
+  await expect(dialog.getByText(/Ponto de partida, à esquerda da rodovia · Inspeção/)).toBeVisible()
   await expect(dialog.getByText('Relato inconclusivo', { exact: false })).toBeVisible()
   await dialog.getByRole('button', { name: 'Bestiário', exact: true }).click()
   await expect(dialog.getByRole('listitem')).toHaveCount(5)
@@ -54,6 +56,8 @@ test('registra um relato, compara uma hipótese e recupera a cópia anterior do 
   await expect(dialog.getByLabel('Hipótese')).toHaveValue('')
   await dialog.getByRole('button', { name: 'Pistas', exact: true }).click()
   await expect(dialog.getByText('Bilhete no acostamento')).toBeVisible()
+  await dialog.getByText('Examinar procedência').click()
+  await expect(dialog.getByText(/Ponto de partida, à esquerda da rodovia · Inspeção/)).toBeVisible()
 })
 
 test('purifica o fantasma, trata ferimentos no motel e restaura o diagnóstico', async ({ page }) => {
