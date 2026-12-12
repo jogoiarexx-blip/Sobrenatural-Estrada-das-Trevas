@@ -230,7 +230,7 @@ test('segue as três pistas do hóspede, abastece por fração e chama a reserva
   await page.getByRole('button', { name: 'Solo', exact: true }).click()
   await page.locator('#season-open').click()
   await page.locator('#side-tab').click()
-  await page.locator('#season-content section').first().getByRole('button').click()
+  await page.locator('#season-content section').filter({ hasText: 'O hóspede sem nome' }).getByRole('button').click()
   await boardHunter(page, 'jim', 'driver')
 
   async function enter(id: string, x: number, z: number) {
@@ -300,5 +300,5 @@ test('segue as três pistas do hóspede, abastece por fração e chama a reserva
   await page.reload()
   await page.locator('#season-open').click()
   await page.locator('#side-tab').click()
-  await expect(page.locator('#season-content section').first()).toContainText('CONCLUÍDA')
+  await expect(page.locator('#season-content section').filter({ hasText: 'O hóspede sem nome' })).toContainText('CONCLUÍDA')
 })

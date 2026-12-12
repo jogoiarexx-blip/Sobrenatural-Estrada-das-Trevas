@@ -11,8 +11,9 @@ test('conversa com Mara, recruta, recebe a patrulha e preserva o patrocínio ap�
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#viewport canvas').focus()
-  await walkTo(page, 'z', -8, true)
+  // Cross before the first southbound sedan, then use the west shoulder.
   await walkTo(page, 'x', -7.5, true)
+  await walkTo(page, 'z', -8, true)
   await expect(page.getByRole('button', { name: 'Conversar com Mara Voss' })).toBeEnabled()
   await page.keyboard.press('KeyV')
   const network = page.getByRole('dialog', { name: 'Rede de caçadores' })

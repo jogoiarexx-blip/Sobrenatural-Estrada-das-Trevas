@@ -18,7 +18,7 @@ export interface Building {
 }
 
 export type LandmarkId = 'motel' | 'posto' | 'cabana' | 'bar' | 'igreja' | 'fazenda' |
-  'oficina-raven' | 'arquivo-mina' | 'refugio-raven' | 'bunker' | 'mercado' | 'pousada' | 'garagem'
+  'oficina-raven' | 'arquivo-mina' | 'refugio-raven' | 'bunker' | 'mercado' | 'pousada' | 'garagem' | 'radio' | 'leal'
 
 export interface Landmark extends Building {
   id: LandmarkId
@@ -61,13 +61,23 @@ export const streets: readonly Rectangle[] = [
 ]
 
 export const plaza = rectangle(23, -258, 27, 40)
+// Two existing facades on Rua do Centro. Their original footprints remain solid.
+export const centerPlaces: readonly Landmark[] = (['radio', 'leal'] as const).map((id, side) => {
+  const x = side ? 28 : -33
+  const name = side ? 'Casa Leal' : 'Rádio Aurora'
+  return {
+    id, name, sign: name.toUpperCase(), height: 4.4 + side * .6, color: side ? 0x976d53 : 0x53767b,
+    bounds: rectangle(x, -211, 12, 9), lot: rectangle(x, -202.9, 12, 7.2),
+    doors: [{ id: 'entrada', threshold: { x, z: -206.5 }, outside: { x, z: -205.2 } }],
+  }
+})
 export const buildings: readonly Building[] = [
-  ...landmarks,
-  ...[-211, -277, -306, -322].flatMap((z, i) => [-33, 28].flatMap((x, side) =>
-    i === 1 && side === 0 ? [] : [{
-      bounds: rectangle(x, z, 12 + i * 2, 9),
-      height: 4.4 + (i % 3) * 1.5 + side * 0.6,
-      color: [0x8b8880, 0x896468, 0x626e7a, 0x79725d][i]!,
+  ...landmarks, ...centerPlaces,
+  ...[-277, -306, -322].flatMap((z, i) => [-33, 28].flatMap((x, side) =>
+    i === 0 && side === 0 ? [] : [{
+      bounds: rectangle(x, z, 14 + i * 2, 9),
+      height: 4.4 + ((i + 1) % 3) * 1.5 + side * 0.6,
+      color: [0x896468, 0x626e7a, 0x79725d][i]!,
     }])),
 ]
 

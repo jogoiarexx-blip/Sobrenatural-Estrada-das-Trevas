@@ -213,7 +213,8 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
             at: [x + 1.7, h + .41 + slat * .16, z - center + .65], scale: [1.56, .08, .035], color: 0x303638,
           })
         }
-        if (!place && h < 6) {
+        const residential = (!place || place.id === 'leal') && h < 6
+        if (residential) {
           const rise = Math.min(width * .16, 2)
           const run = width / 2 + .45
           for (const side of [-1, 1]) {
@@ -233,7 +234,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           if (place?.doors.some(door => !door.rear && Math.abs(door.threshold.x - facade) < 1.6)) continue
           for (let y = 1.95; y < h - .65; y += 2.68) {
             windows.push({ at: [facade, y, front + .027], scale: [1.35, 1.02, .08], color: 0xfff5dd })
-            if (!place && h < 6 && Math.floor(facade + z) % 3 !== 0) {
+            if (residential && Math.floor(facade + z) % 3 !== 0) {
               const shutter = x > 0 ? 0x394946 : 0x653d35
               for (const side of [-1, 1]) {
                 details.push({ at: [facade + side * .96, y, front + .064], scale: [.37, 1.15, .085], color: shutter })
@@ -437,7 +438,15 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         const label = new Mesh(labelGeometry[index]!, sign)
         label.position.set((place.bounds.minX + place.bounds.maxX) / 2, place.height + 0.88, place.bounds.maxZ + 0.38 - center)
         target.add(label)
-        if (place.id === 'motel') {
+        if (place.id === 'radio') {
+          posts.push({ at: [-37, 7, localZ], scale: [.13, 6, .13] })
+          for (const y of [7, 8, 9]) posts.push({ at: [-37, y, localZ], scale: [11 - y, .08, .09] })
+          lights.push({ at: [-37, 10, localZ], scale: [.21, .28, .21], color: 0xff4332 })
+          for (const y of [2.88, 3.16]) details.push({ at: [-33, y, localZ + 4.58], scale: [12, .14, .09], color: 0xf3c887 })
+        } else if (place.id === 'leal') {
+          roofs.push({ at: [28, 2.8, localZ + 5], scale: [5, .18, 1.5] })
+          for (const x of [25.7, 30.3]) details.push({ at: [x, 1.38, localZ + 5.5], scale: [.14, 2.76, .14], color: 0xf0d9b5 })
+        } else if (place.id === 'motel') {
           roofs.push({ at: [25, 2.88, localZ + 7.1], scale: [27.2, 0.23, 2.35] })
           for (const x of [12.3, 24, 37.7]) posts.push({ at: [x, 1.45, localZ + 8.1], scale: [0.18, 2.9, 0.18] })
         } else if (place.id === 'posto') {

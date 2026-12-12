@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- [A última transmissão](docs/QA-radio.md) acrescenta um caso opcional com Mara Voss e Helena Leal, sintonia de FM, duas decisões com consequências de reputação e transcrição persistente. Rádio Aurora e Casa Leal abrem sob demanda na Rua do Centro.
+- A câmera abre espaço para ver o contato no acostamento. Mara, Inês, Otto e Helena compartilham animações de proximidade. Jim, Sam e Bob passam a compensar a passada com os ombros e a cabeça.
 - Norte e orientação corrigidos nos mapas. GPS atualizado a pé, pátios do motel e do posto no grafo e marcador circular que preserva a direção.
 - A história e os casos paralelos têm abas próprias. Duas investigações opcionais com progresso salvo e recompensas únicas. O boletim inicial também pode ser encontrado no interior do motel.
 - Formação por missão, reservas, retratos, barras de vida e guia de campo. Novos detalhes nos três modelos e nas bombas de combustível.

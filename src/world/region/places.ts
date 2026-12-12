@@ -1,4 +1,4 @@
-import { landmarks, rectangle } from '../blackwood/layout'
+import { centerPlaces, landmarks, rectangle } from '../blackwood/layout'
 import type { Landmark, LandmarkId } from '../blackwood/layout'
 
 export const cityNames = { blackwood: 'Blackwood', 'silent-creek': 'Silent Creek', 'raven-falls': 'Raven Falls' } as const
@@ -44,7 +44,7 @@ export const districtPlaces = [
   storefront('garagem', 'Garagem do Trilho', 'raven-falls', 23, -1486, 17, 14, 7.6, 0x645958),
 ]
 export const districtNames = { mercado: 'Vila dos Cedros', pousada: 'Alameda do Lago', garagem: 'Pátio Ferroviário' }
-export const allLandmarks = [...landmarks, bunker, ...regionalPlaces, ...districtPlaces]
+export const allLandmarks = [...landmarks, bunker, ...regionalPlaces, ...districtPlaces, ...centerPlaces]
 
 export const towns = {
   blackwood: { z: -245, start: -590 },

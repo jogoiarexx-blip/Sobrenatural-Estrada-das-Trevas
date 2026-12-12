@@ -538,3 +538,30 @@
   #launcher nav {padding:0;gap:.05rem}
   #launcher nav button {min-height:1.9rem}
 }
+
+/* Rua do Centro */
+#broadcast-content {margin-top:1rem}
+#broadcast-content small {color:var(--accent);letter-spacing:.16em}
+#broadcast-content blockquote {
+  margin:1rem 0;padding:.38rem 1rem;border-left:2px solid var(--accent);
+  font:1.17rem/1.55 Georgia,serif;color:#f0e2cd
+}
+#broadcast-content > button {margin:.3rem .4rem .3rem 0;min-height:2.55rem;text-align:left}
+#broadcast-status:not(:empty) {background:#132322;border-left:2px solid #83b399;color:#c2ecd7;padding:.7rem}
+#season-content .broadcast-card,#network-content .broadcast-card {
+  border:1px solid #ad895552;padding:.9rem 1rem;margin-block:.7rem;
+  background:linear-gradient(115deg,#77573128,#162a2770)
+}
+.broadcast-card details {margin-block:.6rem}
+.radio-panel {margin-block:.75rem;padding:1rem;border:1px solid #997545;border-radius:6px;
+  background:linear-gradient(#202d2b,#0d1716);box-shadow:inset 0 0 1.5rem #0006}
+.radio-panel label {font:.75rem monospace;letter-spacing:.16em;color:#b3b9ae}
+.radio-panel output {display:block;font:500 clamp(1.7rem,6vw,2.65rem) monospace;color:#ffcd80;
+  text-shadow:0 0 16px #ed9a3c55;letter-spacing:.06em;text-align:center;margin:.38rem 0}
+.radio-panel input {width:100%;margin:.45rem 0;accent-color:#ffd58e;cursor:pointer}
+.radio-panel output::after {content:"";display:block;height:1rem;margin-top:.85rem;
+  background:repeating-linear-gradient(90deg,#dfbc83 0 1px,transparent 1px 10%),
+    repeating-linear-gradient(90deg,#b79868aa 0 1px,transparent 1px 2%) bottom /100% 52% no-repeat}
+.radio-panel div {display:flex;align-items:center;gap:.7rem}
+.radio-panel button {white-space:nowrap;min-height:2.5rem}
+.radio-panel meter {flex:1;min-width:0;height:1rem;accent-color:#9ce0b1}

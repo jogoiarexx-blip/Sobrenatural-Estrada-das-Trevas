@@ -5,7 +5,7 @@ import { rectangle } from './layout'
 import type { Door, Landmark } from './layout'
 
 export interface Furnishing {
-  kind?: 'reception' | 'kitchen' | 'vanity' | 'partition' | 'shower' | 'toilet'
+  kind?: 'reception' | 'kitchen' | 'vanity' | 'partition' | 'shower' | 'toilet' | 'studio' | 'parlor' | 'host'
   x: number
   z: number
   width: number
@@ -48,7 +48,8 @@ export function parseInterior(raw: unknown, place: Landmark): Interior {
     if (kind === 'kitchen' || kind === 'vanity') {
       if (hasTap || item.width < (kind === 'kitchen' ? 3 : 1.4) || item.depth < .9) throw invalid()
       hasTap = true
-    } else if (kind !== undefined && kind !== 'reception' && kind !== 'partition' && kind !== 'shower' && kind !== 'toilet') throw invalid()
+    } else if (kind !== undefined && kind !== 'reception' && kind !== 'partition' && kind !== 'shower' && kind !== 'toilet' &&
+        kind !== 'studio' && kind !== 'parlor' && kind !== 'host') throw invalid()
     const shape = rectangle(item.x, item.z, item.width, item.depth)
     if (shape.minX < bounds.minX || shape.maxX > bounds.maxX || shape.minZ < bounds.minZ || shape.maxZ > bounds.maxZ) {
       throw invalid()

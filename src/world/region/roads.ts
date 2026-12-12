@@ -22,6 +22,10 @@ function parking(id: keyof typeof districtNames) {
 const corner = (z: number, name: string) => ({ x: 46, z, name })
 const access = (z: number, name: string) => ({ x: lane, z, name })
 export const roadNodes = {
+  maraIn: access(-8, 'Acostamento oeste'),
+  mara: { x: -7.5, z: -8, name: 'Mara Voss' },
+  radio: { x: -33, z: -201, name: 'Rádio Aurora' },
+  leal: { x: 28, z: -201, name: 'Casa Leal' },
   cedarsIn: access(-152, 'Entrada da Vila dos Cedros'),
   cedarsOut: access(-201, 'Rua do Centro'),
   cedarsSouth: corner(-152, districtNames.mercado),
@@ -62,7 +66,7 @@ export const roadNodes = {
 
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
-  'north', 'bunker', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farm', 'silent-creek',
+  'north', 'maraIn', 'bunker', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farm', 'silent-creek',
   'church', 'lakeOut', 'bridge', 'refuge', 'raven-falls', 'railIn', 'mine', 'railOut', 'end',
 ]
 const dirtLinks = [
@@ -71,11 +75,11 @@ const dirtLinks = [
 ] as const
 
 const sideLinks = [
-  ['cedarsIn','cedarsSouth'], ['cedarsSouth','cedarsPark'], ['cedarsPark','cedarsNorth'], ['cedarsNorth','cedarsOut'],
+  ['cedarsIn','cedarsSouth'], ['cedarsSouth','cedarsPark'], ['cedarsPark','cedarsNorth'], ['cedarsNorth','leal'], ['leal','cedarsOut'],
   ['church','lakeSouth'], ['lakeSouth','lakePark'], ['lakePark','lakeNorth'], ['lakeNorth','lakeOut'],
   ['railIn','railSouth'], ['railSouth','railPark'], ['railPark','railNorth'], ['railNorth','railOut'],
 ] as const
-const parkingLinks = [['blackwood','posto'], ['motelIn','motel'], ['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem']] as const
+const parkingLinks = [['maraIn','mara'], ['cedarsOut','radio'], ['blackwood','posto'], ['motelIn','motel'], ['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem']] as const
 export const districtRoads = sideLinks.map(([from, to]) => {
   const a = roadNodes[from], b = roadNodes[to]
   return rectangle((a.x + b.x) / 2, (a.z + b.z) / 2, Math.abs(a.x - b.x) + 8, Math.abs(a.z - b.z) + 8)
@@ -96,7 +100,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 })
 
 export const destinations = [
-  'blackwood', 'bunker', 'motel', 'posto', 'mercado', 'cabana', 'silent-creek', 'farm', 'church', 'pousada',
+  'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'church', 'pousada',
   'raven-falls', 'refuge', 'mine', 'garagem',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]

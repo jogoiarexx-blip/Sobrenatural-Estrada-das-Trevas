@@ -16,10 +16,14 @@ function project(point: Point, a: Point, b: Point) {
 
 const nodes = Object.keys(roadNodes) as RoadNodeId[]
 const edgeLength = (road: Road) => distance(roadNodes[road.from], roadNodes[road.to])
-const waypoint = (id: RoadNodeId): Waypoint => ({ ...roadNodes[id], radius: 6 })
+const waypoint = (id: RoadNodeId): Waypoint => ({ ...roadNodes[id], radius: id === 'mara' ? 2.8 : 6 })
 
 export function planRoute(start: Point, goal: Destination, rural = false): Waypoint[] {
-  if (distance(start, roadNodes[goal]) <= 6) return []
+  const last = waypoint(goal)
+  const remaining = distance(start, last)
+  if (remaining <= last.radius) return []
+  // Mara is on the shoulder. Walk the last stretch without returning to the traffic lane.
+  if (goal === 'mara' && remaining < 24) return [last]
   const cost = (edge: Road) => edgeLength(edge) * (rural && !edge.dirt ? 4 : !rural && edge.dirt ? 1.4 : 1)
   const nearest = roads.map(edge => ({ edge, ...project(start, roadNodes[edge.from], roadNodes[edge.to]) }))
     .reduce((best, candidate) => candidate.gap < best.gap ? candidate : best)
@@ -48,7 +52,7 @@ export function planRoute(start: Point, goal: Destination, rural = false): Waypo
     }
   }
 
-  const result = [waypoint(goal)]
+  const result = [last]
   for (let node = previous.get(goal); node; node = previous.get(node)) result.unshift(waypoint(node))
   if (gap > 5) result.unshift({ ...snapped, name: 'Acesso à via', radius: 5 })
   if (result.length > 1 && distance(start, result[0]!) <= result[0]!.radius) result.shift()
@@ -80,6 +84,12 @@ export class RegionalGps {
   update(position: Point, elapsed: number): void {
     const target = this.next
     if (!target) return
+    const destination = this.points.at(-1)!
+    if (destination !== target && distance(position, destination) <= destination.radius) {
+      this.cursor = this.points.length
+      this.route = []
+      return
+    }
     if (distance(position, target) <= target.radius) {
       this.cursor += 1
       this.route = this.points.slice(this.cursor)

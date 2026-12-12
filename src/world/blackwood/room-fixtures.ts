@@ -17,6 +17,65 @@ export function furnish(item: Furnishing, solids: Piece[], light: Piece[], runni
   const box = (dx: number, y: number, dz: number, w: number, h: number, d: number, tint: number, batch = solids) =>
     batch.push({ x: x + dx, y, z: z + dz, w, h, d, tint })
   const front = depth / 2
+  if (kind === 'host') {
+    box(0, .015, 0, width, .02, depth, color)
+    return
+  }
+  if (kind === 'studio') {
+    // Analog mixer, two monitor speakers, patch panel and backlit booth.
+    box(0, height / 2, 0, width, height, depth, color)
+    box(0, height, 0, width + .04, .085, depth, dark)
+    box(0, 1.22, -.31, 2.01, .48, .43, steel)
+    for (const side of [-1, 1]) {
+      const u = side * 1.46
+      box(u, 1.42, -.24, .72, .94, .55, 0x503326)
+      box(u, 1.42, .05, .62, .83, .035, dark)
+      for (const y of [1.23, 1.61]) {
+        const size = y > 1.3 ? .19 : .295
+        box(u, y, .08, size, size, .04, 0x626264)
+        box(u, y, .11, size / 2, size / 2, .04, 0x212328)
+      }
+      box(side * .48, 1.27, -.08, .82, .25, .052, dark)
+      box(side * .48, 1.27, -.047, .73, .16, .031, 0xffd985, light)
+      box(side * .4, 1.26, -.025, .018, .15, .015, dark)
+      box(side * 1.77, .5, front, .06, .82, .06, brass)
+      for (let i = 0; i < 6; i++) {
+        const dx = side * (.09 + i * .15)
+        box(dx, 1, .33, .026, .03, .46, steel)
+        box(dx, 1.04, .22 + i % 3 * .095, .096, .07, .08, i === 0 ? 0xc74739 : porcelain)
+      }
+    }
+    box(0, 1.86, -1.9, 4.82, 1.93, .08, dark)
+    box(0, 1.86, -1.83, 4.64, 1.75, .07, 0x395566)
+    for (let i = -5; i <= 5; i++) {
+      const h = .14 + .58 * Math.abs(Math.cos(i * 1.32))
+      box(i * .32, 2, -1.77, .12, h, .04, 0x86faea, light)
+    }
+    box(0, 2.98, -1.83, .89, .19, .12, 0xff4429, light)
+    return
+  }
+  if (kind === 'parlor') {
+    box(0, .23, 0, width, .33, depth, 0x59352c)
+    for (const side of [-1, 1]) {
+      box(side * (width / 2 - .13), .49, 0, .26, .65, depth, color)
+      box(side * .67, .49, .08, 1.32, .22, .84, color)
+      box(side * .67, .72, -.38, 1.32, .72, .27, color)
+      box(side * 1.03, .77, -.12, .45, .42, .19, side > 0 ? 0xb79860 : 0x69807c)
+    }
+    if (z < 0) {
+      box(1.28, .022, 3.3, 5.8, .026, 3.2, 0x8a4935)
+      box(1.28, .039, 3.3, 5.48, .012, 2.86, brass)
+      box(1.28, .047, 3.3, 5.31, .011, 2.69, 0x744438)
+      for (const offset of [-1, 0, 1]) {
+        box(offset, 1.98, -.64, .84, 1.04, .08, dark)
+        box(offset, 1.98, -.59, .73, .94, .038, porcelain)
+        box(offset, 1.98, -.56, .59, .78, .028, 0x49707c)
+        box(offset, 1.79, -.535, .59, .4, .022, 0x314536)
+        box(offset + .1, 2.15, -.532, .14, .14, .016, brass)
+      }
+    }
+    return
+  }
   if (kind === 'reception') {
     box(0, height / 2, 0, width, height, depth, color)
     box(0, height, 0, width + .08, .08, depth + .09, 0x422a20)

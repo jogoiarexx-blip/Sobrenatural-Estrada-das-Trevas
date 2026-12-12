@@ -31,6 +31,9 @@ const idle = new AnimationClip('idle', 2.4, [
 const stride = [0, 0.225, 0.45, 0.675, 0.9]
 const walk = new AnimationClip('walk', 0.9, [
   new NumberKeyframeTrack('spine.position[y]', stride, [1, 1.032, 1, 1.032, 1]),
+  new NumberKeyframeTrack('spine.rotation[y]', stride, [-.11, 0, .11, 0, -.11]),
+  new NumberKeyframeTrack('head.rotation[y]', stride, [.085, 0, -.085, 0, .085]),
+  new NumberKeyframeTrack('spine.rotation[z]', stride, [0, .034, 0, -.034, 0]),
   swing('leg-left', stride, [0.52, 0, -0.52, 0, 0.52]),
   swing('leg-right', stride, [-0.52, 0, 0.52, 0, -0.52]),
   swing('arm-left', stride, [-0.38, 0, 0.38, 0, -0.38]),

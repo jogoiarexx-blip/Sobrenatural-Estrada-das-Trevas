@@ -1,3 +1,4 @@
+import { broadcastSteps, broadcastTitle, transcript } from '../missions/broadcast'
 import { caseIds, cases, emptyCases, evidenceFor } from '../missions/interior-cases'
 import type { CaseId, Reading } from '../missions/interior-cases'
 import { goods } from '../economy/market'
@@ -19,7 +20,15 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   const story = document.querySelector<HTMLButtonElement>('#story-tab')!
   const side = document.querySelector<HTMLButtonElement>('#side-tab')!
   let parallel = false
-  let tracking: CaseId | undefined
+  let tracking: CaseId | 'broadcast' | undefined
+  function followBroadcast() {
+    const next = broadcastSteps[campaign.state.broadcast ?? 'offered'].destination
+    parallel = true
+    if (next || tracking === 'broadcast') {
+      tracking = next ? 'broadcast' : undefined
+      world.route(next)
+    }
+  }
   story.addEventListener('click', () => { parallel = false; render() }, { signal })
   side.addEventListener('click', () => { parallel = true; render() }, { signal })
   const launch = document.querySelector<HTMLButtonElement>('#season-open')!
@@ -46,6 +55,28 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     content.dataset.page = parallel ? 'side' : 'story'
     if (error) add('p', error).className = 'case-receipt'
     if (parallel) {
+      const radio = broadcastSteps[state.broadcast ?? 'offered']
+      const entry = add('section', '')
+      entry.className = 'broadcast-card'
+      entry.append(add('small', !state.broadcast ? 'CASO DISPONÍVEL   /   BLACKWOOD' :
+        radio.destination ? 'EM ANDAMENTO   /   BLACKWOOD' : 'CONCLUÍDA   /   BLACKWOOD'),
+      add('h3', broadcastTitle), add('p', radio.goal))
+      if (state.broadcast && state.broadcast !== 'accepted') {
+        const tape = add('details', '')
+        tape.append(add('summary', 'Transcrição da fita'), add('blockquote', transcript))
+        entry.append(tape)
+      }
+      if (radio.destination) {
+        const track = add('button', tracking === 'broadcast' ? 'Parar de acompanhar' : 'Acompanhar no GPS')
+        track.onclick = () => {
+          if (tracking === 'broadcast') {
+            tracking = undefined
+            world.route(undefined)
+          } else followBroadcast()
+          close()
+        }
+        entry.append(track)
+      }
       for (const id of caseIds) {
         const quest = cases[id]
         const progress = (state.cases ?? emptyCases)[id]
@@ -170,15 +201,16 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   dialog.querySelector('#season-close')!.addEventListener('click', close, { signal })
   dialog.addEventListener('cancel', event => { event.preventDefault(); close() }, { signal })
   signal.addEventListener('abort', () => { dialog.close(); launch.hidden = true; content.replaceChildren() }, { once: true })
-  return { open, report, clearTracking() { tracking = undefined }, update() {
+  return { open, report, followBroadcast, clearTracking() { tracking = undefined }, update() {
     const stage = campaign.state.season ?? opening
     const scene = scenes[stage.step]
     const point = world.point()
     const atClue = scene?.at && point && distance(point, scene.at) <= 6
     const report = scene?.fixed ? campaign.state.fixedPaid.includes(scene.fixed) : scene?.choices
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
-    const task = tracking && evidenceFor(campaign.state, tracking)
-    const name = tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
+    const task = tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
+      : tracking && evidenceFor(campaign.state, tracking)
+    const name = tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
     const hint = task ? task.goal + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name

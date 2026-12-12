@@ -1,3 +1,5 @@
+import { applyBroadcast, validBroadcast } from './broadcast'
+import type { Broadcast, BroadcastAction } from './broadcast'
 import { readEvidence, validCases } from './interior-cases'
 import type { CaseProgress, Reading } from './interior-cases'
 import { relays } from '../world/environment/relays'
@@ -27,6 +29,7 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  broadcast?: Broadcast
   cases?: CaseProgress
   relay?: number
   season?: Season
@@ -46,6 +49,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | BroadcastAction
   | Reading
   | { type: 'relay'; stage: number; minute: number }
   | { type: 'story'; action: StoryAction }
@@ -73,6 +77,7 @@ export function newCampaign(seed: number): Campaign {
 export const earnedBunker = (state: Campaign) => state.contractTotal > 0 || state.fixedPaid.length > 0
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'broadcast') return applyBroadcast(state, action)
   if (action.type === 'read') return readEvidence(state, action)
   if (action.type === 'relay') {
     const world = state.world ?? { minute: startMinute, roadside: 0 }
@@ -238,13 +243,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(broadcast ? { broadcast, broadcastHash: checksum([integrityHash, broadcast]) } : {}),
     ...(cases ? { cases, casesHash: checksum([integrityHash, cases]) } : {}),
     ...(relay ? { relay, relayHash: checksum([integrityHash, relay]) } : {}),
     ...(season ? { season, seasonHash: checksum([integrityHash, season]) } : {}),
@@ -279,6 +285,11 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.broadcast !== undefined || raw.broadcastHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validBroadcast(raw.broadcast) ||
+        raw.broadcastHash !== checksum([integrity, raw.broadcast])) return
+    state.broadcast = raw.broadcast
   }
   if (raw.cases !== undefined || raw.casesHash !== undefined) {
     if (raw.schemaVersion !== 3 || !validCases(raw.cases) || raw.casesHash !== checksum([integrity, raw.cases])) return

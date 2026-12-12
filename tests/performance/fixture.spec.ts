@@ -63,8 +63,9 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     }
     if (mode === 'CP14') {
       await page.locator('#viewport canvas').focus()
-      await walkTo(page, 'z', -8, true)
+      // Cross before the first southbound sedan, then use the west shoulder.
       await walkTo(page, 'x', -7.5, true)
+      await walkTo(page, 'z', -8, true)
       await expect(page.getByRole('button', { name: 'Conversar com Mara Voss' })).toBeEnabled()
     }
     const stats = await page.evaluate(async ({ sampleMs, warmupMs, mode, regional }) => {

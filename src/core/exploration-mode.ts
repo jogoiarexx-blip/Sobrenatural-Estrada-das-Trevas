@@ -27,6 +27,7 @@ import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
 import { createInteriorCaseMode } from './interior-case-mode'
+import { createBroadcastMode } from './broadcast-mode'
 import { createSeasonMode } from './season-mode'
 import { createNetworkMode } from './network-mode'
 import { createPropertyMode } from './property-mode'
@@ -229,17 +230,26 @@ export function createExplorationMode(
     canForm: () => car.stopped && hunterIds.every(id => !roomParty?.inside(id) && exploration.states[id].hp > 0),
     focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
   })
-  const updateCases = season && campaign && createInteriorCaseMode(scene, resources, campaign, signal, {
+  const interiorWorld = {
     room: () => roomParty?.inside(exploration.activeId) ? access?.entrance?.place.id : undefined,
     position: () => exploration.hunter.position,
     usable: () => canPlay() && !access?.loading && !combat?.engaged() && exploration.hunter.hp > 0,
-    report: season.report,
+  }
+  const updateCases = season && campaign && createInteriorCaseMode(scene, resources, campaign, signal, {
+    ...interiorWorld, report: season.report,
+  })
+  const updateBroadcast = season && campaign && createBroadcastMode(campaign, signal, {
+    ...interiorWorld,
+    follow: season.followBroadcast,
+    focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
   })
   document.querySelector('#gps-destination')?.addEventListener('change', () => season?.clearTracking(), { signal })
   const network = world && campaign && createNetworkMode(scene, resources, campaign, {
     usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
     position: () => car.seatOf(exploration.activeId) || roomParty?.inside(exploration.activeId)
       ? undefined : exploration.hunter.position,
+    host: () => interiorWorld.room() === 'leal' ? exploration.hunter.position : undefined,
+    followBroadcast: () => season?.followBroadcast(),
     outdoorView: () => roomParty?.inside(exploration.activeId) ? undefined
       : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position,
     minute: () => Math.max(world.environment.minute, campaign.state.world?.minute ?? 0),
@@ -288,7 +298,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -629,7 +639,16 @@ export function createExplorationMode(
       const z = seat ? pz : MathUtils.lerp(previous.z, position.z, alpha)
       street?.draw(x, z, !!room)
       const yaw = seat ? heading + carLook : exploration.yaw
-      const distance = seat ? 8.4 : reducedMotion.matches ? 6.3 : 5.8
+      // Open a sightline over the shoulder when approaching someone head on.
+      const speaker = !room && !seat && !combat?.aiming && network?.speaker(position)
+      const sine = Math.sin(yaw), cosine = Math.cos(yaw)
+      let talk = 0
+      if (speaker) {
+        const dx = speaker.x - x, dz = speaker.z - z
+        const forward = -sine * dx - cosine * dz
+        talk = MathUtils.smoothstep(forward, -.1, .68) * (1 - MathUtils.smoothstep(Math.hypot(dx, dz), 2.5, 6))
+      }
+      const distance = seat ? 8.4 : MathUtils.lerp(reducedMotion.matches ? 6.3 : 5.8, 2.35, talk)
       camera.position.set(x + Math.sin(yaw) * distance, seat ? 4.1 : 2.85, z + Math.cos(yaw) * distance)
       if (room) {
         const bounds = room.ground.bounds
@@ -653,7 +672,9 @@ export function createExplorationMode(
         }
         camera.lookAt(interiorOffsetX + x - Math.sin(yaw) * 1.6, 1.12, z - Math.cos(yaw) * 1.6)
       } else {
-        camera.lookAt(x, seat ? 1.38 : 1.63, z)
+        camera.position.x += cosine * talk * 3.12
+        camera.position.z -= sine * talk * 3.12
+        camera.lookAt(x - sine * talk, seat ? 1.38 : 1.63 - talk * .37, z - cosine * talk)
       }
       if (combat?.aiming && !seat && !room) {
         const sine = Math.sin(yaw)
@@ -725,6 +746,7 @@ export function createExplorationMode(
         }
         season?.update()
         updateCases?.()
+        updateBroadcast?.()
         network?.update()
         property?.update()
         environment?.update(metrics)
