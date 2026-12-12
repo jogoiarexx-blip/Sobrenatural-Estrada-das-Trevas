@@ -2,7 +2,8 @@ import {
   Float32BufferAttribute, AnimationClip, AnimationMixer, BoxGeometry, CylinderGeometry, Group, Mesh,
   MeshLambertMaterial, NumberKeyframeTrack, SphereGeometry,
 } from 'three'
-import type { AnimationAction, BufferGeometry, Material } from 'three'
+import { surface } from '../world/surface-atlas'
+import type { Texture, AnimationAction, BufferGeometry, Material } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { hunterIds, hunters } from './exploration'
 import type { HunterId } from './exploration'
@@ -36,13 +37,14 @@ const walk = new AnimationClip('walk', 0.9, [
   swing('arm-right', stride, [0.38, 0, -0.38, 0, 0.38]),
 ])
 
-export function createHunterViews() {
+export function createHunterViews(atlas?: Texture) {
   const box = new BoxGeometry()
   const limb = new CylinderGeometry(1, 0.85, 1, 10)
   const round = new SphereGeometry(1, 14, 9)
   const small = new SphereGeometry(1, 8, 5)
   const palette = new Map<number, MeshLambertMaterial>()
   const cloth = new MeshLambertMaterial({ vertexColors: true })
+  const fabric = surface(new MeshLambertMaterial({ vertexColors: true }), atlas, 'cloth')
   const panels: BufferGeometry[] = []
 
   // One draw per animated joint. Keep independently hidden children separate.
@@ -65,7 +67,8 @@ export function createHunterViews() {
     const panel = mergeGeometries(parts)!
     for (const part of parts) part.dispose()
     panels.push(panel)
-    group.add(new Mesh(panel, cloth))
+    const leg = group.name.startsWith('leg-')
+    group.add(new Mesh(panel, leg ? fabric : cloth))
   }
   const entries = hunterIds.map(id => [id, buildHunter(id)] as const)
   const views = new Map(entries)
@@ -78,6 +81,7 @@ export function createHunterViews() {
         view.mixer.uncacheRoot(view.root)
         view.root.removeFromParent()
       }
+      fabric.dispose()
       cloth.dispose()
       for (const geometry of [box, limb, round, small, ...panels]) geometry.dispose()
       for (const material of palette.values()) material.dispose()
@@ -88,6 +92,7 @@ export function createHunterViews() {
     let value = palette.get(color)
     if (!value) {
       value = new MeshLambertMaterial({ color })
+      if (Object.values(colors).some(item => item.coat === color)) surface(value, atlas, 'cloth')
       palette.set(color, value)
     }
     return value

@@ -3,6 +3,7 @@ import {
   PlaneGeometry, RepeatWrapping, SRGBColorSpace, TextureLoader,
 } from 'three'
 import type { Texture } from 'three'
+import { surface } from './surface-atlas'
 import { siteUrl } from '../data/manifests'
 import type { AssetRecord } from '../data/manifests'
 
@@ -17,7 +18,7 @@ export async function loadGroundTexture(asset: AssetRecord): Promise<Texture> {
 }
 
 // Única instância por cena. Setores descartam buffers próprios sem tocar nestes recursos.
-export function createSceneResources(groundTexture: Texture) {
+export function createSceneResources(groundTexture: Texture, surfaces?: Texture) {
   const ground = new PlaneGeometry(1, 1)
   const box = new BoxGeometry()
   const detailedCrown = new ConeGeometry(1, 1, 10)
@@ -42,9 +43,12 @@ export function createSceneResources(groundTexture: Texture) {
   const stripe = new MeshBasicMaterial({ color: 0xae8b56 })
   const bark = new MeshLambertMaterial({ color: 0x594e46 })
   const leaves = new MeshLambertMaterial({ color: 0x526c51 })
+  surface(bark, surfaces, 'bark', 1.5)
+  surface(leaves, surfaces, 'leaves')
   return {
-    pine, pool, shadow, window, ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves,
+    surfaces, pine, pool, shadow, window, ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves,
     dispose() {
+      surfaces?.dispose()
       for (const resource of [
         pine, pool, shadow, window, ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves, groundTexture, falloff,
       ]) resource.dispose()

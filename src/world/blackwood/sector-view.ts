@@ -4,6 +4,7 @@ import {
 } from 'three'
 import type { BufferGeometry, Material } from 'three'
 import type { SectorDef } from '../../data/manifests'
+import { surface } from '../surface-atlas'
 import { budgets } from '../../performance/budgets'
 import type { SceneResources } from '../scene-resources'
 import type { SectorVisual } from '../sector-stream'
@@ -36,6 +37,10 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
   const glow = new MeshBasicMaterial({ color: 0xf5cc8c })
   const dirt = new MeshLambertMaterial({ color: 0x695747 })
   const water = new MeshLambertMaterial({ color: 0x485e64 })
+  surface(walls, resources.surfaces, 'brick', 2.6)
+  surface(roof, resources.surfaces, 'roof', 3)
+  surface(darkGlass, resources.surfaces, 'wood', 1.8)
+  surface(paving, resources.surfaces, 'plaster', 2)
   const places = regional ? allLandmarks : landmarks
   const structures = regional ? [...buildings, ...extensionBuildings] : buildings
   const labels = [

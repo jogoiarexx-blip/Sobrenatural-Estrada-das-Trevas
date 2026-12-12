@@ -17,7 +17,7 @@ export interface AssetRecord {
   rig: null
   animations: string[]
   collision: null
-  status: 'technical-fixture'
+  status: 'technical-fixture' | 'runtime'
 }
 
 export interface SectorDef {
@@ -29,6 +29,7 @@ export interface SectorDef {
 }
 
 export interface Manifests {
+  surfaces?: AssetRecord
   ground: AssetRecord
   sectors: SectorDef[]
 }
@@ -41,25 +42,33 @@ const record = (value: unknown): value is Record<string, unknown> =>
 
 export function parseManifests(catalog: unknown, world: unknown): Manifests {
   if (!record(catalog) || catalog.schemaVersion !== 1 || !Array.isArray(catalog.assets) ||
-      catalog.assets.length !== 1 || !record(world) || world.schemaVersion !== 1 ||
+      (catalog.assets.length !== 1 && catalog.assets.length !== 2) || !record(world) || world.schemaVersion !== 1 ||
       world.sectorSize !== budgets.sectorSize || !Array.isArray(world.sectors)) {
     throw new Error('Versão ou estrutura inválida nos manifestos da cena.')
   }
-  const ground: unknown = catalog.assets[0]
-  if (!record(ground) || ground.id !== 'ground-grain' || ground.category !== 'shared' ||
-      typeof ground.path !== 'string' || !/^assets\/shared\/[a-z0-9-]+\.webp$/.test(ground.path) ||
-      typeof ground.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(ground.sha256) ||
-      typeof ground.origin !== 'string' || !ground.origin.trim() ||
-      typeof ground.license !== 'string' || !ground.license.trim() || ground.version !== 1 ||
-      typeof ground.bytes !== 'number' || !Number.isSafeInteger(ground.bytes) || ground.bytes < 1 ||
-      !Array.isArray(ground.resolution) || ground.resolution.length !== 2 ||
-      !ground.resolution.every(size => Number.isInteger(size) && size > 0 && size <= 1024) ||
-      ground.format !== 'webp' || ground.status !== 'technical-fixture' ||
-      !Array.isArray(ground.dependencies) || ground.dependencies.length !== 0 ||
-      !Array.isArray(ground.animations) || ground.animations.length !== 0 ||
-      !Array.isArray(ground.trianglesByLod) || ground.trianglesByLod.length !== 0 ||
-      ground.materialSlots !== 0 || ground.rig !== null || ground.collision !== null) {
-    throw new Error('Registro inválido para a textura compartilhada.')
+  const ground = validateTexture(catalog.assets[0], 'ground-grain')
+  const surfaces = catalog.assets.length === 2 ? validateTexture(catalog.assets[1], 'materials') : undefined
+  if (surfaces && (surfaces.path === ground.path || surfaces.resolution[0] !== 512 || surfaces.resolution[1] !== 256)) {
+    throw new Error('Atlas de superfícies inválido.')
+  }
+  function validateTexture(ground: unknown, id: string): AssetRecord {
+    if (!record(ground) || ground.id !== id || ground.category !== 'shared' ||
+        typeof ground.path !== 'string' || !/^assets\/shared\/[a-z0-9-]+\.webp$/.test(ground.path) ||
+        typeof ground.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(ground.sha256) ||
+        typeof ground.origin !== 'string' || !ground.origin.trim() ||
+        typeof ground.license !== 'string' || !ground.license.trim() || ground.version !== 1 ||
+        typeof ground.bytes !== 'number' || !Number.isSafeInteger(ground.bytes) || ground.bytes < 1 ||
+        !Array.isArray(ground.resolution) || ground.resolution.length !== 2 ||
+        !ground.resolution.every(size => Number.isInteger(size) && size > 0 && size <= 1024) ||
+        ground.format !== 'webp' || ground.status !== (id === 'materials' ? 'runtime' : 'technical-fixture') ||
+        !Array.isArray(ground.dependencies) || ground.dependencies.length !== 0 ||
+        !Array.isArray(ground.animations) || ground.animations.length !== 0 ||
+        !Array.isArray(ground.trianglesByLod) || ground.trianglesByLod.length !== 0 ||
+        ground.materialSlots !== 0 || ground.rig !== null || ground.collision !== null) {
+      throw new Error('Registro inválido para a textura compartilhada.')
+    }
+
+    return ground as unknown as AssetRecord
   }
 
   const sectors: SectorDef[] = world.sectors.map((entry: unknown) => {
@@ -84,7 +93,7 @@ export function parseManifests(catalog: unknown, world: unknown): Manifests {
       throw new Error(`Vizinhança inválida no setor ${sector.id}.`)
     }
   }
-  return { ground: ground as unknown as AssetRecord, sectors }
+  return { ground, surfaces, sectors }
 }
 
 export function siteUrl(path: string): URL {

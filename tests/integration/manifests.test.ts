@@ -35,3 +35,19 @@ it('rejeita caminho externo e asset sem licença', () => {
   altered.assets[0]!.license = ''
   expect(() => parseManifests(altered, world)).toThrow('textura compartilhada')
 })
+
+it('verifica o atlas WebP, o limite de download e o catálogo anterior', () => {
+  const atlas = parseManifests(catalog, world).surfaces!
+  const bytes = readFileSync(new URL(`../../public/${atlas.path}`, import.meta.url))
+  expect(bytes.length).toEqual(atlas.bytes)
+  expect(bytes.length).toBeLessThan(40960)
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(atlas.sha256)
+  expect(bytes.subarray(8, 12).toString()).toBe('WEBP')
+  expect(atlas.resolution).toEqual([512, 256])
+  expect(parseManifests({ ...catalog, assets: catalog.assets.slice(0, 1) }, world).surfaces).toBeUndefined()
+  const altered = structuredClone(catalog)
+  altered.assets[1]!.resolution = [256, 512]
+  expect(() => parseManifests(altered, world)).toThrow('Atlas')
+  altered.assets[1]!.path = 'https://example.org/materials.webp'
+  expect(() => parseManifests(altered, world)).toThrow('textura compartilhada')
+})

@@ -6,6 +6,7 @@ import type { Manifests } from '../data/manifests'
 import { loadManifests } from '../data/manifests'
 import { profiles } from '../performance/budgets'
 import type { Quality } from '../performance/budgets'
+import { loadSurfaceAtlas } from '../world/surface-atlas'
 import { createSceneResources, loadGroundTexture } from '../world/scene-resources'
 import { SectorStream } from '../world/sector-stream'
 import { FixedClock } from './fixed-clock'
@@ -34,23 +35,33 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   if (!context) throw new Error('WebGL2 indisponível. Verifique o navegador e a aceleração gráfica.')
   const renderer = new WebGLRenderer({ canvas, context, antialias: false })
   let texture: Texture
+  let surfaces: Texture | undefined
   let manifests: Manifests
   try {
     manifests = await loadManifests(signal, ui.blackwood ? 'assets/world/blackwood/region.json' : undefined)
-    texture = await loadGroundTexture(manifests.ground)
+    const atlas = ui.blackwood && manifests.surfaces ? loadSurfaceAtlas(manifests.surfaces) : undefined
+    try {
+      texture = await loadGroundTexture(manifests.ground)
+    } catch (error) {
+      void atlas?.then(map => map?.dispose())
+      throw error
+    }
+    surfaces = await atlas
   } catch (error) {
     renderer.dispose()
     renderer.forceContextLoss()
     throw error
   }
   if (signal.aborted) {
+    surfaces?.dispose()
     texture.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
     return
   }
 
-  const resources = createSceneResources(texture)
+  ui.metrics.dataset.atlas = surfaces ? 'ready' : 'off'
+  const resources = createSceneResources(texture, surfaces)
   const scene = new Scene()
   scene.background = new Color(0x293949)
   const fog = new Fog(0x293949, 100, 430)
@@ -117,6 +128,10 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * quality.scale)
     renderer.setSize(width, height, false)
     const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
+    if (surfaces && surfaces.anisotropy !== anisotropy) {
+      surfaces.anisotropy = anisotropy
+      surfaces.needsUpdate = true
+    }
     if (texture.anisotropy !== anisotropy) {
       texture.anisotropy = anisotropy
       texture.needsUpdate = true

@@ -22,6 +22,28 @@
       "animations": [],
       "collision": null,
       "status": "technical-fixture"
+    },
+    {
+      "id": "materials",
+      "category": "shared",
+      "path": "assets/shared/materials.webp",
+      "sha256": "87023ec84a3804be97cecf4ac5e2844ddf48d9349a171c6bef672bb562e0a1fb",
+      "license": "CC0-1.0",
+      "origin": "Atlas procedural original gerado por scripts/materials.mjs",
+      "version": 1,
+      "bytes": 35332,
+      "dependencies": [],
+      "trianglesByLod": [],
+      "materialSlots": 0,
+      "resolution": [
+        512,
+        256
+      ],
+      "format": "webp",
+      "rig": null,
+      "animations": [],
+      "collision": null,
+      "status": "runtime"
     }
   ]
 }

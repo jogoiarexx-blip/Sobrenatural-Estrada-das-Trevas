@@ -2,12 +2,13 @@ import {
   CylinderGeometry, Group, InstancedMesh, LOD, Mesh, MeshBasicMaterial,
   MeshLambertMaterial, Object3D, RingGeometry,
 } from 'three'
-import type { BoxGeometry, BufferGeometry, Material } from 'three'
+import { surface } from '../world/surface-atlas'
+import type { Texture, BoxGeometry, BufferGeometry, Material } from 'three'
 
 type Triplet = readonly [number, number, number]
 type Part = readonly [Triplet, Triplet]
 
-export function createCarView(box: BoxGeometry) {
+export function createCarView(box: BoxGeometry, atlas?: Texture) {
   const root = new LOD()
   const wheelGeometry = new CylinderGeometry(1, 1, 1, 20)
   const rimGeometry = new CylinderGeometry(1, 1, 1, 12)
@@ -18,6 +19,8 @@ export function createCarView(box: BoxGeometry) {
   const opaqueGlass = new MeshLambertMaterial({ color: 0x425969 })
   const headlights = new MeshBasicMaterial({ color: 0xf4d69c })
   const tailLights = new MeshBasicMaterial({ color: 0xb04938 })
+  surface(paint, atlas, 'paint', 1.6)
+  surface(trim, atlas, 'paint')
   const batches: InstancedMesh[] = []
   const transform = new Object3D()
 

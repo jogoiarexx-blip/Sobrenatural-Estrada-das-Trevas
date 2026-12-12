@@ -2,6 +2,8 @@
 
 ## CP16 — V0.15 em validação
 
+- Atlas WebP de 512 × 256 para materiais externos, interiores, roupas e carro. Mipmaps, filtragem conforme o perfil e retorno às cores originais se a textura falhar.
+
 - Níveis de detalhe ligados à neblina noturna, céu com lua, iluminação de postes, sombras de contato, vegetação, fachadas, carro e caçadores mais detalhados.
 - Frequência perdida, investigação em três torres com progresso salvo e recompensa única. [Guia e medições](docs/CP16.md)
 

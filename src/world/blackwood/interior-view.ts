@@ -1,5 +1,6 @@
 import { Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D } from 'three'
-import type { BoxGeometry } from 'three'
+import { surface as applySurface } from '../surface-atlas'
+import type { BoxGeometry, Texture } from 'three'
 import type { Interior } from './interior-data'
 
 interface Piece {
@@ -15,10 +16,10 @@ interface Piece {
 // O espaço local da sala não ocupa coordenadas jogáveis do exterior.
 export const interiorOffsetX = 2048
 
-export function createInteriorView(geometry: BoxGeometry, room: Interior) {
+export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?: Texture) {
   const root = new Group()
   root.position.x = interiorOffsetX
-  const surface = new MeshLambertMaterial()
+  const surface = applySurface(new MeshLambertMaterial(), atlas, 'wood', 2.4)
   const lamps = new MeshBasicMaterial({ color: 0xffd591 })
   const { minX, maxX, minZ, maxZ } = room.ground.bounds
   const w = maxX - minX

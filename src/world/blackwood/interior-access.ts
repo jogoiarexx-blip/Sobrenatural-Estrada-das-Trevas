@@ -1,4 +1,4 @@
-import type { BoxGeometry, Scene } from 'three'
+import type { BoxGeometry, Scene, Texture } from 'three'
 import type { Point } from '../training-ground'
 import { loadInterior } from './interior-data'
 import { createInteriorView } from './interior-view'
@@ -9,7 +9,7 @@ interface Access {
   door: Door
 }
 
-export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal: AbortSignal) {
+export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal: AbortSignal, atlas?: Texture) {
   const action = document.querySelector<HTMLButtonElement>('#place-action')!
   const status = document.querySelector<HTMLElement>('#place-status')!
   let room: Awaited<ReturnType<typeof loadInterior>> | undefined
@@ -41,7 +41,7 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
         if (signal.aborted) return
         const start = data.doorways.find(portal => portal.door.id === access.door.id)
         if (!start) throw new Error('Entrada não encontrada.')
-        view = createInteriorView(geometry, data)
+        view = createInteriorView(geometry, data, atlas)
         scene.add(view.root)
         room = data
         entrance = access

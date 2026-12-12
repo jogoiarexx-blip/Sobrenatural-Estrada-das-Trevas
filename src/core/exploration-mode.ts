@@ -52,10 +52,10 @@ export function createExplorationMode(
   const exploration = new Exploration()
   const input = createExplorationInput(canvas, signal, () => !!combat?.engaged())
   const training = world ? undefined : createTrainingView(resources.box)
-  const access = world ? createInteriorAccess(scene, resources.box, signal) : undefined
-  const hunters = createHunterViews()
+  const access = world ? createInteriorAccess(scene, resources.box, signal, resources.surfaces) : undefined
+  const hunters = createHunterViews(resources.surfaces)
   const car = new TrainingCar(undefined, world?.ground)
-  const carView = createCarView(resources.box)
+  const carView = createCarView(resources.box, resources.surfaces)
   const shadows = new InstancedMesh(resources.ground, resources.shadow, 4)
   shadows.frustumCulled = false
   shadows.renderOrder = 2

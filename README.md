@@ -4,6 +4,8 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+**CP16 • Texturas** reúne oito superfícies em um [atlas WebP compartilhado](docs/CP16.md#atlas-de-superfícies). A campanha reutiliza o arquivo no exterior e nos interiores.
+
 **CP16 / V0.15** adiciona a investigação noturna **Frequência perdida**, neblina ligada aos níveis de detalhe, iluminação dos postes e novos detalhes no carro, nos caçadores e nas três cidades. Consulte o caso em **N** e pare perto das torres para sintonizar com **H**. [Guia e medições](docs/CP16.md)
 
 **CP15 / V0.14** traz O despertar. Abra **Temporada** com **N**, marque o destino no GPS e procure o boletim a pé na entrada do Motel Alvorada. Use **N** para confirmar relatos e escolhas, **B** para vestígios e caçadas. [Guia e validação](docs/CP15.md)
