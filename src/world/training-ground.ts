@@ -1,3 +1,12 @@
+import { firstBarrier } from '../combat/targeting'
+
+export function clearPath(a: Point, b: Point, ground: GroundLayout) {
+  const range = Math.hypot(b.x - a.x, b.z - a.z)
+  if (range < .001) return true
+  const walls = nearbyObstacles(ground, Math.min(a.z, b.z), Math.max(a.z, b.z))
+  return firstBarrier(a, { x: (b.x - a.x) / range, z: (b.z - a.z) / range }, walls, range) >= range
+}
+
 export interface Point {
   x: number
   z: number

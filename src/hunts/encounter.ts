@@ -72,8 +72,8 @@ export class HuntEncounter {
   action(point: Point) {
     if (this.phase !== 'active' || this.channel > 0) return undefined
     const { species, victim, device } = this.site
-    if (victim && !this.rescued) return distance(point, victim) <= reach ? 'Resgatar vítima' : undefined
-    if (distance(point, device) > reach) return undefined
+    if (victim && !this.rescued) return distance(point, victim) <= reach && this.clear(point, victim, distance(point, victim)) ? 'Resgatar vítima' : undefined
+    if (distance(point, device) > reach || !this.clear(point, device, distance(point, device))) return undefined
     switch (species) {
       case 'fantasma': return this.containment > 0 ? 'Purificar vínculo' : 'Conter manifestação'
       case 'vampiro': return this.prepared ? undefined : 'Neutralizar ninho'

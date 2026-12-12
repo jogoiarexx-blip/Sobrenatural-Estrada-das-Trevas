@@ -53,7 +53,7 @@ export function createExplorationMode(
   resetClock?: () => void,
 ): SceneMode {
   const exploration = new Exploration()
-  const input = createExplorationInput(canvas, signal, () => !!combat?.engaged())
+  const input = createExplorationInput(canvas, signal, () => !!combat?.engaged(), !!world)
   const training = world ? undefined : createTrainingView(resources.box)
   const access = world ? createInteriorAccess(scene, resources.box, signal, resources.surfaces) : undefined
   const hunters = createHunterViews(resources.surfaces)
@@ -143,6 +143,7 @@ export function createExplorationMode(
     const canOpen = canPlay() && !combat?.engaged() && !access?.loading
     return {
       point: exploration.hunter.position,
+      ground: roomParty?.roomFor(id)?.ground ?? world.ground,
       area: (roomParty?.inside(id) ? access?.entrance?.place.id : undefined) ?? 'outdoor',
       canOpen,
       usable: canOpen && !car.seatOf(id) && exploration.hunter.hp > 0,
@@ -261,7 +262,7 @@ export function createExplorationMode(
     if (next !== primary) {
       primary?.removeAttribute('data-primary')
       primary = next
-      primary?.setAttribute('data-primary', 'X')
+      primary?.setAttribute('data-primary', world ? 'E' : 'X')
     }
     return primary
   }
@@ -365,7 +366,7 @@ export function createExplorationMode(
   }, listeners)
   canvas.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return
-    if (event.code === 'KeyX') {
+    if (event.code === 'KeyX' || (world && event.code === 'KeyE')) {
       event.preventDefault()
       refreshAction()?.click()
     } else if (event.code === 'KeyF') {
@@ -424,7 +425,10 @@ export function createExplorationMode(
       interactHeld = motion.interact
       const doorNow = motion.door && !doorHeld
       doorHeld = motion.door
-      if (interactNow) interact()
+      if (interactNow) {
+        if (world) refreshAction()?.click()
+        else interact()
+      }
       if (doorNow) void useDoor()
       if (access?.loading) return
       const id = exploration.activeId

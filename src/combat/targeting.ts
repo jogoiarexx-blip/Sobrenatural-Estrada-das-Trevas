@@ -9,7 +9,7 @@ export function facing(yaw: number): Point {
   return { x: -Math.sin(yaw), z: -Math.cos(yaw) }
 }
 
-export function firstBarrier(origin: Point, direction: Point, walls: readonly Rectangle[], range: number): number {
+export function firstBarrier(origin: Point, direction: Point, walls: Iterable<Rectangle>, range: number): number {
   let nearest = range
   for (const wall of walls) {
     let enter = 0
@@ -31,7 +31,7 @@ export function firstBarrier(origin: Point, direction: Point, walls: readonly Re
 }
 
 export function targetAhead<T extends Target>(
-  origin: Point, yaw: number, targets: readonly T[], walls: readonly Rectangle[], range: number, assist = 0,
+  origin: Point, yaw: number, targets: readonly T[], walls: Iterable<Rectangle>, range: number, assist = 0,
 ): T | undefined {
   const direction = facing(yaw)
   let nearest = firstBarrier(origin, direction, walls, range)

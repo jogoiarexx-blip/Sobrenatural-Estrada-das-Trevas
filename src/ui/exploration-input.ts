@@ -3,7 +3,7 @@ const combatKeys = new Set(['KeyZ', 'KeyT', 'KeyC', 'Space', 'Digit4', 'Digit5']
 
 const controls = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-  'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight',
+  'KeyQ', 'KeyE', 'Comma', 'Period', 'ShiftLeft', 'ShiftRight',
 ])
 
 function stick(x: number, y: number): [number, number] {
@@ -27,7 +27,7 @@ export function gamepadInput(pad?: Gamepad) {
   }
 }
 
-export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortSignal, combat = () => false) {
+export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortSignal, combat = () => false, campaign = false) {
   const held = new Set<string>()
   const listeners = { signal }
   let drag: number | undefined
@@ -93,7 +93,7 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
       const motion = {
         right: (down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')) || gamepad.right,
         forward: (down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown')) || gamepad.forward,
-        turn: ((down('KeyQ') - down('KeyE')) || gamepad.turn) * cameraSensitivity(),
+        turn: ((down('KeyQ', 'Comma') - down('Period', campaign ? 'Period' : 'KeyE')) || gamepad.turn) * cameraSensitivity(),
         look: look * cameraSensitivity(),
         interact: !!pad?.buttons[0]?.pressed,
         door: !!pad?.buttons[2]?.pressed,
