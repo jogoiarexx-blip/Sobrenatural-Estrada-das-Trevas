@@ -193,7 +193,7 @@ export class HuntEncounter {
   }
 
   step(dt: number, point: Point, damage: (amount: number) => void, blocked?: (point: Point) => boolean,
-    visibility = 1, night = false) {
+    visibility = 1, night = false, crouched = false, noise = 0) {
     if (this.phase !== 'active') return
     this.elapsed += dt
     this.containment = Math.max(0, this.containment - dt)
@@ -215,10 +215,12 @@ export class HuntEncounter {
     this.perception -= dt
     if (this.perception <= 0) {
       this.perception = 0.10
-      const sight = 19 * (0.72 + visibility * 0.28) + (nocturnal ? 2.5 : 0)
+      const sight = (19 * (0.72 + visibility * 0.28) + (nocturnal ? 2.5 : 0)) * (crouched ? .58 : 1)
       if (this.targets.some(target => {
         const gap = distance(target, point)
-        return target.hp > 0 && gap < sight && this.clear(target, point, gap)
+        if (target.hp <= 0) return false
+        const clear = this.clear(target, point, gap)
+        return (clear && gap < sight) || gap < noise * (clear ? 1 : .48)
       })) {
         this.memory = 5
         this.contact.x = point.x
