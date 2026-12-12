@@ -115,7 +115,7 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
   await walkTo(page, 'z', -507.7)
   await walkTo(page, 'x', 20)
   await expect(page.getByRole('button', { name: 'Entrar no local: Cabana da Trilha' })).toBeEnabled()
-  await page.keyboard.press('KeyG')
+  await page.keyboard.press('KeyX')
   await expect(metrics).toHaveAttribute('data-room', 'cabana')
   await walkTo(page, 'x', 2.4)
   await walkTo(page, 'z', -3.3)

@@ -4,6 +4,8 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+**Interações em Blackwood** — Aproxime-se e pressione **X** ou clique no botão destacado para pegar uma pista, entrar ou sair, resgatar uma vítima ou interagir com o carro. O detector EMF exige selecionar a ferramenta. Os atalhos G, I, B e F continuam disponíveis.
+
 **CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar** ou **Novo jogo**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
 
 **CP16.4 • Trânsito** adiciona colisões na rodovia, filas e verificação da porta de saída. [Como testar](docs/CP16-transito.md)

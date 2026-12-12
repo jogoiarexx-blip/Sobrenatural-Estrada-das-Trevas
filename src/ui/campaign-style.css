@@ -345,3 +345,24 @@
   #launcher nav button {min-height:2rem;padding-block:.22rem}
   #launcher-title {font-size:2.55rem;margin-bottom:.6rem}
 }
+
+.campaign-ui button[data-primary] {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  padding: .45rem .85rem;
+  color: #fff3dc;
+  background: #191b1df5;
+  border: 1px solid #e7b66d;
+  box-shadow: 0 4px 14px #0008;
+}
+.campaign-ui button[data-primary]::before {
+  content: attr(data-primary) / "";
+  background: #edc281;
+  color: #191713;
+  padding: .3rem .52rem;
+  font-weight: 800;
+  border-radius: 4px;
+}
+.campaign-ui button[data-primary]:is(:hover, :focus-visible) { background: #533e23; }
