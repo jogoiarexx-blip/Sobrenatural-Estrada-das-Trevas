@@ -35,11 +35,15 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     [0, 1.06, -.18, .36, .26, .36, 0x302322],
     [0, .89, .017, .18, .1, .05, 0x784f41],
   ]
+  survivor.push([0, .59, .042, .033, .44, .035, 0x34281e, 0, -.25],
+    [.138, .635, .032, .131, .118, .036, 0xde9c52, 0, -.25])
   const mask: Part[] = [[0, .78, .09, .44, .25, .35, 0x382b29],
     [0, .895, .29, .31, .22, .24, 0xc8b999], [0, .84, .36, .18, .15, .23, 0x84796b]]
   const antlers: Part[] = []
   for (const side of [-1, 1]) {
     survivor.push(
+      [side * .147, .95, -.134, .062, .097, .064, 0xbc805d],
+      [side * .175, .225, .88, .205, .086, .187, 0x43352f],
       [side * .065, .96, .018, .045, .02, .024, 0x302322],
       [side * .26, .61, -.035, .17, .44, .19, 0xbd5934, side * .18, -.57],
       [side * .19, .41, .15, .16, .41, .16, 0x683625, -side * .6, -.95],
@@ -136,7 +140,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
       captive.visible = !!victim && !encounter?.rescued && distance(player, victim) < 18
       if (victim && captive.visible) {
         captive.position.set(victim.x, 0, victim.z)
-        captive.rotation.y = Math.atan2(player.x - victim.x, player.z - victim.z)
+        captive.rotation.y = Math.PI * .25
         captive.scale.y = 1 + .018 * Math.sin(now / 470)
       }
       for (let index = 0; index < 4; index += 1) {
