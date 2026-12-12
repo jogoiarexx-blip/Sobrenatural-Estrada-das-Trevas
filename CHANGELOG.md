@@ -1,5 +1,10 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP16 — V0.15 em validação
+
+- Níveis de detalhe ligados à neblina noturna, céu com lua, iluminação de postes, sombras de contato, vegetação, fachadas, carro e caçadores mais detalhados.
+- Frequência perdida, investigação em três torres com progresso salvo e recompensa única. [Guia e medições](docs/CP16.md)
+
 ## CP15 — V0.14 em validação
 
 - Sete casos de O despertar, encontros regionais, resgate na mina e Wendigo Branco em duas fases.

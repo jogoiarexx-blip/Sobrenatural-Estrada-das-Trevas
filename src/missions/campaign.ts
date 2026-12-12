@@ -1,3 +1,4 @@
+import { relays } from '../world/environment/relays'
 import { advance, validSeason } from './season'
 import type { Season, StoryAction } from './season'
 import { applyNetwork, contractRelations, emptyRelations, sponsorFor, validateRelations } from '../network/relations'
@@ -24,6 +25,7 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  relay?: number
   season?: Season
   seed: number
   index: number
@@ -41,6 +43,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | { type: 'relay'; stage: number; minute: number }
   | { type: 'story'; action: StoryAction }
   | { type: 'network'; action: NetworkAction }
   | { type: 'sponsored'; id: string }
@@ -65,6 +68,19 @@ export function newCampaign(seed: number): Campaign {
 export const earnedBunker = (state: Campaign) => state.contractTotal > 0 || state.fixedPaid.length > 0
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'relay') {
+    const world = state.world ?? { minute: startMinute, roadside: 0 }
+    if (action.stage !== (state.relay ?? 0) || action.stage >= relays.length ||
+        !integer(action.minute, world.minute, maximumMinute) || periodAt(action.minute) !== 'night') return state
+    const relay = action.stage + 1
+    let economy = state.economy
+    if (relay === relays.length) {
+      const bag = economy.bag
+      if (bag.tools >= bagLimit) return state
+      economy = { ...economy, bag: { ...bag, tools: bag.tools + 1 } }
+    }
+    return { ...state, relay, economy, world: { ...world, minute: action.minute } }
+  }
   if (action.type === 'story') return advance(state, action.action)
   if (action.type === 'network') {
     const world = state.world ?? { minute: startMinute, roadside: 0 }
@@ -207,13 +223,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { season, world, estate, relations, progression, ...campaign } = state
+  const { relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
-  const envelope = { schemaVersion: 3, gameVersion: '0.14.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
+  const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(relay ? { relay, relayHash: checksum([integrityHash, relay]) } : {}),
     ...(season ? { season, seasonHash: checksum([integrityHash, season]) } : {}),
     ...(regionalRoute === undefined ? {} : { regionalRoute, regionalIntegrityHash: checksum([integrityHash, regionalRoute]) }),
     ...(relations ? { relations, relationsHash: checksum([integrityHash, relations]) } : {}),
@@ -246,6 +263,11 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.relay !== undefined || raw.relayHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !integer(raw.relay, 1, relays.length) ||
+        raw.relayHash !== checksum([integrity, raw.relay])) return
+    state.relay = raw.relay
   }
   if (raw.season !== undefined || raw.seasonHash !== undefined) {
     const season = raw.season as Season

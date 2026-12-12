@@ -3,6 +3,7 @@ import { seededRandom } from '../../data/random'
 import { budgets } from '../../performance/budgets'
 import { blackwoodBounds, blackwoodTrees, buildings, rectangle, streets } from '../blackwood/layout'
 import type { Tree } from '../blackwood/layout'
+import { relays } from '../environment/relays'
 import { roadEvents } from '../environment/road-events'
 import { sectorRow } from '../sector-selection'
 import type { GroundLayout, Rectangle } from '../training-ground'
@@ -10,7 +11,8 @@ import { extensionBuildings, regionalTerrain, towns } from './places'
 import { dirtRoads, regionalLots, regionalPavement, routeSigns } from './roads'
 
 const wreck = rectangle(roadEvents.cache.position.x, roadEvents.cache.position.z, 1.9, 4.4)
-const outdoors = [...streets, regionalPavement, ...dirtRoads, ...regionalLots, ...extensionBuildings.map(place => place.bounds),
+const radioSites = relays.map(item => rectangle(item.x, item.z, 1.1, 1.1))
+const outdoors = [...radioSites, ...streets, regionalPavement, ...dirtRoads, ...regionalLots, ...extensionBuildings.map(place => place.bounds),
   ...regionalTerrain.fields, regionalTerrain.cemetery, regionalTerrain.creek, wreck]
 const allBuildings = [...buildings, ...extensionBuildings]
 
@@ -34,7 +36,7 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
   const treesByRow = new Map(sectors.map(sector => [sector.row, sector.row >= -4 ? blackwoodTrees(sector) : regionalTrees(sector)]))
   const obstacles = [
     ...allBuildings.map(building => building.bounds),
-    wreck,
+    wreck, ...radioSites,
     ...regionalTerrain.rails,
     ...regionalTerrain.bank,
     ...regionalTerrain.graves.map(({ x, z }) => rectangle(x, z, 0.55, 0.23)),

@@ -1,8 +1,9 @@
 import {
-  AnimationClip, AnimationMixer, BoxGeometry, CylinderGeometry, Group, Mesh,
+  Float32BufferAttribute, AnimationClip, AnimationMixer, BoxGeometry, CylinderGeometry, Group, Mesh,
   MeshLambertMaterial, NumberKeyframeTrack, SphereGeometry,
 } from 'three'
 import type { AnimationAction, BufferGeometry, Material } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { hunterIds, hunters } from './exploration'
 import type { HunterId } from './exploration'
 import { combatClips } from '../combat/combat-clips'
@@ -37,9 +38,35 @@ const walk = new AnimationClip('walk', 0.9, [
 
 export function createHunterViews() {
   const box = new BoxGeometry()
-  const limb = new CylinderGeometry(1, 0.85, 1, 7)
-  const round = new SphereGeometry(1, 10, 7)
+  const limb = new CylinderGeometry(1, 0.85, 1, 10)
+  const round = new SphereGeometry(1, 14, 9)
+  const small = new SphereGeometry(1, 8, 5)
   const palette = new Map<number, MeshLambertMaterial>()
+  const cloth = new MeshLambertMaterial({ vertexColors: true })
+  const panels: BufferGeometry[] = []
+
+  // One draw per animated joint. Keep independently hidden children separate.
+  function pack(group: Group) {
+    const parts: BufferGeometry[] = []
+    for (const child of [...group.children]) {
+      if (child instanceof Group) pack(child)
+      else if (child instanceof Mesh) {
+        if (group.name === 'spine' && child === group.children[0]) continue // Keep the shared torso and individual coat.
+        child.updateMatrix()
+        const part: BufferGeometry = child.geometry.clone().applyMatrix4(child.matrix)
+        const colors = new Float32Array(part.getAttribute('position').count * 3)
+        for (let i = 0; i < colors.length; i += 3) child.material.color.toArray(colors, i)
+        part.setAttribute('color', new Float32BufferAttribute(colors, 3))
+        parts.push(part)
+        group.remove(child)
+      }
+    }
+    if (!parts.length) return
+    const panel = mergeGeometries(parts)!
+    for (const part of parts) part.dispose()
+    panels.push(panel)
+    group.add(new Mesh(panel, cloth))
+  }
   const entries = hunterIds.map(id => [id, buildHunter(id)] as const)
   const views = new Map(entries)
 
@@ -51,7 +78,8 @@ export function createHunterViews() {
         view.mixer.uncacheRoot(view.root)
         view.root.removeFromParent()
       }
-      for (const geometry of [box, limb, round]) geometry.dispose()
+      cloth.dispose()
+      for (const geometry of [box, limb, round, small, ...panels]) geometry.dispose()
       for (const material of palette.values()) material.dispose()
     },
   }
@@ -97,9 +125,11 @@ export function createHunterViews() {
       arm.rotation.z = side * 0.14
       if (side > 0) arm.add(weapon)
       piece(arm, limb, coat, [0, -0.225, 0], [0.102, 0.54, 0.102])
-      piece(arm, round, skin, [0, -0.515, 0], [0.068, 0.093, 0.063])
+      piece(arm, small, skin, [0, -0.515, 0], [0.068, 0.093, 0.063])
+      piece(arm, limb, boot, [0, -.454, 0], [.094, .063, .094])
       const leg = joint(root, `leg-${suffix}`, side * 0.151, 0.94)
       legs.push(leg)
+      piece(leg, box, 0x17171b, [0, -.91, .055], [.226, .055, .36])
       piece(leg, limb, pants, [0, -0.372, 0], [0.132, 0.79, 0.129])
       piece(leg, box, boot, [0, -0.84, 0.052], [0.219, 0.2, 0.351])
     }
@@ -113,6 +143,20 @@ export function createHunterViews() {
       piece(spine, box, 0x896b4d, [0.18, -0.09, 0.17], [0.15, 0.192, 0.12])
     }
 
+    // Raised collar, cuff seams, boot soles and individual jacket details.
+    piece(spine, limb, coat, [0, .49, -.02], [.205, .112, .154])
+    piece(spine, box, 0xaf9162, [0, -.016, .173], [.085, .056, .018])
+    piece(head, limb, skin, [0, -.005, .125], [.022, .057, .028])
+    for (const side of [-1, 1]) {
+      piece(head, small, skin, [side * .141, -.016, 0], [.023, .041, .022])
+      piece(head, box, hair, [side * .056, .049, .12], [.054, .011, .015])
+      piece(spine, box, coat, [side * .176, .29, .17], [.123, .102, .037])
+      piece(spine, box, shirt, [side * .176, .328, .19], [.127, .014, .009])
+      if (id === 'sam') piece(spine, box, boot, [side * .135, .244, -.345], [.036, .445, .02])
+    }
+    if (id === 'jim') piece(spine, box, 0x704e39, [0, .38, -.193], [.435, .065, .025])
+    if (id === 'sam') piece(spine, box, 0x756c54, [0, .16, -.352], [.27, .164, .042])
+    pack(root)
     const mixer = new AnimationMixer(root)
     const idleAction = mixer.clipAction(idle).play()
     const walkAction = mixer.clipAction(walk).setEffectiveWeight(0).play()

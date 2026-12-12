@@ -6,6 +6,7 @@ import type { SceneResources } from '../world/scene-resources'
 import type { Point } from '../world/training-ground'
 import type { EnvironmentCycle } from '../world/environment/cycle'
 import { formatClock, nextVisitTime, periodLabels, startMinute, weatherLabels } from '../world/environment/cycle'
+import { relayInRange, relays } from '../world/environment/relays'
 import { nearbyRoadEvent, roadEvents } from '../world/environment/road-events'
 import type { RoadEventId } from '../world/environment/road-events'
 
@@ -57,11 +58,19 @@ export function createEnvironmentMode(
     if (working || !campaign.ready || !world.usable()) return
     const point = world.point()
     const id = nearby(point)
-    if (!point || !id || !canUse(id, point)) return
+    const stage = campaign.state.relay ?? 0
+    const relay = relays[stage]
+    if (!point) return
+    if (!id && (!relay || cycle.period !== 'night' || !world.stopped() || !world.ready(relay.z) || !relayInRange(point, stage, 7))) return
+    if (id && !canUse(id, point)) return
     working = true
     world.focus()
     try {
-      if (id === 'signal') {
+      if (!id) {
+        if (!await world.flushTravel() || signal.aborted) return
+        const result = await campaign.execute({ type: 'relay', stage, minute: Math.floor(cycle.minute) })
+        message.textContent = result === 'applied' ? relay!.message : 'Confira o horário e o espaço na mochila e tente de novo.'
+      } else if (id === 'signal') {
         radioUsed = true
         world.route('raven-falls')
         message.textContent = roadEvents.signal.done
@@ -77,7 +86,7 @@ export function createEnvironmentMode(
       }
     } finally {
       working = false
-      notice = cycle.elapsed + 5
+      notice = cycle.elapsed + (id ? 5 : 10)
     }
   }
 
@@ -114,6 +123,18 @@ export function createEnvironmentMode(
         marker.position.set(event.position.x, id === 'cache' ? 1.95 : 1.2, event.position.z)
       }
       marker.visible = !!id && id !== 'signal'
+      const stage = campaign.state.relay ?? 0
+      const relay = relays[stage]
+      if (!id && point && relay && cycle.period === 'night' && world.ready(relay.z) && relayInRange(point, stage, 49)) {
+        button.hidden = false
+        button.disabled = working || !world.usable() || !world.stopped() || !relayInRange(point, stage, 7)
+        const meters = Math.round(Math.hypot(relay.x - point.x, relay.z - point.z))
+        const label = `Frequência perdida · ${stage + 1}/3 · ${meters} m · Parar e sintonizar (H)`
+        if (button.textContent !== label) button.textContent = label
+        marker.position.set(relay.x, 1.85, relay.z)
+        marker.visible = true
+      }
+      metrics.dataset.relay = String(stage)
       message.hidden = cycle.elapsed > notice || !message.textContent
       metrics.dataset.worldTime = clock
       metrics.dataset.period = cycle.period

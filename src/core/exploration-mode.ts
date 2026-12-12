@@ -1,4 +1,4 @@
-import { MathUtils } from 'three'
+import { InstancedMesh, MathUtils, Object3D } from 'three'
 import type { PerspectiveCamera, Scene } from 'three'
 import { Exploration, hunterIds, hunterRadius, hunters as roster, isHunterId } from '../characters/exploration'
 import type { HunterId } from '../characters/exploration'
@@ -56,6 +56,18 @@ export function createExplorationMode(
   const hunters = createHunterViews()
   const car = new TrainingCar(undefined, world?.ground)
   const carView = createCarView(resources.box)
+  const shadows = new InstancedMesh(resources.ground, resources.shadow, 4)
+  shadows.frustumCulled = false
+  shadows.renderOrder = 2
+  scene.add(shadows)
+  const stamp = new Object3D()
+  function shadow(x: number, z: number, yaw: number, width: number, depth: number) {
+    stamp.rotation.set(-Math.PI / 2, yaw, 0, 'YXZ')
+    stamp.position.set(x, .071, z)
+    stamp.scale.set(width, depth, 1)
+    stamp.updateMatrix()
+    shadows.setMatrixAt(shadows.count++, stamp.matrix)
+  }
   const route = new TrainingRoute(world ? blackwoodRoute : undefined)
   const marker = createRouteMarker()
   const hud = createVehicleHud()
@@ -487,10 +499,16 @@ export function createExplorationMode(
         camera.position.set(x + sine * 3.1 + cosine * 0.68, 1.72, z + cosine * 3.1 - sine * 0.68)
         camera.lookAt(x - sine * 21, 1.42, z - cosine * 21)
       }
+      shadows.count = 0
+      if (!room) shadow(px, pz, heading, 3.8, 7.3)
       for (const [id, hunter] of hunters.views) {
         hunter.root.visible = !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
           Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
+        if (hunter.root.visible && !car.seatOf(id) && !room && !roomParty?.inside(id)) {
+          shadow(hunter.root.position.x, hunter.root.position.z, 0, 1.48, 1.13)
+        }
       }
+      shadows.instanceMatrix.needsUpdate = true
       const point = regional?.gps.destination ? regional.gps.next : route.next
       marker.root.visible = !!point
       if (point) marker.root.position.set(point.x, 0.078, point.z)
@@ -562,6 +580,8 @@ export function createExplorationMode(
       progression?.dispose()
       campaign?.dispose()
       hunters.dispose()
+      shadows.removeFromParent()
+      shadows.dispose()
       carView.dispose()
       access?.leave()
       training?.dispose()

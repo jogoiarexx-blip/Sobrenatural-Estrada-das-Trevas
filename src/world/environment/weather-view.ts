@@ -5,6 +5,8 @@ import type { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene }
 import { seededRandom } from '../../data/random'
 import type { Quality } from '../../performance/budgets'
 import type { SceneResources } from '../scene-resources'
+import { createHorizon } from './horizon'
+import { sightRange } from './visibility'
 import { dailyMinute } from './cycle'
 import type { EnvironmentCycle } from './cycle'
 
@@ -68,13 +70,18 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
 
   const background = scene.background as Color
   const sky = new Color()
+  const horizon = createHorizon(sky)
+  scene.add(horizon.mesh)
   const overcast = new Color(0x657883)
   const fallbackSky = new Color(0x293949)
   const wetRoad = new Color(0x262e34)
+  const dayGlass = new Color(0x638496)
+  const nightGlass = new Color(0xffcd88)
   const dryRoad = resources.asphalt.color.clone()
   const neutralSun = light.color.clone()
   const skyLight = ambient.color.clone()
   let lastQuality: Quality | undefined
+  let lightQuality: Quality | undefined
   let lastLightUpdate = -1
   let inside = false
 
@@ -91,10 +98,13 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
         material.uniforms.strength!.value = cycle.precipitation
         material.uniforms.origin!.value.copy(camera.position)
       }
-      if (inside === interior && cycle.elapsed - lastLightUpdate < 0.075) return
+      if (lightQuality === quality && inside === interior && cycle.elapsed - lastLightUpdate < 0.075) return
+      lightQuality = quality
       inside = interior
+      horizon.mesh.visible = !interior
       lastLightUpdate = cycle.elapsed
       if (interior) {
+        resources.pool.opacity = 0
         setFar(camera, 64)
         background.copy(fallbackSky)
         fog.color.copy(fallbackSky)
@@ -112,11 +122,15 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
       const b = palette[index]!
       const t = (time - a.minute) / (b.minute - a.minute)
       const density = cycle.mist
-      sky.lerpColors(a.sky, b.sky, t).lerp(overcast, density * 0.56)
+      const range = sightRange(time, density, quality)
+      sky.lerpColors(a.sky, b.sky, t).lerp(overcast, density * (0.56 - 0.32 * range.night))
+      horizon.update(range.night, density)
       background.copy(sky)
       fog.color.copy(sky)
-      fog.near = 100 - density * 76
-      fog.far = 430 - density * 272
+      fog.near = range.near
+      fog.far = range.far
+      resources.pool.opacity = 0.32 * range.night
+      resources.window.color.lerpColors(dayGlass, nightGlass, range.night)
       // Encurta a projeção dentro da parte totalmente encoberta pela neblina.
       setFar(camera, Math.min(480, 8 * Math.ceil((fog.far + 42) / 8)))
       const pulseTime = cycle.elapsed % 17
@@ -125,10 +139,11 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
       light.color.lerpColors(a.sun, b.sun, t).lerp(neutralSun, density * 0.58)
       light.intensity = (a.directed + (b.directed - a.directed) * t) * (1 - density * 0.32) + pulse
       ambient.color.copy(skyLight).lerp(overcast, density * 0.18)
-      ambient.intensity = a.ambient + (b.ambient - a.ambient) * t + pulse * 0.45
+      ambient.intensity = a.ambient + (b.ambient - a.ambient) * t + pulse * 0.45 + 0.36 + range.night * .26
       resources.asphalt.color.lerpColors(dryRoad, wetRoad, cycle.wetness)
     },
     dispose() {
+      horizon.dispose()
       rain.removeFromParent()
       geometry.dispose()
       material.dispose()

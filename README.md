@@ -4,6 +4,8 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+**CP16 / V0.15** adiciona a investigação noturna **Frequência perdida**, neblina ligada aos níveis de detalhe, iluminação dos postes e novos detalhes no carro, nos caçadores e nas três cidades. Consulte o caso em **N** e pare perto das torres para sintonizar com **H**. [Guia e medições](docs/CP16.md)
+
 **CP15 / V0.14** traz O despertar. Abra **Temporada** com **N**, marque o destino no GPS e procure o boletim a pé na entrada do Motel Alvorada. Use **N** para confirmar relatos e escolhas, **B** para vestígios e caçadas. [Guia e validação](docs/CP15.md)
 
 **CP14 / V0.13** acrescenta facções, reputação e a rede de caçadores. Use **V** para ver o patrocínio disponível, conversar com um contato próximo e enviar um caçador recrutado para uma operação. [Detalhes do CP14](docs/CP14.md)
@@ -94,4 +96,4 @@ O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repo
 
 GDD define o que fazer; documentos especializados definem como e valores de referência. O ROADMAP detalha a ordem do GDD sem substituir seu escopo. Em conflito material, registrar a divergência e propor decisão antes de alterar compromisso de gameplay. Orçamentos não são resultados de benchmark.
 
-O próximo checkpoint previsto é o CP16, com polimento, acessibilidade e desempenho.
+O CP16 segue em validação de acessibilidade e desempenho no hardware alvo.

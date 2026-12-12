@@ -1,3 +1,4 @@
+import { relays } from '../world/environment/relays'
 import { ending, opening, scenes } from '../missions/season'
 import { distance } from '../hunts/catalog'
 import type { Point } from '../world/training-ground'
@@ -24,6 +25,20 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const state = campaign.state
     const s = state.season ?? opening
     const scene = scenes[s.step]
+    const stage = state.relay ?? 0
+    const relay = relays[stage]
+    const log = add('details', '')
+    const summary = document.createElement('summary')
+    summary.textContent = `Caso opcional • Frequência perdida (${stage}/3)`
+    log.append(summary)
+    const note = document.createElement('p')
+    note.textContent = relay ? `Entre 20h e 5h30, pare junto à torre ${relay.area}, na margem oeste da Rodovia 17. Use H a até 7 m.` : 'Transmissão encerrada. Peças recolhidas.'
+    log.append(note)
+    for (const entry of relays.slice(0, stage)) {
+      const line = document.createElement('p')
+      line.textContent = entry.message
+      log.append(line)
+    }
     if (!scene) {
       add('h3', 'Epílogo • O mapa dos selos')
       add('p', ending(s))

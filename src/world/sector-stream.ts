@@ -7,7 +7,7 @@ import { sectorRow, selectSectors } from './sector-selection'
 
 export interface SectorVisual {
   group: ReturnType<typeof createDemoSector>['group']
-  updateDetail(distance: number): void
+  updateDetail(distance: number, far?: number): void
   dispose(): void
 }
 
@@ -42,7 +42,7 @@ export class SectorStream {
     return true
   }
 
-  update(z: number, direction: number, nextZ?: number): void {
+  update(z: number, direction: number, nextZ?: number, far = 430): void {
     const row = sectorRow(z)
     const heading = Math.sign(direction)
     const predicted = sectorRow(z + direction * 2.5)
@@ -71,7 +71,7 @@ export class SectorStream {
       this.scene.add(sector.group)
     }
     for (const definition of this.desired) {
-      this.active.get(definition.id)?.updateDetail(Math.abs(definition.row * budgets.sectorSize - z))
+      this.active.get(definition.id)?.updateDetail(Math.abs(definition.row * budgets.sectorSize - z), far)
     }
   }
 

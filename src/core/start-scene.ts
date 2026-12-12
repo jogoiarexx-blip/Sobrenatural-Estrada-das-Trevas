@@ -151,13 +151,14 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const canMove = canPlay()
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
     const { z, direction, routeZ, interior } = mode.placeCamera(alpha)
-    stream.update(z, canMove ? direction : 0, routeZ)
     if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0)
+    stream.update(z, canMove ? direction : 0, routeZ, fog.far)
     renderer.render(scene, camera)
     if (now >= nextMetrics) {
       const { calls, triangles } = renderer.info.render
       ui.metrics.dataset.calls = String(calls)
       ui.metrics.dataset.triangles = String(triangles)
+      ui.metrics.dataset.fogFar = String(Math.round(fog.far))
       ui.metrics.dataset.sectors = String(stream.size)
       ui.metrics.dataset.ready = String(stream.isReady(z))
       if (atmosphere) ui.metrics.dataset.rain = String(atmosphere.raining)

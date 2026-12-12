@@ -10,6 +10,8 @@ import type { SectorVisual } from '../sector-stream'
 import type { Rectangle } from '../training-ground'
 import { buildings, landmarks, plaza, rectangle, streets } from './layout'
 import type { Landmark, Tree } from './layout'
+import { relays } from '../environment/relays'
+import { sectorDetail } from '../environment/visibility'
 import { roadEvents } from '../environment/road-events'
 import { allLandmarks, extensionBuildings, regionalTerrain } from '../region/places'
 import { dirtRoads, regionalPavement, routeSigns } from '../region/roads'
@@ -20,6 +22,7 @@ interface Part {
   scale: Position
   color?: number
   tilt?: number
+  flat?: boolean
 }
 
 const size = budgets.sectorSize
@@ -28,7 +31,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
   const walls = new MeshLambertMaterial({ color: 0xffffff })
   const roof = new MeshLambertMaterial({ color: 0x424049 })
   const paving = new MeshLambertMaterial({ color: 0x75736a })
-  const glass = new MeshBasicMaterial({ color: 0xd3ab78 })
+  const glass = resources.window
   const darkGlass = new MeshLambertMaterial({ color: 0x354657 })
   const glow = new MeshBasicMaterial({ color: 0xf5cc8c })
   const dirt = new MeshLambertMaterial({ color: 0x695747 })
@@ -84,6 +87,12 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       root.add(floor)
       const near = new Group()
       const far = new Group()
+      const close = new Group()
+      const middle = new Group()
+      const pools = new Group()
+      const details: Part[] = []
+      const halos: Part[] = []
+      near.add(close, middle, pools)
       root.add(near, far)
       far.visible = false
       const owned: InstancedMesh[] = []
@@ -100,13 +109,21 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       const lights: Part[] = []
       const posts: Part[] = []
       if (road) {
+        for (const side of [-1, 1]) {
+          const length = road.maxZ - road.minZ
+          details.push({ at: [side * 4.62, .047, (road.minZ + road.maxZ) / 2 - center], scale: [.13, .01, length], color: 0xe2dfc9 })
+        }
         for (let z = Math.ceil(road.minZ / 8) * 8 + 2; z < road.maxZ - 2; z += 8) {
           markings.push({ at: [0, 0.055, z - center], scale: [0.12, 0.014, 3.4] })
         }
         for (let z = Math.ceil(road.minZ / 24) * 24 + 4; z < road.maxZ - 1; z += 24) {
           const x = z % 48 === 4 || z % 48 === -44 ? -6.5 : 6.5
           posts.push({ at: [x, 2.5, z - center], scale: [0.16, 5, 0.16] })
-          lights.push({ at: [x, 5, z - center], scale: [0.66, 0.21, 0.45] })
+          const side = Math.sign(x)
+          posts.push({ at: [x - side * 1.18, 5, z - center], scale: [2.52, .13, .14] })
+          lights.push({ at: [x - side * 2.2, 4.86, z - center], scale: [.72, .16, .45] })
+          details.push({ at: [x, .41, z - center], scale: [.34, .82, .34], color: 0x55585b })
+          halos.push({ at: [side * 3.55, .08, z - center], scale: [8, 13, 1], flat: true })
         }
       }
       const body: Part[] = []
@@ -124,10 +141,39 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         body.push({ at: [x, h / 2, z - center], scale: [width, h, depth], color: building.color })
         roofs.push({ at: [x, h + 0.12, z - center], scale: [width + 0.45, 0.24, depth + 0.58] })
         const place = places.find(item => item === building)
+        const front = box.maxZ - center
+        const edge = x > 0 ? box.minX : box.maxX
+        const facing = x > 0 ? -1 : 1
+        details.push({ at: [x, .32, front], scale: [width + .12, .61, .2], color: 0x544e4a })
+        details.push({ at: [edge, .32, z - center], scale: [.2, .61, depth], color: 0x544e4a })
+        for (let floor = 1.95; floor < h - .65; floor += 2.68) {
+          for (let side = box.minZ + 1.75; side < box.maxZ - 1; side += 3) {
+            windows.push({ at: [edge + facing * .04, floor, side - center], scale: [.095, 1.16, 1.38],
+              color: Math.floor(side + floor) % 3 ? 0xffefda : 0x535a68 })
+            details.push({ at: [edge + facing * .105, floor, side - center], scale: [.045, 1.25, .07], color: 0x332f33 })
+            details.push({ at: [edge + facing * .07, floor - .62, side - center], scale: [.28, .1, 1.6], color: 0xbca888 })
+          }
+        }
+        for (const end of [box.minX, box.maxX]) {
+          details.push({ at: [end, h / 2, front], scale: [.2, h, .22], color: 0x554e47 })
+        }
+        if (h > 4 && place?.id !== 'igreja') {
+          details.push({ at: [x + 1.7, h + .68, z - center], scale: [1.82, .87, 1.28], color: 0x717675 })
+          for (let slat = 0; slat < 4; slat++) details.push({
+            at: [x + 1.7, h + .41 + slat * .16, z - center + .65], scale: [1.56, .08, .035], color: 0x303638,
+          })
+        }
         if (place) decorateLandmark(place, near, z - center)
         for (let facade = box.minX + 1.8; facade < box.maxX - 1; facade += 3.3) {
           if (place?.doors.some(door => !door.rear && Math.abs(door.threshold.x - facade) < 1.6)) continue
-          windows.push({ at: [facade, 1.95, box.maxZ + 0.027 - center], scale: [1.35, 1.02, 0.08] })
+          for (let y = 1.95; y < h - .65; y += 2.68) {
+            windows.push({ at: [facade, y, front + .027], scale: [1.35, 1.02, .08], color: 0xfff5dd })
+            for (const offset of [-.71, 0, .71]) details.push({
+              at: [facade + offset, y, front + .09], scale: [.066, 1.14, .07], color: 0x393533,
+            })
+            details.push({ at: [facade, y + .19, front + .09], scale: [1.43, .065, .07], color: 0x393533 })
+            details.push({ at: [facade, y - .58, front + .09], scale: [1.63, .12, .25], color: 0xc8b79d })
+          }
         }
         if (place) {
           for (const door of place.doors) doors.push({
@@ -195,6 +241,21 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           posts.push({ at: [item.x + 2.4, 2.8, item.z - center], scale: [4.8, 1.14, 0.2] })
         })
       }
+      if (regional) for (const relay of relays) {
+        const z = relay.z - center
+        if (z < -size / 2 || z >= size / 2) continue
+        const x = relay.x
+        body.push({ at: [x, .63, z], scale: [1.1, 1.26, 1.1], color: 0x5b706c })
+        posts.push({ at: [x, 5, z], scale: [.18, 8, .18] })
+        for (const y of [4, 6, 8]) posts.push({ at: [x, y, z], scale: [2, .11, .12] })
+        for (const side of [-1, 1]) details.push({
+          at: [x + side * .29, 3.48, z], scale: [.11, 4.49, .11], tilt: side * .12, color: 0xb16448,
+        })
+        lights.push({ at: [x, 9.12, z], scale: [.28, .33, .28], color: 0xff3820 })
+        lights.push({ at: [x + .56, .86, z], scale: [.04, .2, .54], color: 0x8affec })
+      }
+      batch(close, resources.box, walls, details)
+      batch(pools, resources.ground, resources.pool, halos)
       batch(root, resources.box, walls, body)
       batch(near, resources.box, roof, [...roofs, ...posts])
       batch(near, resources.box, glass, windows)
@@ -205,11 +266,13 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       batch(near, resources.box, resources.bark, trees.map(tree => ({
         at: [tree.x, tree.size * 0.27, tree.z - center], scale: [0.46, tree.size * 0.54, 0.46],
       })))
-      batch(near, resources.simpleCrown, resources.leaves, trees.map(tree => ({
+      const crowns: Part[] = trees.map(tree => ({
         at: [tree.x, tree.size * 0.64, tree.z - center],
         scale: [tree.size * 0.22, tree.size * 0.83, tree.size * 0.22],
         color: tint.setScalar(tree.shade).getHex(),
-      })))
+      }))
+      batch(close, resources.pine, resources.leaves, crowns)
+      batch(middle, resources.simpleCrown, resources.leaves, crowns)
       batch(far, resources.canopyProxy, resources.leaves, trees
         .filter((_, index) => index % 4 === 0)
         .map(tree => ({
@@ -219,10 +282,14 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
 
       return {
         group: root,
-        updateDetail(distance) {
-          const distant = distance > (far.visible ? 213 : 242)
-          far.visible = distant
-          near.visible = !distant
+        updateDetail(distance, range = 430) {
+          const lod = sectorDetail(distance, range, far.visible, close.visible)
+          root.visible = lod.visible
+          far.visible = lod.distant
+          near.visible = !lod.distant
+          close.visible = lod.close
+          middle.visible = !lod.close
+          pools.visible = resources.pool.opacity > .005
         },
         dispose() {
           root.removeFromParent()
@@ -284,7 +351,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         parts.forEach((item, index) => {
           scratch.position.set(...item.at)
           scratch.scale.set(...item.scale)
-          scratch.rotation.z = item.tilt ?? 0
+          scratch.rotation.set(item.flat ? -Math.PI / 2 : 0, 0, item.tilt ?? 0)
           scratch.updateMatrix()
           mesh.setMatrixAt(index, scratch.matrix)
           if (item.color !== undefined) mesh.setColorAt(index, tint.setHex(item.color))
@@ -297,7 +364,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
     dispose() {
       atlas.dispose()
       labelGeometry.forEach(geometry => geometry.dispose())
-      for (const material of [walls, roof, paving, glass, darkGlass, glow, sign, dirt, water]) material.dispose()
+      for (const material of [walls, roof, paving, darkGlass, glow, sign, dirt, water]) material.dispose()
     },
   }
 }

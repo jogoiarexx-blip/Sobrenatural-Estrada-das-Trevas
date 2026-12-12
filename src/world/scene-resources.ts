@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, ConeGeometry, MeshBasicMaterial, MeshLambertMaterial,
+  BoxGeometry, DataTexture, LinearFilter, ConeGeometry, LatheGeometry, Vector2, MeshBasicMaterial, MeshLambertMaterial,
   PlaneGeometry, RepeatWrapping, SRGBColorSpace, TextureLoader,
 } from 'three'
 import type { Texture } from 'three'
@@ -23,16 +23,30 @@ export function createSceneResources(groundTexture: Texture) {
   const detailedCrown = new ConeGeometry(1, 1, 10)
   const simpleCrown = new ConeGeometry(1, 1, 5)
   const canopyProxy = new ConeGeometry(1, 1, 4)
+  // Three overlapping skirts in one indexed silhouette, reused by every close pine.
+  const pine = new LatheGeometry([[0, -.5], [1, -.49], [.48, -.16], [.81, -.19],
+    [.3, .13], [.56, .09], [0, .5]].map(([r,y]) => new Vector2(r,y)), 6)
+  const window = new MeshBasicMaterial({ color: 0x638496 })
+  const pixels = new Uint8Array(64 * 64 * 4).fill(255)
+  for (let i = 0; i < 4096; i++) {
+    const radius = Math.hypot(i % 64 - 31.5, Math.floor(i / 64) - 31.5) / 32
+    pixels[i * 4 + 3] = 255 * Math.max(0, 1 - radius * radius) ** 3
+  }
+  const falloff = new DataTexture(pixels, 64, 64)
+  falloff.magFilter = falloff.minFilter = LinearFilter
+  falloff.needsUpdate = true
+  const pool = new MeshBasicMaterial({ color: 0xffbd69, map: falloff, transparent: true, depthWrite: false, opacity: 0 })
+  const shadow = new MeshBasicMaterial({ color: 0x050611, map: falloff, transparent: true, depthWrite: false, opacity: .78 })
   const terrain = new MeshLambertMaterial({ color: 0x697659, map: groundTexture })
-  const asphalt = new MeshLambertMaterial({ color: 0x32353a })
+  const asphalt = new MeshLambertMaterial({ color: 0x545960, map: groundTexture })
   const stripe = new MeshBasicMaterial({ color: 0xae8b56 })
   const bark = new MeshLambertMaterial({ color: 0x594e46 })
   const leaves = new MeshLambertMaterial({ color: 0x526c51 })
   return {
-    ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves,
+    pine, pool, shadow, window, ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves,
     dispose() {
       for (const resource of [
-        ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves, groundTexture,
+        pine, pool, shadow, window, ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves, groundTexture, falloff,
       ]) resource.dispose()
     },
   }

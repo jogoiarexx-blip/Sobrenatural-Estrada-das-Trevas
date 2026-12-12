@@ -9,8 +9,8 @@ type Part = readonly [Triplet, Triplet]
 
 export function createCarView(box: BoxGeometry) {
   const root = new LOD()
-  const wheelGeometry = new CylinderGeometry(1, 1, 1, 12)
-  const rimGeometry = new CylinderGeometry(1, 1, 1, 8)
+  const wheelGeometry = new CylinderGeometry(1, 1, 1, 20)
+  const rimGeometry = new CylinderGeometry(1, 1, 1, 12)
   const paint = new MeshLambertMaterial({ color: 0x333943 })
   const trim = new MeshLambertMaterial({ color: 0x949995 })
   const tires = new MeshLambertMaterial({ color: 0x18191a })
@@ -29,6 +29,11 @@ export function createCarView(box: BoxGeometry) {
   near.add(
     batch(box, paint, [
       chassis,
+      ...[-1, 1].flatMap(side => [
+        [[side * .705, 1.19, -.766], [.08, .52, .095]],
+        [[side * .705, 1.19, 1.106], [.092, .52, .106]],
+        [[side * .981, 1.07, -.61], [.186, .102, .132]],
+      ] satisfies Part[]),
       [[0, 0.98, -1.64], [1.71, 0.18, 1.18]],
       [[0, 0.95, 1.55], [1.72, 0.17, 1.23]],
       [[0, 1.47, 0.18], [1.44, 0.13, 1.84]],
@@ -37,9 +42,15 @@ export function createCarView(box: BoxGeometry) {
       [[0, 0.67, -2.22], [1.32, 0.16, 0.075]],
     ]),
     batch(box, trim, [
+      [[0, .758, 2.205], [.34, .125, .045]],
+      [[0, .93, 2.17], [1.69, .035, .055]],
+      ...[.65,.708,.766,.824].map(y => [[0, y, -2.266], [.81, .02, .02]] satisfies Part),
       [[0, 0.55, -2.23], [1.84, 0.085, 0.14]],
       [[0, 0.57, 2.24], [1.84, 0.09, 0.14]],
       ...[-1, 1].flatMap(side => [
+        [[side * .914, .535, 0], [.026, .05, 2.02]],
+        [[side * .763, .942, .18], [.031, .04, 1.94]],
+        [[side * .985, 1.07, -.541], [.162, .078, .01]],
         [[side * 0.921, 0.88, -0.17], [0.035, 0.042, 0.19]],
         [[side * 0.921, 0.88, 0.81], [0.035, 0.042, 0.19]],
         [[side * 0.919, 0.72, 0.24], [0.018, 0.25, 0.018]],
