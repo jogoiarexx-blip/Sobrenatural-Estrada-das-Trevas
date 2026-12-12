@@ -366,3 +366,23 @@
   border-radius: 4px;
 }
 .campaign-ui button[data-primary]:is(:hover, :focus-visible) { background: #533e23; }
+
+/* Preserve sight lines in the centre of the viewport. */
+.campaign-ui .playfield::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 54%, #090d1645);
+  pointer-events: none;
+}
+#launcher nav button { transition: padding .16s, color .16s; }
+#launcher nav button:enabled:is(:hover, :focus-visible) { padding-inline-start: 1.55rem; }
+@media (prefers-reduced-motion: reduce) {
+  #launcher nav button { transition: none; }
+}
+.reduce-interface-motion #launcher nav button { transition: none; }
+.campaign-ui #investigation-field:has(button[data-primary]) {
+  border-color: #deb986;
+  background: linear-gradient(120deg, #13171afa, #20292df0);
+  border-radius: .35rem;
+}
