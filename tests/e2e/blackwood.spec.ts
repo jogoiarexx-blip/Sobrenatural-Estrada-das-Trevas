@@ -37,6 +37,15 @@ async function driveTo(page: Page, parkingZ: number) {
   await expect(page.locator('#metrics')).toHaveAttribute('data-seat', 'foot')
 }
 
+// Braking distance varies with frame time. Cross ahead of the parked car
+// before lining up with the doorway, leaving the collision checks active.
+async function approachDoor(page: Page, x: number, z: number) {
+  await walkTo(page, 'z', (await value(page, 'car-z')) - 4.8)
+  await walkTo(page, 'x', Math.sign(x) * 9)
+  await walkTo(page, 'z', z)
+  await walkTo(page, 'x', x)
+}
+
 async function returnToCar(page: Page) {
   const carX = await value(page, 'car-x')
   const carZ = await value(page, 'car-z')
@@ -83,8 +92,7 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
   await expect(page.locator('#vehicle-occupancy')).toContainText('Dianteiro · Sam')
 
   await driveTo(page, -118.9)
-  await walkTo(page, 'z', -124.7)
-  await walkTo(page, 'x', 19)
+  await approachDoor(page, 19, -124.7)
   await expect(page.getByRole('button', { name: 'Entrar no local: Motel Alvorada' })).toBeEnabled()
   await page.keyboard.press('KeyG')
   await expect(page.locator('#place-status')).toHaveText('Não foi possível abrir Motel Alvorada. Tente novamente.')
@@ -101,8 +109,7 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
   await returnToCar(page)
 
   await driveTo(page, -247.9)
-  await walkTo(page, 'z', -253.7)
-  await walkTo(page, 'x', -23)
+  await approachDoor(page, -23, -253.7)
   await expect(page.getByRole('button', { name: 'Entrar no local: Posto Pinheiro' })).toBeEnabled()
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'posto')
@@ -112,8 +119,7 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
 
   await driveTo(page, -501.9)
   await expect(metrics).toHaveAttribute('data-route', '3')
-  await walkTo(page, 'z', -507.7)
-  await walkTo(page, 'x', 20)
+  await approachDoor(page, 20, -507.7)
   await expect(page.getByRole('button', { name: 'Entrar no local: Cabana da Trilha' })).toBeEnabled()
   await page.keyboard.press('KeyX')
   await expect(metrics).toHaveAttribute('data-room', 'cabana')
