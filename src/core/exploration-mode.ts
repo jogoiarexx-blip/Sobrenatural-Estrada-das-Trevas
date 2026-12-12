@@ -241,6 +241,8 @@ export function createExplorationMode(
   scene.add(carView.root, marker.root)
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let lastSnapshot = -Infinity
+  let stride = 0
+  let engineInterval = 0
   let interactHeld = false
   let doorHeld = false
   let carLook = 0
@@ -490,6 +492,20 @@ export function createExplorationMode(
       combat?.actions(motion, elapsed, canFight, point =>
         distanceToCar(car.pose, point) < 0.72 || (!!world && !world.stream.isReady(point.z, 0.72)))
       const active = exploration.activeId
+      if (world && seat) {
+        engineInterval -= elapsed
+        if (engineInterval <= 0) {
+          engineInterval = .22
+          document.dispatchEvent(new CustomEvent('engine-speed', { detail: Math.abs(car.speed) }))
+        }
+      } else if (world && exploration.hunter.speed > .2 && !dodge) {
+        stride += exploration.hunter.speed * elapsed
+        if (stride > (motion.sprint ? 1.65 : 1.22)) {
+          stride = 0
+          const surface = room ? 'floor' : Math.abs(exploration.hunter.position.x) < 5 ? 'road' : 'earth'
+          document.dispatchEvent(new CustomEvent('footstep', { detail: { surface, quiet: motion.crouch } }))
+        }
+      }
       if (!car.seatOf(active)) {
         const pose = combat?.pose()
         if (pose && pose.clip !== 'dodge') exploration.hunter.facing = exploration.yaw + Math.PI

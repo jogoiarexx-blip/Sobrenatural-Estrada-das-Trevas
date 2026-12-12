@@ -3,7 +3,7 @@ import { preferences } from './preferences'
 export function createInterfaceSound(signal: AbortSignal) {
   let audio: AudioContext | undefined
   let voices = 0
-  function play(start = 250, end = 150, duration = .09, wave: OscillatorType = 'sine') {
+  function play(start = 250, end = 150, duration = .09, wave: OscillatorType = 'sine', level = .09) {
     if (voices >= 4) return
     if (!preferences.volume || typeof AudioContext !== 'function') return
     audio ??= new AudioContext()
@@ -14,7 +14,7 @@ export function createInterfaceSound(signal: AbortSignal) {
     note.type = wave
     note.frequency.setValueAtTime(start, now)
     note.frequency.exponentialRampToValueAtTime(end, now + duration * .65)
-    gain.gain.setValueAtTime(0.09 * preferences.volume / 100, now)
+    gain.gain.setValueAtTime(level * preferences.volume / 100, now)
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
     note.connect(gain).connect(audio.destination)
     note.start(now)
@@ -22,6 +22,18 @@ export function createInterfaceSound(signal: AbortSignal) {
     voices++
     note.onended = () => { voices--; note.disconnect(); gain.disconnect() }
   }
+  let alternate = false
+  document.addEventListener('footstep', event => {
+    const { surface, quiet } = (event as CustomEvent<{ surface: string; quiet: boolean }>).detail
+    alternate = !alternate
+    const pitch = surface === 'floor' ? 174 : surface === 'road' ? 125 : 83
+    play(pitch + (alternate ? 9 : 0), 42, surface === 'floor' ? .14 : .085, 'triangle', quiet ? .011 : .041)
+  }, { signal })
+  document.addEventListener('engine-speed', event => {
+    const speed = (event as CustomEvent<number>).detail
+    const pitch = 43 + Math.min(96, speed * 3.3)
+    play(pitch, pitch * .96, .26, 'triangle', .029)
+  }, { signal })
   document.addEventListener('field-cue', event => {
     const cue = (event as CustomEvent<string>).detail
     if (cue === 'switch') play(780, 145, .04, 'triangle')
