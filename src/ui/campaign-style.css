@@ -134,7 +134,13 @@
   background: var(--panel);
   border-inline-start-color: var(--accent);
 }
-.campaign-ui #investigation-field { top: auto; bottom: 8rem; }
+/* Flow the clue prompt above the roster, including when the status wraps. */
+.campaign-ui #party-stack {
+  position:absolute;inset:auto auto 1.25rem 1.3rem;max-width:calc(100% - 2rem);
+  display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;pointer-events:none
+}
+.campaign-ui #party-stack :is(#team-hud,#investigation-field) {position:static;inset:auto}
+.campaign-ui #party-stack #investigation-field {pointer-events:auto;max-width:min(31rem,90vw)}
 .campaign-ui #place-status { top: max(7rem, 16vh); pointer-events: none; }
 .campaign-ui #road-event-message {
   position: fixed; z-index: 2; inset: auto 23% 6rem; padding: .42rem; text-align: center;
@@ -213,7 +219,7 @@
   .campaign-ui :is(.game-brand, .controls #environment-readout) { display: none; }
   #navigation-hud { right: .45rem; top: max(7.6rem, 16vh); transform: scale(.72); transform-origin: top right; }
   .campaign-ui :is(#hunt-hud, #investigation-field, #vehicle-status, #place-status) { top: max(7.6rem, 16vh); left: .45rem; }
-  .campaign-ui #investigation-field { top: auto; bottom: 6.8rem; }
+  .campaign-ui #party-stack {inset:auto auto 3.5rem .6rem}
   .campaign-ui #team-hud { left: .4rem; bottom: .35rem; font-size: .64rem; padding: .32rem; }
   .campaign-ui #combat-hud, .campaign-ui #drive-hud { right: .4rem; bottom: .35rem; font-size: .67rem; }
   #driving-interactions { inset: auto 14% 5.5rem; font-size: .78rem; }
@@ -288,6 +294,7 @@
 .campaign-ui :is(#vehicle-status,#hunt-hud){top:5rem}
 .campaign-ui :is(#drive-hud,#combat-hud,#investigation-field){z-index:2}
 @media(max-width:1000px){
+  .campaign-ui #party-stack {inset:auto auto 3.5rem .6rem}
   .campaign-ui #game-interface > .controls {padding:.6rem;gap:.3rem}
   .campaign-ui .controls > #environment-readout {left:.7rem;top:2.9rem}
   #field-bar {top:auto;bottom:.6rem}

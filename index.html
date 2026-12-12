@@ -110,10 +110,20 @@
             <p id="vehicle-occupancy"></p>
           </div>
           <p id="vehicle-status" aria-live="polite" hidden></p>
-          <aside id="team-hud" aria-label="Estado da equipe" hidden>
-            <ul></ul>
-            <p id="team-message" aria-live="polite"></p>
-          </aside>
+          <div id="party-stack">
+            <aside id="investigation-field" aria-label="Investigar" hidden>
+              <p id="evidence-reading" aria-live="polite"></p>
+              <label>Ferramenta <select id="investigation-tool">
+                <option value="inspect">Inspeção</option>
+                <option value="emf">Detector EMF</option>
+              </select></label>
+              <button id="investigate-action" type="button">Investigar (I)</button>
+            </aside>
+            <aside id="team-hud" aria-label="Estado da equipe" hidden>
+              <ul></ul>
+              <p id="team-message" aria-live="polite"></p>
+            </aside>
+          </div>
           <span id="combat-reticle" hidden aria-hidden="true"></span>
           <aside id="combat-hud" aria-label="Estado do combate" hidden>
             <p id="combat-ammo"></p>
@@ -122,14 +132,6 @@
             <p id="combat-remaining"></p>
             <p id="combat-message" aria-live="polite"></p>
             <p class="combat-controls">Direito ou Z: mira · Clique ou Espaço com mira: disparo · T: recarga · 4/5: arma · C: golpe · Espaço sem mira: esquiva</p>
-          </aside>
-          <aside id="investigation-field" aria-label="Investigar" hidden>
-            <p id="evidence-reading" aria-live="polite"></p>
-            <label>Ferramenta <select id="investigation-tool">
-              <option value="inspect">Inspeção</option>
-              <option value="emf">Detector EMF</option>
-            </select></label>
-            <button id="investigate-action" type="button">Investigar (I)</button>
           </aside>
           <aside id="hunt-hud" aria-labelledby="hunt-title" hidden>
             <strong id="hunt-title"></strong>

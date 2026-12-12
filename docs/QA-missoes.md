@@ -70,3 +70,9 @@ npx playwright test --config playwright.perf.config.ts --grep 'CP04 ' --reporter
 ```
 
 O comando `npx playwright test field-cases.spec --reporter=line` passou nos dois cenários em Chromium. O primeiro verifica a orientação do GPS e as ordens de formação. O segundo parte de uma campanha com a lista do mercado já recolhida. Confere o embarque solo, o amanhecer após pagamento, a entrega da lista no motel, a recompensa, a ficha do hóspede, o redirecionamento para o posto, a leitura do boletim principal e a retomada no capítulo 2. O teste agora aguarda o título da história na aba correta. Fechar uma missão devolve o foco à cena de imediato. O ajuste de foco foi posterior ao benchmark e não altera o percurso CP04, que não abre o painel.
+
+### Validação dos interiores
+
+Em 55ca086, um percurso adicional no Chromium recuperou a lista no Mercado dos Cedros, caminhou de volta ao motel e validou a entrega, a recompensa e a permanência no capítulo 1 após recarregar. Outra viagem até a cabana revelou que o relatório térmico no posto podia ocupar o atalho do documento e cobrir o início da barra de vida.
+
+O painel de investigação agora se ajusta acima do HUD da equipe. Perto de documentos de missão, **E** ou **X** lê o papel e **I** continua disponível para investigar. O comando `npx playwright test blackwood.spec --grep 'segue as três' --reporter=line` passou no Chromium após a correção. O teste confere o espaço entre os painéis na loja, o valor descontado na compra parcial, as três pistas com E, a entrega do kit e a volta dos dois companheiros ao veículo. O ajuste da posição dos painéis foi feito depois da medição CP04.
