@@ -37,6 +37,27 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     })),
   ]
   const lit: Piece[] = []
+  if (room.doorways.some(entry => entry.door.id === 'varanda')) {
+    // Keep every projection within the collision footprints of the bed and sofa.
+    const [bed, sofa] = room.furniture
+    if (bed && sofa) {
+      pieces.push(
+        { x: bed.x, y: .68, z: bed.z, w: bed.width, h: .15, d: bed.depth, tint: 0xc7bea5 },
+        { x: bed.x, y: .81, z: bed.z - .81, w: 1.42, h: .14, d: .54, tint: 0xe3d9bd },
+        { x: bed.x, y: .80, z: bed.z + .49, w: bed.width, h: .09, d: 1.42, tint: 0x643732 },
+        { x: sofa.x + .58, y: .86, z: sofa.z, w: .31, h: .75, d: sofa.depth, tint: 0x473527 },
+      )
+      for (const side of [-1, 1]) {
+        pieces.push({ x: sofa.x, y: .78, z: sofa.z + side * 1.15, w: 1.46, h: .29, d: .27, tint: 0x563d2d })
+        pieces.push({ x: sofa.x - .15, y: .71, z: sofa.z + side * .5, w: 1.12, h: .1, d: .97, tint: 0x83644c })
+      }
+    }
+    for (const x of [-2, 0, 2]) {
+      pieces.push({ x, y: 1.76, z: minZ + .11, w: .94, h: .82, d: .07, tint: 0x362820 })
+      pieces.push({ x, y: 1.76, z: minZ + .16, w: .79, h: .65, d: .04, tint: 0xbca982 })
+      pieces.push({ x, y: 1.72, z: minZ + .19, w: .62, h: .44, d: .03, tint: 0x494443 })
+    }
+  }
   for (const z of [minZ, maxZ]) {
     const doorway = room.doorways.find(entry => !!entry.door.rear === (z < 0))
     if (!doorway) {
