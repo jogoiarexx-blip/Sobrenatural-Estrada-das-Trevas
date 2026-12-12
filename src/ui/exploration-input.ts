@@ -3,7 +3,7 @@ const combatKeys = new Set(['KeyZ', 'KeyT', 'KeyC', 'Space', 'Digit4', 'Digit5']
 
 const controls = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-  'KeyQ', 'KeyE', 'Comma', 'Period', 'ShiftLeft', 'ShiftRight',
+  'KeyQ', 'KeyE', 'KeyK', 'Comma', 'Period', 'ShiftLeft', 'ShiftRight',
 ])
 
 function stick(x: number, y: number): [number, number] {
@@ -97,6 +97,7 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
         look: look * cameraSensitivity(),
         interact: !!pad?.buttons[0]?.pressed,
         door: !!pad?.buttons[2]?.pressed,
+        crouch: campaign && held.has('KeyK'),
         sprint: !!down('ShiftLeft', 'ShiftRight') || gamepad.sprint,
         aim,
         fire: aim && (pointerFire || held.has('Space') || (pad?.buttons[7]?.value ?? 0) > 0.35),

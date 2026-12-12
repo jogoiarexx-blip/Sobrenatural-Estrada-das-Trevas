@@ -455,7 +455,7 @@ export function createExplorationMode(
         if (dodge) {
           exploration.move(id, dodge, elapsed, walkBlocked, ground)
         } else {
-          const pace = healing ? 0 : combat?.aiming ? 0.56 : 1
+          const pace = healing ? 0 : motion.crouch ? .43 : combat?.aiming ? 0.56 : 1
           const move = pace === 1 ? motion : { ...motion, right: motion.right * pace, forward: motion.forward * pace, sprint: false }
           exploration.step(move, elapsed, room ? undefined : walkBlocked, room?.ground ?? ground)
         }
@@ -466,7 +466,7 @@ export function createExplorationMode(
       if (!car.seatOf(active)) {
         const pose = combat?.pose()
         if (pose && pose.clip !== 'dodge') exploration.hunter.facing = exploration.yaw + Math.PI
-        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose)
+        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose, motion.crouch && !dodge)
       }
       team?.step(elapsed, room ? 1 : world?.environment.visibility)
       if (team) for (const other of hunterIds) {
@@ -527,7 +527,8 @@ export function createExplorationMode(
           0.065,
           MathUtils.lerp(state.previous.z, state.position.z, blend),
         )
-        hunter.root.rotation.y = state.facing
+        const turn = state.facing - hunter.root.rotation.y
+        hunter.root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * .4
       }
       const px = MathUtils.lerp(car.previous.x, car.pose.x, alpha)
       const pz = MathUtils.lerp(car.previous.z, car.pose.z, alpha)
