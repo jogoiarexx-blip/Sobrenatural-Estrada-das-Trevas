@@ -12,6 +12,8 @@ Na campanha, **Y** abre a roda de equipamentos quando o caçador está a pé e f
 
 **Interações em Blackwood** — Aproxime-se e pressione **E** ou **X** ou clique no botão destacado para pegar uma pista, entrar ou sair, resgatar uma vítima ou interagir com o carro. O detector EMF exige selecionar a ferramenta. Os atalhos G, I, B e F continuam disponíveis.
 
+Na Cabana da Trilha, aproxime-se da frente da cômoda. Use **E** para abrir a gaveta e **E** novamente para examinar a [fotografia](docs/visual/v2-gaveta.webp). Selecione **Ver verso** e pressione **Esc** para voltar. A anotação indica onde buscar o recibo. Só a coleta registra a pista.
+
 **CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar** ou **Novo jogo**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
 
 **CP16.4 • Trânsito** adiciona colisões na rodovia, filas e verificação da porta de saída. [Como testar](docs/CP16-transito.md)

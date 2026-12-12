@@ -85,6 +85,8 @@
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="drawer-action" type="button" hidden>Abrir gaveta</button>
+            <button id="photo-action" type="button" aria-haspopup="dialog" hidden>Examinar fotografia</button>
             <button id="room-light" type="button" hidden>Apagar luz</button>
           </div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
@@ -178,6 +180,23 @@
           <p id="journal-save" aria-live="polite"></p>
         </dialog>
         <p id="road-event-message" aria-live="polite" hidden></p>
+        <dialog id="cabin-photo" aria-labelledby="photo-title">
+          <form method="dialog">
+            <h2 id="photo-title">Fotografia da cabana</h2>
+            <figure>
+              <img src="./assets/ui/blackwood.webp" loading="lazy" alt="Estrada de Blackwood ao entardecer">
+              <figcaption>Blackwood · Rodovia 17</figcaption>
+            </figure>
+            <blockquote hidden>
+              A chave do 12 já foi devolvida. Se insistirem que ela ainda está no motel,
+              procure a segunda via do recibo no chão, perto da mesa da cabana.
+            </blockquote>
+            <footer>
+              <button type="button" id="flip-photo" autofocus>Ver verso</button>
+              <button>Guardar fotografia</button>
+            </footer>
+          </form>
+        </dialog>
         <dialog id="equipment-wheel" aria-label="Equipamentos">
           <form method="dialog">
             <button value="inspect" autofocus>Inspeção</button>

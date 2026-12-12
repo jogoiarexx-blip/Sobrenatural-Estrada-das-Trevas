@@ -26,6 +26,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   const d = maxZ - minZ
   const h = room.height
   const cabin = room.doorways.some(entry => entry.door.id === 'varanda')
+  const cabinet = cabin ? room.furniture[2] : undefined
   const table = cabin ? room.furniture[3] : undefined
   const pieces: Piece[] = [
     { x: 0, y: -0.05, z: 0, w, d, h: 0.1, tint: room.floor },
@@ -95,7 +96,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     }
   }
   for (const item of room.furniture) {
-    if (item.height < 1.25 || item.width < .75) continue
+    if (item === cabinet || item.height < 1.25 || item.width < .75) continue
     const front = item.z + item.depth / 2
     for (const side of [-1, 1]) {
       pieces.push({ x: item.x + side * item.width * .245, y: item.height / 2, z: front,
@@ -131,12 +132,38 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     lit.push({ x: doorway.threshold.x, y: 2.25, z, w: 1.56, h: 0.14, d: 0.24, tint: 0xffffff })
   }
   for (const x of [-w * 0.3, w * 0.3]) lit.push({ x, y: h - 0.18, z: minZ + 0.12, w: 1.6, h: 0.16, d: 0.23, tint: 0xffffff })
+  const drawerParts: Piece[] = []
+  if (cabinet) {
+    const { x, z, width, depth } = cabinet
+    const face = x + width / 2
+    for (const y of [.29, .71, 1.47]) {
+      pieces.push({ x: face, y, z, w: .065, h: y > 1.4 ? .21 : .37, d: depth - .07, tint: 0x68402d })
+      pieces.push({ x: face + .075, y, z, w: .095, h: .04, d: .26, tint: 0xcba269 })
+    }
+    drawerParts.push(
+      { x: face, y: 1.14, z, w: .065, h: .37, d: depth - .07, tint: 0x966442 },
+      { x: face + .075, y: 1.14, z, w: .095, h: .04, d: .26, tint: 0xe5c484 },
+      { x: face - .23, y: 1, z, w: .46, h: .07, d: depth - .12, tint: 0x563625 },
+      { x: face - .22, y: 1.045, z, w: .31, h: .015, d: .47, tint: 0xffedc7 },
+      { x: face - .22, y: 1.059, z, w: .26, h: .015, d: .39, tint: 0x394243 },
+    )
+    for (const side of [-1, 1]) drawerParts.push({
+      x: face - .23, y: 1.11, z: z + side * (depth / 2 - .085),
+      w: .46, h: .27, d: .05, tint: 0x69452f,
+    })
+  }
   const transform = new Object3D()
   const tint = new Color()
   const batches = [batch(pieces, surface), batch(lit, lamps)]
+  const drawer = drawerParts.length ? batch(drawerParts, surface) : undefined
+  if (drawer) batches.push(drawer)
   root.add(...batches)
   return {
     root,
+    drawerPoint: cabinet && { x: cabinet.x + cabinet.width / 2 + .06, z: cabinet.z },
+    setDrawer(open: boolean) {
+      if (drawer) drawer.position.x = open ? .44 : 0
+    },
     setLighting(lit: boolean) {
       lamps.color.setHex(lit ? 0xffd591 : 0x534941)
       surface.color.setHex(lit ? 0xffffff : 0x8798af)

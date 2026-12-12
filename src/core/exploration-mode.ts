@@ -275,7 +275,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['investigate-action', 'hunt-action', 'place-action', 'room-light', 'team-rescue',
+  const actions = ['investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'place-action', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -375,6 +375,31 @@ export function createExplorationMode(
   const listeners = { signal }
   selector.addEventListener('change', () => {
     if (isHunterId(selector.value)) select(selector.value)
+  }, listeners)
+  const photo = document.querySelector<HTMLDialogElement>('#cabin-photo')!
+  const front = photo.querySelector('figure')!
+  const back = photo.querySelector('blockquote')!
+  const flip = photo.querySelector('button')!
+  function showBack(visible: boolean) {
+    front.hidden = visible
+    back.hidden = !visible
+    flip.textContent = visible ? 'Ver frente' : 'Ver verso'
+  }
+  flip.addEventListener('click', () => showBack(!!back.hidden), listeners)
+  photo.addEventListener('close', () => {
+    input.reset()
+    canvas.focus({ preventScroll: true })
+  }, listeners)
+  document.getElementById('drawer-action')!.addEventListener('click', () => {
+    if (!canPlay() || !roomParty?.inside(exploration.activeId)) return
+    access?.toggleDrawer(exploration.hunter.position)
+    canvas.focus({ preventScroll: true })
+  }, listeners)
+  document.getElementById('photo-action')!.addEventListener('click', () => {
+    if (!canPlay() || !roomParty?.inside(exploration.activeId) || !access?.canExamine(exploration.hunter.position)) return
+    input.reset()
+    showBack(false)
+    photo.showModal()
   }, listeners)
   document.getElementById('room-light')!.addEventListener('click', () => {
     if (!canPlay() || !roomParty?.inside(exploration.activeId)) return
@@ -684,7 +709,7 @@ export function createExplorationMode(
         if (wheel?.open && bag) bag.disabled = !campaign?.ready
         combat?.update(metrics)
         investigation?.update(now, metrics)
-        access?.switchAvailable(position, !!room && canPlay())
+        access?.updateFurniture(position, !!room && canPlay())
         refreshAction()
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)
@@ -715,6 +740,7 @@ export function createExplorationMode(
     },
     dispose() {
       primary?.removeAttribute('data-primary')
+      photo.close()
       wheel?.close()
       flashlight.removeFromParent()
       flashlight.target.removeFromParent()

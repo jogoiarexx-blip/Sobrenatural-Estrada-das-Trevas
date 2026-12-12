@@ -1,4 +1,5 @@
 import type { BoxGeometry, Scene, Texture } from 'three'
+import { clearPath } from '../training-ground'
 import type { Point } from '../training-ground'
 import { loadInterior } from './interior-data'
 import { createInteriorView } from './interior-view'
@@ -17,6 +18,14 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
   let entrance: Access | undefined
   let loading = false
   const light = document.querySelector<HTMLButtonElement>('#room-light')!
+  const drawer = document.querySelector<HTMLButtonElement>('#drawer-action')!
+  const examine = document.querySelector<HTMLButtonElement>('#photo-action')!
+  let drawerOpen = false
+  function withinReach(point: Point) {
+    const target = view?.drawerPoint
+    return !!room && !!target && point.x > target.x &&
+      Math.hypot(point.x - target.x, point.z - target.z) <= 1.48 && clearPath(point, target, room.ground)
+  }
   let lit = true
   function nearSwitch(point: Point) {
     return room?.doorways.some(({ threshold }) =>
@@ -30,7 +39,20 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
 
   return {
     action,
-    switchAvailable(point: Point, usable: boolean) {
+    toggleDrawer(point: Point) {
+      if (!withinReach(point)) return
+      drawerOpen = !drawerOpen
+      view?.setDrawer(drawerOpen)
+      drawer.textContent = drawerOpen ? 'Fechar gaveta' : 'Abrir gaveta'
+      examine.hidden = !drawerOpen
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: 'door' }))
+    },
+    canExamine(point: Point) {
+      return drawerOpen && withinReach(point)
+    },
+    updateFurniture(point: Point, usable: boolean) {
+      drawer.hidden = !usable || !withinReach(point)
+      examine.hidden = drawer.hidden || !drawerOpen
       light.hidden = !usable || !nearSwitch(point)
     },
     toggleLight(point: Point) {
@@ -70,6 +92,9 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       }
     },
     leave() {
+      drawerOpen = false
+      drawer.hidden = examine.hidden = true
+      drawer.textContent = 'Abrir gaveta'
       light.hidden = true
       light.textContent = 'Apagar luz'
       lit = true

@@ -410,3 +410,26 @@
 #equipment-wheel [value=bag] { grid-area: 3 / 1 / 4 / 4; }
 #equipment-wheel [value=close] { grid-area: 2 / 2; border-radius: 50%; width: 2.6em; }
 #equipment-wheel [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+
+.campaign-ui #cabin-photo { width: min(34rem, 86vw); max-height: 88dvh; }
+#cabin-photo h2 { font: 1.45rem Georgia, serif; margin: 0 0 1rem; }
+#cabin-photo :is(figure, blockquote) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: .85rem;
+  color: #312621;
+  background: #ebddbe;
+  box-shadow: 0 .5rem 1rem #0006;
+  transform: rotate(-1deg);
+}
+#cabin-photo img { width: 100%; display: block; filter: sepia(.62) contrast(.92); }
+#cabin-photo figcaption { margin-top: .75rem; font: italic 1.05rem Georgia, serif; }
+#cabin-photo blockquote {
+  display: grid;
+  align-items: center;
+  min-height: 14rem;
+  padding: 2rem;
+  font: italic 1.23rem/1.6 Georgia, serif;
+  background: repeating-linear-gradient(#ebddbe 0 1.9rem, #cdbd9e 1.9rem 1.95rem);
+}
+#cabin-photo footer { display: flex; gap: .5rem; margin-top: 1.5rem; flex-wrap: wrap; }

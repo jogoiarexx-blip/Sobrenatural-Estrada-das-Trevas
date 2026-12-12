@@ -42,7 +42,7 @@ export function createInterfaceSound(signal: AbortSignal) {
     if (cue === 'emf') play(1120, 670, .24, 'triangle')
   }, { signal })
   document.addEventListener('click', event => {
-    if (event.target instanceof Element && event.target.closest('#place-action, #investigate-action, #room-light')) return
+    if (event.target instanceof Element && event.target.closest('#place-action, #investigate-action, #room-light, #drawer-action')) return
     if (event.isTrusted && event.target instanceof Element && event.target.closest('button, summary, #launcher a')) play()
   }, { signal })
   signal.addEventListener('abort', () => { if (audio) void audio.close().catch(() => undefined) }, { once: true })

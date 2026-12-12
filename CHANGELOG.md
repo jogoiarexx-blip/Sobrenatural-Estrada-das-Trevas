@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- A gaveta da Cabana da Trilha guarda uma foto examinável. O verso orienta a busca pelo recibo do quarto 12.
+
 - Ação E com X alternativo, seleção radial Y, passo furtivo K, inspeção de procedência e lanterna.
 - Câmera com limite de obstáculos, cabine do carro com inclinação, interior da cabana, venezianas e interruptores.
 - Audição e memória das criaturas, variação de silhueta, postura da vítima e sons sintetizados.
