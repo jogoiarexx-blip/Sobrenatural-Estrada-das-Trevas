@@ -143,7 +143,10 @@ export function createInvestigationMode(
       const message = usable && now < noticeUntil ? notice
         : clue ? `${clue.name} · ${toolNames[clue.tool]}${strength ? ` · EMF ${strength}/5` : ''}`
           : strength ? `Detector EMF · ${strength}/5` : ''
-      hud.updateField(message, !!clue, tool, !!clue || noticeUntil > now || strength > 0)
+      const action = clue?.tool === 'inspect' && tool === 'inspect'
+        ? 'Investigar (I) · Pegar ' + clue.name
+        : clue ? 'Investigar (I)' : undefined
+      hud.updateField(message, action, tool, !!clue || noticeUntil > now || strength > 0)
       metrics.dataset.clues = String(journal.collected.length)
       metrics.dataset.diagnosis = journal.confirmed ?? ''
     },

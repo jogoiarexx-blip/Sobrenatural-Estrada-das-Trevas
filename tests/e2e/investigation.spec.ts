@@ -11,7 +11,8 @@ test('registra um relato, compara uma hipótese e recupera a cópia anterior do 
   await walkTo(page, 'x', -1.65)
   await walkTo(page, 'z', 5.85)
   await expect(page.getByRole('button', { name: 'Investigar (I)' })).toBeVisible()
-  await page.keyboard.press('KeyI')
+  await expect(page.locator('#investigate-action')).toHaveAttribute('data-primary', 'X')
+  await page.keyboard.press('KeyX')
   await expect(metrics).toHaveAttribute('data-clues', '1')
 
   await page.keyboard.press('KeyJ')

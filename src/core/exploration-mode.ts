@@ -251,6 +251,21 @@ export function createExplorationMode(
     return hunterIds.some(id => !car.seatOf(id) && !roomParty?.inside(id) && distanceToCar(pose, exploration.states[id].position) < hunterRadius)
   }
 
+  // Reuse the same handlers and availability checks as pointer input.
+  const actions = ['investigate-action', 'hunt-action', 'place-action', 'team-rescue',
+    'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
+    document.getElementById(id) as HTMLButtonElement)
+  let primary: HTMLButtonElement | undefined
+  function refreshAction() {
+    const next = canPlay() ? actions.find(button => !button.disabled && !button.closest('[hidden]')) : undefined
+    if (next !== primary) {
+      primary?.removeAttribute('data-primary')
+      primary = next
+      primary?.setAttribute('data-primary', 'X')
+    }
+    return primary
+  }
+
   function interact() {
     if (!canPlay() || combat?.engaged() || roomParty?.inside(exploration.activeId) || access?.loading) return
     const actor = exploration.activeId
@@ -350,7 +365,10 @@ export function createExplorationMode(
   }, listeners)
   canvas.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return
-    if (event.code === 'KeyF') {
+    if (event.code === 'KeyX') {
+      event.preventDefault()
+      refreshAction()?.click()
+    } else if (event.code === 'KeyF') {
       event.preventDefault()
       interact()
     } else if (event.code === 'KeyG' && access) {
@@ -582,6 +600,7 @@ export function createExplorationMode(
         services?.update(metrics)
         combat?.update(metrics)
         investigation?.update(now, metrics)
+        refreshAction()
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)
         metrics.dataset.hunter = exploration.activeId
@@ -610,6 +629,7 @@ export function createExplorationMode(
       }
     },
     dispose() {
+      primary?.removeAttribute('data-primary')
       street?.dispose()
       navigation?.dispose()
       network?.dispose()

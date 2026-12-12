@@ -213,6 +213,21 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
             at: [x + 1.7, h + .41 + slat * .16, z - center + .65], scale: [1.56, .08, .035], color: 0x303638,
           })
         }
+        if (!place && h < 6) {
+          const rise = Math.min(width * .16, 2)
+          const run = width / 2 + .45
+          for (const side of [-1, 1]) {
+            roofs.push({ at: [x + side * run / 2, h + rise / 2, z - center],
+              scale: [Math.hypot(run, rise) + .08, .18, depth + .86], tilt: -side * Math.atan2(rise, run) })
+          }
+          for (let row = 0; row < 6; row++) {
+            details.push({ at: [x, h + (row + .5) * rise / 6, z - center],
+              scale: [width * (1 - row / 6), rise / 6, depth], color: building.color })
+          }
+          const chimneyX = x + width * .29
+          details.push({ at: [chimneyX, h + rise * .65, z - center], scale: [.74, rise + 1, .82], color: 0x804f40 })
+          details.push({ at: [chimneyX, h + rise * 1.15 + .5, z - center], scale: [.92, .17, 1], color: 0x423934 })
+        }
         if (place) decorateLandmark(place, near, z - center)
         for (let facade = box.minX + 1.8; facade < box.maxX - 1; facade += 3.3) {
           if (place?.doors.some(door => !door.rear && Math.abs(door.threshold.x - facade) < 1.6)) continue
@@ -226,6 +241,17 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           }
         }
         if (place) {
+          for (const door of place.doors) {
+            const x = door.threshold.x
+            const z = door.threshold.z - center
+            const side = door.rear ? -1 : 1
+            for (const offset of [-.74, .74]) details.push({
+              at: [x + offset, 1.1, z + side * .13], scale: [.13, 2.2, .17], color: 0xbc9870,
+            })
+            details.push({ at: [x, 2.17, z + side * .13], scale: [1.65, .16, .21], color: 0xbc9870 })
+            lights.push({ at: [x, 2.38, z + side * .22], scale: [.47, .15, .24], color: 0xffbd66 })
+            details.push({ at: [x + .49, 1, z + side * .19], scale: [.18, .06, .1], color: 0xe7b76b })
+          }
           for (const door of place.doors) doors.push({
             at: [door.threshold.x, 1.05, door.threshold.z - center + (door.rear ? -0.06 : 0.06)],
             scale: [1.35, 2.1, 0.14],
@@ -417,6 +443,26 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           })
           const porch = slab(rectangle(22, -508, 11, 2.4), 0.14)
           roofs.push(porch)
+          const front = localZ + 6
+          label.position.z = front + .55
+          for (let row = 0; row < 8; row++) {
+            details.push({ at: [22, 3.91 + row * .2, localZ], scale: [14 - row * 1.75, .21, 12.04], color: 0x815538 })
+          }
+          for (let row = 0; row < 13; row++) {
+            details.push({ at: [15, .52 + row * .25, localZ], scale: [.05, .035, 12], color: 0x462e23 })
+          }
+          roofs.push({ at: [22, 2.92, front + 1.12], scale: [11.7, .2, 2.66] })
+          for (const x of [16.7, 18.8, 21.2, 24.3, 27.3]) {
+            details.push({ at: [x, 1.46, front + 1.96], scale: [.19, 2.92, .19], color: 0x68422c })
+            details.push({ at: [x, .32, front + 1.96], scale: [.34, .52, .34], color: 0x898078 })
+          }
+          for (const [x, width] of [[17.75, 2.1], [24.25, 6.1]] as const) {
+            for (const y of [.44, .99]) details.push({
+              at: [x, y, front + 1.96], scale: [width, .11, .14], color: 0x956342,
+            })
+          }
+          details.push({ at: [26, 4.88, localZ - 2], scale: [1, 2.9, .95], color: 0x825c48 })
+          roofs.push({ at: [26, 6.36, localZ - 2], scale: [1.26, .18, 1.16] })
         } else {
           const { minX, maxX, maxZ } = place.bounds
           const x = (minX + maxX) / 2

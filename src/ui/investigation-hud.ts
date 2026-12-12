@@ -98,13 +98,14 @@ export function createInvestigationHud(actions: Actions, signal: AbortSignal) {
     availability(canOpen: boolean) {
       openButton.disabled = !canOpen
     },
-    updateField(message: string, action: boolean, selected: Tool, showTools: boolean) {
+    updateField(message: string, action: string | undefined, selected: Tool, showTools: boolean) {
       field.hidden = !message
       if (field.hidden) return
       if (reading.textContent !== message) reading.textContent = message
       if (tool.value !== selected) tool.value = selected
       tool.closest('label')!.hidden = !showTools
       inspect.hidden = !action
+      if (action && inspect.textContent !== action) inspect.textContent = action
     },
     updateJournal(state: JournalState, ready: boolean, storage: string) {
       hypothesis.value = state.hypothesis ?? ''
