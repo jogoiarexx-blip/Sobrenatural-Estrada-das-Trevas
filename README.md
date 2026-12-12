@@ -86,6 +86,8 @@ npm run test:e2e
 
 ## GitHub Pages
 
+O [relatório de comparação e integração](docs/COMPARACAO-PAGES.md) registra as revisões, as capturas e a verificação dos arquivos servidos pelo Pages.
+
 O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repositório. Em **Settings → Pages**, selecione **GitHub Actions** como origem. O workflow valida pull requests e publica `dist/` a partir da `main` após os testes. O estado da execução e o endereço de publicação ficam no GitHub Actions.
 
 ## Documentos e fonte de verdade
