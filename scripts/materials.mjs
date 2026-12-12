@@ -41,10 +41,11 @@ const bytes = execFileSync('convert', ['-size', '512x256', '-depth', '8', 'gray:
 writeFileSync('public/' + file, bytes)
 const path = 'public/assets/catalog.json'
 const catalog = JSON.parse(readFileSync(path))
+const extras = catalog.assets.filter(asset => asset.id !== 'ground-grain' && asset.id !== 'materials')
 catalog.assets = [catalog.assets[0], {
   ...catalog.assets[0], id: 'materials', path: file,
   sha256: createHash('sha256').update(bytes).digest('hex'),
   origin: 'Atlas procedural original gerado por scripts/materials.mjs',
   bytes: bytes.length, resolution: [512,256], status: 'runtime',
-}]
+}, ...extras]
 writeFileSync(path, JSON.stringify(catalog, null, 2) + '\n')

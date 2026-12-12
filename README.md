@@ -16,6 +16,8 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 
 **CP15 / V0.14** traz O despertar. Abra **Temporada** com **N**, marque o destino no GPS e procure o boletim a pé na entrada do Motel Alvorada. Use **N** para confirmar relatos e escolhas, **B** para vestígios e caçadas. [Guia e validação](docs/CP15.md)
 
+**RV01 / visual-overhaul** adiciona menu inicial, campanhas independentes, pausa, HUD em tela inteira, minimapa ligado ao GPS e configurações persistentes. Use **Continuar** para abrir o save ativo, **Carregar campanha** para escolher outro e **Esc** para pausar na cena. [Validação do RV01](docs/RV01.md) · [Roadmap visual](docs/ROADMAP_VISUAL.md)
+
 **CP14 / V0.13** acrescenta facções, reputação e a rede de caçadores. Use **V** para ver o patrocínio disponível, conversar com um contato próximo e enviar um caçador recrutado para uma operação. [Detalhes do CP14](docs/CP14.md)
 
 **CP13 / V0.12** acrescenta o Bunker dos Caçadores e a aquisição da cabana, garagem e fazenda. Conclua o primeiro caso e vá ao bunker em Blackwood para desbloqueá-lo. Pressione **U** para gerenciar propriedades. Dentro de um imóvel adquirido, transfira suprimentos, instale melhorias e grave uma cópia de segurança. [Detalhes do CP13](docs/CP13.md)
@@ -55,7 +57,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 | Abrir o diário | J na cena ou botão Diário e bestiário | Botão na interface |
 | Pausar | Esc na cena ou botão | Botão na interface |
 
-A cena técnica original pode ser aberta pelo link **Cena técnica** ou por `?modo=cp00`. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. O **Treino de resgate** fica no menu Equipe, perto do ponto de partida. A recuperação devolve 35 PV, preservados ao trocar de caçador. Consulte o [relatório do CP10](docs/CP10.md).
+A cena técnica original pode ser aberta pelo link **Cena técnica** no menu inicial ou por `?modo=cp00`. Use `?jogar=1` para abrir diretamente o progresso ativo. O primeiro caçador a embarcar assume a direção. Use o seletor para controlar o motorista e seguir os três pontos do GPS em Blackwood. Saia com o carro parado. Se o motorista sair, um passageiro pode assumir pelo botão da interface. O **Treino de resgate** fica no menu Equipe, perto do ponto de partida. A recuperação devolve 35 PV, preservados ao trocar de caçador. Consulte o [relatório do CP10](docs/CP10.md).
 
 ## Desenvolvimento
 

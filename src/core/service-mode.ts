@@ -28,6 +28,7 @@ export function createServiceMode(
   campaign: ReturnType<typeof createCampaignMode>, car: TrainingCar, party: Exploration, world: ServicesWorld, signal: AbortSignal,
 ) {
   const dialog = document.querySelector<HTMLDialogElement>('#services-dialog')!
+  const inventory = document.querySelector<HTMLButtonElement>('#inventory-open')!
   const open = document.querySelector<HTMLButtonElement>('#services-open')!
   const title = document.querySelector<HTMLElement>('#services-title')!
   const close = document.querySelector<HTMLButtonElement>('#services-close')!
@@ -259,6 +260,11 @@ export function createServiceMode(
     world.reset()
   }
   open.hidden = false
+  inventory.hidden = false
+  inventory.addEventListener('click', () => {
+    show()
+    if (dialog.open) document.querySelector<HTMLElement>('#inventory-heading')?.focus()
+  }, { signal })
   open.addEventListener('click', show, { signal })
   close.addEventListener('click', hide, { signal })
   dialog.addEventListener('cancel', event => {
@@ -285,7 +291,7 @@ export function createServiceMode(
       }
     },
     update(metrics: HTMLElement) {
-      open.disabled = dialog.open ? false : !world.canOpen() || !campaign.ready
+      inventory.disabled = open.disabled = dialog.open ? false : !world.canOpen() || !campaign.ready
       drive.hidden = false
       const gauge = `Combustível ${percent(fuel(), fuelCapacity)}% · Condição ${percent(condition(), conditionMax)}%${fuel() === 0 ? ' · Peça socorro em Serviços' : ''}`
       if (drive.textContent !== gauge) drive.textContent = gauge

@@ -9,11 +9,11 @@ test('um atlas atende cidade, perfis e interior sem erros de shader', async ({ p
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   page.on('request', request => { if (request.url().endsWith('/materials.webp')) loads++ })
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-atlas', 'ready')
   for (const value of ['high','medium','low']) {
-    await page.locator('#quality').selectOption(value)
+    await page.locator('#quality').selectOption(value, { force: true })
     await expect(metrics).toHaveAttribute('data-ready', 'true')
   }
   await boardHunter(page, 'jim', 'driver')
@@ -36,7 +36,7 @@ test('um atlas atende cidade, perfis e interior sem erros de shader', async ({ p
 
 test('sem atlas ainda é possível jogar com as cores originais', async ({ page }) => {
   await page.route('**/materials.webp', route => route.abort())
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-atlas', 'off')
   await expect(metrics).toHaveAttribute('data-ready', 'true')

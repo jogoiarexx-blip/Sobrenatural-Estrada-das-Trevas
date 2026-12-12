@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 async function openPractice(page: Page) {
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   await page.getByRole('button', { name: 'Treino de combate' }).click()
   await expect(page.locator('#metrics')).toHaveAttribute('data-combat', 'active')

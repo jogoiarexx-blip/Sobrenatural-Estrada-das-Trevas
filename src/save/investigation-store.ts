@@ -1,3 +1,4 @@
+import { databaseFor } from './profile'
 import { decodeJournal, emptyJournal, encodeJournal, mergeRecords } from '../investigation/journal'
 import type { JournalState } from '../investigation/journal'
 
@@ -8,7 +9,7 @@ const backup = 'quarto-12-backup'
 
 export async function openInvestigationStore() {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(database, 1)
+    const request = indexedDB.open(databaseFor(database), 1)
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(store)) request.result.createObjectStore(store)
     }

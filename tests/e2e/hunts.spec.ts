@@ -4,7 +4,7 @@ import { walkTo } from '../fixtures/walk'
 
 test('investiga o selo, interrompe o banimento ao sair do círculo e salva o hospedeiro', async ({ page }) => {
   test.setTimeout(85_000)
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await page.getByRole('button', { name: 'Diário e bestiário' }).click()
   const dialog = page.getByRole('dialog', { name: 'Diário de Blackwood' })
   await dialog.getByRole('button', { name: 'Caçadas', exact: true }).click()

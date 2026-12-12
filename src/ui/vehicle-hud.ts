@@ -1,3 +1,4 @@
+import { fuelCapacity } from '../economy/market'
 import { hunters } from '../characters/exploration'
 import { seatOrder, seats } from '../vehicles/training-car'
 import type { SeatId, TrainingCar } from '../vehicles/training-car'
@@ -14,6 +15,8 @@ export function createVehicleHud() {
   const occupancy = document.querySelector<HTMLElement>('#vehicle-occupancy')!
   const nav = document.querySelector<HTMLElement>('#route-text')!
   const arrow = document.querySelector<HTMLElement>('#route-arrow')!
+  const fuelBar = document.querySelector<HTMLMeterElement>('#drive-fuel')!
+  const fuelLabel = document.querySelector<HTMLElement>('#drive-fuel-label')!
   interact.hidden = false
 
   return {
@@ -27,13 +30,19 @@ export function createVehicleHud() {
       status.hidden = true
       status.textContent = ''
     },
-    update(car: TrainingCar, route: TrainingRoute, seat: SeatId | undefined, nearby: boolean, suspended: boolean, gps?: RegionalGps) {
+    update(car: TrainingCar, route: TrainingRoute, seat: SeatId | undefined, nearby: boolean, suspended: boolean, gps?: RegionalGps, fuel?: number) {
       interact.textContent = seat ? 'Sair do carro' : 'Entrar no carro'
       interact.disabled = suspended || (!seat && !nearby)
       interact.title = seat || nearby ? '' : 'Aproxime-se do carro para entrar'
       swap.hidden = !seat || seat === 'driver' || !!car.occupant('driver') || !car.stopped
       swap.disabled = suspended
       hud.hidden = !seat
+      fuelLabel.hidden = fuel === undefined
+      if (fuel !== undefined) {
+        const percentage = Math.round(fuel / fuelCapacity * 100)
+        fuelBar.value = percentage
+        fuelBar.title = `${percentage}%`
+      }
       if (!seat) return
       speed.textContent = `${Math.round(Math.abs(car.speed) * 3.6)} km/h${car.speed < -0.35 ? ' · Ré' : ''}`
       occupancy.textContent = seatOrder.flatMap(id => {

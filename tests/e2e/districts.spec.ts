@@ -8,7 +8,7 @@ test('o GPS indica os três bairros e o mercado só carrega na entrada', async (
   page.on('request', req => {
     if (req.url().endsWith('-interior.json')) rooms.push(req.url())
   })
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await expect(metrics).toHaveAttribute('data-traffic', '1')

@@ -36,7 +36,7 @@ test('conecta as três cidades, abre os interiores sob demanda e persiste visita
     if (match?.[2]) arrivals.push(match[2])
   })
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await expect(metrics).toHaveAttribute('data-city', 'blackwood')
@@ -98,6 +98,7 @@ test('conecta as três cidades, abre os interiores sob demanda e persiste visita
   await expect(metrics).toHaveAttribute('data-xp', '140')
 
   await page.reload()
+  await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 45000 })
   await expect(metrics).toHaveAttribute('data-xp', '140')
   await expect(metrics).toHaveAttribute('data-fuel', '1800000')
   await expect(page.locator('#campaign-wallet')).toContainText('$410,00')

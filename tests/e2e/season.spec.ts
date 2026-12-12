@@ -5,7 +5,7 @@ import { applyCampaign, newCampaign } from '../../src/missions/campaign'
 import { seedCampaign } from '../fixtures/campaign-save'
 
 test('temporada abre com N, marca o motel e permite retornar à cena', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await expect(page.locator('#season-open')).toBeEnabled()
   await page.locator('canvas').focus()
   await page.keyboard.press('KeyN')
@@ -22,7 +22,7 @@ test('decisão no motel persiste no navegador', async ({ page }) => {
   for (const sign of [0,1]) state = applyCampaign(state, { type: 'fixed-evidence', species: 'wendigo', sign })
   for (const species of ['wendigo','fantasma'] as const) state = applyCampaign(state, { type: 'fixed-settle', species })
   await seedCampaign(page, { ...state, season: { step: 2, clues: 0 } })
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   await page.locator('#season-open').click()
   await page.getByText(/Ocultar o nome/).click()
   await expect(page.locator('#season-content')).toContainText('Fazenda Holloway')
@@ -34,7 +34,7 @@ test('decisão no motel persiste no navegador', async ({ page }) => {
 test('viagem ao motel libera o segundo caso e grava o avanço', async ({ page }) => {
   test.setTimeout(65000)
   await seedCampaign(page, newCampaign(1050))
-  await page.goto('./')
+  await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#team-menu summary').click()

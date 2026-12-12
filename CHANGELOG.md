@@ -15,6 +15,12 @@
 - Sete casos de O despertar, encontros regionais, resgate na mina e Wendigo Branco em duas fases.
 - Escolhas persistentes com efeitos na reputação, três epílogos e exploração livre. [Guia do CP15](docs/CP15.md)
 
+## RV01 — 2026-12-11 — visual-overhaul
+
+- Menu de abertura e pausa integrada, saves isolados por perfil, configurações persistentes e créditos.
+- Cena de tela inteira, HUD contextual com vida, fôlego, munição e instrumentos de direção, e minimapa ligado ao GPS e ao contrato.
+- Painéis integrados para diário, bestiário, inventário, propriedades, serviços, rede e evolução. [Relatório RV01](docs/RV01.md) · [Roadmap visual](docs/ROADMAP_VISUAL.md)
+
 ## CP14 — 2026-12-11 — V0.13
 
 - Sete facções, três contatos em campo e reputação regional com consequências persistentes.
