@@ -22,6 +22,7 @@ import type { GroundLayout, Point } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
+import { createSeasonMode } from './season-mode'
 import { createNetworkMode } from './network-mode'
 import { createPropertyMode } from './property-mode'
 import { isProperty } from '../economy/properties'
@@ -157,6 +158,12 @@ export function createExplorationMode(
       canvas.focus({ preventScroll: true })
     },
   }, signal)
+  const season = campaign && createSeasonMode(campaign, signal, {
+    usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
+    point: () => roomParty?.inside(exploration.activeId) || car.seatOf(exploration.activeId) ? undefined : exploration.hunter.position,
+    route: destination => regional?.choose(destination, false),
+    focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
+  })
   const network = world && campaign && createNetworkMode(scene, resources, campaign, {
     usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
     position: () => car.seatOf(exploration.activeId) || roomParty?.inside(exploration.activeId)
@@ -314,6 +321,9 @@ export function createExplorationMode(
     } else if (event.code === 'KeyB' && combat) {
       event.preventDefault()
       combat.interactHunt()
+    } else if (event.code === 'KeyN' && season) {
+      event.preventDefault()
+      season.open()
     } else if (event.code === 'KeyV' && network) {
       event.preventDefault()
       network.open()
@@ -506,6 +516,7 @@ export function createExplorationMode(
             metrics.dataset[`${id}Area`] = roomParty?.inside(id) ? access?.entrance?.place.id : 'outdoor'
           }
         }
+        season?.update()
         network?.update()
         property?.update()
         environment?.update(metrics)

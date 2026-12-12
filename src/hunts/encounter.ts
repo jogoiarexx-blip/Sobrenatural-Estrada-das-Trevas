@@ -36,7 +36,7 @@ export class HuntEncounter {
     const bounds = rectangle(site.start.x, site.start.z, 32, 32)
     this.ground = { bounds, obstacles: world.obstacles.filter(box =>
       box.maxX >= bounds.minX && box.minX <= bounds.maxX && box.maxZ >= bounds.minZ && box.minZ <= bounds.maxZ) }
-    const hp = baseHp[site.species]
+    const hp = site.boss ? 640 : baseHp[site.species]
     this.targets = site.spawns.map(spawn => ({ ...spawn, spawn, hp, maxHp: hp, radius: 0.72, behavior: 'watch', time: 0 }))
     this.contact = { ...site.start }
   }
@@ -55,7 +55,7 @@ export class HuntEncounter {
       case 'fantasma': return this.containment > 0
         ? 'Purifique o vínculo antes que a contenção termine.'
         : 'Contenha a manifestação junto à chave do quarto 12.'
-      case 'vampiro': return this.prepared
+      case 'vampiro': return this.site.victim && !this.rescued ? 'Resgate o mineiro antes de neutralizar o ninho.' : this.prepared
         ? 'Dissipe os dois vampiros com a escopeta espectral.'
         : 'Neutralize o ninho para cortar a regeneração.'
       case 'lobisomem': return this.prepared
@@ -95,7 +95,15 @@ export class HuntEncounter {
           this.message = 'Manifestação contida. Purifique o vínculo.'
         }
         break
-      case 'vampiro': this.prepared = true; this.message = 'Ninho neutralizado. A regeneração cessou.'; break
+      case 'vampiro':
+        if (this.site.victim && !this.rescued) {
+          this.rescued = true
+          this.message = 'O mineiro escapou. Agora procure o ninho.'
+        } else {
+          this.prepared = true
+          this.message = 'Ninho neutralizado. A regeneração cessou.'
+        }
+        break
       case 'lobisomem': this.prepared = true; this.message = 'Prata fictícia equipada na escopeta da equipe.'; break
       case 'demonio':
         if (this.prepared) {
@@ -159,6 +167,15 @@ export class HuntEncounter {
         }
         strength = strike === 'scatter' ? 1.5 : 0.75
         break
+    }
+    const half = target.maxHp / 2
+    if (this.site.boss && target.hp > half && target.hp - amount * strength <= half) {
+      target.hp = half
+      this.containment = 0
+      target.behavior = 'retreat'
+      target.time = 2
+      this.message = 'O gelo apagou a luz. Reacenda o foco para romper a segunda camada.'
+      return true
     }
     target.hp = Math.max(0, target.hp - amount * strength)
     if (this.targets.every(creature => creature.hp <= 0)) this.finish('Caçada concluída.')

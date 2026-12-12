@@ -55,7 +55,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
         const species = encounter.site.species
         const beast = species === 'wendigo' || encounter.transformed
         const ghost = species === 'fantasma'
-        const tall = species === 'wendigo' ? 2.6 : encounter.transformed ? 1.42 : 1.8
+        const tall = encounter.site.boss ? 3.35 : species === 'wendigo' ? 2.6 : encounter.transformed ? 1.42 : 1.8
         const float = ghost ? 0.54 + Math.sin(now / 260) * 0.12 : 0
         const close = distance(player, actor) < 14
         hide.color.setHex(encounter.site.color)

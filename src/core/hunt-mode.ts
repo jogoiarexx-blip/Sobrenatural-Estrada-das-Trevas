@@ -1,6 +1,7 @@
 import type { HunterId } from '../characters/exploration'
 import type { HuntActivity } from '../progression/progression'
 import type { Scene } from 'three'
+import { scenes } from '../missions/season'
 import { distance, huntSites } from '../hunts/catalog'
 import type { HuntSite } from '../hunts/catalog'
 import { HuntEncounter } from '../hunts/encounter'
@@ -28,9 +29,14 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
   let noticeUntil = 0
   let pending: { command: CampaignAction; site: HuntSite; amount: number; outcome: string } | undefined
 
+  const storyStep = (site: HuntSite) => scenes.findIndex(scene => scene.hunt === site)
   function isGenerated(site: HuntSite) { return site === campaign.offer.site }
-  function seen(site: HuntSite) { return isGenerated(site) ? campaign.state.evidence : campaign.state.fixedEvidence[site.species] ?? 0 }
+  function seen(site: HuntSite) {
+    if (storyStep(site) >= 0) return campaign.state.season?.clues ?? 0
+    return isGenerated(site) ? campaign.state.evidence : campaign.state.fixedEvidence[site.species] ?? 0
+  }
   function completed(site: HuntSite) {
+    if (storyStep(site) >= 0) return campaign.state.season?.step !== storyStep(site)
     return isGenerated(site) ? campaign.state.phase === 'settled' : campaign.state.fixedPaid.includes(site.species)
   }
   function unlock(site: HuntSite, ghostReady: boolean) {
@@ -42,6 +48,8 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
     const { site, anchor } = campaign.offer
     const reserved = campaign.state.phase === 'accepted'
     if (pending && distance(point, pending.site.start) <= 21) return pending.site
+    const story = scenes[campaign.state.season?.step ?? 0]?.hunt
+    if (story && distance(point, story.start) <= 10) return story
     if (reserved && (distance(point, site.start) <= 10 || distance(point, site.signs![2]!.at) <= 5)) return site
     return huntSites.find(candidate => (!reserved || candidate.species !== anchor) && distance(point, candidate.start) <= 10)
   }
@@ -69,13 +77,15 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
     const receipt = pending
     if (!receipt) return
     const attempted = await campaign.dispatch(receipt.command)
-    const paid = receipt.command.type === 'fixed-settle' ? campaign.state.fixedPaid.includes(receipt.command.species)
+    const paid = receipt.command.type === 'story' ? completed(receipt.site)
+      : receipt.command.type === 'fixed-settle' ? campaign.state.fixedPaid.includes(receipt.command.species)
       : campaign.state.phase === 'settled' || receipt.site !== campaign.offer.site
     if (!attempted || !paid) {
       say(`${receipt.outcome} Recompensa pendente. Tente salvar novamente.`)
       return
     }
-    say(`${receipt.outcome} Recompensa registrada · ${dollars(receipt.amount)}.`)
+    say(receipt.amount ? `${receipt.outcome} Recompensa registrada · ${dollars(receipt.amount)}.`
+      : 'Caçada concluída. Abra a temporada com N.')
     pending = undefined
   }
 
@@ -96,7 +106,9 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       if (!candidate.site) return false
       if (candidate.sign !== undefined) {
         const { site, sign } = candidate
-        const command: CampaignAction = isGenerated(site)
+        const step = storyStep(site)
+        const command: CampaignAction = step >= 0 ? { type: 'story', action: { kind: 'sign', step, sign } }
+          : isGenerated(site)
           ? { type: 'evidence', id: campaign.offer.id, sign, actor } : { type: 'fixed-evidence', species: site.species, sign, actor }
         void campaign.dispatch(command).then(saved => say(saved && (seen(site) & (1 << sign))
           ? site.signs![sign]!.text : 'O vestígio ainda não foi salvo. Confira o contrato no diário.'))
@@ -111,7 +123,10 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       const outcome = message ?? encounter.message
       if (encounter.phase === 'cleared') {
         const site = encounter.site
-        pending = isGenerated(site)
+        const step = storyStep(site)
+        pending = step >= 0
+          ? { site, outcome, command: { type: 'story', action: { kind: 'clear', step, activity } }, amount: 0 }
+          : isGenerated(site)
           ? { site, outcome, command: { type: 'settle', id: campaign.offer.id, activity }, amount: campaign.offer.payout }
           : { site, outcome, command: { type: 'fixed-settle', species: site.species, activity }, amount: fixedPayout[site.species] }
         say(outcome)
@@ -137,7 +152,8 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
                   : 'Vá ao ponto de encontro indicado pelo marcador e inicie a caçada.')
         const channel = encounter?.channel ? ` · Banimento ${encounter.channel.toFixed(1)} s` : ''
         const time = encounter?.containment ? ` · Janela ${encounter.containment.toFixed(1)} s` : ''
-        const display = objective + channel + time
+        const life = encounter?.site.boss ? ` · ${Math.ceil(100 * encounter.targets[0]!.hp / encounter.targets[0]!.maxHp)}%` : ''
+        const display = objective + channel + time + life
         const heading = dynamic && site.signs?.[2] && !(mask & 4) && distance(point, site.signs[2].at) <= 5
           ? campaign.offer.event.title : site.title
         if (title.textContent !== heading) title.textContent = heading

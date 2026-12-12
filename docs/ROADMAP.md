@@ -25,7 +25,7 @@ O estado inicial era somente documentação. O [relatório do CP00](CP00.md) re�
 | CP18 / V1.5 | cidades restantes, criaturas, temporadas 2–5 em etapas | cada região/temporada aprovada individualmente; sem placeholders como final |
 | CP19 / V2.0 | coop até três jogadores e conteúdo adicional | spike de rede, autoridade/sincronização, reconexão e testes; aprovação independente |
 
-O CP14 introduziu relações persistentes com facções, reputação regional, contatos e operações da rede de caçadores. Veja a [validação da V0.13](CP14.md). O próximo checkpoint é o CP15.
+O CP14 introduziu relações persistentes com facções, reputação regional, contatos e operações da rede de caçadores. Veja a [validação da V0.13](CP14.md). O [CP15](CP15.md) implementa a primeira temporada em validação. A etapa seguinte é o CP16.
 
 ## Primeira fatia jogável prioritária
 

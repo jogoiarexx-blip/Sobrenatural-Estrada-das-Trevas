@@ -42,6 +42,7 @@
           <button id="combat-action" type="button" hidden>Treino de combate</button>
           <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
           <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
+          <button id="season-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="N" hidden>Temporada</button>
           <button id="network-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Rede de caçadores</button>
           <button id="contact-action" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Conversar</button>
           <button id="property-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="U" hidden>Propriedades</button>
@@ -169,6 +170,10 @@
           <p><label><input type="checkbox" id="gps-rural"> Priorizar estradas de terra</label></p>
           <div id="gps-map-slot"></div>
           <p id="gps-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="season-dialog" aria-labelledby="season-title">
+          <header><h2 id="season-title">O despertar</h2><button id="season-close" type="button" autofocus>Fechar</button></header>
+          <div id="season-content" aria-live="polite"></div>
         </dialog>
         <dialog id="network-dialog" aria-labelledby="network-title">
           <header><h2 id="network-title">Rede de caçadores</h2><button id="network-close" type="button" autofocus>Fechar</button></header>

@@ -111,7 +111,7 @@ canvas[tabindex]:active { cursor: grabbing; }
 #investigation-field p { margin: 0 0 .4rem; color: #f0c990; }
 #investigation-field button, #investigation-field select { margin: .1rem; padding: .35rem .45rem; }
 
-:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog) {
+:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog, #season-dialog) {
   width: min(38rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   box-sizing: border-box;
@@ -121,10 +121,10 @@ canvas[tabindex]:active { cursor: grabbing; }
   color: #e8e4db;
   border-radius: .35rem;
 }
-:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog)::backdrop { background: rgb(13 16 20 / 73%); }
-:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog) header, #investigation-journal nav { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
-:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog) header { justify-content: space-between; }
-:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog) h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 1.7rem); }
+:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog, #season-dialog)::backdrop { background: rgb(13 16 20 / 73%); }
+:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog, #season-dialog) header, #investigation-journal nav { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog, #season-dialog) header { justify-content: space-between; }
+:is(#investigation-journal, #services-dialog, #progression-dialog, #gps-dialog, #property-dialog, #network-dialog, #season-dialog) h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 1.7rem); }
 #investigation-journal nav { padding-block: .85rem; border-bottom: 1px solid #555a61; }
 #investigation-journal nav [aria-pressed="true"] { background: #e6bd81; border-color: #e6bd81; color: #171b20; }
 #investigation-journal section { line-height: 1.5; }
@@ -182,3 +182,10 @@ canvas[tabindex]:active { cursor: grabbing; }
 #network-content :is(h3, p) { margin: .45rem 0; }
 #network-content button { margin: .2rem .3rem .2rem 0; }
 #network-status { color: #e6bd81; }
+
+#season-dialog { width: min(32rem, calc(100% - 2rem)); }
+#season-content { margin-top: 1.25rem; line-height: 1.5; }
+#season-content small { color: #e6bd81; letter-spacing: .14em; }
+#season-content h3 { margin: .3rem 0; font-size: 1.35rem; }
+#season-content blockquote { margin: 1rem 0; padding-left: .9rem; border-left: 2px solid #be905a; color: #e3d5bf; }
+#season-content button { margin: .25rem .35rem .25rem 0; }

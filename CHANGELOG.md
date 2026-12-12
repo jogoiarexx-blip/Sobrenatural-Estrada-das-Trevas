@@ -1,5 +1,10 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## CP15 — V0.14 em validação
+
+- Sete casos de O despertar, encontros regionais, resgate na mina e Wendigo Branco em duas fases.
+- Escolhas persistentes com efeitos na reputação, três epílogos e exploração livre. [Guia do CP15](docs/CP15.md)
+
 ## CP14 — 2026-12-11 — V0.13
 
 - Sete facções, três contatos em campo e reputação regional com consequências persistentes.
