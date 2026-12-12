@@ -1,3 +1,4 @@
+import { survivorView } from './survivor-view'
 import { Color, InstancedMesh, Object3D, SphereGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three'
 import type { Scene } from 'three'
 import type { Point } from '../world/training-ground'
@@ -28,29 +29,10 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     })
     return mesh
   }
-  const survivor: Part[] = [
-    [0, .52, -.14, .54, .7, .37, 0x964125, 0, -.25],
-    [0, .82, -.2, .42, .18, .39, 0x532e24],
-    [0, .95, -.14, .32, .39, .34, 0xc48a69],
-    [0, 1.06, -.18, .36, .26, .36, 0x302322],
-    [0, .89, .017, .18, .1, .05, 0x784f41],
-  ]
-  survivor.push([0, .59, .042, .033, .44, .035, 0x34281e, 0, -.25],
-    [.138, .635, .032, .131, .118, .036, 0xde9c52, 0, -.25])
   const mask: Part[] = [[0, .78, .09, .44, .25, .35, 0x382b29],
     [0, .895, .29, .31, .22, .24, 0xc8b999], [0, .84, .36, .18, .15, .23, 0x84796b]]
   const antlers: Part[] = []
   for (const side of [-1, 1]) {
-    survivor.push(
-      [side * .147, .95, -.134, .062, .097, .064, 0xbc805d],
-      [side * .175, .225, .88, .205, .086, .187, 0x43352f],
-      [side * .065, .96, .018, .045, .02, .024, 0x302322],
-      [side * .26, .61, -.035, .17, .44, .19, 0xbd5934, side * .18, -.57],
-      [side * .19, .41, .15, .16, .41, .16, 0x683625, -side * .6, -.95],
-      [side * .1, .33, .29, .12, .14, .16, 0xc48a69],
-      [side * .15, .25, .18, .24, .64, .24, 0x344258, 0, 1.21],
-      [side * .17, .21, .62, .19, .6, .2, 0x293649, 0, -1.07],
-      [side * .17, .115, .92, .21, .22, .35, 0x201c1b])
     mask.push([side * .17, .235, 0, .2, .5, .21, 0x28222a, side * .15],
       [side * .22, .045, .05, .21, .09, .32, 0x211e21],
       [side * .1, .91, .38, .11, .06, .06, 0x251920, side * .38],
@@ -91,9 +73,8 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     scene.add(cue)
     return cue
   })
-  const captive = model(survivor)
-  captive.visible = false
-  scene.add(captive)
+  const captive = survivorView(assets)
+  scene.add(captive.root)
   return {
     update(now: number, player: Point, site: HuntSite | undefined, seen: number, encounter: HuntEncounter | undefined) {
       for (const [index, figure] of figures.entries()) {
@@ -141,20 +122,22 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
           limb.rotation.z = (side ? 1 : -1) * 0.16
         }
       }
-      const victim = encounter?.site.victim
-      captive.visible = !!victim && !encounter?.rescued && distance(player, victim) < 18
-      if (victim && captive.visible) {
-        captive.position.set(victim.x, 0, victim.z)
-        captive.rotation.y = Math.PI * .25
-        captive.scale.y = 1 + .018 * Math.sin(now / 470)
-      }
+      captive.update(now, player, encounter?.rescued ? undefined : encounter?.site)
       for (let index = 0; index < 4; index += 1) {
         const cue = cues[index]!
         const point = encounter
           ? index === 3 ? !encounter.rescued ? encounter.site.victim ?? encounter.site.device : encounter.site.device : undefined
           : index === 3 ? undefined : (seen & (1 << index)) === 0 ? site?.signs?.[index]?.at : undefined
         cue.visible = !!point && distance(player, point) < 13
-        if (point && cue.visible) cue.position.set(point.x, 0.08, point.z)
+        if (point && cue.visible) {
+          const rescue = index === 3 && point === encounter?.site.victim
+          cue.scale.x = cue.scale.z = rescue ? .26 : .44
+          cue.position.set(point.x, .08, point.z)
+          if (rescue) {
+            cue.position.x += Math.cos(captive.root.rotation.y) * .52
+            cue.position.z -= Math.sin(captive.root.rotation.y) * .52
+          }
+        }
       }
     },
     startMarker(point: Point | undefined, player: Point) {
@@ -172,7 +155,6 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
       cloth.dispose()
       oval.dispose()
       cues.forEach(cue => cue.removeFromParent())
-      captive.removeFromParent()
       for (const material of [hide, eye, alert, clue, station]) material.dispose()
     },
   }

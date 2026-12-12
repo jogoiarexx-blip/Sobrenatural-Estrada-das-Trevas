@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
+import { seedCampaign } from '../fixtures/campaign-save'
+import { newCampaign } from '../../src/missions/campaign'
+import { sampleInterior } from '../fixtures/interior-sample'
 
 async function value(page: Page, field: string): Promise<number> {
   return Number(await page.locator('#metrics').getAttribute(`data-${field}`))
@@ -39,7 +42,7 @@ async function driveTo(page: Page, parkingZ: number) {
 
 // Braking distance varies with frame time. Cross ahead of the parked car
 // before lining up with the doorway, leaving the collision checks active.
-async function approachDoor(page: Page, x: number, z: number) {
+async function approachSite(page: Page, x: number, z: number) {
   await walkTo(page, 'z', (await value(page, 'car-z')) - 4.8)
   await walkTo(page, 'x', Math.sign(x) * 9)
   await walkTo(page, 'z', z)
@@ -58,7 +61,12 @@ async function returnToCar(page: Page) {
 }
 
 test('percorre Blackwood com passageiro, recupera falha e visita os três interiores', async ({ page }) => {
-  test.setTimeout(145_000)
+  const measure = process.env.QA_INTERIOR_PERF === '1'
+  test.setTimeout(measure ? 480_000 : 145_000)
+  if (measure) {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await seedCampaign(page, newCampaign(1050))
+  }
   const interiorRequests: string[] = []
   const uncaught: string[] = []
   page.on('pageerror', error => uncaught.push(error.message))
@@ -92,7 +100,7 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
   await expect(page.locator('#vehicle-occupancy')).toContainText('Dianteiro · Sam')
 
   await driveTo(page, -118.9)
-  await approachDoor(page, 19, -124.7)
+  await approachSite(page, 19, -124.7)
   await expect(page.getByRole('button', { name: 'Entrar no local: Motel Alvorada' })).toBeEnabled()
   await page.keyboard.press('KeyG')
   await expect(page.locator('#place-status')).toHaveText('Não foi possível abrir Motel Alvorada. Tente novamente.')
@@ -103,13 +111,24 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
   await expect(page.getByRole('combobox', { name: 'Caçador', exact: true })).toBeDisabled()
   await walkTo(page, 'z', 1.2)
   await expect(page.getByRole('button', { name: 'Sair do interior' })).toBeDisabled()
+  const tap = page.locator('#tap-action')
+  await expect(tap).toBeHidden()
+  await walkTo(page, 'z', -2.55)
+  await sampleInterior(page, 'motel')
+  await expect(tap).toHaveAttribute('data-primary', 'E')
+  await page.keyboard.press('KeyE')
+  await expect(tap).toHaveText('Fechar torneira')
+  await expect(page.locator('#place-status')).toContainText('Quarto 12')
+  await expect(metrics).toHaveAttribute('data-clues', '0')
   await walkTo(page, 'z', 3.2)
+  await expect(tap).toBeHidden()
+  await expect(page.locator('#place-status')).not.toContainText('Quarto 12')
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'outdoor')
   await returnToCar(page)
 
   await driveTo(page, -247.9)
-  await approachDoor(page, -23, -253.7)
+  await approachSite(page, -23, -253.7)
   await expect(page.getByRole('button', { name: 'Entrar no local: Posto Pinheiro' })).toBeEnabled()
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'posto')
@@ -119,7 +138,7 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
 
   await driveTo(page, -501.9)
   await expect(metrics).toHaveAttribute('data-route', '3')
-  await approachDoor(page, 20, -507.7)
+  await approachSite(page, 20, -507.7)
   await expect(page.getByRole('button', { name: 'Entrar no local: Cabana da Trilha' })).toBeEnabled()
   await page.keyboard.press('KeyX')
   await expect(metrics).toHaveAttribute('data-room', 'cabana')
@@ -153,6 +172,17 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
   await expect(page.locator('#investigate-action')).toHaveAttribute('data-primary', 'E')
   await page.keyboard.press('KeyE')
   await expect(metrics).toHaveAttribute('data-clues', '1')
+  await walkTo(page, 'x', -1.58)
+  await walkTo(page, 'z', -2.55)
+  await sampleInterior(page, 'cabana')
+  await expect(tap).toHaveText('Abrir torneira')
+  await expect(tap).toHaveAttribute('data-primary', 'E')
+  await page.keyboard.press('KeyX')
+  await expect(page.locator('#place-status')).toContainText('cozinha')
+  await tap.click()
+  await expect(tap).toHaveText('Abrir torneira')
+  await expect(page.locator('#viewport canvas')).toBeFocused()
+  await expect(metrics).toHaveAttribute('data-clues', '1')
   await walkTo(page, 'x', 2.4)
   await walkTo(page, 'z', -3.3)
   await expect(page.getByRole('button', { name: 'Sair do interior' })).toBeEnabled()
@@ -164,4 +194,27 @@ test('percorre Blackwood com passageiro, recupera falha e visita os três interi
   expect(interiorRequests).toEqual(['motel', 'motel', 'posto', 'cabana'])
   await expect(metrics).toHaveAttribute('data-visual-gaps', '0')
   expect(uncaught).toEqual([])
+})
+
+test('resgata a vítima com E na clareira e avança o objetivo da caçada', async ({ page }) => {
+  test.setTimeout(105_000)
+  await seedCampaign(page, { ...newCampaign(1050), fixedEvidence: { wendigo: 3 } })
+  await page.goto('./?jogar=1')
+  const metrics = page.locator('#metrics')
+  await expect(metrics).toHaveAttribute('data-ready', 'true')
+  await page.locator('#team-menu summary').click()
+  await page.getByRole('button', { name: 'Aguardar' }).click()
+  await boardHunter(page, 'jim', 'driver')
+  await driveTo(page, -492)
+  await approachSite(page, 13, -498)
+  await page.getByRole('button', { name: 'Iniciar caçada' }).click()
+  await expect(metrics).toHaveAttribute('data-hunt', 'wendigo')
+  await walkTo(page, 'x', 17.75)
+  await walkTo(page, 'z', -502.65)
+  const rescue = page.getByRole('button', { name: 'Resgatar vítima' })
+  await expect(rescue).toHaveAttribute('data-primary', 'E')
+  await page.keyboard.press('KeyE')
+  await expect(page.locator('#hunt-detail')).toContainText('Vítima a salvo')
+  await expect(rescue).toBeHidden()
+  await expect(page.locator('#hunt-status')).toContainText('luz')
 })

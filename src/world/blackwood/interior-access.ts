@@ -20,6 +20,13 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
   const light = document.querySelector<HTMLButtonElement>('#room-light')!
   const drawer = document.querySelector<HTMLButtonElement>('#drawer-action')!
   const examine = document.querySelector<HTMLButtonElement>('#photo-action')!
+  const tap = document.querySelector<HTMLButtonElement>('#tap-action')!
+  let running = false
+  function nearTap(point: Point) {
+    const target = view?.tap?.point
+    return !!room && !!target && point.z > target.z &&
+      Math.hypot(point.x - target.x, point.z - target.z) <= 1.75 && clearPath(point, target, room.ground)
+  }
   let drawerOpen = false
   function withinReach(point: Point) {
     const target = view?.drawerPoint
@@ -32,6 +39,13 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       Math.hypot(point.x - threshold.x - 1.1, point.z - threshold.z) < 1.35)
   }
 
+  function tapMessage() {
+    if (!entrance || !view?.tap) return
+    const hint = view.tap.kitchen ? 'A água corre pela pia da cozinha.'
+      : 'Quarto 12 · Procure a chave a leste da porta, do lado de fora.'
+    message(running && !tap.hidden ? hint : entrance.place.name + ' · Interior')
+  }
+
   function message(text: string) {
     status.textContent = text
     status.hidden = !text
@@ -39,6 +53,14 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
 
   return {
     action,
+    toggleTap(point: Point) {
+      if (!nearTap(point) || !view?.tap || !entrance) return
+      running = !running
+      view.setRunning(running)
+      tap.textContent = running ? 'Fechar torneira' : 'Abrir torneira'
+      tapMessage()
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: running ? 'water' : 'switch' }))
+    },
     toggleDrawer(point: Point) {
       if (!withinReach(point)) return
       drawerOpen = !drawerOpen
@@ -51,9 +73,17 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       return drawerOpen && withinReach(point)
     },
     updateFurniture(point: Point, usable: boolean) {
-      drawer.hidden = !usable || !withinReach(point)
-      examine.hidden = drawer.hidden || !drawerOpen
-      light.hidden = !usable || !nearSwitch(point)
+      const showTap = usable && nearTap(point)
+      if (tap.hidden === showTap) {
+        tap.hidden = !showTap
+        if (running) tapMessage()
+      }
+      const showDrawer = usable && withinReach(point)
+      if (drawer.hidden === showDrawer) drawer.hidden = !showDrawer
+      const showPhoto = showDrawer && drawerOpen
+      if (examine.hidden === showPhoto) examine.hidden = !showPhoto
+      const showLight = usable && !!nearSwitch(point)
+      if (light.hidden === showLight) light.hidden = !showLight
     },
     toggleLight(point: Point) {
       if (!view || !nearSwitch(point)) return
@@ -92,6 +122,9 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       }
     },
     leave() {
+      running = false
+      tap.hidden = true
+      tap.textContent = 'Abrir torneira'
       drawerOpen = false
       drawer.hidden = examine.hidden = true
       drawer.textContent = 'Abrir gaveta'

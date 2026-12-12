@@ -2,16 +2,8 @@ import { Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Ob
 import { surface as applySurface } from '../surface-atlas'
 import type { BoxGeometry, Texture } from 'three'
 import type { Interior } from './interior-data'
-
-interface Piece {
-  x: number
-  y: number
-  z: number
-  w: number
-  h: number
-  d: number
-  tint: number
-}
+import { furnish } from './room-fixtures'
+import type { Piece } from './room-fixtures'
 
 // O espaço local da sala não ocupa coordenadas jogáveis do exterior.
 export const interiorOffsetX = 2048
@@ -34,12 +26,17 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     ...[minX, maxX].map(x => ({
       x, y: h / 2, z: 0, w: 0.18, h, d, tint: room.walls,
     })),
-    ...room.furniture.filter(item => item !== table).map(item => ({
+    ...room.furniture.filter(item => item !== table && !item.kind).map(item => ({
       x: item.x, y: item.height / 2, z: item.z,
       w: item.width, d: item.depth, h: item.height, tint: item.color,
     })),
   ]
   const lit: Piece[] = []
+  const running: Piece[] = []
+  let tap: ReturnType<typeof furnish>
+  for (const item of room.furniture) {
+    if (item.kind) tap = furnish(item, pieces, lit, running) ?? tap
+  }
   if (cabin) {
     const timber = 0x523728
     if (table) {
@@ -89,14 +86,14 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
         pieces.push({ x: sofa.x - .15, y: .71, z: sofa.z + side * .5, w: 1.12, h: .1, d: .97, tint: 0x83644c })
       }
     }
-    for (const x of [-2, 0, 2]) {
+    for (const x of [-3.6, 4]) {
       pieces.push({ x, y: 1.76, z: minZ + .11, w: .94, h: .82, d: .07, tint: 0x362820 })
       pieces.push({ x, y: 1.76, z: minZ + .16, w: .79, h: .65, d: .04, tint: 0xbca982 })
       pieces.push({ x, y: 1.72, z: minZ + .19, w: .62, h: .44, d: .03, tint: 0x494443 })
     }
   }
   for (const item of room.furniture) {
-    if (item === cabinet || item.height < 1.25 || item.width < .75) continue
+    if (item.kind || item === cabinet || item.height < 1.25 || item.width < .75) continue
     const front = item.z + item.depth / 2
     for (const side of [-1, 1]) {
       pieces.push({ x: item.x + side * item.width * .245, y: item.height / 2, z: front,
@@ -154,12 +151,19 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   }
   const transform = new Object3D()
   const tint = new Color()
-  const batches = [batch(pieces, surface), batch(lit, lamps)]
+  // Keep water and the mirror writing at the end of the existing light batch.
+  const lights = batch([...lit, ...running], lamps)
+  lights.count = lit.length
+  const batches = [batch(pieces, surface), lights]
   const drawer = drawerParts.length ? batch(drawerParts, surface) : undefined
   if (drawer) batches.push(drawer)
   root.add(...batches)
   return {
     root,
+    tap,
+    setRunning(on: boolean) {
+      lights.count = lit.length + (on ? running.length : 0)
+    },
     drawerPoint: cabinet && { x: cabinet.x + cabinet.width / 2 + .06, z: cabinet.z },
     setDrawer(open: boolean) {
       if (drawer) drawer.position.x = open ? .44 : 0

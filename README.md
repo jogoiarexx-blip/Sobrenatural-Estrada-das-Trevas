@@ -14,6 +14,8 @@ Na campanha, **Y** abre a roda de equipamentos quando o caçador está a pé e f
 
 Na Cabana da Trilha, aproxime-se da frente da cômoda. Use **E** para abrir a gaveta e **E** novamente para examinar a [fotografia](docs/visual/v2-gaveta.webp). Selecione **Ver verso** e pressione **Esc** para voltar. A anotação indica onde buscar o recibo. Só a coleta registra a pista.
 
+No Motel Alvorada, siga à esquerda da recepção até a pia. **E**, **X** ou o botão da torneira revela um número no espelho e orienta a busca pela chave. Use o mesmo comando nas cozinhas da cabana e da Fazenda Holloway. Na clareira e na mina, aproxime-se do sobrevivente até aparecer **Resgatar vítima**. [Capturas, comandos e limites da revisão](docs/QA05-06.md).
+
 **CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar** ou **Novo jogo**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
 
 **CP16.4 • Trânsito** adiciona colisões na rodovia, filas e verificação da porta de saída. [Como testar](docs/CP16-transito.md)

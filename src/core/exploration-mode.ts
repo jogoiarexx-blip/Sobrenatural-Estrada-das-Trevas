@@ -275,7 +275,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'place-action', 'room-light', 'team-rescue',
+  const actions = ['investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -400,6 +400,11 @@ export function createExplorationMode(
     input.reset()
     showBack(false)
     photo.showModal()
+  }, listeners)
+  document.getElementById('tap-action')!.addEventListener('click', () => {
+    if (!canPlay() || !roomParty?.inside(exploration.activeId)) return
+    access?.toggleTap(exploration.hunter.position)
+    canvas.focus({ preventScroll: true })
   }, listeners)
   document.getElementById('room-light')!.addEventListener('click', () => {
     if (!canPlay() || !roomParty?.inside(exploration.activeId)) return
@@ -620,8 +625,19 @@ export function createExplorationMode(
           2.22,
           MathUtils.clamp(z + Math.cos(yaw) * 3.3 - Math.sin(yaw) * .68, bounds.minZ + 0.35, bounds.maxZ - 0.35),
         )
-      }
-      if (room) {
+        if (room.cameraWalls.length) {
+          const dx = camera.position.x - interiorOffsetX - x
+          const dz = camera.position.z - z
+          const len = Math.hypot(dx, dz)
+          if (len > .001) {
+            const limit = firstBarrier({ x, z }, { x: dx / len, z: dz / len }, room.cameraWalls, len)
+            if (limit < len) {
+              const scale = Math.max(.05, limit - .24) / len
+              camera.position.x = interiorOffsetX + x + scale * dx
+              camera.position.z = z + scale * dz
+            }
+          }
+        }
         camera.lookAt(interiorOffsetX + x - Math.sin(yaw) * 1.6, 1.12, z - Math.cos(yaw) * 1.6)
       } else {
         camera.lookAt(x, seat ? 1.38 : 1.63, z)

@@ -56,7 +56,7 @@ export const scenes: Scene[] = [
     line: 'Bob — O dono do crachá morreu há onze anos. Ontem ele bateu o ponto.',
     goal: 'Vá ao pátio do Arquivo da Mina em Raven Falls. Examine os vestígios com B, resgate o mineiro e desfaça o ninho.',
     hunt: { species: 'vampiro', title: 'Sangue na Mina', location: 'Arquivo da Mina', color: 0x983d56,
-      start: { x: -15, z: -1479 }, victim: { x: -11, z: -1476 }, device: { x: -18, z: -1482 }, spawns: [{ x: -20, z: -1477 }, { x: -12, z: -1484 }],
+      start: { x: -15, z: -1479 }, survivor: 'miner', victim: { x: -11, z: -1476 }, device: { x: -18, z: -1482 }, spawns: [{ x: -20, z: -1477 }, { x: -12, z: -1484 }],
       signs: [{ at: { x: -10, z: -1478 }, text: 'Dois mineiros sem pulso assinaram a folha de presença.' },
         { at: { x: -17, z: -1484 }, text: 'O gravador repete uma confissão com a voz de Bob.' }] } },
   { chapter: 6, title: 'Vozes Emprestadas', gps: 'church',
