@@ -103,7 +103,7 @@ export function createExplorationMode(
   }, signal) : undefined
   const progression = campaign ? createProgressionMode(campaign, {
     canOpen: () => canPlay() && !combat?.engaged() && !access?.loading,
-    canCraft: () => !!roomParty?.inside(exploration.activeId) && (['motel', 'posto'].includes(access?.entrance?.place.id ?? '') ||
+    canCraft: () => !!roomParty?.inside(exploration.activeId) && (['motel', 'posto', 'garagem'].includes(access?.entrance?.place.id ?? '') ||
       (access?.entrance?.place.id === 'bunker' && !!campaign.state.estate?.bunker?.improvements.includes('workshop'))),
     canImproveCar: () => !!services?.canWorkshop(),
     atMotel: () => !!roomParty?.inside(exploration.activeId) && access?.entrance?.place.id === 'motel',

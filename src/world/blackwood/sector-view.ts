@@ -14,8 +14,8 @@ import type { Landmark, Tree } from './layout'
 import { relays } from '../environment/relays'
 import { sectorDetail } from '../environment/visibility'
 import { roadEvents } from '../environment/road-events'
-import { allLandmarks, extensionBuildings, regionalTerrain } from '../region/places'
-import { dirtRoads, regionalPavement, routeSigns } from '../region/roads'
+import { allLandmarks, districtPlaces, extensionBuildings, regionalTerrain } from '../region/places'
+import { districtRoads, dirtRoads, regionalPavement, routeSigns } from '../region/roads'
 
 type Position = readonly [number, number, number]
 interface Part {
@@ -57,7 +57,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
     const column = regional ? index % 2 : 0
     const row = regional ? Math.floor(index / 2) : index
     const cellWidth = regional ? 256 : 512
-    const cellHeight = regional ? 72 : 80
+    const cellHeight = regional ? Math.floor(board.height / Math.ceil(labels.length / 2)) : 80
     const left = column * cellWidth + 4
     const top = row * cellHeight + 4
     const labelWidth = cellWidth - 8
@@ -89,6 +89,8 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       const floor = new Mesh(resources.ground, resources.terrain)
       floor.rotation.x = -Math.PI / 2
       floor.scale.set(size, size, 1)
+      // Opaque roads and buildings write depth before the terrain.
+      floor.renderOrder = 3
       root.add(floor)
       const near = new Group()
       const far = new Group()
@@ -102,11 +104,18 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       far.visible = false
       const owned: InstancedMesh[] = []
       const mainRoad = regional ? rectangle(0, (streets[0]!.maxZ + regionalPavement.minZ) / 2, 10, streets[0]!.maxZ - regionalPavement.minZ) : streets[0]!
-      const roadParts = [mainRoad, ...streets.slice(1), ...places.map(place => place.lot)].flatMap(box => {
+      // The northern connection in Blackwood already exists in streets.
+      const sideRoads = regional ? districtRoads.filter(box => !streets.slice(1).some(street =>
+        street.minX <= box.minX && street.maxX >= box.maxX - 1 && street.minZ <= box.minZ && street.maxZ >= box.maxZ)) : []
+      const roadParts = [mainRoad, ...streets.slice(1), ...sideRoads, ...places.map(place => place.lot)].flatMap(box => {
         const clipped = clip(box)
-        return clipped ? [slab(clipped, 0.025)] : []
+        if (!clipped) return []
+        const { minX, maxX, minZ, maxZ } = clipped
+        return [{ at: [(minX + maxX) / 2, .025, (minZ + maxZ) / 2 - center],
+          scale: [maxX - minX, maxZ - minZ, 1], flat: true } satisfies Part]
       })
-      batch(root, resources.box, resources.asphalt, roadParts)
+      const pavement = batch(root, resources.ground, resources.asphalt, roadParts)
+      if (pavement) pavement.renderOrder = 2
       const square = clip(plaza)
       if (square) batch(root, resources.box, paving, [slab(square, 0.054)])
       const road = clip(mainRoad)
@@ -122,6 +131,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           markings.push({ at: [0, 0.055, z - center], scale: [0.12, 0.014, 3.4] })
         }
         for (let z = Math.ceil(road.minZ / 24) * 24 + 4; z < road.maxZ - 1; z += 24) {
+          if (regional && districtRoads.some(box => box.minX < 7 && z > box.minZ - 1 && z < box.maxZ + 1)) continue
           const x = z % 48 === 4 || z % 48 === -44 ? -6.5 : 6.5
           posts.push({ at: [x, 2.5, z - center], scale: [0.16, 5, 0.16] })
           const side = Math.sign(x)
@@ -130,6 +140,31 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           details.push({ at: [x, .41, z - center], scale: [.34, .82, .34], color: 0x55585b })
           halos.push({ at: [side * 3.55, .08, z - center], scale: [8, 13, 1], flat: true })
         }
+      }
+      // Crosswalks, side-street markings and lamps use existing sector batches.
+      if (regional) for (const shop of districtPlaces) {
+        const front = shop.bounds.maxZ
+        const parking = front + 6
+        if (parking < center - size / 2 || parking >= center + size / 2) continue
+        const z = parking - center
+        for (const offset of [-4, -1, 2, 5]) {
+          details.push({ at: [shop.lot.minX + 3, .041, z + offset], scale: [5, .012, .09], color: 0xe7e2c4 })
+        }
+        for (let offset = -3; offset <= 3; offset++) {
+          details.push({ at: [40.6, .041, z + offset], scale: [1.65, .012, .48], color: 0xe7e2c4 })
+        }
+        for (const side of [-1,1]) {
+          const x = side < 0 ? 41 : 51
+          posts.push({ at: [x, 2.1, z + side * 7], scale: [.14, 4.2, .14] })
+          lights.push({ at: [x, 4.25, z + side * 7], scale: [.72, .25, .54] })
+          halos.push({ at: [x - side * 2, .08, z + side * 7], scale: [9, 11, 1], flat: true })
+        }
+      }
+      if (regional) for (const box of districtRoads) {
+        if (box.maxX - box.minX < 10) continue
+        const z = (box.minZ + box.maxZ) / 2 - center
+        if (z < -size / 2 || z >= size / 2) continue
+        for (let x = 10; x <= 38; x += 7) markings.push({ at: [x, .047, z], scale: [3.2, .015, .12] })
       }
       const body: Part[] = []
       const roofs: Part[] = []
@@ -259,7 +294,18 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         lights.push({ at: [x, 9.12, z], scale: [.28, .33, .28], color: 0xff3820 })
         lights.push({ at: [x + .56, .86, z], scale: [.04, .2, .54], color: 0x8affec })
       }
-      batch(close, resources.box, walls, details)
+      // Keep long road markings separate. Small trim beyond the current block
+      // can be hidden without removing building shells, lamps or navigation.
+      const trim = new Map<number, Part[]>()
+      for (const part of details) {
+        const block = part.scale[2] > 32 ? Infinity : Math.floor(part.at[2] / 32)
+        const list = trim.get(block)
+        if (list) list.push(part)
+        else trim.set(block, [part])
+      }
+      const blocks = Array.from(trim, ([block, parts]) => ({
+        z: center + block * 32 + 16, mesh: batch(close, resources.box, walls, parts)!,
+      }))
       batch(pools, resources.ground, resources.pool, halos)
       batch(root, resources.box, walls, body)
       batch(near, resources.box, roof, [...roofs, ...posts])
@@ -287,13 +333,16 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
 
       return {
         group: root,
-        updateDetail(distance, range = 430) {
+        updateDetail(distance, range = 430, viewerZ = center) {
           const lod = sectorDetail(distance, range, far.visible, close.visible)
           root.visible = lod.visible
           far.visible = lod.distant
           near.visible = !lod.distant
           close.visible = lod.close
           middle.visible = !lod.close
+          if (lod.close) for (const block of blocks) {
+            if (Number.isFinite(block.z)) block.mesh.visible = Math.abs(viewerZ - block.z) < (block.mesh.visible ? 82 : 74)
+          }
           pools.visible = resources.pool.opacity > .005
         },
         dispose() {
@@ -339,7 +388,28 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           const { minX, maxX, maxZ } = place.bounds
           const x = (minX + maxX) / 2
           const z = maxZ - center
-          roofs.push({ at: [x, 2.55, z + 0.9], scale: [maxX - minX + 0.5, 0.2, 2.7] })
+          roofs.push({ at: [x, 2.55, z + 0.9], scale: [place.id === 'garagem' ? 4 : maxX - minX + 0.5, 0.2, 2.7] })
+          if (place.id === 'mercado') {
+            for (let i = 0; i < 16; i++) {
+              details.push({ at: [minX + i + .5, 2.55, z + 2.29], scale: [1, .32, .12],
+                color: i % 2 ? 0xf4dfb0 : 0xb73d27 })
+            }
+          } else if (place.id === 'pousada') {
+            roofs.push({ at: [x, 3.32, z + .78], scale: [14, .18, 1.6] })
+            posts.push({ at: [x, 4.14, z + 1.54], scale: [14, .09, .09] })
+            for (let i = -7; i <= 7; i++) details.push({
+              at: [x + i, 3.74, z + 1.54], scale: [.075, .84, .075], color: 0xc0ae8b,
+            })
+          } else if (place.id === 'garagem') {
+            for (const side of [-1,1]) {
+              const bay = x + side * 4.85
+              body.push({ at: [bay, 1.92, z + .15], scale: [4.6, 3.84, .17], color: 0x58646b })
+              for (let i = 1; i < 9; i++) details.push({
+                at: [bay, i * .43, z + .26], scale: [4.55, .045, .075], color: 0xadb3a9,
+              })
+              lights.push({ at: [bay, 4.1, z + .2], scale: [2.2, .14, .2] })
+            }
+          }
           if (place.id === 'igreja') {
             body.push({ at: [x, 7.3, localZ], scale: [3.5, 4, 3.5], color: place.color })
             roofs.push({ at: [x, 9.5, localZ], scale: [4, 0.4, 4] })
@@ -364,6 +434,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         mesh.computeBoundingSphere()
         parent.add(mesh)
         owned.push(mesh)
+        return mesh
       }
     },
     dispose() {

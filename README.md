@@ -4,6 +4,8 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+**CP16 • Bairros** liga três novas áreas à Rodovia 17. Escolha Mercado dos Cedros, Pousada do Lago ou Garagem do Trilho no GPS (**M**). Use **G** na porta e **L** para abrir os serviços. [Mapa de serviços e testes](docs/CP16-bairros.md)
+
 **CP16 • Texturas** reúne oito superfícies em um [atlas WebP compartilhado](docs/CP16.md#atlas-de-superfícies). A campanha reutiliza o arquivo no exterior e nos interiores.
 
 **CP16 / V0.15** adiciona a investigação noturna **Frequência perdida**, neblina ligada aos níveis de detalhe, iluminação dos postes e novos detalhes no carro, nos caçadores e nas três cidades. Consulte o caso em **N** e pare perto das torres para sintonizar com **H**. [Guia e medições](docs/CP16.md)

@@ -10,8 +10,9 @@ import type { createCampaignMode } from './campaign-mode'
 
 const posto = allLandmarks.find(place => place.id === 'posto')!
 const ravenWorkshop = allLandmarks.find(place => place.id === 'oficina-raven')!
-const shops = [posto.id, 'bar', ravenWorkshop.id]
-const shelters = ['motel', 'bar', 'refugio-raven']
+const railGarage = allLandmarks.find(place => place.id === 'garagem')!
+const shops = [posto.id, 'bar', ravenWorkshop.id, 'mercado', railGarage.id]
+const shelters = ['motel', 'bar', 'refugio-raven', 'pousada']
 const placeName = (id: Room) => allLandmarks.find(place => place.id === id)?.name
 const percent = (value: number, maximum: number) => value > 0 ? Math.max(1, Math.floor(100 * value / maximum)) : 0
 
@@ -100,7 +101,7 @@ export function createServiceMode(
   function servicePad() {
     if (!car.stopped) return
     const { x, z } = car.pose
-    return [posto, ravenWorkshop].find(({ id, lot }) =>
+    return [posto, ravenWorkshop, railGarage].find(({ id, lot }) =>
       x >= lot.minX && x <= lot.maxX + (id === 'posto' ? 15 : 0) && z >= lot.minZ && z <= lot.maxZ)
   }
   function atGarage() {

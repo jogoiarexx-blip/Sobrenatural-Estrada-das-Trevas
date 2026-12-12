@@ -8,11 +8,11 @@ import { roadEvents } from '../environment/road-events'
 import { sectorRow } from '../sector-selection'
 import type { GroundLayout, Rectangle } from '../training-ground'
 import { extensionBuildings, regionalTerrain, towns } from './places'
-import { dirtRoads, regionalLots, regionalPavement, routeSigns } from './roads'
+import { districtRoads, dirtRoads, regionalLots, regionalPavement, routeSigns } from './roads'
 
 const wreck = rectangle(roadEvents.cache.position.x, roadEvents.cache.position.z, 1.9, 4.4)
 const radioSites = relays.map(item => rectangle(item.x, item.z, 1.1, 1.1))
-const outdoors = [...radioSites, ...streets, regionalPavement, ...dirtRoads, ...regionalLots, ...extensionBuildings.map(place => place.bounds),
+const outdoors = [...districtRoads, ...radioSites, ...streets, regionalPavement, ...dirtRoads, ...regionalLots, ...extensionBuildings.map(place => place.bounds),
   ...regionalTerrain.fields, regionalTerrain.cemetery, regionalTerrain.creek, wreck]
 const allBuildings = [...buildings, ...extensionBuildings]
 
@@ -34,6 +34,22 @@ function regionalTrees(definition: SectorDef): Tree[] {
 
 export function createRegionalLayout(sectors: readonly SectorDef[]) {
   const treesByRow = new Map(sectors.map(sector => [sector.row, sector.row >= -4 ? blackwoodTrees(sector) : regionalTrees(sector)]))
+  // Exclude new asphalt and lots even in the legacy Blackwood tree generator.
+  const reserved = [...districtRoads, ...regionalLots, ...extensionBuildings.map(item => item.bounds)]
+  for (const [row, trees] of treesByRow) {
+    if (row >= -4) treesByRow.set(row, trees.filter(({x,z}) => !reserved.some(box =>
+      x + 2 > box.minX && x - 2 < box.maxX && z + 2 > box.minZ && z - 2 < box.maxZ)))
+  }
+  for (const [x, z, size] of [
+    [39,-161,5], [39,-182,6], [39,-192,5], [11,-188,6],
+    [38,-970,5], [38,-980,6], [39,-1002,5], [39,-1013,6], [11,-1008,5],
+    [38,-1487,4], [38,-1504,5], [10,-1497,5],
+  ] as const) {
+    const trees = treesByRow.get(sectorRow(z))
+    if (trees && !trees.some(tree => Math.hypot(tree.x - x, tree.z - z) < 3)) {
+      trees.push({ x, z, size, shade: .9 + (size - 4) * .1 })
+    }
+  }
   const obstacles = [
     ...allBuildings.map(building => building.bounds),
     wreck, ...radioSites,

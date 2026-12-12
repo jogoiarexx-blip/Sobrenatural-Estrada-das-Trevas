@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "pousada",
+  "width": 14,
+  "depth": 11,
+  "height": 3.6,
+  "walls": 9415330,
+  "floor": 6900026,
+  "furniture": [
+    {
+      "x": -4,
+      "z": -3.2,
+      "width": 4.6,
+      "depth": 1.25,
+      "height": 1.12,
+      "color": 7686454
+    },
+    {
+      "x": 3.5,
+      "z": -4,
+      "width": 4,
+      "depth": 2,
+      "height": 0.68,
+      "color": 7703691
+    },
+    {
+      "x": 5.5,
+      "z": 0,
+      "width": 1.4,
+      "depth": 3,
+      "height": 0.87,
+      "color": 4678769
+    },
+    {
+      "x": 2.8,
+      "z": 0,
+      "width": 1.3,
+      "depth": 1.6,
+      "height": 0.43,
+      "color": 10385233
+    },
+    {
+      "x": 3.5,
+      "z": 3.6,
+      "width": 4,
+      "depth": 1.4,
+      "height": 0.9,
+      "color": 4810860
+    },
+    {
+      "x": -6,
+      "z": 0,
+      "width": 0.8,
+      "depth": 3,
+      "height": 2.2,
+      "color": 6831912
+    }
+  ]
+}

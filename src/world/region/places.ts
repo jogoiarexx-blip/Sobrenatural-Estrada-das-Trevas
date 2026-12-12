@@ -28,7 +28,23 @@ export const ravenFallsPlaces = [
 ]
 export const regionalPlaces = [...silentCreekPlaces, ...ravenFallsPlaces]
 export const bunker = place('bunker', 'Bunker dos Caçadores', 'blackwood', -20, -48, 17, 12, 2.8, 0x62625c)
-export const allLandmarks = [...landmarks, bunker, ...regionalPlaces]
+// Each parking lot opens onto a side street instead of spanning the highway.
+function storefront(id: LandmarkId, name: string, city: CityId, x: number, z: number,
+  width: number, depth: number, height: number, color: number) {
+  const shop = place(id, name, city, x, z, width, depth, height, color)
+  const front = shop.bounds.maxZ
+  const left = shop.bounds.minX - 1
+  shop.lot = rectangle((left + 46) / 2, front + 6, 46 - left, 12)
+  return shop
+}
+
+export const districtPlaces = [
+  storefront('mercado', 'Mercado dos Cedros', 'blackwood', 26, -182, 16, 12, 4.2, 0x984c38),
+  storefront('pousada', 'Pousada do Lago', 'silent-creek', 26, -1003, 18, 12, 6.1, 0x587777),
+  storefront('garagem', 'Garagem do Trilho', 'raven-falls', 23, -1486, 17, 14, 7.6, 0x645958),
+]
+export const districtNames = { mercado: 'Vila dos Cedros', pousada: 'Alameda do Lago', garagem: 'Pátio Ferroviário' }
+export const allLandmarks = [...landmarks, bunker, ...regionalPlaces, ...districtPlaces]
 
 export const towns = {
   blackwood: { z: -245, start: -590 },
@@ -49,7 +65,15 @@ export const extensionBuildings = [
   { bounds: rectangle(41, -941, 13, 10), height: 4, color: 0x6d7980 },
   { bounds: rectangle(-19, -897, 12, 11), height: 3.8, color: 0x997850 },
   { bounds: rectangle(-19, -1416, 15, 13), height: 5.4, color: 0x706664 },
-  { bounds: rectangle(23, -1486, 17, 14), height: 7.6, color: 0x645958 },
+  ...districtPlaces,
+  // Short blocks with setbacks along the eastern streets.
+  ...[-165, -185, -972, -996, -1013, -1477, -1502].map((z, i) => ({
+    bounds: rectangle(55.5, z, 8, i === 6 ? 15 : 11),
+    height: [4.3, 5.9, 3.6, 4.1, 3.4, 6.4, 5.5][i]!,
+    color: [0x937261, 0x657780, 0x8c805d, 0x788566, 0x987266, 0x636b77, 0x8a6550][i]!,
+  })),
+  { bounds: rectangle(14, -161, 10, 7), height: 3.7, color: 0x907d66 },
+  { bounds: rectangle(25, -1506, 21, 9), height: 5.2, color: 0x795649 },
   { bounds: rectangle(42, -1451, 15, 10), height: 5.2, color: 0x79615c },
 ]
 

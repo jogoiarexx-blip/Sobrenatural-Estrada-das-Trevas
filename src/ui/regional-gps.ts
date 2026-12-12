@@ -1,4 +1,4 @@
-import { cityAt, cityNames } from '../world/region/places'
+import { cityAt, cityNames, districtNames } from '../world/region/places'
 import { RegionalGps } from '../world/region/gps'
 import type { Point } from '../world/training-ground'
 import type { Destination } from '../world/region/roads'
@@ -61,7 +61,14 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
       const marker = screen(roadNodes[id as keyof typeof cityNames])
       ctx.fillStyle = '#d8e0e2'
       ctx.fillRect(marker.x - 4, marker.y - 4, 8, 8)
-      ctx.fillText(label, marker.x + 12, marker.y + 5)
+      ctx.fillText(label, marker.x + 74, marker.y + 5)
+    }
+    ctx.font = '12px system-ui, sans-serif'
+    for (const id of Object.keys(districtNames) as (keyof typeof districtNames)[]) {
+      const spot = screen(roadNodes[id])
+      ctx.fillStyle = gps.destination === id ? '#ffd68e' : '#abc5c0'
+      ctx.fillRect(spot.x - 3, spot.y - 3, 6, 6)
+      ctx.fillText(districtNames[id], 194, spot.y + (id === 'mercado' ? 0 : 7))
     }
     const marker = screen(start)
     ctx.fillStyle = '#84d6cb'
@@ -69,8 +76,14 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
     ctx.arc(marker.x, marker.y, 5, 0, 2 * Math.PI)
     ctx.fill()
     const destination = gps.destination && roadNodes[gps.destination].name
+    const hints = {
+      mercado: 'Comércio de suprimentos (L).',
+      pousada: 'Descanso e mudança de horário (L).',
+      garagem: 'Combustível e reparo no pátio (L). Loja (L) e bancada (P) dentro da garagem.',
+    }
     status.textContent = destination ? (length ? `${destination} · ${Math.round(length)} m pela rota` : `Chegada a ${destination}`)
       : 'Percurso local de Blackwood selecionado.'
+    if (gps.destination && gps.destination in hints) status.textContent += ' · ' + hints[gps.destination as keyof typeof hints]
   }
 
   function updateSelection() {

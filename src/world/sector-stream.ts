@@ -7,7 +7,7 @@ import { sectorRow, selectSectors } from './sector-selection'
 
 export interface SectorVisual {
   group: ReturnType<typeof createDemoSector>['group']
-  updateDetail(distance: number, far?: number): void
+  updateDetail(distance: number, far?: number, viewerZ?: number): void
   dispose(): void
 }
 
@@ -71,7 +71,7 @@ export class SectorStream {
       this.scene.add(sector.group)
     }
     for (const definition of this.desired) {
-      this.active.get(definition.id)?.updateDetail(Math.abs(definition.row * budgets.sectorSize - z), far)
+      this.active.get(definition.id)?.updateDetail(Math.abs(definition.row * budgets.sectorSize - z), far, z)
     }
   }
 

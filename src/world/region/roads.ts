@@ -1,7 +1,7 @@
 import type { Waypoint } from '../../vehicles/training-route'
 import { rectangle } from '../blackwood/layout'
 import type { Point } from '../training-ground'
-import { cityNames, regionalPlaces, towns } from './places'
+import { cityNames, districtNames, districtPlaces, regionalPlaces, towns } from './places'
 
 export interface RoadNode extends Point {
   name: string
@@ -15,7 +15,30 @@ export interface Road {
 
 const lane = 1.5
 const ruralLane = -38
+function parking(id: keyof typeof districtNames) {
+  const shop = districtPlaces.find(item => item.id === id)!
+  return { x: shop.doors[0]!.outside.x, z: shop.bounds.maxZ + 6, name: shop.name }
+}
+const corner = (z: number, name: string) => ({ x: 46, z, name })
+const access = (z: number, name: string) => ({ x: lane, z, name })
 export const roadNodes = {
+  cedarsIn: access(-152, 'Entrada da Vila dos Cedros'),
+  cedarsOut: access(-201, 'Rua do Centro'),
+  cedarsSouth: corner(-152, districtNames.mercado),
+  cedarsPark: corner(parking('mercado').z, 'Pátio do mercado'),
+  cedarsNorth: corner(-201, 'Rua do Centro'),
+  mercado: parking('mercado'),
+  lakeOut: access(-1024, 'Saída da Alameda'),
+  lakeSouth: corner(-959, districtNames.pousada),
+  lakePark: corner(parking('pousada').z, 'Pátio da pousada'),
+  lakeNorth: corner(-1024, 'Rua do Bosque'),
+  pousada: parking('pousada'),
+  railIn: access(-1462, 'Entrada do Pátio Ferroviário'),
+  railOut: access(-1516, 'Rua dos Galpões'),
+  railSouth: corner(-1462, districtNames.garagem),
+  railPark: corner(parking('garagem').z, 'Pátio da garagem'),
+  railNorth: corner(-1516, 'Rua dos Galpões'),
+  garagem: parking('garagem'),
   north: { x: lane, z: 23, name: 'Rodovia 17' },
   bunker: { x: lane, z: -38, name: 'Bunker dos Caçadores' },
   motel: { x: lane, z: -124.7, name: 'Motel Alvorada' },
@@ -37,15 +60,27 @@ export const roadNodes = {
 
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
-  'north', 'bunker', 'motel', 'blackwood', 'cabana', 'junction', 'farm', 'silent-creek',
-  'church', 'bridge', 'refuge', 'raven-falls', 'mine', 'end',
+  'north', 'bunker', 'motel', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farm', 'silent-creek',
+  'church', 'lakeOut', 'bridge', 'refuge', 'raven-falls', 'railIn', 'mine', 'railOut', 'end',
 ]
 const dirtLinks = [
   ['junction', 'westNorth'], ['westNorth', 'westCreek'], ['westCreek', 'silent-creek'],
   ['westCreek', 'westMine'], ['westMine', 'raven-falls'],
 ] as const
 
+const sideLinks = [
+  ['cedarsIn','cedarsSouth'], ['cedarsSouth','cedarsPark'], ['cedarsPark','cedarsNorth'], ['cedarsNorth','cedarsOut'],
+  ['church','lakeSouth'], ['lakeSouth','lakePark'], ['lakePark','lakeNorth'], ['lakeNorth','lakeOut'],
+  ['railIn','railSouth'], ['railSouth','railPark'], ['railPark','railNorth'], ['railNorth','railOut'],
+] as const
+const parkingLinks = [['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem']] as const
+export const districtRoads = sideLinks.map(([from, to]) => {
+  const a = roadNodes[from], b = roadNodes[to]
+  return rectangle((a.x + b.x) / 2, (a.z + b.z) / 2, Math.abs(a.x - b.x) + 8, Math.abs(a.z - b.z) + 8)
+})
+
 export const roads: readonly Road[] = [
+  ...[...sideLinks, ...parkingLinks].map(([from, to]) => ({ from, to })),
   ...highway.slice(1).map((to, index) => ({ from: highway[index]!, to })),
   ...dirtLinks.map(([from, to]) => ({ from, to, dirt: true })),
 ]
@@ -59,7 +94,8 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 })
 
 export const destinations = [
-  'blackwood', 'bunker', 'motel', 'cabana', 'silent-creek', 'farm', 'church', 'raven-falls', 'refuge', 'mine',
+  'blackwood', 'bunker', 'motel', 'mercado', 'cabana', 'silent-creek', 'farm', 'church', 'pousada',
+  'raven-falls', 'refuge', 'mine', 'garagem',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]
 export const isDestination = (id: string): id is Destination => destinations.some(item => item === id)
@@ -74,4 +110,4 @@ export const routeSigns = [
 export const visitWaypoints: readonly Waypoint[] = (['silent-creek', 'raven-falls'] as const).map(id => ({
   ...roadNodes[id], radius: 9,
 }))
-export const regionalLots = regionalPlaces.map(place => place.lot)
+export const regionalLots = [...regionalPlaces, ...districtPlaces].map(place => place.lot)
