@@ -23,12 +23,12 @@ const palette = [
   minute: minute!, sky: new Color(sky), sun: new Color(sun), directed: directed!, ambient: ambient!,
 }))
 
-const drops: Record<Quality, number> = { low: 96, medium: 180, high: 288 }
+const drops: Record<Quality, number> = { low: 96, medium: 180, high: 288, ultra: 384 }
 
 export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLight, ambient: HemisphereLight, resources: SceneResources) {
   const geometry = new BufferGeometry()
-  const coordinates = new Float32Array(drops.high * 6)
-  const ends = new Float32Array(drops.high * 2)
+  const coordinates = new Float32Array(drops.ultra * 6)
+  const ends = new Float32Array(drops.ultra * 2)
   const random = seededRandom(0x7712)
   for (let i = 0; i < coordinates.length; i += 6) {
     const x = random()
