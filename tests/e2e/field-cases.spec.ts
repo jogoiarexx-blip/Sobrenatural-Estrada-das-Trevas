@@ -33,10 +33,21 @@ test('GPS orientado ao norte, rota a pé e formações reversíveis', async ({ p
   await expect(page.locator('#gps-status')).toContainText('Posto Pinheiro')
   await page.locator('#gps-close').click()
   await expect(metrics).toHaveAttribute('data-gps', 'posto')
-  await page.keyboard.down('Period')
-  try { await expect(page.locator('#compass-heading')).toHaveText('L') }
-  finally { await page.keyboard.up('Period') }
-  expect(await page.locator('#mini-player').evaluate(node => new DOMMatrix(getComputedStyle(node).transform).b)).toBeGreaterThan(.8)
+  // A quarter turn with the default sensitivity, independent of frame rate and runner speed.
+  const drag = Math.round(Math.PI / 2 / .006)
+  for (const [heading, x, y] of [['L', 1, 0], ['S', 0, 1], ['O', -1, 0], ['N', 0, -1]] as const) {
+    await page.mouse.move(480, 360)
+    await page.mouse.down()
+    await page.mouse.move(480 + drag, 360)
+    await page.mouse.up()
+    await expect(page.locator('#compass-heading')).toHaveText(heading)
+    const arrow = await page.locator('#mini-player').evaluate(node => {
+      const rotation = new DOMMatrix(getComputedStyle(node).transform)
+      return { x: -rotation.c, y: -rotation.d }
+    })
+    expect(arrow.x).toBeCloseTo(x, 1)
+    expect(arrow.y).toBeCloseTo(y, 1)
+  }
 })
 
 test('diária com vida cheia, ficha opcional e boletim principal no mesmo interior persistem', async ({ page }) => {

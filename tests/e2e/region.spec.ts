@@ -82,7 +82,7 @@ test('conecta as três cidades, abre os interiores sob demanda e persiste visita
 
   await page.keyboard.press('KeyL')
   await services.getByRole('button', { name: /Encher tanque/ }).click()
-  await expect(services.locator('#services-status')).toHaveText('Operação concluída.')
+  await expect(services.locator('#services-status')).toHaveText('Abastecido · 1800 m de autonomia.')
   await services.getByRole('button', { name: 'Fechar' }).click()
   await expect(metrics).toHaveAttribute('data-fuel', '1800000')
   await page.keyboard.press('KeyF')
