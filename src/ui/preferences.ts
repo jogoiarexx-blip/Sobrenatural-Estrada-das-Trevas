@@ -6,7 +6,7 @@ function load() {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? '{}')
     return {
-      quality: value.quality === 'medium' || value.quality === 'high' ? value.quality as Quality : defaults.quality,
+      quality: value.quality === 'medium' || value.quality === 'high' || value.quality === 'ultra' ? value.quality as Quality : defaults.quality,
       volume: typeof value.volume === 'number' && value.volume >= 0 && value.volume <= 100 ? value.volume : defaults.volume,
       sensitivity: typeof value.sensitivity === 'number' && value.sensitivity >= 50 && value.sensitivity <= 175 ? value.sensitivity : defaults.sensitivity,
       invert: value.invert === true, reduced: value.reduced === true,

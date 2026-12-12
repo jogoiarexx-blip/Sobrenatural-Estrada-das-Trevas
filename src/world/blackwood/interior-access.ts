@@ -1,4 +1,5 @@
 import type { BoxGeometry, Scene, Texture } from 'three'
+import { clearPath } from '../training-ground'
 import type { Point } from '../training-ground'
 import { loadInterior } from './interior-data'
 import { createInteriorView } from './interior-view'
@@ -16,6 +17,34 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
   let view: ReturnType<typeof createInteriorView> | undefined
   let entrance: Access | undefined
   let loading = false
+  const light = document.querySelector<HTMLButtonElement>('#room-light')!
+  const drawer = document.querySelector<HTMLButtonElement>('#drawer-action')!
+  const examine = document.querySelector<HTMLButtonElement>('#photo-action')!
+  const tap = document.querySelector<HTMLButtonElement>('#tap-action')!
+  let running = false
+  function nearTap(point: Point) {
+    const target = view?.tap?.point
+    return !!room && !!target && point.z > target.z &&
+      Math.hypot(point.x - target.x, point.z - target.z) <= 1.75 && clearPath(point, target, room.ground)
+  }
+  let drawerOpen = false
+  function withinReach(point: Point) {
+    const target = view?.drawerPoint
+    return !!room && !!target && point.x > target.x &&
+      Math.hypot(point.x - target.x, point.z - target.z) <= 1.48 && clearPath(point, target, room.ground)
+  }
+  let lit = true
+  function nearSwitch(point: Point) {
+    return room?.doorways.some(({ threshold }) =>
+      Math.hypot(point.x - threshold.x - 1.1, point.z - threshold.z) < 1.35)
+  }
+
+  function tapMessage() {
+    if (!entrance || !view?.tap) return
+    const hint = view.tap.kitchen ? 'A água corre pela pia da cozinha.'
+      : 'Quarto 12 · Procure a chave a leste da porta, do lado de fora.'
+    message(running && !tap.hidden ? hint : entrance.place.name + ' · Interior')
+  }
 
   function message(text: string) {
     status.textContent = text
@@ -24,6 +53,45 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
 
   return {
     action,
+    toggleTap(point: Point) {
+      if (!nearTap(point) || !view?.tap || !entrance) return
+      running = !running
+      view.setRunning(running)
+      tap.textContent = running ? 'Fechar torneira' : 'Abrir torneira'
+      tapMessage()
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: running ? 'water' : 'switch' }))
+    },
+    toggleDrawer(point: Point) {
+      if (!withinReach(point)) return
+      drawerOpen = !drawerOpen
+      view?.setDrawer(drawerOpen)
+      drawer.textContent = drawerOpen ? 'Fechar gaveta' : 'Abrir gaveta'
+      examine.hidden = !drawerOpen
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: 'door' }))
+    },
+    canExamine(point: Point) {
+      return drawerOpen && withinReach(point)
+    },
+    updateFurniture(point: Point, usable: boolean) {
+      const showTap = usable && nearTap(point)
+      if (tap.hidden === showTap) {
+        tap.hidden = !showTap
+        if (running) tapMessage()
+      }
+      const showDrawer = usable && withinReach(point)
+      if (drawer.hidden === showDrawer) drawer.hidden = !showDrawer
+      const showPhoto = showDrawer && drawerOpen
+      if (examine.hidden === showPhoto) examine.hidden = !showPhoto
+      const showLight = usable && !!nearSwitch(point)
+      if (light.hidden === showLight) light.hidden = !showLight
+    },
+    toggleLight(point: Point) {
+      if (!view || !nearSwitch(point)) return
+      lit = !lit
+      view.setLighting(lit)
+      light.textContent = lit ? 'Apagar luz' : 'Acender luz'
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: 'switch' }))
+    },
     get room() { return room },
     get entrance() { return entrance },
     get loading() { return loading },
@@ -54,6 +122,15 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       }
     },
     leave() {
+      running = false
+      tap.hidden = true
+      tap.textContent = 'Abrir torneira'
+      drawerOpen = false
+      drawer.hidden = examine.hidden = true
+      drawer.textContent = 'Abrir gaveta'
+      light.hidden = true
+      light.textContent = 'Apagar luz'
+      lit = true
       view?.dispose()
       view = undefined
       room = undefined
@@ -63,9 +140,10 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
     update(near: Access | undefined, inside: boolean, canExit: boolean, usable: boolean) {
       action.hidden = !near && !inside && !loading
       action.disabled = !usable || loading || (inside && !canExit)
-      action.textContent = loading ? 'Carregando interior…'
+      const label = loading ? 'Carregando interior…'
         : inside ? 'Sair do interior'
           : near ? `Entrar no local: ${near.place.name}` : 'Entrar no local'
+      if (action.textContent !== label) action.textContent = label
     },
   }
 }

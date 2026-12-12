@@ -261,10 +261,11 @@ export function createServiceMode(
   }
   open.hidden = false
   inventory.hidden = false
-  inventory.addEventListener('click', () => {
+  function openInventory() {
     show()
     if (dialog.open) document.querySelector<HTMLElement>('#inventory-heading')?.focus()
-  }, { signal })
+  }
+  inventory.addEventListener('click', openInventory, { signal })
   open.addEventListener('click', show, { signal })
   close.addEventListener('click', hide, { signal })
   dialog.addEventListener('cancel', event => {
@@ -274,6 +275,7 @@ export function createServiceMode(
 
   return {
     open: show,
+    openInventory,
     flush,
     canWorkshop: () => activeRoom() === 'posto' && servicePad()?.id === 'posto',
     get fuel() { return fuel() },

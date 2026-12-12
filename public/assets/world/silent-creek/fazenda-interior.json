@@ -30,6 +30,15 @@
       "depth": 1.3,
       "height": 0.85,
       "color": 5653551
+    },
+    {
+      "kind": "kitchen",
+      "x": -0.7,
+      "z": -4.93,
+      "width": 3.16,
+      "depth": 0.92,
+      "height": 0.88,
+      "color": 10046262
     }
   ]
 }

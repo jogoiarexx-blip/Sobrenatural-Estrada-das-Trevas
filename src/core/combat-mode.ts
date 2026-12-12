@@ -244,7 +244,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       const hunt = hunts.encounter
       if (hunt) {
         hunt.step(dt, position, amount => damage(id, amount), blocked,
-          world.environment.visibility, world.environment.period === 'night')
+          world.environment.visibility, world.environment.period === 'night',
+          motion.crouch, motion.fire ? 16 : Math.min(10, exploration.hunter.speed * 1.5))
         if (hunt.phase !== 'active') finishHunt(hunt.message, hunt.phase === 'failed')
       } else {
         arena.step(dt, position, amount => damage(id, amount), blocked)

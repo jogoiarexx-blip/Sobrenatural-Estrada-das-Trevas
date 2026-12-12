@@ -182,6 +182,7 @@ export function createHunterViews(atlas?: Texture) {
     const mixer = new AnimationMixer(root)
     const idleAction = mixer.clipAction(idle).play()
     const walkAction = mixer.clipAction(walk).setEffectiveWeight(0).play()
+    let crouch = 0
     let blend = 0
     let overlay: AnimationAction | undefined
     mixer.update(0)
@@ -192,7 +193,7 @@ export function createHunterViews(atlas?: Texture) {
       setSeated(seated: boolean) {
         for (const leg of legs) leg.visible = !seated
       },
-      animate(speed: number, dt: number, pose?: CombatPose) {
+      animate(speed: number, dt: number, pose?: CombatPose, lowered = false) {
         const clip = pose ? combatClips[pose.clip] : undefined
         if (overlay?.getClip() !== clip) {
           overlay?.stop()
@@ -207,7 +208,16 @@ export function createHunterViews(atlas?: Texture) {
         blend += (Math.min(1, speed / 2) - blend) * (1 - Math.exp(-14 * dt))
         idleAction.setEffectiveWeight((1 - blend) * weight)
         walkAction.setEffectiveWeight(blend * weight).setEffectiveTimeScale(Math.max(0.6, speed / 3.3))
+        spine.position.y += crouch * .26
+        spine.rotation.x -= crouch * .32
         mixer.update(dt)
+        crouch += (Number(lowered) - crouch) * (1 - Math.exp(-12 * dt))
+        spine.position.y -= crouch * .26
+        spine.rotation.x += crouch * .32
+        for (const leg of legs) {
+          leg.scale.y = 1 - crouch * .25
+          leg.position.y = .94 - crouch * .235
+        }
       },
     }
   }

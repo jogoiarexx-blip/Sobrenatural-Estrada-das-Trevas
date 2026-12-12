@@ -96,6 +96,8 @@ As cidades possuirão bairros, estabelecimentos, habitantes, interiores, áreas 
 
 Motéis e hotéis, bares e restaurantes, postos de combustível, hospitais e delegacias, igrejas e cemitérios, escolas e bibliotecas, lojas de armas, lojas ocultistas, oficinas, fazendas, mansões, florestas, cavernas, minas, fábricas abandonadas, esgotos, casas assombradas, bunkers secretos e dimensões sobrenaturais.
 
+Na revisão [QA05 e QA06](QA05-06.md), o vapor no espelho do Motel Alvorada indica a ligação com o quarto 12. O jogador ainda precisa investigar a chave ou obter a duplicata. Abrir a torneira é opcional e não altera XP, saldo ou o número de pistas.
+
 ## 9. Diretor dinâmico de acontecimentos
 
 O sistema gerará casos utilizando combinações coerentes de criaturas, localizações, vítimas, testemunhas, evidências, recompensas, horários, clima, dificuldade, objetivos e consequências.

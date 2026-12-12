@@ -4,7 +4,8 @@ import { isGroundFree } from '../training-ground'
 import { rectangle } from './layout'
 import type { Door, Landmark } from './layout'
 
-interface Furnishing {
+export interface Furnishing {
+  kind?: 'reception' | 'kitchen' | 'vanity' | 'partition' | 'shower' | 'toilet'
   x: number
   z: number
   width: number
@@ -15,6 +16,7 @@ interface Furnishing {
 
 export interface Interior {
   readonly ground: GroundLayout
+  readonly cameraWalls: readonly Rectangle[]
   readonly height: number
   readonly walls: number
   readonly floor: number
@@ -36,16 +38,24 @@ export function parseInterior(raw: unknown, place: Landmark): Interior {
   const { width, depth, height } = raw
   const bounds = rectangle(0, 0, width, depth)
   const obstacles: Rectangle[] = []
+  const cameraWalls: Rectangle[] = []
+  let hasTap = false
   const furniture = raw.furniture.map((item: unknown): Furnishing => {
     if (!isObject(item) || !within(item.x, bounds.minX, bounds.maxX) || !within(item.z, bounds.minZ, bounds.maxZ) ||
         !within(item.width, 0.2, width) || !within(item.depth, 0.2, depth) || !within(item.height, 0.2, height) ||
         !color(item.color)) throw invalid()
+    const { kind } = item
+    if (kind === 'kitchen' || kind === 'vanity') {
+      if (hasTap || item.width < (kind === 'kitchen' ? 3 : 1.4) || item.depth < .9) throw invalid()
+      hasTap = true
+    } else if (kind !== undefined && kind !== 'reception' && kind !== 'partition' && kind !== 'shower' && kind !== 'toilet') throw invalid()
     const shape = rectangle(item.x, item.z, item.width, item.depth)
     if (shape.minX < bounds.minX || shape.maxX > bounds.maxX || shape.minZ < bounds.minZ || shape.maxZ > bounds.maxZ) {
       throw invalid()
     }
     obstacles.push(shape)
-    return { x: item.x, z: item.z, width: item.width, depth: item.depth, height: item.height, color: item.color }
+    if (item.height >= 1.85 || kind === 'shower') cameraWalls.push(shape)
+    return { kind, x: item.x, z: item.z, width: item.width, depth: item.depth, height: item.height, color: item.color }
   })
   const ground: GroundLayout = { bounds, obstacles }
   const doorways = place.doors.map(door => {
@@ -56,7 +66,7 @@ export function parseInterior(raw: unknown, place: Landmark): Interior {
     if (!isGroundFree(threshold, 0.5, ground) || !isGroundFree(spawn, 0.5, ground)) throw invalid()
     return { door, threshold, spawn }
   })
-  return { ground, height, walls: raw.walls, floor: raw.floor, furniture, doorways }
+  return { ground, cameraWalls, height, walls: raw.walls, floor: raw.floor, furniture, doorways }
 }
 
 export async function loadInterior(place: Landmark, signal: AbortSignal): Promise<Interior> {

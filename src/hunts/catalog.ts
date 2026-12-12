@@ -13,6 +13,7 @@ export interface HuntSite {
   start: Point
   device: Point
   victim?: Point
+  survivor?: 'miner'
   boss?: boolean
   threat?: number
   spawns: readonly Point[]

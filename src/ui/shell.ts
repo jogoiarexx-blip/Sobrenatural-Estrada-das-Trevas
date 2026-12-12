@@ -106,7 +106,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   reduced.checked = preferences.reduced
   savePreferences()
   quality.addEventListener('change', () => {
-    preferences.quality = quality.value === 'medium' || quality.value === 'high' ? quality.value : 'low'
+    preferences.quality = quality.value === 'medium' || quality.value === 'high' || quality.value === 'ultra' ? quality.value : 'low'
     settingsQuality.value = preferences.quality
     savePreferences()
   }, listeners)

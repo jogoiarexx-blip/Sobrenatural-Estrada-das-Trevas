@@ -32,7 +32,7 @@
           <label>Qualidade <select id="quality">
             <option value="low">Baixa</option>
             <option value="medium">Média</option>
-            <option value="high">Alta</option>
+            <option value="high">Alta</option><option value="ultra">Ultra</option>
           </select></label>
           <button id="vehicle-action" type="button" disabled hidden>Entrar no carro</button>
           <button id="driver-action" type="button" hidden>Assumir direção</button>
@@ -69,7 +69,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. X para a ação destacada, F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com vírgula e ponto ou arraste. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -84,7 +84,12 @@
             </div>
             <p id="mini-target"></p>
           </aside>
-          <div id="driving-interactions" aria-label="Interações próximas"></div>
+          <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="drawer-action" type="button" hidden>Abrir gaveta</button>
+            <button id="photo-action" type="button" aria-haspopup="dialog" hidden>Examinar fotografia</button>
+            <button id="tap-action" type="button" hidden>Abrir torneira</button>
+            <button id="room-light" type="button" hidden>Apagar luz</button>
+          </div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
             <strong id="vehicle-speed">0 km/h</strong>
             <span id="route-arrow" aria-hidden="true">↑</span>
@@ -176,6 +181,32 @@
           <p id="journal-save" aria-live="polite"></p>
         </dialog>
         <p id="road-event-message" aria-live="polite" hidden></p>
+        <dialog id="cabin-photo" aria-labelledby="photo-title">
+          <form method="dialog">
+            <h2 id="photo-title">Fotografia da cabana</h2>
+            <figure>
+              <img src="./assets/ui/blackwood.webp" loading="lazy" alt="Estrada de Blackwood ao entardecer">
+              <figcaption>Blackwood · Rodovia 17</figcaption>
+            </figure>
+            <blockquote hidden>
+              A chave do 12 já foi devolvida. Se insistirem que ela ainda está no motel,
+              procure a segunda via do recibo no chão, perto da mesa da cabana.
+            </blockquote>
+            <footer>
+              <button type="button" id="flip-photo" autofocus>Ver verso</button>
+              <button>Guardar fotografia</button>
+            </footer>
+          </form>
+        </dialog>
+        <dialog id="equipment-wheel" aria-label="Equipamentos">
+          <form method="dialog">
+            <button value="inspect" autofocus>Inspeção</button>
+            <button value="emf">Detector EMF</button>
+            <button value="light" aria-pressed="false">Lanterna</button>
+            <button value="bag">Inventário</button>
+            <button value="close" aria-label="Fechar">×</button>
+          </form>
+        </dialog>
         <dialog id="services-dialog" aria-labelledby="services-title">
           <header>
             <h2 id="services-title">Serviços de Blackwood</h2>
@@ -258,20 +289,20 @@
         <fieldset>
           <legend>Vídeo</legend>
           <label for="settings-quality">Perfil gráfico</label>
-          <select id="settings-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select>
+          <select id="settings-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Ultra</option></select>
           <button type="button" id="settings-fullscreen">Ativar tela cheia</button>
           <p id="fullscreen-status" aria-live="polite"></p>
           <label><input id="settings-motion" type="checkbox"> Reduzir movimento da interface</label>
         </fieldset>
         <fieldset>
           <legend>Som</legend>
-          <label class="range-setting">Sons da interface <input id="settings-volume" type="range" min="0" max="100" step="5"><output aria-hidden="true"></output></label>
+          <label class="range-setting">Volume geral <input id="settings-volume" type="range" min="0" max="100" step="5"><output aria-hidden="true"></output></label>
         </fieldset>
         <fieldset>
           <legend>Controles</legend>
           <label class="range-setting">Sensibilidade horizontal <input id="settings-sensitivity" type="range" min="50" max="175" step="5"><output aria-hidden="true"></output></label>
           <label><input id="settings-invert" type="checkbox"> Inverter rotação horizontal</label>
-          <p>WASD ou setas para mover e dirigir. Q/E, mouse ou analógico direito movem a câmera. X executa a ação destacada. F interage com o carro, G abre portas e B age em caçadas.</p>
+          <p>WASD ou setas para mover e dirigir. vírgula e ponto, mouse ou analógico direito movem a câmera. E ou X executa a ação destacada. F interage com o carro, G abre portas e B age em caçadas.</p>
         </fieldset>
       </dialog>
       <dialog id="credits-dialog" class="shell-dialog" aria-labelledby="credits-title">

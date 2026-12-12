@@ -366,3 +366,70 @@
   border-radius: 4px;
 }
 .campaign-ui button[data-primary]:is(:hover, :focus-visible) { background: #533e23; }
+
+/* Preserve sight lines in the centre of the viewport. */
+.campaign-ui .playfield::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 54%, #090d1645);
+  pointer-events: none;
+}
+#launcher nav button { transition: padding .16s, color .16s; }
+#launcher nav button:enabled:is(:hover, :focus-visible) { padding-inline-start: 1.55rem; }
+@media (prefers-reduced-motion: reduce) {
+  #launcher nav button { transition: none; }
+}
+.reduce-interface-motion #launcher nav button { transition: none; }
+.campaign-ui #investigation-field:has(button[data-primary]) {
+  border-color: #deb986;
+  background: linear-gradient(120deg, #13171afa, #20292df0);
+  border-radius: .35rem;
+}
+
+.campaign-ui #equipment-wheel {
+  width: min(25rem, 90vw, 88dvh);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #15191ff0 26%, #202a30eb 27% 59%, #101418f5 60%);
+  border: 1px solid #b69664;
+}
+#equipment-wheel form {
+  display: grid;
+  height: 100%;
+  grid-template: repeat(3, 1fr) / 38% 24% 38%;
+  align-items: center;
+  justify-items: center;
+}
+#equipment-wheel button { padding: .6em .35em; font-size: clamp(.68rem, 2.9vmin, .95rem); }
+#equipment-wheel [value=inspect] { grid-area: 1 / 1 / 2 / 4; }
+#equipment-wheel [value=emf] { grid-area: 2 / 3; }
+#equipment-wheel [value=light] { grid-area: 2 / 1; }
+#equipment-wheel [value=bag] { grid-area: 3 / 1 / 4 / 4; }
+#equipment-wheel [value=close] { grid-area: 2 / 2; border-radius: 50%; width: 2.6em; }
+#equipment-wheel [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+
+.campaign-ui #cabin-photo { width: min(34rem, 86vw); max-height: 88dvh; }
+#cabin-photo h2 { font: 1.45rem Georgia, serif; margin: 0 0 1rem; }
+#cabin-photo :is(figure, blockquote) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: .85rem;
+  color: #312621;
+  background: #ebddbe;
+  box-shadow: 0 .5rem 1rem #0006;
+  transform: rotate(-1deg);
+}
+#cabin-photo img { width: 100%; display: block; filter: sepia(.62) contrast(.92); }
+#cabin-photo figcaption { margin-top: .75rem; font: italic 1.05rem Georgia, serif; }
+#cabin-photo blockquote {
+  display: grid;
+  align-items: center;
+  min-height: 14rem;
+  padding: 2rem;
+  font: italic 1.23rem/1.6 Georgia, serif;
+  background: repeating-linear-gradient(#ebddbe 0 1.9rem, #cdbd9e 1.9rem 1.95rem);
+}
+#cabin-photo footer { display: flex; gap: .5rem; margin-top: 1.5rem; flex-wrap: wrap; }
