@@ -1,3 +1,4 @@
+import { createStreetView } from '../world/region/street-view'
 import { InstancedMesh, MathUtils, Object3D } from 'three'
 import type { PerspectiveCamera, Scene } from 'three'
 import { Exploration, hunterIds, hunterRadius, hunters as roster, isHunterId } from '../characters/exploration'
@@ -55,6 +56,16 @@ export function createExplorationMode(
   const access = world ? createInteriorAccess(scene, resources.box, signal, resources.surfaces) : undefined
   const hunters = createHunterViews(resources.surfaces)
   const car = new TrainingCar(undefined, world?.ground)
+  const readyStreet = (z: number) => !!world?.stream.isReady(z, 2.3)
+  const street = world && createStreetView(scene, resources, readyStreet)
+  const streetBlocked = (x: number, z: number) => {
+    if (Math.hypot(x - car.pose.x, z - car.pose.z) < 3.1) return true
+    for (const id of hunterIds) {
+      const p = exploration.states[id].position
+      if (!car.seatOf(id) && !roomParty?.inside(id) && Math.hypot(x - p.x, z - p.z) < 2.2) return true
+    }
+    return false
+  }
   const carView = createCarView(resources.box, resources.surfaces)
   const shadows = new InstancedMesh(resources.ground, resources.shadow, 4)
   shadows.frustumCulled = false
@@ -388,6 +399,7 @@ export function createExplorationMode(
       const room = roomParty?.roomFor(id)
       environment?.step(elapsed, room ? roomParty?.portal?.outside.z ?? 8 : seat ? car.pose.z : exploration.hunter.position.z,
         !combat?.engaged())
+      if (world && !room) street?.step(elapsed, seat ? car.pose : exploration.hunter.position, world.environment, readyStreet, streetBlocked)
       const healing = !!team?.playerRecovering()
       const canFight = !seat && !room && !healing
       const dodge = combat?.prepare(motion, elapsed, canFight)
@@ -481,6 +493,7 @@ export function createExplorationMode(
       const seat = car.seatOf(exploration.activeId)
       const x = seat ? px : MathUtils.lerp(previous.x, position.x, alpha)
       const z = seat ? pz : MathUtils.lerp(previous.z, position.z, alpha)
+      street?.draw(x, z, !!room)
       const yaw = seat ? heading + carLook : exploration.yaw
       const distance = seat ? 8.4 : reducedMotion.matches ? 6.3 : 5.8
       camera.position.set(x + Math.sin(yaw) * distance, seat ? 4.4 : 3.2, z + Math.cos(yaw) * distance)
@@ -538,6 +551,11 @@ export function createExplorationMode(
         network?.update()
         property?.update()
         environment?.update(metrics)
+        if (street) {
+          metrics.dataset.residents = String(street.counts.residents)
+          metrics.dataset.traffic = String(street.counts.traffic)
+          metrics.dataset.parked = String(street.counts.parked)
+        }
         progression?.update(now, metrics)
         services?.update(metrics)
         combat?.update(metrics)
@@ -570,6 +588,7 @@ export function createExplorationMode(
       }
     },
     dispose() {
+      street?.dispose()
       network?.dispose()
       property?.dispose()
       environment?.dispose()

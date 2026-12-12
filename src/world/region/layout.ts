@@ -1,3 +1,4 @@
+import { parked } from './street-life'
 import type { SectorDef } from '../../data/manifests'
 import { seededRandom } from '../../data/random'
 import { budgets } from '../../performance/budgets'
@@ -51,6 +52,7 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
     }
   }
   const obstacles = [
+    ...parked.map(p => rectangle(p.x, p.z, 4.2, 1.82)),
     ...allBuildings.map(building => building.bounds),
     wreck, ...radioSites,
     ...regionalTerrain.rails,

@@ -1,0 +1,54 @@
+import { districtPlaces } from './places'
+import type { Point } from '../training-ground'
+import type { EnvironmentCycle } from '../environment/cycle'
+
+const paints = [0x984739, 0x486978, 0xc79d58, 0x537a67, 0xc6bba6, 0x464b65]
+export const parked = districtPlaces.flatMap(({ lot }, i) => [3.5, 9.5].map((offset, j) => ({
+  x: lot.minX + 3, z: lot.minZ + offset, color: paints[i * 2 + j]!,
+})))
+
+const walks = [...districtPlaces.map(p => ({ x: p.doors[0]!.outside.x + 2, z: p.bounds.maxZ + 1.6 })),
+  { x: 21, z: -123 }, { x: -36, z: -253 }]
+
+export function createStreetLife() {
+  const residents = walks.flatMap(({x,z}, i) => [0,1].map(j => ({
+    x: x + j * 6, z: z + j * 2, start: x, phase: j * 6, direction: 1,
+    stride: 0, color: paints[(i + j * 3) % paints.length]!, late: !j, visible: false,
+  })))
+  // The seam lies beyond both playable ends of the road.
+  const traffic = Array.from({length: 9}, (_, i) => ({
+    x: -2.45, z: -45 - i * 200, speed: 10, color: paints[i % paints.length]!, visible: false,
+  }))
+  return { residents, traffic,
+    step(dt: number, focus: Point, sky: Pick<EnvironmentCycle, 'period' | 'weather'>,
+      ready: (z: number) => boolean, blocked: (x: number, z: number) => boolean) {
+      const quiet = sky.period === 'night' || sky.weather === 'storm'
+      for (const person of residents) {
+        person.visible = (person.late || !quiet) && Math.abs(person.z - focus.z) < 62 &&
+          Math.abs(person.x - focus.x) < 62 && ready(person.z)
+        if (!person.visible) continue
+        const previous = person.x
+        const phase = (person.phase + dt * (person.late ? 1.1 : 1.38)) % 24
+        const x = person.start + Math.min(9, phase, 21 - phase)
+        const next = Math.max(person.start, x)
+        if (!blocked(next, person.z)) {
+          person.phase = phase
+          person.x = next
+          person.direction = phase < 12 ? 1 : -1
+        }
+        person.stride = person.x === previous ? 0 : Math.sin(phase * 5)
+      }
+      for (let i = 0; i < traffic.length; i++) {
+        const car = traffic[i]!
+        const ahead = traffic[(i + traffic.length - 1) % traffic.length]!
+        const gap = (ahead.z - car.z + 1800) % 1800
+        const near = Math.abs(car.z - focus.z) < (quiet ? 66 : 94)
+        const stop = gap < 13 || (near && (blocked(car.x, car.z + 4) || blocked(car.x, car.z + 8)))
+        car.speed = stop ? Math.max(0, car.speed - 16 * dt) : Math.min(quiet ? 7 : 10, car.speed + 3 * dt)
+        car.z += car.speed * dt
+        if (car.z > 135) car.z -= 1800
+        car.visible = near && ready(car.z)
+      }
+    },
+  }
+}

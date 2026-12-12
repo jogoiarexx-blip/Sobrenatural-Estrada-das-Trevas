@@ -3,6 +3,8 @@
 > Toda cidade guarda um segredo. Toda estrada leva a uma nova caçada.
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
+**CP16.3 • Vida nas ruas** traz trânsito na Rodovia 17 e moradores nos bairros, no motel e no posto. [Como testar e medições](docs/CP16-vida.md)
+
 
 **CP16 • Bairros** liga três novas áreas à Rodovia 17. Escolha Mercado dos Cedros, Pousada do Lago ou Garagem do Trilho no GPS (**M**). Use **G** na porta e **L** para abrir os serviços. [Mapa de serviços e testes](docs/CP16-bairros.md)
 

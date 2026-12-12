@@ -2,6 +2,7 @@
 
 ## CP16 — V0.15 em validação
 
+- [CP16.3](docs/CP16-vida.md) adiciona moradores, trânsito ambiente e carros estacionados com colisão.
 - Três bairros com ruas de acesso e retorno, pátios, vegetação e interiores sob demanda. [Guia dos bairros](docs/CP16-bairros.md)
 - Atlas WebP de 512 × 256 para materiais externos, interiores, roupas e carro. Mipmaps, filtragem conforme o perfil e retorno às cores originais se a textura falhar.
 

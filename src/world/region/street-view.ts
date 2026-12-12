@@ -1,0 +1,86 @@
+import { Color, DynamicDrawUsage, InstancedMesh, MeshLambertMaterial, Object3D } from 'three'
+import type { Scene } from 'three'
+import type { SceneResources } from '../scene-resources'
+import { surface } from '../surface-atlas'
+import { createStreetLife, parked } from './street-life'
+
+const sides = [-1, 1]
+export function createStreetView(scene: Scene, resources: SceneResources, ready: (z: number) => boolean) {
+  const life = createStreetLife()
+  const paint = surface(new MeshLambertMaterial(), resources.surfaces, 'paint')
+  const batch = new InstancedMesh(resources.box, paint, (parked.length + life.traffic.length) * 16 + life.residents.length * 10)
+  batch.instanceMatrix.setUsage(DynamicDrawUsage)
+  batch.frustumCulled = false
+  batch.count = 0
+  const part = new Object3D()
+  const tint = new Color()
+  scene.add(batch)
+  function box(x: number, y: number, z: number, w: number, h: number, d: number, color: number, tilt = 0) {
+    part.position.set(x,y,z)
+    part.rotation.z = tilt
+    part.scale.set(w,h,d)
+    part.updateMatrix()
+    batch.setMatrixAt(batch.count, part.matrix)
+    batch.setColorAt(batch.count++, tint.setHex(color))
+  }
+  function sedan(x: number, z: number, color: number, parkedCar: boolean, close: boolean) {
+    function panel(a: number, y: number, b: number, w: number, h: number, d: number, shade: number) {
+      if (parkedCar) box(x+b,y,z-a,d,h,w,shade)
+      else box(x+a,y,z+b,w,h,d,shade)
+    }
+    panel(0,.62,0,1.82,.66,4.2,color)
+    panel(0,1.16,-.18,1.6,.49,2.38,0x253342)
+    panel(0,1.44,-.2,1.63,.1,2.12,color)
+    for (const side of sides) {
+      panel(0,.32,side*1.36,1.89,.57,.57,0x191a1f)
+      panel(side*.61,.74,2.11,.42,.19,.04,parkedCar ? 0xa6a59a : 0xfff1be)
+      if (!close) continue
+      panel(side*.62,.74,-2.11,.46,.18,.04,0xbc3326)
+      panel(side*.81,1.17,-.25,.04,.49,.12,color)
+      for (const axle of sides) panel(side*.95,.32,axle*1.36,.04,.31,.31,0x928d82)
+    }
+    if (close) panel(0,.49,2.12,1.84,.13,.08,0x878682)
+  }
+  const counts = { residents: 0, traffic: 0, parked: 0 }
+  return { ...life, counts,
+    draw(x: number, z: number, inside: boolean) {
+      batch.count = counts.residents = counts.traffic = counts.parked = 0
+      batch.visible = false
+      if (inside) return
+      for (const p of parked) {
+        const distance = Math.hypot(x-p.x,z-p.z)
+        if (distance > 82 || !ready(p.z)) continue
+        sedan(p.x,p.z,p.color,true,distance < 36)
+        counts.parked++
+      }
+      for (const c of life.traffic) {
+        if (!c.visible) continue
+        sedan(c.x,c.z,c.color,false,Math.abs(c.z-z) < 36)
+        counts.traffic++
+      }
+      for (const p of life.residents) {
+        if (!p.visible) continue
+        counts.residents++
+        const near = Math.hypot(x-p.x,z-p.z) < 32
+        const skin = p.late ? 0xab7251 : 0xe2ae86
+        box(p.x,1.1,p.z,.33,.66,.48,p.color)
+        box(p.x,1.59,p.z,.27,.31,.27,skin)
+        if (near) box(p.x-.04*p.direction,1.74,p.z,.31,.15,.3,0x342525)
+        for (const s of sides) {
+          const swing = s * p.stride
+          box(p.x+.15*swing,.46,p.z+s*.125,.19,.8,.2,0x30374b,-.4*swing)
+          if (!near) continue
+          box(p.x+.3*swing+.05*p.direction,.13,p.z+s*.125,.3,.15,.21,0x221c19)
+          box(p.x-.12*swing,1.06,p.z+s*.3,.16,.61,.14,p.color,.42*swing)
+          box(p.x-.25*swing,.73,p.z+s*.3,.14,.15,.13,skin)
+        }
+      }
+      if (batch.count) {
+        batch.visible = true
+        batch.instanceMatrix.needsUpdate = true
+        batch.instanceColor!.needsUpdate = true
+      }
+    },
+    dispose() { scene.remove(batch); batch.dispose(); paint.dispose() },
+  }
+}
