@@ -233,6 +233,15 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           if (place?.doors.some(door => !door.rear && Math.abs(door.threshold.x - facade) < 1.6)) continue
           for (let y = 1.95; y < h - .65; y += 2.68) {
             windows.push({ at: [facade, y, front + .027], scale: [1.35, 1.02, .08], color: 0xfff5dd })
+            if (!place && h < 6 && Math.floor(facade + z) % 3 !== 0) {
+              const shutter = x > 0 ? 0x394946 : 0x653d35
+              for (const side of [-1, 1]) {
+                details.push({ at: [facade + side * .96, y, front + .064], scale: [.37, 1.15, .085], color: shutter })
+                for (const band of [-.32, .32]) details.push({
+                  at: [facade + side * .96, y + band, front + .115], scale: [.38, .07, .04], color: 0x292726,
+                })
+              }
+            }
             for (const offset of [-.71, 0, .71]) details.push({
               at: [facade + offset, y, front + .09], scale: [.066, 1.14, .07], color: 0x393533,
             })
