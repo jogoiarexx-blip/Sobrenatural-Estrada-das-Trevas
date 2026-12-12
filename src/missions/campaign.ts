@@ -1,3 +1,5 @@
+import { readEvidence, validCases } from './interior-cases'
+import type { CaseProgress, Reading } from './interior-cases'
 import { relays } from '../world/environment/relays'
 import { advance, validSeason } from './season'
 import type { Season, StoryAction } from './season'
@@ -15,7 +17,7 @@ import type { Economy, MarketAction } from '../economy/market'
 import { speciesIds } from '../investigation/case-file'
 import type { SpeciesId } from '../investigation/case-file'
 import { fixedPayout, generateContract, hasProof } from './director'
-import { maximumMinute, periodAt, startMinute } from '../world/environment/cycle'
+import { maximumMinute, nextVisitTime, periodAt, startMinute } from '../world/environment/cycle'
 import { eventAvailable, rewardBit } from '../world/environment/road-events'
 import type { RoadReward } from '../world/environment/road-events'
 
@@ -25,6 +27,7 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  cases?: CaseProgress
   relay?: number
   season?: Season
   seed: number
@@ -43,12 +46,14 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | Reading
   | { type: 'relay'; stage: number; minute: number }
   | { type: 'story'; action: StoryAction }
   | { type: 'network'; action: NetworkAction }
   | { type: 'sponsored'; id: string }
   | { type: 'property'; action: PropertyAction }
   | { type: 'checkpoint'; site: PropertyId }
+  | { type: 'overnight'; minute: number }
   | { type: 'world-time'; minute: number }
   | { type: 'road-event'; event: RoadReward; minute: number }
   | { type: 'market'; action: MarketAction; actor?: HunterId }
@@ -68,6 +73,7 @@ export function newCampaign(seed: number): Campaign {
 export const earnedBunker = (state: Campaign) => state.contractTotal > 0 || state.fixedPaid.length > 0
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'read') return readEvidence(state, action)
   if (action.type === 'relay') {
     const world = state.world ?? { minute: startMinute, roadside: 0 }
     if (action.stage !== (state.relay ?? 0) || action.stage >= relays.length ||
@@ -116,6 +122,15 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
       ...state, economy: { ...economy, fuel, bag: { ...economy.bag, medkit } },
       world: { minute, roadside: progress.roadside | rewardBit(event) },
     }
+  }
+  if (action.type === 'overnight') {
+    const world = state.world ?? { minute: startMinute, roadside: 0 }
+    if (!integer(action.minute, world.minute, maximumMinute)) return state
+    const minute = nextVisitTime(action.minute, 'morning')
+    if (minute === maximumMinute) return state
+    const economy = applyMarket(state.economy, state.wallet, { kind: 'rest' })
+    if (economy === state.economy) return state
+    return { ...state, world: { ...world, minute }, economy, wallet: state.wallet + state.economy.spent - economy.spent }
   }
   if (action.type === 'market') {
     const economy = applyMarket(state.economy, state.wallet, action.action)
@@ -223,13 +238,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { relay, season, world, estate, relations, progression, ...campaign } = state
+  const { cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(cases ? { cases, casesHash: checksum([integrityHash, cases]) } : {}),
     ...(relay ? { relay, relayHash: checksum([integrityHash, relay]) } : {}),
     ...(season ? { season, seasonHash: checksum([integrityHash, season]) } : {}),
     ...(regionalRoute === undefined ? {} : { regionalRoute, regionalIntegrityHash: checksum([integrityHash, regionalRoute]) }),
@@ -263,6 +279,10 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.cases !== undefined || raw.casesHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validCases(raw.cases) || raw.casesHash !== checksum([integrity, raw.cases])) return
+    state.cases = raw.cases
   }
   if (raw.relay !== undefined || raw.relayHash !== undefined) {
     if (raw.schemaVersion !== 3 || !integer(raw.relay, 1, relays.length) ||

@@ -4,6 +4,13 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+**V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
+
+- Use **N** para consultar a história principal ou acompanhar um dos casos paralelos. As pastas douradas nos interiores podem ser examinadas com **E**, **X** ou clique.
+- Abra **Equipe** ao ar livre, fora de confronto e com o veículo parado. Escolha Solo, Dupla ou Trio. Para formar uma dupla específica, selecione antes o nome do parceiro.
+- **M** abre o GPS com o norte para cima. No Posto Pinheiro, estacione e pressione **E** para escolher o abastecimento. Use **F** para sair do carro. No motel, use **G** para entrar e abra **Hospedagem** ou **L** para pagar a diária e acordar às 06h30.
+- O **Guia de campo** no menu inicial reúne controles e dicas. As alterações estão no [PR #5](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5).
+
 ## V2.0 em desenvolvimento
 
 Acompanhe o [roteiro QA01–16](ROADMAP_V2.md), a [auditoria com capturas](AUDITORIA_V2.md) e os [testes do PR](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks).

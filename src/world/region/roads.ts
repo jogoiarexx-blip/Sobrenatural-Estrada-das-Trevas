@@ -41,7 +41,9 @@ export const roadNodes = {
   garagem: parking('garagem'),
   north: { x: lane, z: 23, name: 'Rodovia 17' },
   bunker: { x: lane, z: -38, name: 'Bunker dos Caçadores' },
-  motel: { x: lane, z: -124.7, name: 'Motel Alvorada' },
+  motelIn: access(-120, 'Entrada do motel'),
+  posto: { x: -10, z: -245, name: 'Posto Pinheiro' },
+  motel: { x: 19, z: -120, name: 'Motel Alvorada' },
   blackwood: { x: lane, z: towns.blackwood.z, name: cityNames.blackwood },
   cabana: { x: lane, z: -507.7, name: 'Cabana da Trilha' },
   junction: { x: lane, z: -550, name: 'Entroncamento de Blackwood' },
@@ -60,7 +62,7 @@ export const roadNodes = {
 
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
-  'north', 'bunker', 'motel', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farm', 'silent-creek',
+  'north', 'bunker', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farm', 'silent-creek',
   'church', 'lakeOut', 'bridge', 'refuge', 'raven-falls', 'railIn', 'mine', 'railOut', 'end',
 ]
 const dirtLinks = [
@@ -73,7 +75,7 @@ const sideLinks = [
   ['church','lakeSouth'], ['lakeSouth','lakePark'], ['lakePark','lakeNorth'], ['lakeNorth','lakeOut'],
   ['railIn','railSouth'], ['railSouth','railPark'], ['railPark','railNorth'], ['railNorth','railOut'],
 ] as const
-const parkingLinks = [['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem']] as const
+const parkingLinks = [['blackwood','posto'], ['motelIn','motel'], ['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem']] as const
 export const districtRoads = sideLinks.map(([from, to]) => {
   const a = roadNodes[from], b = roadNodes[to]
   return rectangle((a.x + b.x) / 2, (a.z + b.z) / 2, Math.abs(a.x - b.x) + 8, Math.abs(a.z - b.z) + 8)
@@ -94,7 +96,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 })
 
 export const destinations = [
-  'blackwood', 'bunker', 'motel', 'mercado', 'cabana', 'silent-creek', 'farm', 'church', 'pousada',
+  'blackwood', 'bunker', 'motel', 'posto', 'mercado', 'cabana', 'silent-creek', 'farm', 'church', 'pousada',
   'raven-falls', 'refuge', 'mine', 'garagem',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]

@@ -102,7 +102,7 @@ export function createHunterViews(atlas?: Texture) {
     const root = new Group()
     root.name = id
     root.scale.set(hunters[id].broad, hunters[id].tall, 1)
-    const skin = 0xc49776
+    const skin = id === 'jim' ? 0xb98564 : id === 'sam' ? 0xd7a580 : 0xc49776
     const boot = 0x242329
     const { coat, shirt, pants, hair } = colors[id]
 
@@ -178,6 +178,34 @@ export function createHunterViews(atlas?: Texture) {
       piece(spine, box, 0x865c3e, [.12,.21,-.275],[.293,.093,.034])
       piece(spine, box, 0xdcb87c, [.12,.158,-.298],[.049,.047,.012])
     }
+    // Small silhouette and tailoring details remain in the existing joint batches.
+    piece(head, box, 0x754638, [0, -.061, id === 'bob' ? .155 : .127], [.072, .013, .012])
+    const trim = id === 'jim' ? 0x76513b : id === 'sam' ? 0x87a9a7 : 0x414934
+    for (const side of [-1, 1]) {
+      piece(spine, box, trim, [side * .111, .404, .203], [.071, .166, .033]).rotation.z = -side * .45
+      piece(spine, box, trim, [side * .29, .446, -.073], [.115, .029, .229])
+      piece(head, box, hair, [side * .13, .018, .022], [.026, .081, .043])
+      if (id === 'sam') {
+        piece(head, small, hair, [side * .112, -.018, -.066], [.061, .154, .097])
+        piece(spine, box, 0x887a56, [side * .235, .198, -.246], [.077, .237, .155])
+      } else if (id === 'bob') {
+        piece(head, box, 0x9b958a, [side * .04, -.046, .153], [.087, .032, .026]).rotation.z = -side * .18
+        piece(spine, box, 0x4d5431, [side * .119, .18, -.19], [.182, .18, .038])
+      } else {
+        piece(head, box, 0x51392c, [side * .084, -.087, .082], [.041, .1, .057]).rotation.z = -side * .49
+        piece(spine, box, 0xbe9161, [side * .18, .32, -.209], [.064, .04, .015])
+      }
+    }
+    if (id === 'sam') {
+      piece(spine, box, 0xa58b5b, [0, .384, -.351], [.315, .079, .042])
+      piece(spine, box, 0x4a4840, [0, .325, -.376], [.048, .1, .015])
+    } else if (id === 'bob') {
+      piece(head, box, 0xba9456, [0, .157, .149], [.094, .056, .018])
+      piece(spine, box, 0x524532, [0, .335, -.204], [.59, .078, .03]).rotation.z = -.28
+    } else {
+      piece(head, small, hair, [-.036, .145, .063], [.124, .069, .082]).rotation.z = .23
+      piece(spine, box, 0x483527, [0, .376, -.224], [.061, .087, .018])
+    }
     pack(root)
     const mixer = new AnimationMixer(root)
     const idleAction = mixer.clipAction(idle).play()
@@ -233,10 +261,11 @@ export function createHunterViews(atlas?: Texture) {
   function piece(
     group: Group, geometry: BufferGeometry, color: number,
     position: [number, number, number], scale: [number, number, number],
-  ): void {
+  ) {
     const mesh = new Mesh(geometry, material(color))
     mesh.position.set(...position)
     mesh.scale.set(...scale)
     group.add(mesh)
+    return mesh
   }
 }

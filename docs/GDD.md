@@ -73,6 +73,8 @@ Encontrar acontecimentos → viajar → investigar → identificar criaturas →
 
 O jogador terá liberdade para interromper a campanha e realizar atividades secundárias.
 
+Na V2, a temporada mantém sete capítulos. As missões paralelas O hóspede sem nome e A rota das lanternas têm objetivos próprios em interiores e não ocupam os contratos. O boletim da missão Ruído na Estrada também pode ser lido na recepção. O jogador escolhe se parte sozinho, em dupla ou com os três caçadores. A composição sugerida é opcional. Os demais aguardam na reserva e podem voltar em segurança fora de confrontos.
+
 ## 7. Mundo semiaberto
 
 Cidades conectadas por rodovias, estradas rurais e caminhos alternativos.
@@ -197,6 +199,8 @@ Benefícios: identificação mais rápida, descoberta de pontos fracos, maior ef
 Uma criatura comum que inicialmente demora dois minutos para ser derrotada poderá ser vencida em poucos segundos por um veterano bem equipado. Os inimigos das regiões iniciais não aumentarão automaticamente de nível com o jogador; chefes e criaturas lendárias continuarão desafiadores.
 
 ## 19. Economia
+
+No protótipo V2, a autonomia do tanque cheio é de 1.800 m no mapa. O serviço completo mantém o preço fixo de $45. A opção fracionada adiciona até um quarto do tanque e cobra pela fração efetiva. A diária de $45 no motel ou na pousada restaura a vida de quem estiver no interior e avança até as próximas 06h30. A espera gratuita e o descanso imediato permanecem disponíveis.
 
 Moeda fictícia baseada no dólar. O grupo começará com $500, um carro e equipamentos básicos. Fontes de renda: contratos de caçada, investigações, resgates, venda de artefatos, trabalhos para outros caçadores, missões secundárias, atividades em estabelecimentos e operações da organização de caçadores.
 

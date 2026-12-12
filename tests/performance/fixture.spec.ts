@@ -24,7 +24,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const seed = Array.from({ length: 100 }, (_, i) => i).find(i =>
         weatherAt(i, 1280, 'woodland') === 'storm' && weatherAt(i, 1280, 'farms') !== 'clear')!
       await seedCampaign(page, { ...newCampaign(seed), world: { minute: 1280, roadside: 0 } })
-    } else if (mode === 'CP03' || mode === 'CP06' || mode === 'CP14') {
+    } else if (mode === 'CP03' || mode === 'CP04' || mode === 'CP06' || mode === 'CP14') {
       await seedCampaign(page, newCampaign(1050))
     }
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'

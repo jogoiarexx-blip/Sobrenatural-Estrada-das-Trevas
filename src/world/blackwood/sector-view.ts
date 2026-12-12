@@ -442,7 +442,12 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           for (const x of [12.3, 24, 37.7]) posts.push({ at: [x, 1.45, localZ + 8.1], scale: [0.18, 2.9, 0.18] })
         } else if (place.id === 'posto') {
           body.push({ at: [-20, 4.05, localZ + 15.5], scale: [15.4, 0.5, 8.3], color: 0x937e4f })
+          details.push({ at: [-20, 4.12, localZ + 19.67], scale: [15.45, .18, .08], color: 0xc35336 })
           for (const x of [-26, -14]) {
+            details.push({ at: [x + 1.1, 1.32, localZ + 15.5], scale: [.83, .14, .58], color: 0xdb593f })
+            details.push({ at: [x + 1.1, 1, localZ + 15.5], scale: [.62, .32, .59], color: 0x273735 })
+            details.push({ at: [x + 1.1, 1.04, localZ + 15.5], scale: [.44, .09, .6], color: 0xc1dc9c })
+            details.push({ at: [x + 1.1, .14, localZ + 15.5], scale: [1.24, .24, .92], color: 0x615f52 })
             posts.push({ at: [x, 1.95, localZ + 16], scale: [0.27, 3.9, 0.27] })
             body.push({ at: [x + 1.1, 0.65, localZ + 15.5], scale: [0.8, 1.3, 0.55], color: 0x97a79b })
           }

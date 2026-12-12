@@ -6,7 +6,7 @@ import type { Waypoint } from '../vehicles/training-route'
 const viewSize = 128
 const center = viewSize / 2
 const pixelsPerMeter = .75
-const directions = ['S', 'SO', 'O', 'NO', 'N', 'NE', 'L', 'SE'] as const
+const directions = ['N', 'NO', 'O', 'SO', 'S', 'SE', 'L', 'NE'] as const
 
 export function createNavigationHud() {
   const panel = document.querySelector<HTMLElement>('#navigation-hud')!
@@ -30,7 +30,7 @@ export function createNavigationHud() {
     const node = line(places)
     node.style.width = (bounds.maxX - bounds.minX) * pixelsPerMeter + 'px'
     node.style.height = (bounds.maxZ - bounds.minZ) * pixelsPerMeter + 'px'
-    return { node, x: bounds.minX, z: bounds.maxZ }
+    return { node, x: bounds.minX, z: bounds.minZ }
   })
   const roadLines = roads.map(road => {
     const node = line(roadLayer)
@@ -40,7 +40,7 @@ export function createNavigationHud() {
   const routeLines = Array.from({ length: roads.length }, () => line(routeLayer))
   const project = (point: Point, centerPoint: Point) => ({
     x: center + (point.x - centerPoint.x) * pixelsPerMeter,
-    z: center - (point.z - centerPoint.z) * pixelsPerMeter,
+    z: center + (point.z - centerPoint.z) * pixelsPerMeter,
   })
   let previousX: number | undefined
   let previousZ: number | undefined
@@ -69,7 +69,7 @@ export function createNavigationHud() {
       const angle = Math.round(((yaw % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)) * 180 / Math.PI)
       const direction = directions[Math.round(angle / 45) % directions.length]!
       if (heading.textContent !== direction) heading.textContent = direction
-      pin.style.transform = `translate(-50%, -50%) rotate(${180 + angle}deg)`
+      pin.style.transform = `translate(-50%, -50%) rotate(${-angle}deg)`
       const distance = waypoint && Math.round(Math.hypot(waypoint.x - position.x, waypoint.z - position.z))
       const label = waypoint ? `${waypoint.name} · ${distance}\u00a0m` : ''
       if (target.textContent !== label) {
@@ -94,8 +94,11 @@ export function createNavigationHud() {
       })
       if (waypoint) {
         const point = project(waypoint, origin)
-        marker.style.left = `${Math.max(8, Math.min(viewSize - 8, point.x))}px`
-        marker.style.top = `${Math.max(8, Math.min(viewSize - 8, point.z))}px`
+        const dx = point.x - center, dy = point.z - center
+        // Clip along the bearing so diagonal markers stay on the circular map.
+        const scale = (center - 8) / Math.max(center - 8, Math.hypot(dx, dy))
+        marker.style.left = `${center + dx * scale}px`
+        marker.style.top = `${center + dy * scale}px`
       }
       marker.hidden = !waypoint
     },

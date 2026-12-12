@@ -10,11 +10,13 @@
     <main>
       <section id="launcher" aria-labelledby="launcher-title" hidden>
         <div class="launcher-content">
+          <div class="season-stamp"><span>17</span> BLACKWOOD &nbsp; / &nbsp; TEMPORADA 01</div>
           <h1 id="launcher-title">Sobrenatural<span>Estradas das Trevas</span></h1>
           <nav aria-label="Menu inicial">
             <button id="continue-game" type="button" disabled>Continuar</button>
             <button id="new-game" type="button">Novo jogo</button>
             <button id="load-game" type="button" disabled>Carregar campanha</button>
+            <button id="launcher-guide" type="button" aria-haspopup="dialog">Guia de campo</button>
             <button id="launcher-settings" type="button">Configurações</button>
             <button id="launcher-credits" type="button">Créditos</button>
           </nav>
@@ -41,6 +43,13 @@
           <details id="team-menu" hidden>
             <summary>Equipe</summary>
             <div>
+              <strong>Formação da missão</strong>
+              <div class="formations" role="group" aria-label="Formação">
+                <button type="button" data-size="1">Solo</button>
+                <button type="button" data-size="2">Dupla</button>
+                <button type="button" data-size="3">Trio</button>
+              </div>
+              <p id="formation-hint">Para dupla, escolha o parceiro abaixo. Quem ficar na reserva aguarda no local ou no carro.</p>
               <label>Ordem para <select id="team-target">
                 <option value="all">Todos os companheiros</option>
                 <option value="jim">Jim</option><option value="sam">Sam</option><option value="bob">Bob</option>
@@ -69,7 +78,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com vírgula e ponto ou arraste. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com vírgula e ponto ou arraste. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -77,7 +86,7 @@
             <button type="button" id="chapter-goal"></button>
           </details>
           <aside id="navigation-hud" aria-label="Orientação" hidden>
-            <div class="compass"><span>N</span><span id="compass-heading"></span></div>
+            <div class="compass"><span aria-hidden="true">↑ N</span><span id="compass-heading" title="Direção atual"></span></div>
             <div id="mini-map" role="img" aria-label="Posição e rota no minimapa">
               <div id="mini-places"></div><div id="mini-roads"></div><div id="mini-route"></div><div id="mini-marker"></div>
               <span id="mini-player" aria-hidden="true">▲</span>
@@ -85,6 +94,8 @@
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="case-action" type="button" hidden>Examinar pista</button>
+            <button id="local-service" type="button" aria-haspopup="dialog" hidden>Serviços locais</button>
             <button id="drawer-action" type="button" hidden>Abrir gaveta</button>
             <button id="photo-action" type="button" aria-haspopup="dialog" hidden>Examinar fotografia</button>
             <button id="tap-action" type="button" hidden>Abrir torneira</button>
@@ -236,6 +247,10 @@
         </dialog>
         <dialog id="season-dialog" aria-labelledby="season-title">
           <header><h2 id="season-title">O despertar</h2><button id="season-close" type="button" autofocus>Fechar</button></header>
+          <nav id="case-nav" aria-label="Missões">
+            <button id="story-tab" type="button">História principal</button>
+            <button id="side-tab" type="button">Missões paralelas</button>
+          </nav>
           <div id="season-content" aria-live="polite"></div>
         </dialog>
         <dialog id="network-dialog" aria-labelledby="network-title">
@@ -277,6 +292,25 @@
         <p id="status" role="status">Carregando cena 3D…</p>
         <p id="metrics" aria-hidden="true"></p>
       </section>
+      <dialog id="field-guide" class="shell-dialog" aria-labelledby="guide-title">
+        <header><h2 id="guide-title">Guia de campo</h2><button data-close type="button" autofocus>Fechar</button></header>
+        <p>Rodovia 17 &nbsp; / &nbsp; Blackwood → Silent Creek → Raven Falls</p>
+        <details name="guide" open><summary>01 &nbsp; História e missões paralelas</summary>
+          <p>Abra as missões com <kbd>N</kbd>. O primeiro boletim fica na entrada do Motel Alvorada e há outra cópia no balcão. Escolha um caso paralelo para acompanhar sem perder o capítulo atual.</p>
+          <p>Entre com <kbd>G</kbd> e examine as pastas douradas com <kbd>E</kbd>. O diário em <kbd>J</kbd> guarda pistas e contratos.</p>
+        </details>
+        <details name="guide"><summary>02 &nbsp; Escolher a equipe</summary>
+          <p>Na rua, com o carro parado, abra Equipe. Em Dupla, a lista de ordens escolhe o parceiro. Em Solo, os demais aguardam. Selecione Trio para reuni-los.</p>
+          <p>Alterne os integrantes ativos com <kbd>1</kbd> a <kbd>3</kbd>. Se alguém cair, aproxime-se e use <kbd>R</kbd>.</p>
+        </details>
+        <details name="guide"><summary>03 &nbsp; Viagem e combustível</summary>
+          <p>Escolha um destino no GPS com <kbd>M</kbd>. O norte fica no topo. Use <kbd>F</kbd> para entrar ou sair do carro. No pátio do Posto Pinheiro, estacione e pressione <kbd>E</kbd> para abastecer.</p>
+          <p>Sem combustível, abra os serviços com <kbd>L</kbd> perto do carro parado e solicite socorro.</p>
+        </details>
+        <details name="guide"><summary>04 &nbsp; Saúde e hospedagem</summary>
+          <p>Em Serviços, use ração ou kit médico para recuperar vida. No motel e na pousada, a diária cura os presentes até 100 PV e avança o relógio para 06h30. Aguardar muda o horário de graça.</p>
+        </details>
+      </dialog>
       <dialog id="pause-dialog" class="shell-dialog" aria-labelledby="pause-title">
         <h2 id="pause-title">Jogo pausado</h2>
         <button id="pause-resume" type="button" autofocus>Retomar jogo</button>

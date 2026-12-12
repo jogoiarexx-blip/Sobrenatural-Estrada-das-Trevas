@@ -26,6 +26,7 @@ import type { GroundLayout, Point, Rectangle } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
+import { createInteriorCaseMode } from './interior-case-mode'
 import { createSeasonMode } from './season-mode'
 import { createNetworkMode } from './network-mode'
 import { createPropertyMode } from './property-mode'
@@ -117,12 +118,13 @@ export function createExplorationMode(
   const marker = createRouteMarker()
   const hud = createVehicleHud()
   const roomParty = access ? createRoomParty(access, exploration, exitPositionFree, allLandmarks) : undefined
-  const team = world && roomParty ? createTeamMode(exploration, car, {
+  const team: ReturnType<typeof createTeamMode> | undefined = world && roomParty ? createTeamMode(exploration, car, {
     ground: ground ?? world.ground,
     rooms: roomParty,
     ready: z => world.stream.isReady(z, hunterRadius),
     outsideFree: exitPositionFree,
     seatsChanged: syncSeats,
+    safe: () => !combat?.engaged() && !access?.loading,
     canPlay: () => canPlay() && !access?.loading,
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal) : undefined
@@ -132,7 +134,7 @@ export function createExplorationMode(
     environment: world.environment,
     usable: () => canPlay() && !car.seatOf(exploration.activeId) &&
       !roomParty?.inside(exploration.activeId) && !access?.loading,
-    canHandoff: id => !car.seatOf(id) && !roomParty?.inside(id),
+    canHandoff: id => !team?.isReserve(id) && !car.seatOf(id) && !roomParty?.inside(id),
     handoff: id => select(id, true),
     ghostReady: () => investigation?.diagnosis === 'fantasma',
     focus: () => canvas.focus({ preventScroll: true }),
@@ -140,6 +142,7 @@ export function createExplorationMode(
   const services: ReturnType<typeof createServiceMode> | undefined = campaign ? createServiceMode(campaign, car, exploration, {
     room: id => roomParty?.inside(id) ? access?.entrance?.place.id : undefined,
     canOpen: () => canPlay() && !combat?.engaged() && !access?.loading,
+    minute: () => Math.floor(Math.max(world?.environment.minute ?? 0, campaign.state.world?.minute ?? 0)),
     wait: when => environment?.wait(when) ?? Promise.resolve(false),
     reset() {
       resetClock?.()
@@ -173,7 +176,8 @@ export function createExplorationMode(
     if (!document.querySelector<HTMLDialogElement>('#investigation-journal')?.open) canvas.focus({ preventScroll: true })
   }, index => progression?.record({ type: 'journal', index, hunter: exploration.activeId })) : undefined
   const regional = world && createRegionalGps(signal, () => canPlay() && !combat?.engaged() && !access?.loading,
-    () => car.pose, () => {
+    () => roomParty?.inside(exploration.activeId) ? roomParty.portal!.outside
+      : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position, () => {
       resetClock?.()
       canvas.focus({ preventScroll: true })
     })
@@ -221,8 +225,17 @@ export function createExplorationMode(
     usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
     point: () => roomParty?.inside(exploration.activeId) || car.seatOf(exploration.activeId) ? undefined : exploration.hunter.position,
     route: destination => regional?.choose(destination, false),
+    form: size => team?.form(size),
+    canForm: () => car.stopped && hunterIds.every(id => !roomParty?.inside(id) && exploration.states[id].hp > 0),
     focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
   })
+  const updateCases = season && campaign && createInteriorCaseMode(scene, resources, campaign, signal, {
+    room: () => roomParty?.inside(exploration.activeId) ? access?.entrance?.place.id : undefined,
+    position: () => exploration.hunter.position,
+    usable: () => canPlay() && !access?.loading && !combat?.engaged() && exploration.hunter.hp > 0,
+    report: season.report,
+  })
+  document.querySelector('#gps-destination')?.addEventListener('change', () => season?.clearTracking(), { signal })
   const network = world && campaign && createNetworkMode(scene, resources, campaign, {
     usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
     position: () => car.seatOf(exploration.activeId) || roomParty?.inside(exploration.activeId)
@@ -275,7 +288,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'room-light', 'team-rescue',
+  const actions = ['investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'case-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -347,7 +360,7 @@ export function createExplorationMode(
 
   function selectable(id: HunterId): boolean {
     if (id === exploration.activeId) return true
-    return exploration.states[id].hp > 0 && !access?.loading &&
+    return exploration.states[id].hp > 0 && !team?.isReserve(id) && !access?.loading &&
       (!roomParty || roomParty.sameSpace(exploration.activeId, id)) &&
       (!team || car.stopped || (!car.seatOf(exploration.activeId) && !car.seatOf(id)))
   }
@@ -564,10 +577,10 @@ export function createExplorationMode(
         services.track(metres, impact, elapsed)
       }
       const driver = car.occupant('driver')
+      if (!room) regional?.gps.update(seat ? car.pose : exploration.hunter.position, elapsed)
       if (driver) {
         if (x !== car.pose.x || z !== car.pose.z) {
           progression?.arrive(x, z, car.pose, driver)
-          regional?.gps.update(car.pose, elapsed)
           if (progression) for (const [index, point] of visitWaypoints.entries()) {
             const inside = Math.hypot(car.pose.x - point.x, car.pose.z - point.z) <= point.radius
             if (inside && Math.hypot(x - point.x, z - point.z) > point.radius) {
@@ -711,6 +724,7 @@ export function createExplorationMode(
           }
         }
         season?.update()
+        updateCases?.()
         network?.update()
         property?.update()
         environment?.update(metrics)

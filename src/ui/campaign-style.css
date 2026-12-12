@@ -162,8 +162,8 @@
 #mini-map i { position: absolute; left: 0; top: 0; height: 4px; background: #74817c; transform-origin: left center; }
 #mini-map .dirt { background: #887763; height: 2px; }
 #mini-route i { background: #edbb78; height: 2px; }
-#mini-player { position: absolute; left: 50%; top: 50%; color: #f7f7ea; font-size: .9rem; text-shadow: 0 0 3px #000; }
-#mini-marker { position: absolute; border-radius: 50%; width: 7px; height: 7px; background: #edbb78; transform: translate(-50%, -50%); }
+#mini-player { z-index:2; position: absolute; left: 50%; top: 50%; color: #f7f7ea; font-size: .9rem; text-shadow: 0 0 3px #000; }
+#mini-marker { z-index:1; box-shadow:0 0 0 2px #201610,0 0 0 4px #ffc27780; position: absolute; border-radius: 50%; width: 7px; height: 7px; background: #edbb78; transform: translate(-50%, -50%); }
 #mini-target { margin: 0; padding: .28rem .3rem; background: var(--panel); }
 #mini-target:empty { display: none; }
 #game-loading { display: none; }
@@ -303,7 +303,7 @@
   .campaign-ui #gps-region::before {display:none}
   .campaign-ui #hunter,.campaign-ui #team-menu summary,.campaign-ui #pause {font-size:.74rem;padding:.25rem;min-height:32px}
   .campaign-ui #pause {font-size:0;width:32px}
-  .campaign-ui #pause::before {content:'Ⅱ';font-size:1rem}
+  .campaign-ui #pause::before {content:'';display:inline-block;width:4px;height:13px;border-inline:3px solid currentColor}
   .campaign-ui #team-hud {font-size:.68rem}
   .campaign-ui #game-interface > .controls #environment-readout {display:block;font-size:.68rem}
   #field-bar button:is(:hover,:focus-visible)::after {position:fixed;bottom:105%}
@@ -433,3 +433,101 @@
   background: repeating-linear-gradient(#ebddbe 0 1.9rem, #cdbd9e 1.9rem 1.95rem);
 }
 #cabin-photo footer { display: flex; gap: .5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+
+/* Field guide, dispatch and service counters */
+.season-stamp {
+  display:flex;align-items:center;gap:.85rem;margin-bottom:1.6rem;
+  font:600 .71rem system-ui;letter-spacing:.19em;color:#efd4a8
+}
+.season-stamp span {
+  border:1px solid currentColor;border-radius:3px 3px 50% 50%;letter-spacing:0;
+  padding:.18rem .46rem .35rem;font:700 1rem Georgia
+}
+#launcher nav {
+  border-top:1px solid #eccb902b;padding-top:.55rem;counter-reset:menu;gap:.22rem;
+  max-width:min(100%,20rem)
+}
+#launcher nav button {counter-increment:menu;display:flex;align-items:center;gap:1.2rem}
+#launcher nav button::before {content:counter(menu,decimal-leading-zero) / "";font: .74rem monospace;letter-spacing:.1em;color:#cea371}
+#launcher nav button:focus-visible {outline:1px solid var(--accent);outline-offset:0}
+.campaign-ui dialog {
+  background:linear-gradient(142deg,#253331,#131e1e 55%,#0f1618);
+  box-shadow:0 1.2rem 4rem #0009,inset 0 2px #d2aa74;border:1px solid #dbbb845e;border-radius:.45rem
+}
+.campaign-ui dialog header {padding-block:.2rem .9rem;border-bottom:1px solid var(--line)}
+.campaign-ui dialog button:not(:disabled):is(:hover,:focus-visible) {background:#554229;color:#fff3d5}
+.campaign-ui dialog summary {cursor:pointer}
+#field-guide header {display:flex;justify-content:space-between;align-items:center}
+#field-guide details {border-top:1px solid var(--line);padding:.9rem .35rem;line-height:1.55}
+#field-guide summary {color:var(--accent);font-weight:600}
+#field-guide p {font-size:.91rem}
+#field-guide kbd {padding:.1rem .4rem;background:#0c1514;border:1px solid var(--line);border-radius:3px;color:var(--accent)}
+.campaign-ui #season-dialog {width:min(42rem,calc(100% - 1.5rem))}
+#case-nav {display:flex;margin-top:1rem;gap:.35rem}
+#case-nav button {flex:1;padding:.6rem .35rem;font-size:.92rem}
+#case-nav [aria-pressed=true],#team-menu [aria-pressed=true] {
+  border-color:var(--accent);color:#ffe3b7;background:#473822;box-shadow:inset 0 -2px var(--accent)
+}
+#season-content {margin-top:.95rem}
+#season-content ol {list-style:none;display:flex;gap:.3rem;padding:0;margin:.85rem 0}
+#season-content ol li {
+  flex:1;text-align:center;border-bottom:2px solid #6e9387;padding:.4rem .1rem;
+  font:600 .87rem monospace;color:#b3cebd
+}
+#season-content ol [aria-current] {color:#ffdc9d;border-color:var(--accent);background:#e0b57518}
+#season-content ol [aria-current] ~ li {color:#9ca49f;border-color:#43504b}
+#season-content section, #services-garage, #services-motel, #services-goods li {
+  padding:.9rem 1rem;margin:.6rem 0;border:1px solid #dfc79a38;background:#08100f59;border-radius:5px
+}
+#season-content details {font-size:.9rem;color:#ced6ca}
+#season-content p {margin:.6rem 0}
+#season-content .case-reward {color:#acd1ba;font-size:.89rem}
+#season-content .case-receipt {
+  border-left:3px solid var(--accent);background:#fde1a810;color:#fce4bc;padding:.8rem .9rem;
+  font:1.12rem/1.5 Georgia,serif
+}
+#season-content button,#services-dialog button {padding:.48rem .72rem}
+#services-garage meter {width:100%;height:1rem}
+#services-garage h3 {margin:0}
+#services-wallet {font-weight:bold;color:var(--accent)}
+#services-motel button,#services-garage button {margin:.18rem}
+#services-status:not(:empty) {background:#192827;color:#c0f0d6;border-left:2px solid #8cc7ad;padding:.7rem;position:sticky;bottom:0}
+#services-motel button:first-of-type, #services-garage button:first-of-type, #season-content section > button {
+  color:#ffe0b2;background:#403320;border-color:#c69a62
+}
+.campaign-ui #team-menu > div {
+  min-width:0;width:min(18rem,calc(100vw - 2rem));padding:.9rem;max-height:calc(100dvh - 6rem);overflow:auto;
+  box-sizing:border-box;background:linear-gradient(140deg,#253330,#0d1518);border:1px solid #ebc99555;
+  box-shadow:0 .6rem 1.5rem #0008;border-radius:.4rem
+}
+#team-menu strong {color:var(--accent);font:1.15rem Georgia}
+#team-menu .formations {display:flex;margin-top:.5rem}
+#team-menu .formations button {flex:1}
+#formation-hint {color:#c8cdc1;line-height:1.45;font-size:.82rem;margin:.45rem 0 .7rem}
+#team-menu select {width:100%;margin-top:.35rem}
+.campaign-ui #team-hud {width:min(14rem,36vw);max-width:none;background:linear-gradient(100deg,#0c1516f5,#121e1eeb);font-variant-numeric:tabular-nums}
+.campaign-ui #team-hud li {--life:#91cfaf;grid-template-columns:2rem 1fr;align-items:center;column-gap:.58rem;margin:.38rem 0}
+#team-hud li[data-level=injured] {--life:#f6c16a}
+#team-hud li:is([data-level=down],[data-level=critical]) {--life:#ff826b;color:var(--life)}
+#team-hud .portrait {grid-row:1/3;border:1px solid #77948d;border-radius:.27rem;overflow:hidden}
+#team-hud .portrait svg {display:block;width:100%}
+#team-hud [data-active=true] .portrait {border-color:var(--accent)}
+#team-hud [data-reserve=true] {color:#b5b9b6}
+#team-hud [data-reserve=true] .portrait {filter:grayscale(1)}
+.campaign-ui #team-hud meter {height:.73rem;min-width:0;accent-color:var(--life)}
+.campaign-ui #team-hud meter::-webkit-meter-bar {background:#344441;border-radius:1px}
+.campaign-ui #team-hud meter::-webkit-meter-optimum-value {background:var(--life)}
+.campaign-ui #team-hud meter::-moz-meter-bar {background:var(--life)}
+#compass-heading::before {content:'Rumo ' / "";font-weight:400}
+@media(max-width:700px) {
+  .campaign-ui #team-menu > div {position:fixed;inset:3.3rem .5rem auto auto}
+  .campaign-ui #team-hud li {grid-template-columns:1fr;line-height:1.2}
+  #team-hud .portrait {display:none}
+  #case-nav button {font-size:.81rem}
+  #season-content section {padding:.7rem}
+}
+@media(max-height:570px) {
+  .season-stamp {display:none}
+  #launcher nav {padding:0;gap:.05rem}
+  #launcher nav button {min-height:1.9rem}
+}

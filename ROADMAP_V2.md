@@ -21,6 +21,10 @@ Base [e43ecfa](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Treva
 |15 Em validação|Cobrir atalhos, luz, procedência, navegadores e evidência visual|tests/e2e, tests/integration, playwright.config.ts, docs/visual · 6418dfa, 6cc1e23, 85483a0, d0cc4df|[Execução do PR](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks). [Comparativo](AUDITORIA_V2.md)|Sem carga adicional no jogo. Faltam ensaios de hardware e saves legados de usuários|
 |16 Bloqueado|Integração condicional aos critérios da V2|.github/workflows/ci-pages.yml, README.md, CHANGELOG.md, ROADMAP_V2.md · d0cc4df e commit de documentação no PR #5|PR em rascunho. Verificar no Pages após futura aprovação|Pendentes conteúdo, desempenho e homologação. Publicação da V2 não autorizada pelos critérios atuais|
 
+## QA02, QA03, QA06, QA08, QA12 e QA13 · Missões e viagem
+
+[Guia e evidências](docs/QA-missoes.md) sobre as missões independentes, o boletim dentro da recepção, o guia de campo, a escolha da formação, a vida da equipe e o GPS. O posto tem abastecimento fracionado. Motel e pousada aceitam diária mesmo com a equipe saudável. A sessão continua usando a mesma campanha e o mesmo conjunto de setores. QA14 a QA16 continuam em validação ou bloqueados conforme a matriz.
+
 ## QA03, QA05, QA08 e QA12 · Cabana da Trilha
 
 A [sequência de capturas](docs/visual/v2-gaveta.webp) mostra a gaveta aberta e os dois lados da foto. Em world/blackwood/interior-access.ts, a ação exige acesso pela frente, distância de até 1,48 m e passagem livre no plano. Em interior-view.ts, as peças móveis usam um lote instanciado adicional, restrito à cabana carregada. A gaveta fecha quando o interior é descarregado. A foto usa blackwood.webp sob demanda. A leitura pausa a simulação e mantém a investigação e os saves existentes.

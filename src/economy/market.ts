@@ -23,7 +23,7 @@ export interface Economy {
 
 export type MarketAction =
   | { kind: 'buy' | 'sell' | 'use'; good: Good }
-  | { kind: 'fuel' | 'repair' | 'rest' | 'aid' }
+  | { kind: 'fuel' | 'topup' | 'repair' | 'rest' | 'aid' }
   | { kind: 'road'; distance: number; wear: number }
 
 export function restock() {
@@ -32,6 +32,11 @@ export function restock() {
 
 export function newEconomy(): Economy {
   return { stock: restock(), bag: { ration: 0, medkit: 0, tools: 0 }, fuel: fuelCapacity, condition: conditionMax, spent: 0 }
+}
+
+export function fuelQuote(fuel: number) {
+  const amount = Math.min(fuelCapacity / 4, Math.max(0, fuelCapacity - fuel))
+  return { amount, cost: Math.ceil(amount * servicePrices.fuel / fuelCapacity) }
 }
 
 export function applyMarket(economy: Economy, wallet: number, action: MarketAction): Economy {
@@ -56,6 +61,10 @@ export function applyMarket(economy: Economy, wallet: number, action: MarketActi
         ...economy, bag: { ...bag, [good]: bag[good] - 1 },
         condition: good === 'tools' ? Math.min(conditionMax, condition + 3000) : condition,
       }
+    }
+    case 'topup': {
+      const { amount, cost } = fuelQuote(fuel)
+      return amount && wallet >= cost ? { ...economy, fuel: fuel + amount, spent: spent + cost } : economy
     }
     case 'fuel':
       return fuel < fuelCapacity && wallet >= servicePrices.fuel

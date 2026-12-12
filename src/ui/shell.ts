@@ -9,6 +9,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   const game = element('game-interface')
   const pause = element<HTMLDialogElement>('pause-dialog')
   const settings = element<HTMLDialogElement>('settings-dialog')
+  const guide = element<HTMLDialogElement>('field-guide')
   const credits = element<HTMLDialogElement>('credits-dialog')
   const restore = element<HTMLDialogElement>('load-dialog')
   const list = element<HTMLSelectElement>('profile-list')
@@ -81,6 +82,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     show(restore)
   }, listeners)
   bind('load-confirm', () => { restore.close(); choose(list.value) })
+  bind('launcher-guide', () => show(guide))
   bind('launcher-settings', () => show(settings))
   bind('pause-settings', () => show(settings))
   bind('launcher-credits', () => show(credits))
@@ -96,7 +98,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     continueButton.focus()
   })
   pause.addEventListener('close', () => { if (playing) focusGame() }, listeners)
-  for (const dialog of [settings, credits, restore]) dialog.querySelector<HTMLButtonElement>('[data-close]')!.addEventListener('click', () => dialog.close(), listeners)
+  for (const dialog of [settings, credits, restore, guide]) dialog.querySelector<HTMLButtonElement>('[data-close]')!.addEventListener('click', () => dialog.close(), listeners)
 
   quality.value = preferences.quality
   settingsQuality.value = preferences.quality

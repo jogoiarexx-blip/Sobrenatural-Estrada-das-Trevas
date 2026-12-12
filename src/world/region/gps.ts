@@ -60,17 +60,19 @@ export class RegionalGps {
   rural = false
   private points: Waypoint[] = []
   private cursor = 0
+  private route: readonly Waypoint[] = []
   private origin: Point = roadNodes.north
   private checkIn = 0
 
   get next() { return this.points[this.cursor] }
-  get remaining() { return this.points.slice(this.cursor) }
+  get remaining() { return this.route }
 
   select(destination: Destination | undefined, rural: boolean, position: Point): void {
     this.destination = destination
     this.rural = rural
     this.points = destination ? planRoute(position, destination, rural) : []
     this.cursor = 0
+    this.route = this.points
     this.origin = { x: position.x, z: position.z }
     this.checkIn = 1
   }
@@ -80,6 +82,7 @@ export class RegionalGps {
     if (!target) return
     if (distance(position, target) <= target.radius) {
       this.cursor += 1
+      this.route = this.points.slice(this.cursor)
       this.origin = target
       return
     }

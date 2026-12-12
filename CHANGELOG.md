@@ -2,6 +2,11 @@
 
 ## V2.0 em desenvolvimento
 
+- Norte e orientação corrigidos nos mapas. GPS atualizado a pé, pátios do motel e do posto no grafo e marcador circular que preserva a direção.
+- A história e os casos paralelos têm abas próprias. Duas investigações opcionais com progresso salvo e recompensas únicas. O boletim inicial também pode ser encontrado no interior do motel.
+- Formação por missão, reservas, retratos, barras de vida e guia de campo. Novos detalhes nos três modelos e nas bombas de combustível.
+- Abastecimento fracionado, autonomia e alerta de reserva. A diária no motel e na pousada recupera a equipe presente e avança para 06h30. [Roteiro e validação](docs/QA-missoes.md).
+
 - Interiores detalhados passam a preparar a malha dos móveis fixos ao entrar. As torneiras, a gaveta e as luzes mantêm seus controles.
 - A Cabana da Trilha e a Fazenda Holloway receberam cozinhas com torneiras funcionais. O Motel Alvorada recebeu banheiro, balcão de recepção e uma indicação sobre o quarto 12 no espelho.
 - A câmera considera divisórias internas. A vítima da clareira e o mineiro agora têm roupas, rostos e gestos de atenção próprios, com redução de detalhes à distância.

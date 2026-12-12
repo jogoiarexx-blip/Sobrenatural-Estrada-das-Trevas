@@ -34,7 +34,7 @@ interface Scene {
 export const scenes: Scene[] = [
   { chapter: 1, title: 'Ruído na Estrada', gps: 'motel', at: { x: 19, z: -123 },
     line: 'Jim — O rádio está desligado. Então quem acabou de pedir socorro?',
-    goal: 'Entre no carro com F e siga pela Rodovia 17. A pé, procure o boletim na entrada do Motel Alvorada. Abra a temporada com N.' },
+    goal: 'Entre no carro com F e siga pela Rodovia 17. Leia o boletim na entrada do Motel Alvorada com N ou entre e examine a cópia à esquerda do balcão com E.' },
   { chapter: 2, title: 'Vozes de Blackwood', gps: 'cabana', fixed: 'wendigo',
     line: 'Sam — Três desaparecidos. A voz do rádio é de uma menina que sumiu perto da cabana.',
     goal: 'Na clareira da Cabana da Trilha, use B nos dois vestígios. Inicie a caçada, resgate a vítima e vença o Wendigo. Volte a N.' },

@@ -1,3 +1,6 @@
+import { caseIds, cases, emptyCases, evidenceFor } from '../missions/interior-cases'
+import type { CaseId, Reading } from '../missions/interior-cases'
+import { goods } from '../economy/market'
 import { relays } from '../world/environment/relays'
 import { ending, opening, scenes } from '../missions/season'
 import { distance } from '../hunts/catalog'
@@ -8,9 +11,17 @@ import type { createCampaignMode } from './campaign-mode'
 export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>, signal: AbortSignal, world: {
   usable(): boolean
   point(): Point | undefined
-  route(id: Destination): void
+  route(id: Destination | undefined): void
+  form(size: number): void
+  canForm(): boolean
   focus(): void
 }) {
+  const story = document.querySelector<HTMLButtonElement>('#story-tab')!
+  const side = document.querySelector<HTMLButtonElement>('#side-tab')!
+  let parallel = false
+  let tracking: CaseId | undefined
+  story.addEventListener('click', () => { parallel = false; render() }, { signal })
+  side.addEventListener('click', () => { parallel = true; render() }, { signal })
   const launch = document.querySelector<HTMLButtonElement>('#season-open')!
   const card = document.querySelector<HTMLDetailsElement>('#chapter-card')!
   const title = document.querySelector('#chapter-title')!
@@ -30,6 +41,40 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const state = campaign.state
     const s = state.season ?? opening
     const scene = scenes[s.step]
+    story.setAttribute('aria-pressed', String(!parallel))
+    side.setAttribute('aria-pressed', String(parallel))
+    content.dataset.page = parallel ? 'side' : 'story'
+    if (error) add('p', error).className = 'case-receipt'
+    if (parallel) {
+      for (const id of caseIds) {
+        const quest = cases[id]
+        const progress = (state.cases ?? emptyCases)[id]
+        const next = evidenceFor(state, id)
+        const section = add('section', '')
+        const label = add('small', (next ? 'PISTAS' : 'CONCLUÍDA') + '   /   ' + progress + ' DE ' + quest.steps.length)
+        const name = add('h3', quest.title)
+        const objective = add('p', next?.goal ?? 'Caso encerrado. Recompensa entregue.')
+        const reward = add('p', 'Recompensa · ' + goods[quest.reward].name)
+        reward.className = 'case-reward'
+        section.append(label, name, objective, reward)
+        if (progress) {
+          const details = add('details', '')
+          details.append(add('summary', 'Pistas recolhidas'))
+          for (const item of quest.steps.slice(0, progress)) details.append(add('blockquote', item.note))
+          section.append(details)
+        }
+        if (next) {
+          const track = add('button', tracking === id ? 'Parar de acompanhar' : 'Acompanhar no GPS')
+          track.onclick = () => {
+            tracking = tracking === id ? undefined : id
+            world.route(tracking ? next.room : undefined)
+            close()
+          }
+          section.append(track)
+        }
+      }
+      add('p', 'Use E nos documentos dourados. A história continua disponível em qualquer etapa.')
+    }
     const stage = state.relay ?? 0
     const relay = relays[stage]
     const log = add('details', '')
@@ -44,15 +89,29 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
       line.textContent = entry.message
       log.append(line)
     }
+    if (parallel) {
+      add('p', 'Contratos · ' + campaign.offer.site.title + ' · ' + (state.phase === 'accepted' ? 'Em andamento' : state.phase === 'settled' ? 'Concluído' : 'Disponível') + ' · J para consultar')
+      return
+    }
+    if (!stage) log.remove()
     if (!scene) {
       add('h3', 'Epílogo • O mapa dos selos')
       add('p', ending(s))
       add('p', 'A primeira temporada terminou. A estrada continua aberta para contratos, operações e exploração.')
       return
     }
+    const chapters = add('ol', '')
+    chapters.setAttribute('aria-label', 'Progresso da história')
+    for (let i = 1; i <= 7; i++) {
+      const entry = add('li', i < scene.chapter ? '✓' : String(i).padStart(2, '0'))
+      entry.title = i <= scene.chapter ? scenes.find(item => item.chapter === i)!.title : 'Capítulo bloqueado'
+      if (i === scene.chapter) entry.setAttribute('aria-current', 'step')
+      chapters.append(entry)
+    }
     add('small', 'TEMPORADA 01   /   CASO 0' + scene.chapter + ' DE 07')
     add('h3', scene.title)
     add('blockquote', scene.line)
+    add('p', 'Equipe sugerida · ' + (scene.at ? 'Solo' : scene.hunt?.boss ? 'Trio' : 'Dupla') + ' · Ajuste pelo menu Equipe.').className = 'case-reward'
     const done = scene.fixed && state.fixedPaid.includes(scene.fixed)
     const reserved = scene.fixed && !done && state.phase === 'accepted' && campaign.offer.anchor === scene.fixed
     add('p', done ? 'Caçada registrada no diário. Confirme o relato para seguir.' : reserved
@@ -62,7 +121,16 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     if (position && target) add('p', Math.round(distance(position, target)) + ' m até o local')
     if (scene.hunt) add('p', 'Vestígios • ' + ((s.clues & 1) + (s.clues >> 1)) + ' de 2')
     if (!done && (!scene.choices || scene.fixed)) {
-      add('button', 'Marcar no GPS').onclick = () => { world.route(scene.gps); dialog.close() }
+      if (world.canForm()) {
+        const size = scene.at ? 1 : scene.hunt?.boss ? 3 : 2
+        add('button', size === 1 ? 'Partir solo' : size === 2 ? 'Partir em dupla' : 'Partir em trio').onclick = () => {
+          tracking = undefined
+          world.route(scene.gps)
+          close()
+          world.form(size)
+        }
+      }
+      add('button', 'Marcar no GPS').onclick = () => { tracking = undefined; world.route(scene.gps); close() }
     }
     if (done || (!scene.fixed && !scene.hunt && (!scene.at || position && distance(position, scene.at) <= 6))) {
       if (scene.choices) add('p', 'Esta decisão é permanente e influencia o final.')
@@ -74,7 +142,23 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
         }
       }
     }
-    if (error) add('p', error)
+    if (stage) content.append(log)
+  }
+  function report(id: Reading['id'], note: string) {
+    parallel = id !== 'bulletin'
+    if (tracking && tracking === id) {
+      const next = evidenceFor(campaign.state, tracking)
+      if (!next) tracking = undefined
+      world.route(next?.room)
+    }
+    render(note)
+    dialog.showModal()
+    dialog.scrollTop = 0
+  }
+  function close() {
+    dialog.close()
+    // Restore input before another keydown can be overtaken by a queued close event.
+    world.focus()
   }
   function open() {
     if (!world.usable() || !campaign.ready) return
@@ -83,18 +167,19 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   }
   launch.hidden = false
   launch.addEventListener('click', open, { signal })
-  dialog.querySelector('button')!.addEventListener('click', () => dialog.close(), { signal })
-  dialog.addEventListener('close', world.focus, { signal })
+  dialog.querySelector('#season-close')!.addEventListener('click', close, { signal })
+  dialog.addEventListener('cancel', event => { event.preventDefault(); close() }, { signal })
   signal.addEventListener('abort', () => { dialog.close(); launch.hidden = true; content.replaceChildren() }, { once: true })
-  return { open, update() {
+  return { open, report, clearTracking() { tracking = undefined }, update() {
     const stage = campaign.state.season ?? opening
     const scene = scenes[stage.step]
     const point = world.point()
     const atClue = scene?.at && point && distance(point, scene.at) <= 6
     const report = scene?.fixed ? campaign.state.fixedPaid.includes(scene.fixed) : scene?.choices
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
-    const name = scene ? scene.title : 'Epílogo'
-    const hint = atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
+    const task = tracking && evidenceFor(campaign.state, tracking)
+    const name = tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
+    const hint = task ? task.goal + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name
     if (goal.textContent !== hint) goal.textContent = hint
