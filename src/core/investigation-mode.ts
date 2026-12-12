@@ -119,6 +119,7 @@ export function createInvestigationMode(
     if (!clue || !clearPath(point, clue.point, ground)) return
     if (clue.tool === tool) {
       change(record(journal, clue.id))
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: tool === 'emf' ? 'emf' : 'record' }))
       onClue?.(clues.findIndex(candidate => candidate.id === clue.id))
       notice = `Pista registrada: ${clue.name}`
       noticeUntil = performance.now() + 2600

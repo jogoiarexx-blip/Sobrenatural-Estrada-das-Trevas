@@ -316,6 +316,7 @@ export function createExplorationMode(
     const passed = await roomParty.use(id)
     if (signal.aborted) return
     if (passed) {
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: 'door' }))
       exploration.yaw = 0
       input.reset()
     }
