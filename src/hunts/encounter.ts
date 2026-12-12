@@ -30,6 +30,7 @@ export class HuntEncounter {
   elapsed = 0
   message = ''
   private perception = 0
+  private memory = 5
   private readonly contact: Point
 
   constructor(readonly site: HuntSite, world: GroundLayout) {
@@ -210,6 +211,7 @@ export class HuntEncounter {
     }
 
     // Percepção em cadência própria. Movimento, janelas de ataque e interações seguem o tick fixo.
+    this.memory = Math.max(0, this.memory - dt)
     this.perception -= dt
     if (this.perception <= 0) {
       this.perception = 0.10
@@ -218,6 +220,7 @@ export class HuntEncounter {
         const gap = distance(target, point)
         return target.hp > 0 && gap < sight && this.clear(target, point, gap)
       })) {
+        this.memory = 5
         this.contact.x = point.x
         this.contact.z = point.z
       }
@@ -260,7 +263,7 @@ export class HuntEncounter {
         }
       }
       if (species === 'demonio') continue
-      let destination = this.contact
+      let destination = this.memory > 0 ? this.contact : target.spawn
       if (species === 'fantasma') {
         const anchor = this.site.device
         destination = {
@@ -270,7 +273,7 @@ export class HuntEncounter {
       } else if (target.behavior === 'retreat') {
         destination = species === 'vampiro' ? this.site.device : target.spawn
       }
-      const flank = species === 'vampiro' && target.behavior === 'watch' && gap > 5 ? (index === 0 ? -1 : 1) * 2.6 : 0
+      const flank = this.memory > 0 && species === 'vampiro' && target.behavior === 'watch' && gap > 5 ? (index === 0 ? -1 : 1) * 2.6 : 0
       const x = destination.x + flank - target.x
       const z = destination.z - target.z
       const length = Math.hypot(x, z)

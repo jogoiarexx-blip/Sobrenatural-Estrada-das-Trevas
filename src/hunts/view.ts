@@ -112,9 +112,14 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
         root.rotation.y = Math.atan2(player.x - actor.x, player.z - actor.z)
         const width = beast ? 1.42 : 1
         figure.features.visible = close && !ghost
-        figure.horns.visible = close && species === 'wendigo'
-        figure.features.scale.set(width, tall, width)
+        figure.horns.visible = close && (species === 'wendigo' || species === 'demonio')
+        const bulk = species === 'vampiro' ? .79 : species === 'demonio' ? 1.19 : 1
+        figure.features.scale.set(width * bulk, tall, width)
         figure.horns.scale.copy(figure.features.scale)
+        if (species === 'demonio') {
+          figure.horns.scale.y *= .56
+          figure.horns.position.y = tall * .42
+        } else figure.horns.position.y = 0
         body.position.set(0, tall * 0.56 + float, 0)
         body.scale.set(beast ? 0.98 : 0.65, tall * 0.72, beast ? 0.95 : 0.55)
         body.rotation.z = ghost ? Math.PI : 0
