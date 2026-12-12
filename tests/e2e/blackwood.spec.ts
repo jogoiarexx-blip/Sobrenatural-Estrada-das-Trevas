@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { walkTo as walkIndoors } from '../fixtures/walk'
 import { boardHunter } from '../fixtures/driver'
 import { seedCampaign } from '../fixtures/campaign-save'
 import { newCampaign } from '../../src/missions/campaign'
@@ -272,16 +273,19 @@ test('segue as três pistas do hóspede, abastece por fração e chama a reserva
   await expect(metrics).toHaveAttribute('data-wallet', String(50000 - cost))
   await page.locator('#services-close').click()
   await enter('posto', -23, -253.7)
-  await walkTo(page, 'x', -2.18)
-  await walkTo(page, 'z', -1.46)
-  await walkTo(page, 'x', .1)
+  // Cross the open aisle before approaching the counter. Sprinting up the
+  // left side can carry the hunter behind the corner between two HUD samples.
+  await walkIndoors(page, 'z', -.26)
+  await walkIndoors(page, 'x', .12)
+  await walkIndoors(page, 'z', -1.45)
   await expect(page.locator('#investigation-field')).toBeVisible()
   const clue = await page.locator('#investigation-field').boundingBox()
   const roster = await page.locator('#team-hud').boundingBox()
   expect(clue!.y + clue!.height).toBeLessThan(roster!.y)
   await read('Conferir segunda via', 'entrega de remédios')
   await expect(metrics).toHaveAttribute('data-gps', 'cabana')
-  await walkTo(page, 'x', -2)
+  await walkIndoors(page, 'z', -.24)
+  await walkIndoors(page, 'x', -2.86)
   await exit(-2.86)
 
   await driveTo(page, -501.9)
