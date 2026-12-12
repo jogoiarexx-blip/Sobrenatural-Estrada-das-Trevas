@@ -19,6 +19,8 @@ export async function loadSurfaceAtlas(asset: AssetRecord): Promise<Texture | un
   }
 }
 
+export const roomTextureScale = 2.4
+
 const tiles = ['brick', 'wood', 'cloth', 'paint', 'bark', 'leaves', 'roof', 'plaster'] as const
 type Tile = typeof tiles[number]
 
@@ -32,11 +34,17 @@ export function surface(material: MeshLambertMaterial, atlas: Texture | undefine
   material.customProgramCacheKey = () => 'surface-atlas-v1'
   material.onBeforeCompile = shader => {
     shader.uniforms.tileSettings = { value: settings }
-    shader.vertexShader = 'uniform vec3 tileSettings; varying vec2 tileBase;\n' + shader.vertexShader.replace(
+    shader.vertexShader = `uniform vec3 tileSettings; varying vec2 tileBase;
+      #ifdef PACKED_INTERIOR
+        attribute float plaster;
+      #endif
+      ` + shader.vertexShader.replace(
       '#include <uv_vertex>', `
       #include <uv_vertex>
       tileBase = tileSettings.xy;
-      #ifdef USE_INSTANCING
+      #ifdef PACKED_INTERIOR
+        tileBase = mix(tileBase, vec2(3., 0.), plaster);
+      #elif defined(USE_INSTANCING)
         if (tileSettings.z > 0.) {
           vec3 dimensions = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
           vec2 face = abs(normal.y) > .5 ? dimensions.xz : abs(normal.x) > .5 ? dimensions.zy : dimensions.xy;

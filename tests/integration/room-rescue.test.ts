@@ -8,6 +8,7 @@ import { huntSites } from '../../src/hunts/catalog'
 import { HuntEncounter } from '../../src/hunts/encounter'
 import { createHuntView } from '../../src/hunts/view'
 import { scenes } from '../../src/missions/season'
+import { fixtureMesh } from '../../src/world/blackwood/fixture-geometry'
 import { parseInterior } from '../../src/world/blackwood/interior-data'
 import { createInteriorView } from '../../src/world/blackwood/interior-view'
 import { allLandmarks } from '../../src/world/region/places'
@@ -26,16 +27,24 @@ it.each([motel, cabin, farm])('permite alcançar a pia em $id sem criar lotes ex
   const point = { x: target.x, z: target.z + .89 }
   expect(isGroundFree(point, hunterRadius, layout.ground)).toBe(true)
   expect(clearPath(point, target, layout.ground)).toBe(true)
-  const batches = view.root.children as InstancedMesh[]
-  expect(batches.length).toBe(data.id === 'cabana' ? 3 : 2)
+  const batches = view.root.children.filter(child => child instanceof InstancedMesh)
+  expect(view.root.children.length).toBe(data.id === 'cabana' ? 3 : 2)
   const count = () => batches.reduce((sum, batch) => sum + batch.count, 0)
   const off = count()
   view.setRunning(true)
   expect(count()).toBe(off + (data.id === 'motel' ? 10 : 2))
   view.setRunning(false)
   expect(count()).toBe(off)
+  const solid = view.root.children.find(child => child instanceof Mesh && !(child instanceof InstancedMesh)) as Mesh
+  expect(solid.geometry.getAttribute('plaster').count).toBe(solid.geometry.getAttribute('position').count)
+  expect(solid.geometry.index!.count).toBeGreaterThanOrEqual(3600)
+  const geometryBytes = Object.values(solid.geometry.attributes).reduce((n, attr) => n + attr.array.byteLength, 0)
+    + solid.geometry.index!.array.byteLength
+  expect(geometryBytes).toBeLessThan(256 * 1024)
+  const release = vi.spyOn(solid.geometry, 'dispose')
   const dispose = vi.spyOn(box, 'dispose')
   view.dispose()
+  expect(release).toHaveBeenCalledOnce()
   expect(dispose).not.toHaveBeenCalled()
   box.dispose()
 })
@@ -91,4 +100,32 @@ it('alterna detalhes, distingue o mineiro e oculta o sobrevivente resgatado', ()
   expect(scene.children).toHaveLength(0)
   expect(shared).not.toHaveBeenCalled()
   resources.dispose()
+})
+
+it('preserva a escala do atlas e o acabamento ao agrupar as peças fixas', () => {
+  const box = new BoxGeometry()
+  const map = new Texture()
+  const part = { x: 1, y: 2, z: -1, w: 1.2, h: .72, d: .6, tint: 0xeeddbb }
+  const panel = fixtureMesh(box, [part, { ...part, h: 3 }], map)
+  const geometry = panel.geometry
+  expect(panel.material.map).toBe(map)
+  const n = box.getAttribute('position').count
+  const uv = geometry.getAttribute('uv')
+  const normal = geometry.getAttribute('normal')
+  for (let i = 0; i < n; i++) {
+    expect(geometry.getAttribute('plaster').getX(i)).toBe(0)
+    expect(geometry.getAttribute('plaster').getX(i+n)).toBe(1)
+    const expectedU = normal.getX(i) ? .25 : .5
+    const expectedV = normal.getY(i) ? .25 : .3
+    expect(uv.getX(i)).toBeCloseTo(box.getAttribute('uv').getX(i) * expectedU)
+    expect(uv.getY(i)).toBeCloseTo(box.getAttribute('uv').getY(i) * expectedV)
+  }
+  geometry.computeBoundingBox()
+  expect(geometry.boundingBox!.min.y).toBeCloseTo(.5)
+  expect(geometry.boundingBox!.max.y).toBeCloseTo(3.5)
+  expect(geometry.index!.count).toBe(2 * box.index!.count)
+  geometry.dispose()
+  panel.material.dispose()
+  map.dispose()
+  box.dispose()
 })

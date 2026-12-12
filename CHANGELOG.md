@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- Interiores detalhados passam a preparar a malha dos móveis fixos ao entrar. As torneiras, a gaveta e as luzes mantêm seus controles.
 - A Cabana da Trilha e a Fazenda Holloway receberam cozinhas com torneiras funcionais. O Motel Alvorada recebeu banheiro, balcão de recepção e uma indicação sobre o quarto 12 no espelho.
 - A câmera considera divisórias internas. A vítima da clareira e o mineiro agora têm roupas, rostos e gestos de atenção próprios, com redução de detalhes à distância.
 - A gaveta da Cabana da Trilha guarda uma foto examinável. O verso orienta a busca pelo recibo do quarto 12.

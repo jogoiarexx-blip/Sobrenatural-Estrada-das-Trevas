@@ -1,7 +1,8 @@
 import { Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D } from 'three'
-import { surface as applySurface } from '../surface-atlas'
+import { roomTextureScale, surface as applySurface } from '../surface-atlas'
 import type { BoxGeometry, Texture } from 'three'
 import type { Interior } from './interior-data'
+import { fixtureMesh } from './fixture-geometry'
 import { furnish } from './room-fixtures'
 import type { Piece } from './room-fixtures'
 
@@ -11,7 +12,6 @@ export const interiorOffsetX = 2048
 export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?: Texture) {
   const root = new Group()
   root.position.x = interiorOffsetX
-  const surface = applySurface(new MeshLambertMaterial(), atlas, 'wood', 2.4)
   const lamps = new MeshBasicMaterial({ color: 0xffd591 })
   const { minX, maxX, minZ, maxZ } = room.ground.bounds
   const w = maxX - minX
@@ -154,7 +154,12 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   // Keep water and the mirror writing at the end of the existing light batch.
   const lights = batch([...lit, ...running], lamps)
   lights.count = lit.length
-  const batches = [batch(pieces, surface), lights]
+  // Small rooms keep the shared box. Pack only dense, immutable interiors.
+  const fixed = pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas) : undefined
+  const surface = fixed && !drawerParts.length ? fixed.material
+    : applySurface(new MeshLambertMaterial(), atlas, 'wood', roomTextureScale)
+  const batches = fixed ? [lights] : [batch(pieces, surface), lights]
+  if (fixed) root.add(fixed)
   const drawer = drawerParts.length ? batch(drawerParts, surface) : undefined
   if (drawer) batches.push(drawer)
   root.add(...batches)
@@ -171,10 +176,13 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     setLighting(lit: boolean) {
       lamps.color.setHex(lit ? 0xffd591 : 0x534941)
       surface.color.setHex(lit ? 0xffffff : 0x8798af)
+      fixed?.material.color.copy(surface.color)
     },
     dispose() {
       root.removeFromParent()
       batches.forEach(mesh => mesh.dispose())
+      fixed?.geometry.dispose()
+      if (fixed && fixed.material !== surface) fixed.material.dispose()
       surface.dispose()
       lamps.dispose()
     },
