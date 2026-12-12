@@ -529,6 +529,9 @@ export function createExplorationMode(
       const heading = MathUtils.lerp(car.previous.yaw, car.pose.yaw, alpha)
       carView.root.position.set(px, 0, pz)
       carView.root.rotation.y = heading
+      const yawStep = car.pose.yaw - car.previous.yaw
+      const roll = MathUtils.clamp(yawStep * car.speed * .14, -.045, .045)
+      carView.root.rotation.z = reducedMotion.matches ? 0 : roll
       const seat = car.seatOf(exploration.activeId)
       const x = seat ? px : MathUtils.lerp(previous.x, position.x, alpha)
       const z = seat ? pz : MathUtils.lerp(previous.z, position.z, alpha)
