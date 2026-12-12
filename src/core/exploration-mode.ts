@@ -574,12 +574,16 @@ export function createExplorationMode(
       if (room) {
         const bounds = room.ground.bounds
         camera.position.set(
-          interiorOffsetX + MathUtils.clamp(x + Math.sin(yaw) * 3.3, bounds.minX + 0.35, bounds.maxX - 0.35),
+          interiorOffsetX + MathUtils.clamp(x + Math.sin(yaw) * 3.3 + Math.cos(yaw) * .68, bounds.minX + 0.35, bounds.maxX - 0.35),
           2.22,
-          MathUtils.clamp(z + Math.cos(yaw) * 3.3, bounds.minZ + 0.35, bounds.maxZ - 0.35),
+          MathUtils.clamp(z + Math.cos(yaw) * 3.3 - Math.sin(yaw) * .68, bounds.minZ + 0.35, bounds.maxZ - 0.35),
         )
       }
-      camera.lookAt(x + (room ? interiorOffsetX : 0), seat ? 1.38 : room ? 1.25 : 1.63, z)
+      if (room) {
+        camera.lookAt(interiorOffsetX + x - Math.sin(yaw) * 1.6, 1.12, z - Math.cos(yaw) * 1.6)
+      } else {
+        camera.lookAt(x, seat ? 1.38 : 1.63, z)
+      }
       if (combat?.aiming && !seat && !room) {
         const sine = Math.sin(yaw)
         const cosine = Math.cos(yaw)
@@ -608,7 +612,9 @@ export function createExplorationMode(
       shadows.count = 0
       if (!room) shadow(px, pz, heading, 3.8, 7.3)
       for (const [id, hunter] of hunters.views) {
-        hunter.root.visible = !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
+        const tooClose = !seat && Math.hypot(hunter.root.position.x - camera.position.x,
+          hunter.root.position.z - camera.position.z) < .84
+        hunter.root.visible = !tooClose && !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
           Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
         if (hunter.root.visible && !car.seatOf(id) && !room && !roomParty?.inside(id)) {
           shadow(hunter.root.position.x, hunter.root.position.z, 0, 1.48, 1.13)
