@@ -58,6 +58,16 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
       pieces.push({ x, y: 1.72, z: minZ + .19, w: .62, h: .44, d: .03, tint: 0x494443 })
     }
   }
+  for (const item of room.furniture) {
+    if (item.height < 1.25 || item.width < .75) continue
+    const front = item.z + item.depth / 2
+    for (const side of [-1, 1]) {
+      pieces.push({ x: item.x + side * item.width * .245, y: item.height / 2, z: front,
+        w: item.width * .46, d: .034, h: item.height * .9, tint: 0x674832 })
+      pieces.push({ x: item.x + side * .09, y: item.height / 2, z: front + .04,
+        w: .035, d: .055, h: .21, tint: 0xdcad69 })
+    }
+  }
   for (const z of [minZ, maxZ]) {
     const doorway = room.doorways.find(entry => !!entry.door.rear === (z < 0))
     if (!doorway) {
@@ -72,6 +82,12 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
       { x: doorway.threshold.x, y: 1.09, z, w: 1.44, h: 2.18, d: 0.16, tint: 0x4c514e },
       { x: doorway.threshold.x, y: (h + 2.18) / 2, z, w: 1.44, h: h - 2.18, d: 0.18, tint: room.walls },
     )
+    const inside = z < 0 ? 1 : -1
+    for (const y of [.57, 1.58]) pieces.push({
+      x: doorway.threshold.x, y, z: z + inside * .09, w: 1.14, h: .77, d: .045, tint: 0x37403b,
+    })
+    pieces.push({ x: doorway.threshold.x + .53, y: 1.05, z: z + inside * .14,
+      w: .18, h: .053, d: .09, tint: 0xe1b85d })
     lit.push({ x: doorway.threshold.x, y: 2.25, z, w: 1.56, h: 0.14, d: 0.24, tint: 0xffffff })
   }
   for (const x of [-w * 0.3, w * 0.3]) lit.push({ x, y: h - 0.18, z: minZ + 0.12, w: 1.6, h: 0.16, d: 0.23, tint: 0xffffff })
