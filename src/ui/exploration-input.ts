@@ -93,7 +93,7 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
       const motion = {
         right: (down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')) || gamepad.right,
         forward: (down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown')) || gamepad.forward,
-        turn: ((down('KeyQ', 'Comma') - down('Period', campaign ? 'Period' : 'KeyE')) || gamepad.turn) * cameraSensitivity(),
+        turn: ((down('KeyQ', 'Comma') - (down('Period') || (!campaign ? down('KeyE') : 0))) || gamepad.turn) * cameraSensitivity(),
         look: look * cameraSensitivity(),
         interact: !!pad?.buttons[0]?.pressed,
         door: !!pad?.buttons[2]?.pressed,

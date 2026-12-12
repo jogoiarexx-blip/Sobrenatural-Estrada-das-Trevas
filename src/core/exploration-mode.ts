@@ -20,7 +20,8 @@ import { createInteriorAccess } from '../world/blackwood/interior-access'
 import { createRoomParty } from '../world/blackwood/room-party'
 import { interiorOffsetX } from '../world/blackwood/interior-view'
 import { blackwoodRoute, nearestDoor } from '../world/blackwood/layout'
-import { isGroundFree } from '../world/training-ground'
+import { firstBarrier } from '../combat/targeting'
+import { nearbyObstacles, isGroundFree } from '../world/training-ground'
 import type { GroundLayout, Point, Rectangle } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
@@ -548,6 +549,19 @@ export function createExplorationMode(
         const cosine = Math.cos(yaw)
         camera.position.set(x + sine * 3.1 + cosine * 0.68, 1.72, z + cosine * 3.1 - sine * 0.68)
         camera.lookAt(x - sine * 21, 1.42, z - cosine * 21)
+      }
+      if (world && !room) {
+        const dx = camera.position.x - x
+        const dz = camera.position.z - z
+        const length = Math.hypot(dx, dz)
+        const walls = nearbyObstacles(world.ground, Math.min(z, z + dz), Math.max(z, z + dz))
+        const hit = firstBarrier({ x, z }, { x: dx / length, z: dz / length }, walls, length)
+        if (hit < length) {
+          const factor = Math.max(.05, hit - .26) / length
+          camera.position.x = x + dx * factor
+          camera.position.z = z + dz * factor
+          if (!combat?.aiming) camera.lookAt(x, 1.63, z)
+        }
       }
       shadows.count = 0
       if (!room) shadow(px, pz, heading, 3.8, 7.3)
