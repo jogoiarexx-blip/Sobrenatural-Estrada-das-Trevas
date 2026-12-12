@@ -2,6 +2,8 @@
 
 O trabalho parte do CP14 / V0.13, commit `05208538c1ad2eaedbcf9e74a2be89075a41aead`. A linha visual evolui na branch `visual-overhaul` com os marcos narrativos regidos pelo [ROADMAP](ROADMAP.md). Usar [ART_BIBLE](ART_BIBLE.md), [ASSETS](ASSETS.md), [PERFORMANCE](PERFORMANCE.md) e [TESTING](TESTING.md) para aprovar cada etapa. A referência é realismo estilizado, com arte original e identidade de terror rodoviário.
 
+O [CP16.5](CP16-imersao.md) integra a interface RV01 à campanha do CP16.4. Os itens de cenário e modelos ainda estão em desenvolvimento.
+
 ## RV01 — Interface profissional e experiência do jogador
 
 - Transformar o jogo em uma experiência de tela inteira.

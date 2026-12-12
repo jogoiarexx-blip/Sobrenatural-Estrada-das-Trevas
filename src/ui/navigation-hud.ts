@@ -1,10 +1,11 @@
 import type { Point } from '../world/training-ground'
+import { allLandmarks } from '../world/region/places'
 import { roadNodes, roads } from '../world/region/roads'
 import type { Waypoint } from '../vehicles/training-route'
 
 const viewSize = 128
 const center = viewSize / 2
-const pixelsPerMeter = 1.65
+const pixelsPerMeter = .75
 const directions = ['S', 'SO', 'O', 'NO', 'N', 'NE', 'L', 'SE'] as const
 
 export function createNavigationHud() {
@@ -24,6 +25,13 @@ export function createNavigationHud() {
     return el
   }
 
+  const places = document.querySelector<HTMLElement>('#mini-places')!
+  const footprints = allLandmarks.map(({bounds}) => {
+    const node = line(places)
+    node.style.width = (bounds.maxX - bounds.minX) * pixelsPerMeter + 'px'
+    node.style.height = (bounds.maxZ - bounds.minZ) * pixelsPerMeter + 'px'
+    return { node, x: bounds.minX, z: bounds.maxZ }
+  })
   const roadLines = roads.map(road => {
     const node = line(roadLayer)
     if (road.dirt) node.className = 'dirt'
@@ -63,7 +71,7 @@ export function createNavigationHud() {
       if (heading.textContent !== direction) heading.textContent = direction
       pin.style.transform = `translate(-50%, -50%) rotate(${180 + angle}deg)`
       const distance = waypoint && Math.round(Math.hypot(waypoint.x - position.x, waypoint.z - position.z))
-      const label = waypoint ? `${waypoint.name} · ${distance} m` : ''
+      const label = waypoint ? `${waypoint.name} · ${distance}\u00a0m` : ''
       if (target.textContent !== label) {
         target.textContent = label
         map.setAttribute('aria-label', label ? `Posição do caçador. Próximo ponto: ${label}` : 'Posição do caçador no minimapa')
@@ -73,6 +81,11 @@ export function createNavigationHud() {
       if (x === previousX && z === previousZ && route === previousRoute && waypoint === previousWaypoint) return
       previousX = x; previousZ = z; previousRoute = route; previousWaypoint = waypoint
       const origin = { x, z }
+      for (const building of footprints) {
+        const p = project(building,origin)
+        building.node.hidden = p.x < -25 || p.x > viewSize || p.z < -25 || p.z > viewSize
+        if (!building.node.hidden) building.node.style.transform = 'translate('+p.x+'px,'+p.z+'px)'
+      }
       roads.forEach(({ from, to }, index) => segment(roadLines[index]!, roadNodes[from], roadNodes[to], origin))
       let prior = origin
       routeLines.forEach((node, index) => {
@@ -86,6 +99,6 @@ export function createNavigationHud() {
       }
       marker.hidden = !waypoint
     },
-    dispose() { panel.hidden = true; roadLayer.replaceChildren(); routeLayer.replaceChildren() },
+    dispose() { panel.hidden = true; places.replaceChildren(); roadLayer.replaceChildren(); routeLayer.replaceChildren() },
   }
 }

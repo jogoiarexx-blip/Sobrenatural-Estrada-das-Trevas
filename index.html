@@ -19,10 +19,6 @@
             <button id="launcher-credits" type="button">Créditos</button>
           </nav>
         </div>
-        <nav class="launcher-links" aria-label="Modos extras">
-          <a href="?modo=treino">Área de treino</a>
-          <a href="?modo=cp00">Cena técnica</a>
-        </nav>
       </section>
       <h1 id="technical-heading">Sobrenatural: Estradas das Trevas</h1>
       <section id="game-interface" aria-label="Jogo">
@@ -60,7 +56,7 @@
           <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
           <button id="inventory-open" type="button" aria-haspopup="dialog" hidden>Inventário</button>
           <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
-          <button id="season-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="N" hidden>Temporada</button>
+          <button id="season-open" disabled type="button" aria-haspopup="dialog" aria-keyshortcuts="N" hidden>Temporada</button>
           <button id="network-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Rede de caçadores</button>
           <button id="contact-action" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Conversar</button>
           <button id="property-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="U" hidden>Propriedades</button>
@@ -76,10 +72,14 @@
         <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com Q/E ou arraste. Shift para correr. F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
+          <details id="chapter-card" hidden open>
+            <summary><span id="chapter-title"></span></summary>
+            <button type="button" id="chapter-goal"></button>
+          </details>
           <aside id="navigation-hud" aria-label="Orientação" hidden>
             <div class="compass"><span>N</span><span id="compass-heading"></span></div>
             <div id="mini-map" role="img" aria-label="Posição e rota no minimapa">
-              <div id="mini-roads"></div><div id="mini-route"></div><div id="mini-marker"></div>
+              <div id="mini-places"></div><div id="mini-roads"></div><div id="mini-route"></div><div id="mini-marker"></div>
               <span id="mini-player" aria-hidden="true">▲</span>
             </div>
             <p id="mini-target"></p>
@@ -250,6 +250,7 @@
         <h2 id="pause-title">Jogo pausado</h2>
         <button id="pause-resume" type="button" autofocus>Retomar jogo</button>
         <button id="pause-settings" type="button">Configurações</button>
+        <details><summary>Controles e atalhos</summary><p id="pause-help"></p></details>
         <button id="pause-title-menu" type="button">Voltar ao menu inicial</button>
       </dialog>
       <dialog id="settings-dialog" class="shell-dialog" aria-labelledby="settings-title">
@@ -278,6 +279,7 @@
         <p>Sobrenatural: Estradas das Trevas é um projeto original de investigação e terror rodoviário.</p>
         <p>Captura de Blackwood e sons da interface produzidos no projeto. Motor 3D Three.js.</p>
         <p><a href="./third-party-notices.txt">Licenças de terceiros</a></p>
+        <p><a href="?modo=treino">Área de treino</a> · <a href="?modo=cp00">Cena técnica</a></p>
       </dialog>
       <dialog id="load-dialog" class="shell-dialog" aria-labelledby="load-title">
         <header><h2 id="load-title">Carregar campanha</h2><button data-close type="button" autofocus>Fechar</button></header>

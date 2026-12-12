@@ -54,15 +54,6 @@
 #launcher nav button:first-child:not(:disabled), #launcher nav button:disabled + #new-game {
   border-inline-start: .2rem solid var(--accent);
 }
-#launcher .launcher-links {
-  position: absolute;
-  inset: auto clamp(1.4rem, 7vw, 7rem) 1.25rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  font-size: .85rem;
-}
-#launcher .launcher-links a { color: var(--muted); }
 .campaign-ui #game-interface, .campaign-ui .playfield, .campaign-ui #viewport {
   position: fixed;
   inset: 0;
@@ -238,3 +229,119 @@
   .campaign-ui :is(#launcher, dialog[open], .loading-dot) { animation: none; }
 }
 .reduce-interface-motion .campaign-ui :is(#launcher, dialog[open], .loading-dot) { animation: none; }
+
+/* Campaign overlay */
+.campaign-ui { --panel:rgb(9 18 21 / 85%); --accent:#ffcc85; }
+.campaign-ui #game-interface > .controls {
+  padding: 1rem 1.35rem 2rem;
+  gap: .55rem;
+  flex-wrap: nowrap;
+  background: linear-gradient(#060f18bd,transparent);
+}
+.campaign-ui .controls .game-brand { display:none }
+.campaign-ui .controls > #gps-region {
+  order:-3; font: bold 1.4rem Georgia,serif; color:var(--paper);
+  letter-spacing:.025em; text-shadow:0 2px 5px #000;
+}
+.campaign-ui #gps-region::before { content:'◆'; color:var(--accent); font-size:.72em; margin-right:.55rem }
+.campaign-ui .controls > #environment-readout {
+  position:absolute; top:3.2rem; left:1.45rem; font-size:.8rem; text-shadow:0 1px 4px #000; color:white;
+}
+.campaign-ui .controls > label:has(#hunter) {margin-left:auto;font-size:0}
+.campaign-ui #hunter,.campaign-ui #team-menu summary,.campaign-ui #pause {
+  font-size:.84rem; padding:.4rem .65rem; background:var(--panel);
+  color:var(--paper); border:1px solid #f6e1b637; border-radius:5px; box-sizing:border-box; min-height:36px;
+}
+.campaign-ui #team-menu summary {display:flex;align-items:center}
+.campaign-ui #team-menu summary:after {content:'⌄';margin-left:.5rem;color:var(--accent)}
+.campaign-ui #team-menu > div {inset:calc(100% + 6px) 0 auto auto;font-size:.9rem}
+.campaign-ui .controls > #pause {margin:0}
+#field-bar {
+  display:flex;position:fixed;left:50%;top:1rem;transform:translateX(-50%);
+  background:var(--panel);border:1px solid #f2cb8c45;border-radius:7px;padding:2px;
+  box-shadow:0 4px 18px #05091030;
+}
+#field-bar span {position:relative;display:grid;place-items:center}
+#field-bar span:has([hidden]) {display:none}
+.campaign-ui #field-bar button {
+  width:41px;height:36px;padding:0;border:none;background:transparent;font-size:0;border-radius:4px;
+}
+#field-bar svg {
+  position:absolute; pointer-events:none;width:19px;height:19px;
+  stroke:var(--paper);fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.65;
+}
+#field-bar span:first-child svg {stroke:var(--accent)}
+#field-bar button:is(:hover,:focus-visible) {background:#674e32}
+#field-bar button:is(:hover,:focus-visible)::after {
+  content:attr(data-hint);position:absolute;top:calc(100% + .5rem);left:50%;transform:translateX(-50%);
+  background:#101918;color:var(--accent);padding:.5rem .7rem;border-radius:4px;
+  white-space:nowrap;font-size:.84rem;pointer-events:none;
+}
+.campaign-ui #navigation-hud {top:4.5rem;right:1.35rem}
+#mini-map {border-radius:50%; outline:2px solid #dcb483a3; background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 22px),#102422de}
+#mini-map i {height:6px}
+.compass {background:none; text-shadow:0 2px 4px #000; color:white; font-weight:bold}
+#mini-target {margin-top:.5rem;border-radius:4px}
+.campaign-ui #team-hud {left:1.3rem;bottom:1.25rem;border-radius:0 6px 6px 0; width:12rem}
+.campaign-ui #team-hud li {margin:.25rem 0;line-height:1.25}
+.campaign-ui #team-hud meter {width:100%;height:.64rem}
+.campaign-ui :is(#vehicle-status,#hunt-hud){top:5rem}
+.campaign-ui :is(#drive-hud,#combat-hud,#investigation-field){z-index:2}
+@media(max-width:1000px){
+  .campaign-ui #game-interface > .controls {padding:.6rem;gap:.3rem}
+  .campaign-ui .controls > #environment-readout {left:.7rem;top:2.9rem}
+  #field-bar {top:auto;bottom:.6rem}
+  .campaign-ui #field-bar button {width:min(35px,10.5vw);min-height:32px;height:32px}
+  #field-bar button:is(:hover,:focus-visible)::after {top:auto;bottom:calc(100% + .4rem)}
+  .campaign-ui #team-hud {bottom:3.5rem;left:.6rem;font-size:.72rem;width:min(11rem,40%)}
+  .campaign-ui :is(#drive-hud,#combat-hud){bottom:3.5rem;max-width:47%;font-size:.72rem}
+  #driving-interactions {bottom:3.6rem}
+  .campaign-ui #navigation-hud {top:3.6rem;right:.7rem}
+}
+@media(max-width:600px){
+  .campaign-ui .controls > #gps-region {font-size:1rem}
+  .campaign-ui #gps-region::before {display:none}
+  .campaign-ui #hunter,.campaign-ui #team-menu summary,.campaign-ui #pause {font-size:.74rem;padding:.25rem;min-height:32px}
+  .campaign-ui #pause {font-size:0;width:32px}
+  .campaign-ui #pause::before {content:'Ⅱ';font-size:1rem}
+  .campaign-ui #team-hud {font-size:.68rem}
+  .campaign-ui #game-interface > .controls #environment-readout {display:block;font-size:.68rem}
+  #field-bar button:is(:hover,:focus-visible)::after {position:fixed;bottom:105%}
+  #driving-interactions {bottom:12rem}
+}
+#mini-places i {background:#8da59d;outline:1px solid #aac2b6}
+#mini-target {text-wrap:balance;line-height:1.5;white-space:pre-line}
+#chapter-card {
+  position:absolute;left:1.35rem;top:5.2rem;width:min(16rem,32vw);z-index:1;
+  background:linear-gradient(90deg,#0b1317de,#0b131778); border-left:2px solid var(--accent);
+  padding:.55rem .75rem;box-sizing:border-box;color:var(--accent);
+}
+#chapter-card summary {cursor:pointer;font:bold 1rem Georgia,serif}
+.campaign-ui #chapter-goal {text-align:left;background:none;font-size:.85rem;border:none;padding:.35rem 0 0;line-height:1.45}
+#chapter-goal:hover {text-decoration:underline}
+.playfield:has(:is(#vehicle-status,#hunt-hud,#combat-hud,#place-status):not([hidden])) #chapter-card {display:none}
+@media(max-width:700px),(max-height:510px){
+  #chapter-card{top:4.5rem;left:.6rem;width:min(13rem,52vw)}
+  #chapter-card summary {font-size:.86rem}
+}
+
+/* Title screen */
+#launcher {
+  background-position:center,center,center;
+  background-image:linear-gradient(90deg,#070e13f7,#091015cf 22%,#09101512 70%),
+    linear-gradient(0deg,#070e13 0%,transparent 48%),url('/assets/ui/blackwood.webp');
+}
+#launcher nav button {
+  border:none;background:transparent;border-radius:0;
+  letter-spacing:.04em;min-height:2.6rem;
+}
+#launcher nav button:not(:disabled):is(:hover,:focus-visible) {
+  outline:none;box-shadow:inset 3px 0 var(--accent);
+  background:linear-gradient(90deg,#ebaf6145,transparent);color:#ffe2ac
+}
+#launcher-title {text-shadow:0 3px 16px #05060988}
+@media(max-height:510px) {
+  #launcher {padding-block:.6rem; overflow:auto; max-height:100dvh; justify-content:safe center}
+  #launcher nav button {min-height:2rem;padding-block:.22rem}
+  #launcher-title {font-size:2.55rem;margin-bottom:.6rem}
+}

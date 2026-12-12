@@ -3,6 +3,9 @@
 > Toda cidade guarda um segredo. Toda estrada leva a uma nova caçada.
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
+
+**CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar** ou **Novo jogo**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
+
 **CP16.4 • Trânsito** adiciona colisões na rodovia, filas e verificação da porta de saída. [Como testar](docs/CP16-transito.md)
 
 **CP16.3 • Vida nas ruas** traz trânsito na Rodovia 17 e moradores nos bairros, no motel e no posto. [Como testar e medições](docs/CP16-vida.md)
@@ -82,6 +85,8 @@ npm run test:e2e
 `npm run preview` serve `dist/` na raiz. O E2E inicia um preview em `/sobrenatural/` para validar o subcaminho e os arquivos estáticos. `npm run perf:report` mede três repetições por modo, incluindo a cena técnica, o treino a pé, o treino veicular e a rota de Blackwood, a caminhada da equipe, o treino de combate, a coleta de pistas e o encontro da praça. Os modos CP11 e CP12 medem a viagem até Raven Falls, e o CP12 começa em uma tempestade noturna. O modo CP13 mede o interior do bunker. O modo CP14 mede a cena ao redor de Mara. Veja os [resultados do CP14](docs/CP14.md).
 
 ## GitHub Pages
+
+O [relatório de comparação e integração](docs/COMPARACAO-PAGES.md) registra as revisões, as capturas e a verificação dos arquivos servidos pelo Pages.
 
 O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repositório. Em **Settings → Pages**, selecione **GitHub Actions** como origem. O workflow valida pull requests e publica `dist/` a partir da `main` após os testes. O estado da execução e o endereço de publicação ficam no GitHub Actions.
 

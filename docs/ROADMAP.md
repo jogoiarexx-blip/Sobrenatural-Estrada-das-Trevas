@@ -25,7 +25,7 @@ O estado inicial era somente documentação. O [relatório do CP00](CP00.md) re�
 | CP18 / V1.5 | cidades restantes, criaturas, temporadas 2–5 em etapas | cada região/temporada aprovada individualmente; sem placeholders como final |
 | CP19 / V2.0 | coop até três jogadores e conteúdo adicional | spike de rede, autoridade/sincronização, reconexão e testes; aprovação independente |
 
-O CP14 introduziu relações persistentes com facções, reputação regional, contatos e operações da rede de caçadores. Veja a [validação da V0.13](CP14.md). O [CP15](CP15.md) implementa a primeira temporada em validação. O [CP16](CP16.md) acrescenta gráficos, texturas compartilhadas, uma investigação noturna e [três bairros](CP16-bairros.md) com [vida nas ruas](CP16-vida.md) e [colisões de trânsito](CP16-transito.md). A validação de acessibilidade e hardware continua pendente.
+O CP14 introduziu relações persistentes com facções, reputação regional, contatos e operações da rede de caçadores. Veja a [validação da V0.13](CP14.md). O [CP15](CP15.md) implementa a primeira temporada em validação. O [CP16](CP16.md) acrescenta gráficos, texturas compartilhadas, uma investigação noturna e [três bairros](CP16-bairros.md) com [vida nas ruas](CP16-vida.md) e [colisões de trânsito](CP16-transito.md). O [CP16.5](CP16-imersao.md) integra a interface RV01 à campanha. A validação de acessibilidade e hardware continua pendente.
 
 ## Primeira fatia jogável prioritária
 

@@ -1,3 +1,4 @@
+import { fieldBar } from './ui/field-bar'
 import './ui/style.css'
 import './ui/campaign-style.css'
 import { createShell } from './ui/shell'
@@ -54,6 +55,7 @@ function launchScene() {
 }
 
 if (blackwood) {
+  fieldBar()
   const interactions = document.querySelector('#driving-interactions')!
   for (const id of ['vehicle-action', 'driver-action', 'place-action', 'team-rescue', 'contact-action', 'road-event-action']) {
     interactions.append(document.getElementById(id)!)

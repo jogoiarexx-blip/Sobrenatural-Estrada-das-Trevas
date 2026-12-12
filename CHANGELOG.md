@@ -2,6 +2,7 @@
 
 ## CP16 — V0.15 em validação
 
+- [CP16.5](docs/CP16-imersao.md) integra RV01, objetivos recolhíveis, atalhos, minimapa com edifícios e nova iluminação da Rodovia 17.
 - [CP16.4](docs/CP16-transito.md) integra os sedãs em movimento às colisões do carro e da equipe e destaca as lanternas durante a frenagem.
 - [CP16.3](docs/CP16-vida.md) adiciona moradores, trânsito ambiente e carros estacionados com colisão.
 - Três bairros com ruas de acesso e retorno, pátios, vegetação e interiores sob demanda. [Guia dos bairros](docs/CP16-bairros.md)

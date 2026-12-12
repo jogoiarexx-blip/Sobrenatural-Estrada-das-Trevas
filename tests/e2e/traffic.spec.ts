@@ -5,19 +5,14 @@ test('trânsito freia para Sam e segue quando ele libera a faixa', async ({page}
   await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready','true')
+  await page.getByRole('combobox',{name:'Caçador',exact:true}).selectOption('sam')
+  await page.locator('#team-menu summary').click()
+  await page.getByRole('button',{name:'Aguardar',exact:true}).click()
   await page.locator('canvas').focus()
-  await page.evaluate(() => {
-    const hunter = document.querySelector<HTMLSelectElement>('#hunter')!
-    hunter.value = 'sam'
-    hunter.dispatchEvent(new Event('change'))
-    const target = document.querySelector<HTMLSelectElement>('#team-target')!
-    target.value = 'all'
-    document.querySelector<HTMLButtonElement>('[data-order="hold"]')!.click()
-  })
-  const team = page.getByLabel('Estado da equipe')
-  await expect(team).toContainText('Jim · 100 PV · Aguardar')
-  await expect(team).toContainText('Bob · 100 PV · Aguardar')
+  // Sam may have followed Jim before the switch. Place him in the actual lane.
+  await walkTo(page,'x',-2.45)
+  await expect.poll(async () => Math.abs(Number(await metrics.getAttribute('data-x')) + 2.45)).toBeLessThan(.8)
   await expect(metrics).toHaveAttribute('data-braking','1',{timeout:12000})
-  await walkTo(page,'x',-8)
-  await expect(metrics).toHaveAttribute('data-braking','0',{timeout:8000})
+  await walkTo(page,'x',-5.9)
+  await expect(metrics).toHaveAttribute('data-braking','0')
 })

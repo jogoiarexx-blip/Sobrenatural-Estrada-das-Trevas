@@ -119,6 +119,10 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
 
   let qualityId: Quality = 'low'
   let riding = false
+  let scale = 1
+  let frames = 0
+  let slowFrames = 0
+  let stableWindows = 0
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = ui.viewport
@@ -131,7 +135,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     // O perfil baixo reduz a área de desenho 3D dentro do carro, com o HUD na resolução da janela.
     const lowPixels = riding ? 754 * 424 : 845 * 476
     const lowBudget = ui.blackwood && qualityId === 'low' ? Math.min(1, Math.sqrt(lowPixels / (width * height))) : 1
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * quality.scale * lowBudget)
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * quality.scale * lowBudget * (qualityId === 'low' ? scale : 1))
     renderer.setSize(width, height, false)
     const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
     if (surfaces && surfaces.anisotropy !== anisotropy) {
@@ -170,6 +174,18 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
     const canMove = canPlay()
+    // Only adjust the low preset, with hysteresis. Never scale DOM or change simulation time.
+    if (ui.blackwood && canMove && qualityId === 'low' && delta > 0 && delta < .15) {
+      if (delta > .026) slowFrames++
+      if (++frames === 45) {
+        stableWindows = slowFrames === 0 ? stableWindows + 1 : 0
+        const previous = scale
+        if (slowFrames >= 6) scale = Math.max(.84, scale - .08)
+        else if (stableWindows >= 5) { scale = Math.min(1, scale + .08); stableWindows = 0 }
+        frames = slowFrames = 0
+        if (previous !== scale) resize()
+      }
+    }
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
     const { z, direction, routeZ, interior } = mode.placeCamera(alpha)
     const seat = ui.metrics.dataset.seat
@@ -251,6 +267,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     views?.dispose()
     resources.dispose()
     renderer.dispose()
+    renderer.forceContextLoss()
   }, { once: true })
   updatePauseButton()
   resize()

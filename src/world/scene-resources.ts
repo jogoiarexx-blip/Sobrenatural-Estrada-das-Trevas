@@ -39,7 +39,25 @@ export function createSceneResources(groundTexture: Texture, surfaces?: Texture)
   const pool = new MeshBasicMaterial({ color: 0xffbd69, map: falloff, transparent: true, depthWrite: false, opacity: 0 })
   const shadow = new MeshBasicMaterial({ color: 0x050611, map: falloff, transparent: true, depthWrite: false, opacity: .78 })
   const terrain = new MeshLambertMaterial({ color: 0x697659, map: groundTexture })
-  const asphalt = new MeshLambertMaterial({ color: 0x545960, map: groundTexture })
+  const asphalt = new MeshLambertMaterial({ color: 0x747980, map: groundTexture })
+  // World-space grain keeps the road scale stable across uneven sector cuts.
+  asphalt.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec2 pavingXZ;\n' + shader.vertexShader.replace(
+      '#include <project_vertex>', `#include <project_vertex>
+        vec4 pavementPoint = vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+          pavementPoint = instanceMatrix * pavementPoint;
+        #endif
+        pavingXZ = (modelMatrix * pavementPoint).xz;`)
+    shader.fragmentShader = 'varying vec2 pavingXZ;\n' + shader.fragmentShader.replace(
+      '#include <map_fragment>', `
+        vec3 grain = texture2D(map, pavingXZ * .28).rgb;
+        float x = abs(pavingXZ.x);
+        float track = 1. - smoothstep(.08,.48,abs(abs(x-2.35)-.86));
+        float edge = smoothstep(4.1,5.,x)*(1.-step(5.,x));
+        diffuseColor.rgb *= max(vec3(.1), (grain - .5)*1.48 + .58) * (1. - .21*track - .4*edge);
+      `)
+  }
   const stripe = new MeshBasicMaterial({ color: 0xae8b56 })
   const bark = new MeshLambertMaterial({ color: 0x594e46 })
   const leaves = new MeshLambertMaterial({ color: 0x526c51 })

@@ -50,6 +50,11 @@ export function parseManifests(catalog: unknown, world: unknown): Manifests {
   if (!assetIds.every(validId) || new Set(assetIds).size !== assetIds.length) {
     throw new Error('Identificador inválido ou duplicado no catálogo de assets.')
   }
+  const menu = catalog.assets.find((entry: unknown) => record(entry) && entry.id === 'blackwood-menu')
+  if (menu && (menu.category !== 'ui' || menu.path !== 'assets/ui/blackwood.webp' ||
+      !menu.license || !menu.origin || menu.format !== 'webp')) {
+    throw new Error('Registro inválido para a capa.')
+  }
   const ground = validateTexture(
     catalog.assets.find((entry: unknown) => record(entry) && entry.id === 'ground-grain'),
     'ground-grain',

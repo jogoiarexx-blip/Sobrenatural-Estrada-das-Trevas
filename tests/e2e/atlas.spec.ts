@@ -1,3 +1,4 @@
+import { changeQuality } from '../fixtures/quality'
 import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
 import { walkTo } from '../fixtures/walk'
@@ -13,7 +14,7 @@ test('um atlas atende cidade, perfis e interior sem erros de shader', async ({ p
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-atlas', 'ready')
   for (const value of ['high','medium','low']) {
-    await page.locator('#quality').selectOption(value, { force: true })
+    await changeQuality(page, value)
     await expect(metrics).toHaveAttribute('data-ready', 'true')
   }
   await boardHunter(page, 'jim', 'driver')

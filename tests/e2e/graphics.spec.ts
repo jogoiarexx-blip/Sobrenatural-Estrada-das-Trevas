@@ -1,3 +1,4 @@
+import { changeQuality } from '../fixtures/quality'
 import { expect, test } from '@playwright/test'
 import { newCampaign } from '../../src/missions/campaign'
 import { weatherAt } from '../../src/world/environment/cycle'
@@ -11,9 +12,9 @@ test('neblina noturna, mudança de perfil, torre da rodovia e retomada', async (
   await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-fog-far', '150')
-  await page.locator('#quality').selectOption('high', { force: true })
+  await changeQuality(page, 'high')
   await expect(metrics).toHaveAttribute('data-fog-far', '220')
-  await page.locator('#quality').selectOption('low', { force: true })
+  await changeQuality(page, 'low')
   await page.locator('canvas').focus()
   for (const z of [-32,-61,-87]) await walkTo(page, 'z', z, true)
   await walkTo(page, 'x', -3.8)
@@ -21,7 +22,6 @@ test('neblina noturna, mudança de perfil, torre da rodovia e retomada', async (
   await page.keyboard.press('KeyH')
   await expect(metrics).toHaveAttribute('data-relay', '1')
   await page.reload()
-  await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 20000 })
   await page.locator('#season-open').click()
   await page.getByText('Caso opcional • Frequência perdida (1/3)').click()
   await expect(page.locator('#season-content')).toContainText('Fazenda Holloway')

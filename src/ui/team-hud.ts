@@ -46,7 +46,7 @@ export function createTeamHud(exploration: Exploration, signal: AbortSignal, ord
         const hp = exploration.states[id].hp
         const text = `${hunters[id].name} · ${hp} PV · ${id === exploration.activeId ? 'Ativo' : activity(id)}`
         if (label.textContent !== text) label.textContent = text
-        meter.value = hp
+        if (meter.value !== hp) meter.value = hp
         row.dataset.active = String(id === exploration.activeId)
         row.dataset.downed = String(hp <= 0)
       }
