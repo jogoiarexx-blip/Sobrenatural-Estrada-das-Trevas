@@ -527,8 +527,7 @@ export function createExplorationMode(
           0.065,
           MathUtils.lerp(state.previous.z, state.position.z, blend),
         )
-        const turn = state.facing - hunter.root.rotation.y
-        hunter.root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * .4
+        hunter.root.rotation.y = state.facing
       }
       const px = MathUtils.lerp(car.previous.x, car.pose.x, alpha)
       const pz = MathUtils.lerp(car.previous.z, car.pose.z, alpha)
