@@ -19,6 +19,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   const settingsQuality = element<HTMLSelectElement>('settings-quality')
   const volume = element<HTMLInputElement>('settings-volume')
   const sensitivity = element<HTMLInputElement>('settings-sensitivity')
+  const invertY = element<HTMLInputElement>('settings-invert-y')
   const invert = element<HTMLInputElement>('settings-invert')
   const reduced = element<HTMLInputElement>('settings-motion')
   const fullscreenStatus = element('fullscreen-status')
@@ -104,6 +105,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   settingsQuality.value = preferences.quality
   volume.value = String(preferences.volume)
   sensitivity.value = String(preferences.sensitivity)
+  invertY.checked = preferences.invertY
   invert.checked = preferences.invert
   reduced.checked = preferences.reduced
   savePreferences()
@@ -126,6 +128,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   }
   setRange(volume, 'volume')
   setRange(sensitivity, 'sensitivity')
+  invertY.addEventListener('change', () => { preferences.invertY = invertY.checked; savePreferences() }, listeners)
   invert.addEventListener('change', () => { preferences.invert = invert.checked; savePreferences() }, listeners)
   reduced.addEventListener('change', () => { preferences.reduced = reduced.checked; savePreferences() }, listeners)
   bind('settings-fullscreen', () => {

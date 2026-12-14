@@ -25,6 +25,7 @@ interface CombatWorld {
   usable(): boolean
   canHandoff(id: HunterId): boolean
   handoff(id: HunterId): void
+  inView(figure: Point & { radius: number }): boolean
   ghostReady(): boolean
   focus(): void
 }
@@ -100,8 +101,9 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   function attack(strike: Strike, amount: number, range: number, assist: number) {
     const { position } = exploration.hunter
     const hunt = hunts.encounter
+    const visible = aiming ? world.inView : undefined
     if (hunt) {
-      const target = targetAhead(position, exploration.yaw, hunt.visibleTargets(), hunt.ground.obstacles, range, assist)
+      const target = targetAhead(position, exploration.yaw, hunt.visibleTargets(), hunt.ground.obstacles, range, assist, visible)
       if (target) {
         const hp = target.hp
         const id = exploration.activeId
@@ -112,7 +114,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       }
       return
     }
-    const target = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, range, assist)
+    const target = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, range, assist, visible)
     if (!target) return
     arena.hit(target, amount)
     mark = 0.19

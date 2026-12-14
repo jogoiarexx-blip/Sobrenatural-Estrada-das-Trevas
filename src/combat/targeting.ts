@@ -32,12 +32,13 @@ export function firstBarrier(origin: Point, direction: Point, walls: Iterable<Re
 
 export function targetAhead<T extends Target>(
   origin: Point, yaw: number, targets: readonly T[], walls: Iterable<Rectangle>, range: number, assist = 0,
+  visible?: (figure: T) => boolean,
 ): T | undefined {
   const direction = facing(yaw)
   let nearest = firstBarrier(origin, direction, walls, range)
   let hit: T | undefined
   for (const target of targets) {
-    if (target.hp <= 0) continue
+    if (target.hp <= 0 || (visible && !visible(target))) continue
     const dx = target.x - origin.x
     const dz = target.z - origin.z
     const projected = dx * direction.x + dz * direction.z

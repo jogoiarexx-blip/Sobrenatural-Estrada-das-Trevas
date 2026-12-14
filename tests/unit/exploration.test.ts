@@ -61,5 +61,5 @@ it('mapeia direção analógica, zona morta e botão de corrida', () => {
   } as unknown as Gamepad
   expect(gamepadInput(pad)).toMatchObject({ right: 0, forward: 1, sprint: true })
   expect(gamepadInput(pad).turn).toBeLessThan(-0.7)
-  expect(gamepadInput()).toEqual({ right: 0, forward: 0, turn: 0, sprint: false })
+  expect(gamepadInput()).toEqual({ right: 0, forward: 0, turn: 0, tilt: 0, sprint: false })
 })

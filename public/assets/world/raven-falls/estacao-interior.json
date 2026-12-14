@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1, "id": "estacao",
+  "width": 14, "depth": 11, "height": 4.2,
+  "walls": 7243372, "floor": 5454898,
+  "furniture": [
+    { "x": 0, "z": -3.7, "width": 7.2, "depth": 1.35, "height": 1.08, "color": 6042927 },
+    { "x": -5.1, "z": 0.3, "width": 2.95, "depth": 1, "height": 0.55, "color": 6386490 },
+    { "x": 5.1, "z": 0.3, "width": 2.95, "depth": 1, "height": 0.55, "color": 6386490 },
+    { "x": -5.1, "z": 2.35, "width": 2.95, "depth": 1, "height": 0.55, "color": 6386490 },
+    { "x": 5.1, "z": 2.35, "width": 2.95, "depth": 1, "height": 0.55, "color": 6386490 },
+    { "x": 0.94, "z": -4.71, "width": 0.7, "depth": 0.6, "height": 0.2, "color": 4142129 }
+  ]
+}

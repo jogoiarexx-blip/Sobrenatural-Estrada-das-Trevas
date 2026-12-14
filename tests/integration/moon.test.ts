@@ -3,7 +3,7 @@ import { BoxGeometry, InstancedMesh, Mesh, Texture } from 'three'
 import { readFileSync } from 'node:fs'
 import { parseInterior } from '../../src/world/blackwood/interior-data'
 import { createInteriorView } from '../../src/world/blackwood/interior-view'
-import { silentCreekPlaces } from '../../src/world/region/places'
+import { silentCreekPlaces, ravenFallsPlaces } from '../../src/world/region/places'
 import { applyCampaign, decodeCampaign, encodeCampaign, newCampaign } from '../../src/missions/campaign'
 import type { Campaign } from '../../src/missions/campaign'
 import { barClue, moonGoal, moonTarget, onShift } from '../../src/missions/moon'
@@ -96,13 +96,14 @@ test('Silent Creek • rejeita estados impossíveis mesmo com hash recalculado',
   }
 })
 
-test('Silent Creek • dois lotes por sala, descarte local e preservação do atlas e da caixa', () => {
+test('Silent Creek e Raven Falls • dois lotes por sala, descarte local e preservação do atlas e da caixa', () => {
   const box = new BoxGeometry()
   const atlas = new Texture()
   const shared = vi.fn()
   box.addEventListener('dispose', shared)
   atlas.addEventListener('dispose', shared)
-  for (const place of silentCreekPlaces) {
+  const stops = ravenFallsPlaces.filter(p => p.id === 'estacao' || p.id === 'arquivo-mina')
+  for (const place of [...silentCreekPlaces, ...stops]) {
     const raw = JSON.parse(readFileSync('public/' + place.interiorPath, 'utf8'))
     const view = createInteriorView(box, parseInterior(raw, place), atlas)
     expect(view.root.children).toHaveLength(2)

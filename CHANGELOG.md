@@ -2,6 +2,10 @@
 
 ## V2.0 em desenvolvimento
 
+- [O trem das 2h17](docs/QA-raven-falls.md) liga a nova Estação da Serra ao Arquivo da Mina. O caso opcional guarda as pistas, atualiza o GPS e pode identificar a folha de ponto em Sangue na Mina. Lia Nunes e Bento Luz têm horários de trabalho, ronda e descanso.
+- A câmera e a lanterna acompanham a inclinação vertical. Corrigida a interrupção ao usar dois botões do mouse. O analógico direito usa os dois eixos e a inversão de cada eixo é independente. Home nivela a visão.
+- Jim, Sam e Bob flexionam os joelhos ao caminhar e agachar, inclinam o corpo ao correr e acompanham a visão com a cabeça. Moradores próximos alternam os braços e as pernas ao caminhar.
+
 - [O nome no sino](docs/QA-silent-creek.md) abre um caminho alternativo para o capítulo 4. Célia reage ao depoimento do motel e ao caçador ativo. O livro de contas permite continuar depois do expediente. A decisão na igreja tem confirmação, consequência na mina e lembrança no epílogo.
 - Otimizada a seleção de mipmap do atlas nos interiores densos com anisotropia de até 4×. O teste da praça contorna o carro parado antes de atravessar.
 - Novos detalhes na Fazenda Holloway, no Bar do Riacho e na Igreja da Colina. GPS com novos destinos no bar e no cemitério e acesso aos pátios da fazenda e da igreja. O carrilhão combina sinais sonoros e texto.

@@ -595,3 +595,30 @@
 .bell-keys button:nth-child(2)::before {width:2.27rem}
 .bell-keys button:last-child::before {width:1.88rem}
 .bell-keys button:active {transform:translateY(1px)}
+
+/* Keep the active desk prompt clear of the roster in compact windows. */
+#train-action:not([hidden]) ~ #place-action:disabled {display:none}
+@media (min-width:601px) and (max-width:1000px) {
+  #driving-interactions:has(#train-action:not([hidden])) {
+    left:17rem;
+    right:clamp(1rem, 100% - 33rem, 17rem);
+  }
+}
+#train-dialog, #season-content .train-card {
+  border:1px solid #99774b;
+  background:linear-gradient(135deg,#162e36,#101618 75%);
+}
+#train-content {line-height:1.5;margin-block:1rem}
+#train-content small,.train-card small {color:#eac486;letter-spacing:.12em}
+#train-content blockquote,.train-card blockquote {
+  margin:.9rem 0;background:#f0dfbd;color:#311f16;padding:1rem 1.2rem;
+  border-inline:4px dotted #8c714c;font:1.06rem/1.5 Georgia,serif;
+}
+#train-content summary {cursor:pointer;color:#b6dbd3;margin:.8rem 0}
+#train-content > button {background:#ebc78b;color:#111d22;padding:.66rem 1rem}
+#train-status:not(:empty) {background:#0b1518;padding:.8rem;border-left:3px solid #76a499}
+.train-files {display:grid;gap:.55rem}
+.train-files button {display:grid;grid-template-columns:5rem 1fr;gap:.3rem .62rem;text-align:left;padding:.8rem}
+.train-files strong {grid-row:span 2;align-self:center;color:#f1c580}
+.train-files span:last-child {font-size:.84rem;color:#b4d6d2}
+.train-files button:hover,.train-files button:focus-visible {background:#2e4649;border-color:#eac486}

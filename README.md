@@ -7,6 +7,8 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
 - Use **N** para consultar a história principal ou acompanhar um dos casos paralelos. As pastas douradas nos interiores podem ser examinadas com **E**, **X** ou clique.
+- Em **N → Missões paralelas → O trem das 2h17**, escolha **Seguir o trem no GPS**. Procure Lia na Estação da Serra e Bento no Arquivo da Mina. Mesmo fora do plantão, as anotações ficam nos balcões. [Guia de Raven Falls e capturas](docs/QA-raven-falls.md).
+- Para mirar em combate, segure o **botão direito** ou **Z** e mova o mouse. O analógico direito também controla os dois eixos. **Page Up** e **Page Down** inclinam a câmera, **Home** volta ao horizonte. Cada eixo pode ser invertido nas configurações.
 - No capítulo 4, abra **N → História principal → O nome no sino → Seguir a investigação no GPS**. Procure o caderno na Fazenda Holloway. Use **G** nas portas e **E** nas pistas. [Guia e capturas de Silent Creek](docs/QA-silent-creek.md).
 - Em [A última transmissão](docs/QA-radio.md), procure Mara Voss no acostamento oeste. Pressione **V** e escolha **Investigar a transmissão**. Use **G** nas portas e **E** para interagir com a mesa da Rádio Aurora e conversar com Helena na Casa Leal.
 - Abra **Equipe** ao ar livre, fora de confronto e com o veículo parado. Escolha Solo, Dupla ou Trio. Para formar uma dupla específica, selecione antes o nome do parceiro.

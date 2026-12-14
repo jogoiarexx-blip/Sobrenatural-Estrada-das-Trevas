@@ -1,3 +1,4 @@
+import { trainNotes, trainSteps, trainTitle } from '../missions/last-train'
 import { broadcastSteps, broadcastTitle, transcript } from '../missions/broadcast'
 import { caseIds, cases, emptyCases, evidenceFor } from '../missions/interior-cases'
 import type { CaseId, Reading } from '../missions/interior-cases'
@@ -21,8 +22,16 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   const story = document.querySelector<HTMLButtonElement>('#story-tab')!
   const side = document.querySelector<HTMLButtonElement>('#side-tab')!
   let parallel = false
-  let tracking: CaseId | 'broadcast' | 'moon' | undefined
+  let tracking: CaseId | 'broadcast' | 'moon' | 'train' | undefined
   let moonDestination: Destination | undefined
+  function followTrain() {
+    if (tracking && tracking !== 'train') return
+    const s = campaign.state
+    const id = trainSteps[s.train ?? 'offered'].destination
+    tracking = id ? 'train' : undefined
+    parallel = s.season?.step !== 5
+    world.route(id ?? (s.season?.step === 5 ? 'mine' : undefined))
+  }
   function followMoon() {
     // An explicitly tracked side case keeps priority until the player switches.
     if (tracking && tracking !== 'moon') return
@@ -56,6 +65,32 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     content.append(element)
     return element
   }
+  function trainCard() {
+    const stage = campaign.state.train
+    const next = trainSteps[stage ?? 'offered']
+    const panel = add('section', '')
+    panel.className = 'train-card'
+    panel.append(add('small', 'RAVEN FALLS   /   ' + (!stage ? 'DISPONÍVEL' : next.destination ? 'EM ANDAMENTO' : 'CONCLUÍDA')),
+      add('h3', trainTitle), add('p', next.goal))
+    if (stage) {
+      const notes = add('details', '')
+      notes.append(add('summary', 'Documentos do turno'), add('blockquote', trainNotes.ticket))
+      if (stage !== 'ticket') notes.append(add('blockquote', trainNotes.card))
+      if (stage === 'closed') notes.append(add('blockquote', trainNotes.closed))
+      panel.append(notes)
+    }
+    if (next.destination) {
+      const track = add('button', tracking === 'train' ? 'Parar de acompanhar' : 'Seguir o trem no GPS')
+      track.onclick = () => {
+        const stop = tracking === 'train'
+        tracking = undefined
+        if (stop) world.route(undefined)
+        else followTrain()
+        close()
+      }
+      panel.append(track)
+    }
+  }
   function render(error = '') {
     content.replaceChildren()
     const state = campaign.state
@@ -88,6 +123,7 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
         }
         entry.append(track)
       }
+      trainCard()
       for (const id of caseIds) {
         const quest = cases[id]
         const progress = (state.cases ?? emptyCases)[id]
@@ -159,6 +195,12 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const reserved = scene.fixed && !done && state.phase === 'accepted' && campaign.offer.anchor === scene.fixed
     add('p', done ? 'Caçada registrada no diário. Confirme o relato para seguir.' : reserved
       ? 'O contrato ativo ocupa esta área. Conclua-o antes de voltar ao caso fixo.' : scene.goal)
+    if (s.step === 5) {
+      add('p', state.train === 'closed'
+        ? 'Folha de ponto identificada. Confira os demais vestígios no pátio e ajude o mineiro.'
+        : 'A lista da estação também pode identificar a folha de ponto. O resgate continua no pátio.')
+      trainCard()
+    }
     const trail = moonGoal(s)
     if (trail) {
       const panel = add('section', '')
@@ -236,7 +278,7 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   dialog.querySelector('#season-close')!.addEventListener('click', close, { signal })
   dialog.addEventListener('cancel', event => { event.preventDefault(); close() }, { signal })
   signal.addEventListener('abort', () => { dialog.close(); launch.hidden = true; content.replaceChildren() }, { once: true })
-  return { open, report, followBroadcast, followMoon, clearTracking() { tracking = undefined }, update() {
+  return { open, report, followBroadcast, followMoon, followTrain, clearTracking() { tracking = undefined }, update() {
     const stage = campaign.state.season ?? opening
     const scene = scenes[stage.step]
     const point = world.point()
@@ -245,9 +287,9 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
     const trail = tracking === 'moon' ? moonGoal(stage) : undefined
     if (tracking === 'moon' && trail?.destination !== moonDestination) followMoon()
-    const task = tracking === 'moon' ? trail : tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
+    const task = tracking === 'train' ? trainSteps[campaign.state.train ?? 'offered'] : tracking === 'moon' ? trail : tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
       : tracking && evidenceFor(campaign.state, tracking)
-    const name = tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
+    const name = tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
     const hint = task ? task.goal + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name

@@ -62,7 +62,10 @@ export const roadNodes = {
   bridge: { x: lane, z: -1278, name: 'Ponte da Cascata' },
   refuge: { x: lane, z: -1377, name: 'Refúgio dos Mineiros' },
   'raven-falls': { x: lane, z: towns['raven-falls'].z, name: cityNames['raven-falls'] },
-  mine: { x: lane, z: -1478, name: 'Arquivo da Mina' },
+  stationIn: { x: -22, z: -1428, name: 'Acesso à estação' },
+  station: { x: -22, z: -1438, name: 'Estação da Serra' },
+  mineIn: access(-1478, 'Entrada da mina'),
+  mine: { x: -17, z: -1476, name: 'Arquivo da Mina' },
   end: { x: lane, z: -1524, name: 'Fim da estrada da mina' },
   westNorth: { x: ruralLane, z: -550, name: 'Desvio da Floresta' },
   westCreek: { x: ruralLane, z: towns['silent-creek'].z, name: 'Estrada das Fazendas' },
@@ -72,11 +75,11 @@ export const roadNodes = {
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
   'north', 'maraIn', 'bunker', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farmIn', 'silent-creek',
-  'churchIn', 'cemeteryIn', 'lakeOut', 'bridge', 'refuge', 'raven-falls', 'railIn', 'mine', 'railOut', 'end',
+  'churchIn', 'cemeteryIn', 'lakeOut', 'bridge', 'refuge', 'raven-falls', 'railIn', 'mineIn', 'railOut', 'end',
 ]
 const dirtLinks = [
   ['junction', 'westNorth'], ['westNorth', 'westCreek'], ['westCreek', 'silent-creek'],
-  ['westCreek', 'westMine'], ['westMine', 'raven-falls'],
+  ['westCreek', 'westMine'], ['westMine', 'stationIn'], ['stationIn', 'raven-falls'],
 ] as const
 
 const sideLinks = [
@@ -85,6 +88,7 @@ const sideLinks = [
   ['railIn','railSouth'], ['railSouth','railPark'], ['railPark','railNorth'], ['railNorth','railOut'],
 ] as const
 const parkingLinks = [
+  ['stationIn','station'], ['mineIn','mine'],
   ['farmIn','farm'], ['silent-creek','bar'], ['churchIn','church'], ['cemeteryIn','cemetery'],
   ['maraIn','mara'], ['cedarsOut','radio'], ['blackwood','posto'], ['motelIn','motel'],
   ['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem'],
@@ -110,7 +114,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 
 export const destinations = [
   'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'bar', 'church', 'cemetery', 'pousada',
-  'raven-falls', 'refuge', 'mine', 'garagem',
+  'raven-falls', 'refuge', 'station', 'mine', 'garagem',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]
 export const isDestination = (id: string): id is Destination => destinations.some(item => item === id)

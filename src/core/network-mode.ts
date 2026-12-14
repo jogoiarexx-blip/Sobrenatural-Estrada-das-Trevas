@@ -16,7 +16,7 @@ interface NetworkWorld {
   usable(): boolean
   position(): Point | undefined
   followBroadcast(): void
-  host(): { id: 'helena' | 'celia'; point: Point } | undefined
+  host(): { id: 'helena' | 'celia' | 'lia' | 'bento'; point: Point } | undefined
   outdoorView(): Point | undefined
   minute(): number
   ready(z: number): boolean

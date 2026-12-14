@@ -512,6 +512,24 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
               lights.push({ at: [bay, 4.1, z + .2], scale: [2.2, .14, .2] })
             }
           }
+          if (place.id === 'estacao') {
+            roofs.push({ at: [x, 3.16, z + 1.84], scale: [20, .24, 4.5] })
+            for (const side of [-1, 1]) {
+              for (const offset of [3.1, 8.7]) {
+                const bay = x + side * offset
+                posts.push({ at: [bay, 1.56, z + 3.26], scale: [.18, 3.12, .18] })
+                details.push({ at: [bay, 2.91, z + 3.26], scale: [.88, .29, .29], color: 0x477674 })
+                lights.push({ at: [bay, 2.92, z + 2], scale: [.7, .17, .4], color: 0xffc377 })
+              }
+              for (let k = 0; k < 10; k++) details.push({
+                at: [x + side * (k + .5), 3.03, z + 4.06], scale: [1, .24, .12], color: k % 2 ? 0x30595a : 0xe6ce99,
+              })
+            }
+            for (const offset of [4.62, 5.68]) posts.push({ at: [x, .072, z + offset], scale: [21, .045, .094] })
+            for (let k = -12; k <= 12; k++) details.push({
+              at: [x + k * .83, .04, z + 5.15], scale: [.24, .05, 1.66], color: 0x553d32,
+            })
+          }
           if (place.id === 'igreja') {
             body.push({ at: [x, 7.3, localZ], scale: [3.5, 4, 3.5], color: place.color })
             roofs.push({ at: [x, 9.5, localZ], scale: [4, 0.4, 4] })

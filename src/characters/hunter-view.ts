@@ -2,6 +2,7 @@ import {
   Float32BufferAttribute, AnimationClip, AnimationMixer, BoxGeometry, CylinderGeometry, Group, Mesh,
   MeshLambertMaterial, NumberKeyframeTrack, SphereGeometry,
 } from 'three'
+import { preferences } from '../ui/preferences'
 import { surface } from '../world/surface-atlas'
 import type { Texture, AnimationAction, BufferGeometry, Material } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -36,11 +37,14 @@ const walk = new AnimationClip('walk', 0.9, [
   new NumberKeyframeTrack('spine.rotation[z]', stride, [0, .034, 0, -.034, 0]),
   swing('leg-left', stride, [0.52, 0, -0.52, 0, 0.52]),
   swing('leg-right', stride, [-0.52, 0, 0.52, 0, -0.52]),
+  swing('knee-left', stride, [.12, .65, .08, .09, .12]),
+  swing('knee-right', stride, [.08, .09, .12, .65, .08]),
   swing('arm-left', stride, [-0.38, 0, 0.38, 0, -0.38]),
   swing('arm-right', stride, [0.38, 0, -0.38, 0, 0.38]),
 ])
 
 export function createHunterViews(atlas?: Texture) {
+  const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined
   const box = new BoxGeometry()
   const limb = new CylinderGeometry(1, 0.85, 1, 10)
   const round = new SphereGeometry(1, 14, 9)
@@ -70,7 +74,7 @@ export function createHunterViews(atlas?: Texture) {
     const panel = mergeGeometries(parts)!
     for (const part of parts) part.dispose()
     panels.push(panel)
-    const leg = group.name.startsWith('leg-')
+    const leg = group.name.startsWith('leg-') || group.name.startsWith('knee-')
     group.add(new Mesh(panel, leg ? fabric : cloth))
   }
   const entries = hunterIds.map(id => [id, buildHunter(id)] as const)
@@ -118,6 +122,7 @@ export function createHunterViews(atlas?: Texture) {
     piece(head, round, skin, [0, 0, 0], [0.15, 0.192, 0.133])
     piece(head, round, hair, [0, 0.09, -0.025], [0.155, 0.125, 0.135])
     const legs: Group[] = []
+    const knees: Group[] = []
     const weapon = new Group()
     weapon.visible = false
     const extension = new Group()
@@ -137,9 +142,13 @@ export function createHunterViews(atlas?: Texture) {
       piece(arm, limb, boot, [0, -.454, 0], [.094, .063, .094])
       const leg = joint(root, `leg-${suffix}`, side * 0.151, 0.94)
       legs.push(leg)
-      piece(leg, box, 0x17171b, [0, -.91, .055], [.226, .055, .36])
-      piece(leg, limb, pants, [0, -0.372, 0], [0.132, 0.79, 0.129])
-      piece(leg, box, boot, [0, -0.84, 0.052], [0.219, 0.2, 0.351])
+      const knee = joint(leg, `knee-${suffix}`, 0, -.415)
+      knees.push(knee)
+      piece(leg, limb, pants, [0, -.194, 0], [.132, .45, .129])
+      piece(knee, limb, pants, [0, -.154, 0], [.123, .37, .119])
+      piece(knee, box, 0x17171b, [0, -.495, .055], [.226, .055, .36])
+      piece(knee, box, boot, [0, -.425, .052], [.219, .2, .351])
+      piece(knee, limb, boot, [0, -.328, 0], [.132, .137, .134])
     }
     if (id === 'sam') {
       piece(spine, box, 0x575343, [0, 0.26, -0.24], [0.42, 0.47, 0.19])
@@ -164,7 +173,7 @@ export function createHunterViews(atlas?: Texture) {
     }
     if (id === 'jim') piece(spine, box, 0x704e39, [0, .38, -.193], [.435, .065, .025])
     if (id === 'sam') piece(spine, box, 0x756c54, [0, .16, -.352], [.27, .164, .042])
-    // Rounded shoulders and articulated-looking knees remain in the joint batches.
+    // Each knee has its own pivot so the planted leg and the swinging leg can differ.
     for (const side of [-1,1]) {
       piece(spine, small, coat, [side*.303,.42,0],[.139,.119,.148])
       piece(spine, box, boot, [side*.236,.008,-.127],[.112,.115,.121])
@@ -174,7 +183,6 @@ export function createHunterViews(atlas?: Texture) {
     }
     for (const leg of legs) {
       piece(leg, small, pants, [0,-.405,.018],[.135,.144,.132])
-      piece(leg, limb, boot, [0,-.743,0],[.132,.137,.134])
     }
     if (id === 'jim') {
       piece(spine, box, 0x543b2c, [.12,.15,-.218],[.28,.203,.097])
@@ -215,6 +223,8 @@ export function createHunterViews(atlas?: Texture) {
     const walkAction = mixer.clipAction(walk).setEffectiveWeight(0).play()
     let crouch = 0
     let blend = 0
+    let lean = 0
+    let gaze = 0
     let overlay: AnimationAction | undefined
     mixer.update(0)
 
@@ -224,7 +234,7 @@ export function createHunterViews(atlas?: Texture) {
       setSeated(seated: boolean) {
         for (const leg of legs) leg.visible = !seated
       },
-      animate(speed: number, dt: number, pose?: CombatPose, lowered = false) {
+      animate(speed: number, dt: number, pose?: CombatPose, lowered = false, pitch = 0) {
         const clip = pose ? combatClips[pose.clip] : undefined
         if (overlay?.getClip() !== clip) {
           overlay?.stop()
@@ -240,14 +250,26 @@ export function createHunterViews(atlas?: Texture) {
         idleAction.setEffectiveWeight((1 - blend) * weight)
         walkAction.setEffectiveWeight(blend * weight).setEffectiveTimeScale(Math.max(0.6, speed / 3.3))
         spine.position.y += crouch * .26
-        spine.rotation.x -= crouch * .32
+        spine.rotation.x -= crouch * .32 + lean
+        head.rotation.x += gaze
+        for (let i = 0; i < legs.length; i++) {
+          legs[i]!.rotation.x += crouch * .68
+          knees[i]!.rotation.x -= crouch * 1.27
+        }
         mixer.update(dt)
+        const response = 1 - Math.exp(-10 * dt)
+        const quiet = reduced?.matches || preferences.reduced
+        lean += ((quiet || pose ? 0 : Math.min(.18, Math.max(0, (speed - 3.65) * .072))) - lean) * response
+        gaze += (pitch * .53 + lean * .6 - gaze) * response
         crouch += (Number(lowered) - crouch) * (1 - Math.exp(-12 * dt))
         spine.position.y -= crouch * .26
-        spine.rotation.x += crouch * .32
-        for (const leg of legs) {
-          leg.scale.y = 1 - crouch * .25
-          leg.position.y = .94 - crouch * .235
+        spine.rotation.x += crouch * .32 + lean
+        head.rotation.x -= gaze
+        for (let i = 0; i < legs.length; i++) {
+          const thigh = legs[i]!, knee = knees[i]!
+          thigh.rotation.x -= crouch * .68
+          knee.rotation.x += crouch * 1.27
+          thigh.position.y = .94 - crouch * .16
         }
       },
     }

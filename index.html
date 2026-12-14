@@ -78,7 +78,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Na cena, use WASD ou setas e gire com vírgula e ponto ou arraste. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -94,6 +94,7 @@
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="train-action" type="button" aria-haspopup="dialog" hidden>Examinar bilhete</button>
             <button id="moon-action" type="button" aria-haspopup="dialog" hidden>Examinar caderno</button>
             <button id="broadcast-action" type="button" aria-haspopup="dialog" hidden>Sintonizar rádio</button>
             <button id="case-action" type="button" hidden>Examinar pista</button>
@@ -133,7 +134,7 @@
             <label id="energy-label" hidden>Fôlego <meter id="energy-meter" min="0" max="100" value="100"></meter></label>
             <p id="combat-remaining"></p>
             <p id="combat-message" aria-live="polite"></p>
-            <p class="combat-controls">Direito ou Z: mira · Clique ou Espaço com mira: disparo · T: recarga · 4/5: arma · C: golpe · Espaço sem mira: esquiva</p>
+            <p class="combat-controls">Segure o botão direito ou Z e mova o mouse · Home centraliza · Clique ou Espaço com mira: disparo · T: recarga · 4/5: arma · C: golpe · Espaço sem mira: esquiva</p>
           </aside>
           <aside id="hunt-hud" aria-labelledby="hunt-title" hidden>
             <strong id="hunt-title"></strong>
@@ -257,6 +258,11 @@
           </nav>
           <div id="season-content" aria-live="polite"></div>
         </dialog>
+        <dialog id="train-dialog" class="shell-dialog" aria-labelledby="train-title">
+          <header><h2 id="train-title">O trem das 2h17</h2><button id="train-close" type="button">Fechar</button></header>
+          <div id="train-content"></div>
+          <p id="train-status" role="status"></p>
+        </dialog>
         <dialog id="moon-dialog" class="shell-dialog" aria-labelledby="moon-name">
           <header><h2 id="moon-name"></h2><button id="moon-close" type="button">Fechar</button></header>
           <div id="moon-content"></div>
@@ -312,6 +318,7 @@
         <details name="guide" open><summary>01 &nbsp; História e missões paralelas</summary>
           <p>Abra as missões com <kbd>N</kbd>. O primeiro boletim fica na entrada do Motel Alvorada e há outra cópia no balcão. Escolha um caso paralelo para acompanhar sem perder o capítulo atual.</p>
           <p>Para iniciar <em>A última transmissão</em>, converse com Mara usando <kbd>V</kbd> no acostamento oeste. Na Rádio Aurora, use <kbd>E</kbd> junto à mesa e ajuste a frequência com as setas.</p>
+          <p>Em Raven Falls, siga <em>O trem das 2h17</em> no GPS. Procure o guichê da Estação da Serra e compare os dados do bilhete com o fichário do Arquivo da Mina. Fora do turno, confira as anotações no balcão.</p>
           <p>Entre com <kbd>G</kbd> e examine as pastas douradas com <kbd>E</kbd>. O diário em <kbd>J</kbd> guarda pistas e contratos.</p>
         </details>
         <details name="guide"><summary>02 &nbsp; Escolher a equipe</summary>
@@ -324,6 +331,10 @@
         </details>
         <details name="guide"><summary>04 &nbsp; Saúde e hospedagem</summary>
           <p>Em Serviços, use ração ou kit médico para recuperar vida. No motel e na pousada, a diária cura os presentes até 100 PV e avança o relógio para 06h30. Aguardar muda o horário de graça.</p>
+        </details>
+        <details name="guide"><summary>05 &nbsp; Câmera e mira</summary>
+          <p>Arraste o mouse ou mova o analógico direito. Em combate, segure o botão direito ou <kbd>Z</kbd> enquanto move o mouse. Use <kbd>Home</kbd> para nivelar a visão.</p>
+          <p>Vírgula e ponto giram a câmera. <kbd>Page Up</kbd> e <kbd>Page Down</kbd> inclinam a visão. Em Configurações, você pode inverter cada eixo separadamente.</p>
         </details>
       </dialog>
       <dialog id="pause-dialog" class="shell-dialog" aria-labelledby="pause-title">
@@ -349,9 +360,10 @@
         </fieldset>
         <fieldset>
           <legend>Controles</legend>
-          <label class="range-setting">Sensibilidade horizontal <input id="settings-sensitivity" type="range" min="50" max="175" step="5"><output aria-hidden="true"></output></label>
+          <label class="range-setting">Sensibilidade da câmera <input id="settings-sensitivity" type="range" min="50" max="175" step="5"><output aria-hidden="true"></output></label>
           <label><input id="settings-invert" type="checkbox"> Inverter rotação horizontal</label>
-          <p>WASD ou setas para mover e dirigir. vírgula e ponto, mouse ou analógico direito movem a câmera. E ou X executa a ação destacada. F interage com o carro, G abre portas e B age em caçadas.</p>
+          <label><input id="settings-invert-y" type="checkbox"> Inverter rotação vertical</label>
+          <p>WASD ou setas para mover e dirigir. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a câmera. Home volta ao horizonte. E ou X executa a ação destacada. F interage com o carro, G abre portas e B age em caçadas.</p>
         </fieldset>
       </dialog>
       <dialog id="credits-dialog" class="shell-dialog" aria-labelledby="credits-title">

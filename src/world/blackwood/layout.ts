@@ -18,7 +18,7 @@ export interface Building {
 }
 
 export type LandmarkId = 'motel' | 'posto' | 'cabana' | 'bar' | 'igreja' | 'fazenda' |
-  'oficina-raven' | 'arquivo-mina' | 'refugio-raven' | 'bunker' | 'mercado' | 'pousada' | 'garagem' | 'radio' | 'leal'
+  'estacao' | 'oficina-raven' | 'arquivo-mina' | 'refugio-raven' | 'bunker' | 'mercado' | 'pousada' | 'garagem' | 'radio' | 'leal'
 
 export interface Landmark extends Building {
   id: LandmarkId

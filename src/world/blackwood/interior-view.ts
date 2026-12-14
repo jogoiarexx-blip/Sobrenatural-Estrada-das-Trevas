@@ -1,3 +1,4 @@
+import { furnishRaven } from './raven-fixtures'
 import { Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D } from 'three'
 import { roomTextureScale, surface as applySurface } from '../surface-atlas'
 import type { BoxGeometry, Texture } from 'three'
@@ -39,6 +40,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     if (item.kind) tap = furnish(item, pieces, lit, running) ?? tap
   }
   furnishCreek(room.id, pieces, lit)
+  furnishRaven(room.id, pieces, lit)
   if (cabin) {
     const timber = 0x523728
     if (table) {

@@ -1,3 +1,5 @@
+import { inclineCamera, overlapsReticleRow, verticalLook } from '../characters/vertical-view'
+import { atDesk } from '../world/region/roster'
 import { createStreetView } from '../world/region/street-view'
 import { InstancedMesh, MathUtils, Object3D, SpotLight } from 'three'
 import { createNavigationHud } from '../ui/navigation-hud'
@@ -28,6 +30,7 @@ import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
 import { createInteriorCaseMode } from './interior-case-mode'
 import { createBroadcastMode } from './broadcast-mode'
+import { createTrainMode } from './train-mode'
 import { createMoonMode } from './moon-mode'
 import { onShift } from '../missions/moon'
 import { createSeasonMode } from './season-mode'
@@ -139,6 +142,7 @@ export function createExplorationMode(
       !roomParty?.inside(exploration.activeId) && !access?.loading,
     canHandoff: id => !team?.isReserve(id) && !car.seatOf(id) && !roomParty?.inside(id),
     handoff: id => select(id, true),
+    inView: figure => overlapsReticleRow(camera, figure),
     ghostReady: () => investigation?.diagnosis === 'fantasma',
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal, campaign) : undefined
@@ -241,6 +245,12 @@ export function createExplorationMode(
     ...interiorWorld, report: season.report,
   })
   const localMinute = () => Math.max(world?.environment.minute ?? 0, campaign?.state.world?.minute ?? 0)
+  const updateTrain = season && campaign && createTrainMode(campaign, signal, {
+    ...interiorWorld,
+    minute: localMinute,
+    follow: season.followTrain,
+    focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
+  })
   const updateMoon = season && campaign && createMoonMode(campaign, signal, {
     ...interiorWorld,
     minute: localMinute,
@@ -260,6 +270,8 @@ export function createExplorationMode(
       ? undefined : exploration.hunter.position,
     host() {
       const room = interiorWorld.room()
+      const worker = atDesk(room, localMinute())
+      if (worker) return { id: worker, point: exploration.hunter.position }
       if (room === 'leal') return { id: 'helena', point: exploration.hunter.position }
       if (room === 'bar' && onShift(localMinute())) return { id: 'celia', point: exploration.hunter.position }
     },
@@ -284,6 +296,7 @@ export function createExplorationMode(
   let interactHeld = false
   let doorHeld = false
   let carLook = 0
+  let pitch = 0
 
   function syncSeats() {
     for (const [id, view] of hunters.views) {
@@ -312,7 +325,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -375,6 +388,7 @@ export function createExplorationMode(
     if (signal.aborted) return
     if (passed) {
       document.dispatchEvent(new CustomEvent('field-cue', { detail: 'door' }))
+      pitch = 0
       exploration.yaw = 0
       input.reset()
     }
@@ -402,7 +416,7 @@ export function createExplorationMode(
     selector.value = id
     team?.switching(previous, id)
     combat?.switching(previous)
-    carLook = 0
+    carLook = pitch = 0
     input.reset()
     hud.clearMessage()
     lastSnapshot = -Infinity
@@ -525,6 +539,7 @@ export function createExplorationMode(
   return {
     step(elapsed) {
       const motion = input.read()
+      pitch = verticalLook(pitch, motion, elapsed)
       const interactNow = motion.interact && !interactHeld
       interactHeld = motion.interact
       const doorNow = motion.door && !doorHeld
@@ -577,7 +592,7 @@ export function createExplorationMode(
       if (!car.seatOf(active)) {
         const pose = combat?.pose()
         if (pose && pose.clip !== 'dodge') exploration.hunter.facing = exploration.yaw + Math.PI
-        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose, motion.crouch && !dodge)
+        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose, motion.crouch && !dodge, pitch)
       }
       team?.step(elapsed, room ? 1 : world?.environment.visibility)
       if (team) for (const other of hunterIds) {
@@ -709,11 +724,13 @@ export function createExplorationMode(
           if (!combat?.aiming) camera.lookAt(x, 1.63, z)
         }
       }
+      inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
       flashlight.visible = lightOn && !seat
       if (flashlight.visible) {
         const originX = x + (room ? interiorOffsetX : 0)
         flashlight.position.set(originX + Math.cos(yaw) * .24, 1.47, z - Math.sin(yaw) * .24)
-        flashlight.target.position.set(originX - Math.sin(yaw) * 8, .78, z - Math.cos(yaw) * 8)
+        const reach = 8 * Math.cos(pitch)
+        flashlight.target.position.set(originX - sine * reach, .78 + 8 * Math.sin(pitch), z - cosine * reach)
       }
       shadows.count = 0
       if (!room) shadow(px, pz, heading, 3.8, 7.3)
@@ -762,6 +779,7 @@ export function createExplorationMode(
         updateCases?.()
         updateBroadcast?.()
         updateMoon?.()
+        updateTrain?.()
         network?.update()
         property?.update()
         environment?.update(metrics)
@@ -784,6 +802,7 @@ export function createExplorationMode(
         metrics.dataset.x = (seat ? car.pose.x : position.x).toFixed(2)
         metrics.dataset.z = (seat ? car.pose.z : position.z).toFixed(2)
         metrics.dataset.yaw = yaw.toFixed(2)
+        metrics.dataset.pitch = pitch.toFixed(3)
         metrics.dataset.seat = seat ?? 'foot'
         metrics.dataset.carX = car.pose.x.toFixed(2)
         metrics.dataset.carZ = car.pose.z.toFixed(2)

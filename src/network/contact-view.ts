@@ -1,5 +1,6 @@
 import { Color, InstancedMesh, Mesh, MeshLambertMaterial, Object3D, Sphere, Vector3 } from 'three'
 import type { Scene } from 'three'
+import { staff } from '../world/region/roster'
 import { celia } from '../missions/moon'
 import { helena } from '../missions/broadcast'
 import { preferences } from '../ui/preferences'
@@ -10,6 +11,7 @@ import { contacts, nearestContact } from './relations'
 import type { ContactId } from './relations'
 
 const cast = {
+  ...staff,
   mara: { skin: 0xcb8f68, hair: 0x372321, trim: 0xc58b42 },
   ines: { skin: 0x9e6244, hair: 0x211c24, trim: 0x85b1ad },
   otto: { skin: 0xd6a582, hair: 0x99897a, trim: 0x9b5441 },
@@ -17,6 +19,7 @@ const cast = {
   helena: { skin: 0xe9b896, hair: 0x713626, trim: 0xe4b984 },
 }
 const residents = {
+  ...staff,
   helena: { point: helena, tint: 0x8d4542 },
   celia: { point: celia, tint: 0x307172 },
 }
@@ -83,6 +86,13 @@ export function createContactView(scene: Scene, resources: SceneResources) {
       if (id === 'otto') part(0, face - .135, .055, .233, .1, .174, hair)
       else part(0, face - .084, -.12, .275, .361, .107, hair)
       if (id === 'mara') part(0, face + .103, .122, .308, .034, .183, coat)
+      if (id === 'lia' || id === 'bento') {
+        part(0, face + .194, 0, .31, .095, .3, coat)
+        part(0, face + .138, .113, .33, .033, .196, trim)
+        part(.117, 1.235 + lift, .171, .12, .061, .031, trim)
+        if (id === 'bento') part(0, face - .084, .14, .114, .033, .046, hair)
+        else part(0, 1.39 + lift, .135, .364, .062, .121, trim)
+      }
       if (id === 'celia') {
         part(0, face + .19, -.105, .18, .165, .168, hair)
         part(0, 1.113 + lift, .167, .33, .382, .025, 0xe1cca1)
@@ -100,7 +110,7 @@ export function createContactView(scene: Scene, resources: SceneResources) {
       inside: { id: keyof typeof residents; point: Point } | undefined, running: boolean) {
       const point = inside?.point ?? outdoor
       const id = inside?.id ?? (outdoor && nearestContact(outdoor, 32))
-      const actor = id && (id === 'helena' || id === 'celia' ? residents[id] : contacts[id])
+      const actor = id && (id === 'helena' || id === 'celia' || id === 'lia' || id === 'bento' ? residents[id] : contacts[id])
       if (!point || !id || !actor || id === away || (!inside && !ready(actor.point.z))) {
         root.visible = false
         return

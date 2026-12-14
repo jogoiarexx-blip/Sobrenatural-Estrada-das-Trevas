@@ -2,13 +2,14 @@ import { Color, DynamicDrawUsage, InstancedMesh, MeshLambertMaterial, Object3D }
 import type { Scene } from 'three'
 import type { SceneResources } from '../scene-resources'
 import { surface } from '../surface-atlas'
+import { staff } from './roster'
 import { createStreetLife, parked } from './street-life'
 
 const sides = [-1, 1]
 export function createStreetView(scene: Scene, resources: SceneResources, ready: (z: number) => boolean) {
   const life = createStreetLife()
   const paint = surface(new MeshLambertMaterial(), resources.surfaces, 'paint')
-  const batch = new InstancedMesh(resources.box, paint, (parked.length + life.traffic.length) * 16 + life.residents.length * 10)
+  const batch = new InstancedMesh(resources.box, paint, (parked.length + life.traffic.length) * 16 + life.residents.length * 14)
   batch.instanceMatrix.setUsage(DynamicDrawUsage)
   batch.frustumCulled = false
   batch.count = 0
@@ -62,10 +63,18 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
         if (!p.visible) continue
         counts.residents++
         const near = Math.hypot(x-p.x,z-p.z) < 32
-        const skin = p.late ? 0xab7251 : 0xe2ae86
+        const worker = p.worker && staff[p.worker]
+        const skin = worker?.skin ?? (p.late ? 0xab7251 : 0xe2ae86)
         box(p.x,1.1,p.z,.33,.66,.48,p.color)
         box(p.x,1.59,p.z,.27,.31,.27,skin)
-        if (near) box(p.x-.04*p.direction,1.74,p.z,.31,.15,.3,0x342525)
+        if (near) {
+          box(p.x-.04*p.direction,1.74,p.z,.31,.15,.3,worker?.hair ?? 0x342525)
+          if (worker) {
+            box(p.x+.168*p.direction,1.26,p.z,.031,.09,.13,worker.trim)
+            box(p.x,1.83,p.z,.34,.094,.34,worker.tint)
+            box(p.x+.127*p.direction,1.78,p.z,.24,.04,.34,worker.trim)
+          }
+        }
         for (const s of sides) {
           const swing = s * p.stride
           box(p.x+.15*swing,.46,p.z+s*.125,.19,.8,.2,0x30374b,-.4*swing)
