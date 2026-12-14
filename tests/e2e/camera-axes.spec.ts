@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test('câmera de ombro • quatro direções, alinhamento, Z e perda de foco', async ({ page }) => {
   test.setTimeout(65000)
+  // Absolute mouse events exercise the fallback used by restricted embeds.
+  await page.addInitScript(() => {
+    Element.prototype.requestPointerLock = async () => { throw new DOMException('Denied', 'NotAllowedError') }
+  })
   await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   await page.getByRole('button', { name: 'Treino de combate' }).click()
@@ -70,4 +74,41 @@ test('controle e teclado • eixo vertical independente, limites e inversão sal
   await page.keyboard.down('PageDown')
   await expect.poll(async () => Number(await metrics.getAttribute('data-pitch'))).toBeGreaterThan(.18)
   await page.keyboard.up('PageDown')
+})
+
+test('visão a pé • captura real, movimento relativo contínuo e saída segura', async ({ page }) => {
+  test.setTimeout(45000)
+  await page.goto('./?jogar=1')
+  await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
+  const metrics = page.locator('#metrics')
+  const locked = () => page.evaluate(() => document.pointerLockElement === document.querySelector('#viewport canvas'))
+  // Headless CDP moves an absolute cursor back to (0, 0) on every event.
+  // Send relative deltas into the actual locked canvas like a physical mouse.
+  const move = (movementX: number, movementY: number, count = 1) => page.evaluate(({ movementX, movementY, count }) => {
+    for (let i = 0; i < count; i++) document.pointerLockElement!.dispatchEvent(
+      new MouseEvent('mousemove', { movementX, movementY, bubbles: true, buttons: 2 }))
+  }, { movementX, movementY, count })
+  await page.mouse.move(660, 327)
+  await page.mouse.down({ button: 'right' })
+  await expect.poll(locked).toBe(true)
+  await expect(metrics).toHaveAttribute('data-aim', 'true')
+  await expect(metrics).toHaveAttribute('data-yaw', '0.00')
+  await expect(metrics).toHaveAttribute('data-pitch', '0.000')
+  await move(100, -8, 15)
+  await expect(metrics).toHaveAttribute('data-yaw', '-2.72')
+  await expect(metrics).toHaveAttribute('data-pitch', '0.480')
+  await page.mouse.down()
+  await page.mouse.up()
+  await move(-50, 16, 15)
+  await expect(metrics).toHaveAttribute('data-yaw', '1.78')
+  await expect(metrics).toHaveAttribute('data-pitch', '-0.480')
+  await page.mouse.up({ button: 'right' })
+  await expect.poll(locked).toBe(false)
+  await expect(metrics).toHaveAttribute('data-aim', 'false')
+  await page.keyboard.down('KeyZ')
+  await expect.poll(locked).toBe(true)
+  await page.evaluate(() => document.exitPointerLock())
+  await expect(metrics).toHaveAttribute('data-aim', 'false')
+  await page.keyboard.up('KeyZ')
+  await expect(metrics).toHaveAttribute('data-ammo', '8')
 })

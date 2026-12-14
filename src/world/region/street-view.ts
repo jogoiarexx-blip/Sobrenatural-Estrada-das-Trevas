@@ -9,7 +9,7 @@ const sides = [-1, 1]
 export function createStreetView(scene: Scene, resources: SceneResources, ready: (z: number) => boolean) {
   const life = createStreetLife()
   const paint = surface(new MeshLambertMaterial(), resources.surfaces, 'paint')
-  const batch = new InstancedMesh(resources.box, paint, (parked.length + life.traffic.length) * 16 + life.residents.length * 14)
+  const batch = new InstancedMesh(resources.box, paint, (parked.length + life.traffic.length) * 16 + life.residents.length * 16)
   batch.instanceMatrix.setUsage(DynamicDrawUsage)
   batch.frustumCulled = false
   batch.count = 0
@@ -71,7 +71,12 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
           box(p.x-.04*p.direction,1.74,p.z,.31,.15,.3,worker?.hair ?? 0x342525)
           if (worker) {
             box(p.x+.168*p.direction,1.26,p.z,.031,.09,.13,worker.trim)
-            box(p.x,1.83,p.z,.34,.094,.34,worker.tint)
+            const miner = p.worker === 'nara' || p.worker === 'ivo'
+            box(p.x,1.83,p.z,.34,.094,.34,miner ? worker.trim : worker.tint)
+            if (miner) {
+              box(p.x+.17*p.direction,1.82,p.z,.06,.09,.095,0xffefbf)
+              box(p.x,1.07,p.z,.34,.063,.49,worker.trim)
+            }
             box(p.x+.127*p.direction,1.78,p.z,.24,.04,.34,worker.trim)
           }
         }

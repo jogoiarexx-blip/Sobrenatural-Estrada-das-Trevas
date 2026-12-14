@@ -63,12 +63,19 @@ export function createContactView(scene: Scene, resources: SceneResources) {
     part(0, face + .135, -.01, .28, .11, .29, hair)
     for (const s of [-1, 1]) {
       part(s * .116, .49, 0, .191, .81, .2, 0x343747)
-      const wave = greeting && s > 0 ? .84 + Math.sin(time * 3) * .16 : .16
+      // Listening, checking a shift log, or greeting the approaching team.
+      const listen = id === 'nara' && s < 0
+      const check = id === 'ivo' && s > 0
+      const wave = listen ? 2.47 + .09 * Math.sin(time * 1.6) : check ? 1.5 + .15 * Math.sin(time * 1.1)
+        : greeting && s > 0 ? .84 + Math.sin(time * 3) * .16 : .16
       const x = s * .313
-      part(s * .29, 1.25 + lift, 0, .148, .37, .19, coat, s * .14)
-      part(x, 1.08 + lift - .158 * Math.cos(wave), .158 * Math.sin(wave), .135, .34, .15, coat, 0, -wave)
+      const elbowY = 1.08 + lift + (listen ? .16 : 0)
+      part(s * .29, listen ? 1.34 + lift : 1.25 + lift, 0, .148, listen ? .23 : .37, .19, coat, s * .14)
+      part(x, elbowY - .158 * Math.cos(wave), .158 * Math.sin(wave), .135, .34, .15, coat, 0, -wave)
       if (!close) continue
-      part(x, 1.08 + lift - .36 * Math.cos(wave), .36 * Math.sin(wave), .113, .146, .123, skin, 0, -wave)
+      if (check) part(x, elbowY + .07 - .36 * Math.cos(wave), .36 * Math.sin(wave) + .06,
+        .23, .3, .042, 0xc8b28a, 0, .34)
+      part(x, elbowY - .36 * Math.cos(wave), .36 * Math.sin(wave), .113, .146, .123, skin, 0, -wave)
       part(s * .116, .092, .046, .2, .166, .33, dark)
       part(s * .066, face + .01, .123, .036, .025, .014, dark)
       part(s * .066, face + .049, .127, .065, .012, .012, hair, s * .08)
@@ -93,6 +100,16 @@ export function createContactView(scene: Scene, resources: SceneResources) {
         if (id === 'bento') part(0, face - .084, .14, .114, .033, .046, hair)
         else part(0, 1.39 + lift, .135, .364, .062, .121, trim)
       }
+      if (id === 'ivo' || id === 'nara') {
+        part(0, face + .19, 0, .33, .146, .36, trim)
+        part(0, face + .13, .072, .37, .035, .34, trim)
+        part(0, face + .2, .188, .105, .086, .039, 0xfff6ce)
+        for (const s of [-1, 1]) {
+          part(s * .146, 1.16 + lift, .151, .07, .525, .018, trim)
+          if (id === 'nara') part(s * .155, face, 0, .065, .154, .172, dark)
+        }
+        if (id === 'ivo') part(0, face - .134, .074, .24, .112, .152, hair)
+      }
       if (id === 'celia') {
         part(0, face + .19, -.105, .18, .165, .168, hair)
         part(0, 1.113 + lift, .167, .33, .382, .025, 0xe1cca1)
@@ -110,7 +127,7 @@ export function createContactView(scene: Scene, resources: SceneResources) {
       inside: { id: keyof typeof residents; point: Point } | undefined, running: boolean) {
       const point = inside?.point ?? outdoor
       const id = inside?.id ?? (outdoor && nearestContact(outdoor, 32))
-      const actor = id && (id === 'helena' || id === 'celia' || id === 'lia' || id === 'bento' ? residents[id] : contacts[id])
+      const actor = id && (id === 'mara' || id === 'ines' || id === 'otto' ? contacts[id] : residents[id])
       if (!point || !id || !actor || id === away || (!inside && !ready(actor.point.z))) {
         root.visible = false
         return

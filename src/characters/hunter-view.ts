@@ -123,6 +123,7 @@ export function createHunterViews(atlas?: Texture) {
     piece(head, round, hair, [0, 0.09, -0.025], [0.155, 0.125, 0.135])
     const legs: Group[] = []
     const knees: Group[] = []
+    const arms: Group[] = []
     const weapon = new Group()
     weapon.visible = false
     const extension = new Group()
@@ -135,6 +136,7 @@ export function createHunterViews(atlas?: Texture) {
       piece(head, box, boot, [side * 0.055, 0.025, 0.119], [0.025, 0.016, 0.019])
       const suffix = side < 0 ? 'left' : 'right'
       const arm = joint(spine, `arm-${suffix}`, side * 0.34, 0.42)
+      arms.push(arm)
       arm.rotation.z = side * 0.14
       if (side > 0) arm.add(weapon)
       piece(arm, limb, coat, [0, -0.225, 0], [0.102, 0.54, 0.102])
@@ -225,6 +227,9 @@ export function createHunterViews(atlas?: Texture) {
     let blend = 0
     let lean = 0
     let gaze = 0
+    let shoulder = 0, armLift = 0
+    let lateral = 0, forward = 1
+    const strideX = [0, 0]
     let overlay: AnimationAction | undefined
     mixer.update(0)
 
@@ -234,7 +239,16 @@ export function createHunterViews(atlas?: Texture) {
       setSeated(seated: boolean) {
         for (const leg of legs) leg.visible = !seated
       },
-      animate(speed: number, dt: number, pose?: CombatPose, lowered = false, pitch = 0) {
+      animate(speed: number, dt: number, pose?: CombatPose, lowered = false, pitch = 0, side = 0, advance = 1) {
+        // Undo the previous procedural layer before the mixer caches any bind pose.
+        spine.position.y += crouch * .26
+        spine.rotation.x -= crouch * .32 + lean - shoulder
+        head.rotation.x += gaze
+        for (let i = 0; i < legs.length; i++) {
+          arms[i]!.rotation.x += armLift
+          legs[i]!.rotation.x = strideX[i]!
+          knees[i]!.rotation.x -= crouch * 1.27
+        }
         const clip = pose ? combatClips[pose.clip] : undefined
         if (overlay?.getClip() !== clip) {
           overlay?.stop()
@@ -244,30 +258,35 @@ export function createHunterViews(atlas?: Texture) {
         if (overlay && pose) overlay.time = Math.min(0.999, Math.max(0, pose.progress))
         weapon.visible = !!pose?.weapon
         extension.visible = pose?.weapon === 'scatter'
+        const tracking = pose?.clip === 'aim' || pose?.clip === 'fire'
         const weight = pose ? 0.24 : 1
         overlay?.setEffectiveWeight(1 - weight)
         blend += (Math.min(1, speed / 2) - blend) * (1 - Math.exp(-14 * dt))
         idleAction.setEffectiveWeight((1 - blend) * weight)
         walkAction.setEffectiveWeight(blend * weight).setEffectiveTimeScale(Math.max(0.6, speed / 3.3))
-        spine.position.y += crouch * .26
-        spine.rotation.x -= crouch * .32 + lean
-        head.rotation.x += gaze
-        for (let i = 0; i < legs.length; i++) {
-          legs[i]!.rotation.x += crouch * .68
-          knees[i]!.rotation.x -= crouch * 1.27
-        }
         mixer.update(dt)
         const response = 1 - Math.exp(-10 * dt)
         const quiet = reduced?.matches || preferences.reduced
         lean += ((quiet || pose ? 0 : Math.min(.18, Math.max(0, (speed - 3.65) * .072))) - lean) * response
+        const align = 1 - Math.exp(-18 * dt)
+        shoulder += ((tracking ? pitch * .32 : 0) - shoulder) * align
+        armLift += ((tracking ? .37 + pitch * .68 + crouch * .32 : 0) - armLift) * align
         gaze += (pitch * .53 + lean * .6 - gaze) * response
+        const length = Math.max(1, Math.hypot(side, advance))
+        lateral += (side / length - lateral) * align
+        forward += (advance / length - forward) * align
         crouch += (Number(lowered) - crouch) * (1 - Math.exp(-12 * dt))
         spine.position.y -= crouch * .26
-        spine.rotation.x += crouch * .32 + lean
+        spine.rotation.x += crouch * .32 + lean - shoulder
         head.rotation.x -= gaze
         for (let i = 0; i < legs.length; i++) {
           const thigh = legs[i]!, knee = knees[i]!
-          thigh.rotation.x -= crouch * .68
+          arms[i]!.rotation.x -= armLift
+          strideX[i] = thigh.rotation.x
+          // Keep the chest aligned with the view while the feet step sideways or back.
+          const swing = thigh.rotation.x * (tracking ? 3.1 : 1)
+          thigh.rotation.z = -swing * lateral * .62 + (i ? 1 : -1) * Math.abs(lateral) * .13
+          thigh.rotation.x = swing * forward - crouch * .68
           knee.rotation.x += crouch * 1.27
           thigh.position.y = .94 - crouch * .16
         }

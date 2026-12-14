@@ -33,18 +33,19 @@ export function createStreetLife() {
       ready: (z: number) => boolean, blocked: (x: number, z: number) => boolean, occupied?: (box: Rectangle) => boolean) {
       const quiet = sky.period === 'night' || sky.weather === 'storm'
       for (const person of residents) {
-        person.visible = (person.worker ? routine(person.worker, sky.minute ?? 0) === 'round' : person.late || !quiet) && Math.abs(person.z - focus.z) < 62 &&
-          Math.abs(person.x - focus.x) < 62 && ready(person.z)
+        person.visible = Math.abs(person.z - focus.z) < 62 && Math.abs(person.x - focus.x) < 62 && ready(person.z) &&
+          (person.worker ? routine(person.worker, sky.minute ?? 0) === 'round' : person.late || !quiet)
         if (!person.visible) continue
         const previous = person.x
-        const speed = person.worker === 'lia' ? 1.48 : person.worker === 'bento' ? .9 : person.late ? 1.1 : 1.38
-        const phase = (person.phase + dt * speed) % 24
-        const x = person.start + Math.min(9, phase, 21 - phase)
+        const speed = person.worker ? staff[person.worker].speed : person.late ? 1.1 : 1.38
+        const pause = person.worker === 'ivo' ? 4.5 : person.worker === 'nara' ? 1.5 : 3
+        const phase = (person.phase + dt * speed) % (18 + 2 * pause)
+        const x = person.start + Math.min(9, phase, 18 + pause - phase)
         const next = Math.max(person.start, x)
         if (!blocked(next, person.z)) {
           person.phase = phase
           person.x = next
-          person.direction = phase < 12 ? 1 : -1
+          person.direction = phase < 9 + pause ? 1 : -1
         }
         person.stride = person.x === previous ? 0 : Math.sin(phase * 5)
       }

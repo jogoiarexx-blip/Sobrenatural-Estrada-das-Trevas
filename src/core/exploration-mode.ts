@@ -142,7 +142,14 @@ export function createExplorationMode(
       !roomParty?.inside(exploration.activeId) && !access?.loading,
     canHandoff: id => !team?.isReserve(id) && !car.seatOf(id) && !roomParty?.inside(id),
     handoff: id => select(id, true),
-    inView: figure => overlapsReticleRow(camera, figure),
+    inView: figure => {
+      // A look and a click can arrive in the same simulation tick, before render.
+      const { x, z } = exploration.hunter.position
+      placeOutdoorCamera(x, z, exploration.yaw, true)
+      inclineCamera(camera, pitch, x, z, Infinity)
+      camera.updateMatrixWorld()
+      return overlapsReticleRow(camera, figure)
+    },
     ghostReady: () => investigation?.diagnosis === 'fantasma',
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal, campaign) : undefined
@@ -249,6 +256,7 @@ export function createExplorationMode(
     ...interiorWorld,
     minute: localMinute,
     follow: season.followTrain,
+    followGallery: season.followGallery,
     focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
   })
   const updateMoon = season && campaign && createMoonMode(campaign, signal, {
@@ -297,6 +305,25 @@ export function createExplorationMode(
   let doorHeld = false
   let carLook = 0
   let pitch = 0
+
+  function placeOutdoorCamera(x: number, z: number, yaw: number, shoulder: boolean) {
+    if (!world) return
+    if (shoulder) {
+      const sine = Math.sin(yaw), cosine = Math.cos(yaw)
+      camera.position.set(x + sine * 3.1 + cosine * .68, 1.72, z + cosine * 3.1 - sine * .68)
+      camera.lookAt(x - sine * 21, 1.42, z - cosine * 21)
+    }
+    const dx = camera.position.x - x, dz = camera.position.z - z
+    const length = Math.hypot(dx, dz)
+    const walls = nearbyObstacles(world.ground, Math.min(z, z + dz), Math.max(z, z + dz))
+    const hit = firstBarrier({ x, z }, { x: dx / length, z: dz / length }, walls, length)
+    if (hit < length) {
+      const factor = Math.max(.05, hit - .26) / length
+      camera.position.x = x + dx * factor
+      camera.position.z = z + dz * factor
+      if (!shoulder) camera.lookAt(x, 1.63, z)
+    }
+  }
 
   function syncSeats() {
     for (const [id, view] of hunters.views) {
@@ -591,8 +618,10 @@ export function createExplorationMode(
       }
       if (!car.seatOf(active)) {
         const pose = combat?.pose()
-        if (pose && pose.clip !== 'dodge') exploration.hunter.facing = exploration.yaw + Math.PI
-        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose, motion.crouch && !dodge, pitch)
+        if (combat?.aiming || (pose && pose.clip !== 'dodge')) exploration.hunter.facing = exploration.yaw + Math.PI
+        const strafe = combat?.aiming && !dodge && exploration.hunter.speed > .01
+        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose, motion.crouch && !dodge, pitch,
+          strafe ? motion.right : 0, strafe ? motion.forward : 1)
       }
       team?.step(elapsed, room ? 1 : world?.environment.visibility)
       if (team) for (const other of hunterIds) {
@@ -705,25 +734,7 @@ export function createExplorationMode(
         camera.position.z -= sine * talk * 3.12
         camera.lookAt(x - sine * talk, seat ? 1.38 : 1.63 - talk * .37, z - cosine * talk)
       }
-      if (combat?.aiming && !seat && !room) {
-        const sine = Math.sin(yaw)
-        const cosine = Math.cos(yaw)
-        camera.position.set(x + sine * 3.1 + cosine * 0.68, 1.72, z + cosine * 3.1 - sine * 0.68)
-        camera.lookAt(x - sine * 21, 1.42, z - cosine * 21)
-      }
-      if (world && !room) {
-        const dx = camera.position.x - x
-        const dz = camera.position.z - z
-        const length = Math.hypot(dx, dz)
-        const walls = nearbyObstacles(world.ground, Math.min(z, z + dz), Math.max(z, z + dz))
-        const hit = firstBarrier({ x, z }, { x: dx / length, z: dz / length }, walls, length)
-        if (hit < length) {
-          const factor = Math.max(.05, hit - .26) / length
-          camera.position.x = x + dx * factor
-          camera.position.z = z + dz * factor
-          if (!combat?.aiming) camera.lookAt(x, 1.63, z)
-        }
-      }
+      if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
       inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
       flashlight.visible = lightOn && !seat
       if (flashlight.visible) {

@@ -622,3 +622,16 @@
 .train-files strong {grid-row:span 2;align-self:center;color:#f1c580}
 .train-files span:last-child {font-size:.84rem;color:#b4d6d2}
 .train-files button:hover,.train-files button:focus-visible {background:#2e4649;border-color:#eac486}
+
+.gallery-tapes {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));
+  gap:.6rem;margin:.85rem 0;
+}
+.gallery-tapes button {
+  display:grid;gap:.3rem;text-align:left;padding:.75rem;background:#102025;
+  border:1px solid #5c7473;font-size:.88rem;color:#d4e5e3;
+}
+.gallery-tapes strong {color:#f2cf93;letter-spacing:.06em}
+.gallery-tapes button[aria-pressed=true] {background:#244748;border-color:#f2cf93;box-shadow:inset 0 -3px #f2cf93}
+.gallery-tapes button[aria-pressed=true] strong::after {content:" ✓"}
+.gallery-tapes button:focus-visible {outline:2px solid #fff;outline-offset:2px}

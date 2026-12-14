@@ -26,6 +26,7 @@ export const ravenFallsPlaces = [
   place('arquivo-mina', 'Arquivo da Mina', 'raven-falls', -17, -1492, 18, 12, 5.5, 0x7e6e5f),
   place('refugio-raven', 'Refúgio dos Mineiros', 'raven-falls', 20, -1390, 16, 12, 4.1, 0x847969),
   place('estacao', 'Estação da Serra', 'raven-falls', -22, -1450, 19, 12, 5.35, 0x935d48),
+  place('galeria', 'Galeria do Eco', 'raven-falls', -20, -1524, 20, 16, 5.9, 0x504843),
 ]
 export const regionalPlaces = [...silentCreekPlaces, ...ravenFallsPlaces]
 export const bunker = place('bunker', 'Bunker dos Caçadores', 'blackwood', -20, -48, 17, 12, 2.8, 0x62625c)

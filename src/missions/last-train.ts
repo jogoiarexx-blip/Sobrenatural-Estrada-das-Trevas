@@ -36,13 +36,6 @@ export function trainTarget(room: string | undefined, p: Point) {
   if (p.z > -2.41 && Math.hypot(p.x, p.z + 2.61) < 2.1) return 'closed'
 }
 
-// Link the ledger to the original first clue even when the case preceded chapter 5.
-export function checkLedger(state: Campaign): Campaign {
-  const s = state.season
-  if (state.train !== 'closed' || s?.step !== 5 || (s.clues & 1)) return state
-  return { ...state, season: { ...s, clues: s.clues | 1 } }
-}
-
 export function applyTrain(state: Campaign, action: TrainAction): Campaign {
   if (trainTarget(action.room, action.position) !== action.stage) return state
   if (action.stage === 'ticket') return state.train ? state : { ...state, train: 'ticket' }
@@ -50,5 +43,5 @@ export function applyTrain(state: Campaign, action: TrainAction): Campaign {
   if (state.train !== 'card') return state
   const relations = state.relations ?? emptyRelations
   const regions = { ...relations.regions, raven: Math.min(100, (relations.regions.raven ?? 0) + 6) }
-  return checkLedger({ ...state, train: 'closed', relations: { ...relations, regions } })
+  return { ...state, train: 'closed', relations: { ...relations, regions } }
 }

@@ -81,6 +81,8 @@ test('golpe corpo a corpo atinge o eco após a preparação da animação', asyn
 })
 
 test('vence a rodada ajustando a mira com o mouse', async ({ page }) => {
+  // This scenario drags to absolute viewport coordinates without pointer lock.
+  await page.addInitScript(() => { Object.defineProperty(Element.prototype, 'requestPointerLock', { value: undefined }) })
   await openPractice(page)
   const canvas = page.locator('canvas')
   const bounds = (await canvas.boundingBox())!

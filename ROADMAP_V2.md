@@ -23,7 +23,7 @@ Base [e43ecfa](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Treva
 
 ## QA02, QA03, QA04, QA05, QA06, QA08, QA09 e QA12 · Raven Falls
 
-[O trem das 2h17](docs/QA-raven-falls.md) conecta dois interiores com horários de atendimento, investigação de fichas e uma pista alternativa para o capítulo 5. A câmera usa os dois eixos, com retorno ao horizonte e teste da posição dos ecos na tela. Os três caçadores receberam joelhos articulados. A medição local cobre um ponto do arquivo. QA14 e QA15 continuam em validação. QA16 depende da homologação da V2.
+[O trem das 2h17](docs/QA-raven-falls.md) conecta dois interiores com horários de atendimento, investigação de fichas e uma pista alternativa para o capítulo 5. A câmera usa os dois eixos, com retorno ao horizonte e teste da posição dos ecos na tela. Os três caçadores receberam joelhos articulados. Em **A voz sob os trilhos**, o jogador pode identificar o outro vestígio na Galeria do Eco. Nara e Ivo se revezam na mesa. A captura relativa do mouse permite giro contínuo a pé. O tronco acompanha a inclinação e a passada muda ao recuar e dar passos laterais. A medição local cobre um ponto do arquivo. QA14 e QA15 continuam em validação. QA16 depende da homologação da V2.
 
 ## QA02, QA03, QA05, QA06, QA08, QA11 e QA12 · Silent Creek
 

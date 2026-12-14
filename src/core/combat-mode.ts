@@ -186,7 +186,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       shot = Math.max(0, shot - dt)
       mark = Math.max(0, mark - dt)
       if (pendingMelee) pendingMelee.delay -= dt
-      aiming = engaged() && allowActions && motion.aim && maneuvers.state(exploration.activeId).dodge === 0
+      aiming = allowActions && motion.aim && maneuvers.state(exploration.activeId).dodge === 0
       const id = exploration.activeId
       if (engaged() && allowActions && motion.dodge && !prior.dodge) {
         const magnitude = Math.hypot(motion.right, motion.forward)

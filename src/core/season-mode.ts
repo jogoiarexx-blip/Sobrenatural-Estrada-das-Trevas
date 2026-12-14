@@ -1,3 +1,4 @@
+import { galleryGoals, galleryHas, galleryNotes, galleryTitle } from '../missions/gallery'
 import { trainNotes, trainSteps, trainTitle } from '../missions/last-train'
 import { broadcastSteps, broadcastTitle, transcript } from '../missions/broadcast'
 import { caseIds, cases, emptyCases, evidenceFor } from '../missions/interior-cases'
@@ -22,8 +23,15 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   const story = document.querySelector<HTMLButtonElement>('#story-tab')!
   const side = document.querySelector<HTMLButtonElement>('#side-tab')!
   let parallel = false
-  let tracking: CaseId | 'broadcast' | 'moon' | 'train' | undefined
+  let tracking: CaseId | 'broadcast' | 'moon' | 'train' | 'gallery' | undefined
   let moonDestination: Destination | undefined
+  function followGallery() {
+    if (tracking && tracking !== 'gallery') return
+    const { gallery, season } = campaign.state
+    tracking = gallery === 'resolved' ? undefined : 'gallery'
+    parallel = season?.step !== 5
+    world.route(tracking ? 'gallery' : season?.step === 5 ? 'mine' : undefined)
+  }
   function followTrain() {
     if (tracking && tracking !== 'train') return
     const s = campaign.state
@@ -64,6 +72,31 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     element.textContent = label
     content.append(element)
     return element
+  }
+  function galleryCard() {
+    const stage = campaign.state.gallery
+    const panel = add('section', '')
+    panel.className = 'train-card'
+    panel.append(add('small', 'GALERIA DO ECO   /   ' + (stage === 'resolved' ? 'CONCLUÍDA' : stage ? 'EM ANDAMENTO' : 'DISPONÍVEL')),
+      add('h3', galleryTitle), add('p', galleryGoals[stage ?? 'offered']))
+    if (stage) {
+      const notes = add('details', '')
+      notes.append(add('summary', 'Registros da galeria'))
+      for (const site of ['cart', 'panel', 'desk'] as const) {
+        if (galleryHas(stage, site)) notes.append(add('blockquote', galleryNotes[site]))
+      }
+      panel.append(notes)
+    }
+    if (stage === 'resolved') return
+    const track = add('button', tracking === 'gallery' ? 'Parar de acompanhar' : 'Seguir para a galeria no GPS')
+    track.onclick = () => {
+      const stop = tracking === 'gallery'
+      tracking = undefined
+      if (stop) world.route(undefined)
+      else followGallery()
+      close()
+    }
+    panel.append(track)
   }
   function trainCard() {
     const stage = campaign.state.train
@@ -124,6 +157,7 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
         entry.append(track)
       }
       trainCard()
+      galleryCard()
       for (const id of caseIds) {
         const quest = cases[id]
         const progress = (state.cases ?? emptyCases)[id]
@@ -196,10 +230,11 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     add('p', done ? 'Caçada registrada no diário. Confirme o relato para seguir.' : reserved
       ? 'O contrato ativo ocupa esta área. Conclua-o antes de voltar ao caso fixo.' : scene.goal)
     if (s.step === 5) {
-      add('p', state.train === 'closed'
-        ? 'Folha de ponto identificada. Confira os demais vestígios no pátio e ajude o mineiro.'
-        : 'A lista da estação também pode identificar a folha de ponto. O resgate continua no pátio.')
+      add('p', (s.clues & 1 ? 'Folha de ponto identificada. ' : 'A lista da estação também identifica a folha de ponto. ') +
+        (s.clues & 2 ? 'Gravação identificada. ' : 'A galeria guarda outra cópia da gravação. ') +
+        'O resgate continua no pátio.')
       trainCard()
+      galleryCard()
     }
     const trail = moonGoal(s)
     if (trail) {
@@ -278,7 +313,7 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   dialog.querySelector('#season-close')!.addEventListener('click', close, { signal })
   dialog.addEventListener('cancel', event => { event.preventDefault(); close() }, { signal })
   signal.addEventListener('abort', () => { dialog.close(); launch.hidden = true; content.replaceChildren() }, { once: true })
-  return { open, report, followBroadcast, followMoon, followTrain, clearTracking() { tracking = undefined }, update() {
+  return { open, report, followBroadcast, followMoon, followTrain, followGallery, clearTracking() { tracking = undefined }, update() {
     const stage = campaign.state.season ?? opening
     const scene = scenes[stage.step]
     const point = world.point()
@@ -287,9 +322,10 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
     const trail = tracking === 'moon' ? moonGoal(stage) : undefined
     if (tracking === 'moon' && trail?.destination !== moonDestination) followMoon()
-    const task = tracking === 'train' ? trainSteps[campaign.state.train ?? 'offered'] : tracking === 'moon' ? trail : tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
+    const task = tracking === 'gallery' ? { goal: galleryGoals[campaign.state.gallery ?? 'offered'] }
+      : tracking === 'train' ? trainSteps[campaign.state.train ?? 'offered'] : tracking === 'moon' ? trail : tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
       : tracking && evidenceFor(campaign.state, tracking)
-    const name = tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
+    const name = tracking === 'gallery' ? galleryTitle : tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
     const hint = task ? task.goal + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name

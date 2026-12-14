@@ -1,4 +1,5 @@
 import { broadcastSteps, broadcastTitle } from '../missions/broadcast'
+import type { Worker } from '../world/region/roster'
 import type { Scene } from 'three'
 import { canRecruit, chanceFor, contacts, emptyRelations, factions, factionIds, nearestContact, regions, sponsorFor } from '../network/relations'
 import type { ContactId, RegionId } from '../network/relations'
@@ -16,7 +17,7 @@ interface NetworkWorld {
   usable(): boolean
   position(): Point | undefined
   followBroadcast(): void
-  host(): { id: 'helena' | 'celia' | 'lia' | 'bento'; point: Point } | undefined
+  host(): { id: 'helena' | 'celia' | Worker; point: Point } | undefined
   outdoorView(): Point | undefined
   minute(): number
   ready(z: number): boolean

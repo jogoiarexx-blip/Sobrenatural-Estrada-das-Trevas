@@ -97,7 +97,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     }
   }
   for (const item of room.furniture) {
-    if (item.kind || item === cabinet || item.height < 1.25 || item.width < .75) continue
+    if (room.id === 'galeria' || item.kind || item === cabinet || item.height < 1.25 || item.width < .75) continue
     const front = item.z + item.depth / 2
     for (const side of [-1, 1]) {
       pieces.push({ x: item.x + side * item.width * .245, y: item.height / 2, z: front,

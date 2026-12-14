@@ -2,6 +2,9 @@
 
 ## V2.0 em desenvolvimento
 
+- [A voz sob os trilhos](docs/QA-raven-falls.md) abre a Galeria do Eco em Raven Falls. As marcas do vagonete e os sinais do painel permitem identificar uma gravação para o capítulo 5. O jogo salva cada descoberta. Nara Reis e Ivo Dias se revezam na mesa de escuta e fazem rondas em horários diferentes.
+- A mira a pé acompanha os dois eixos além da borda da tela quando o navegador permite a captura do mouse. Soltar o último comando ou trocar de janela libera o cursor. Jim, Sam e Bob acompanham a inclinação com o tronco e os braços e ajustam os passos ao recuar ou andar de lado.
+
 - [O trem das 2h17](docs/QA-raven-falls.md) liga a nova Estação da Serra ao Arquivo da Mina. O caso opcional guarda as pistas, atualiza o GPS e pode identificar a folha de ponto em Sangue na Mina. Lia Nunes e Bento Luz têm horários de trabalho, ronda e descanso.
 - A câmera e a lanterna acompanham a inclinação vertical. Corrigida a interrupção ao usar dois botões do mouse. O analógico direito usa os dois eixos e a inversão de cada eixo é independente. Home nivela a visão.
 - Jim, Sam e Bob flexionam os joelhos ao caminhar e agachar, inclinam o corpo ao correr e acompanham a visão com a cabeça. Moradores próximos alternam os braços e as pernas ao caminhar.

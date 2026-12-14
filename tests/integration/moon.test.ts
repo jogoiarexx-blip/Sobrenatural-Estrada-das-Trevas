@@ -102,7 +102,7 @@ test('Silent Creek e Raven Falls • dois lotes por sala, descarte local e prese
   const shared = vi.fn()
   box.addEventListener('dispose', shared)
   atlas.addEventListener('dispose', shared)
-  const stops = ravenFallsPlaces.filter(p => p.id === 'estacao' || p.id === 'arquivo-mina')
+  const stops = ravenFallsPlaces.filter(p => p.id === 'galeria' || p.id === 'estacao' || p.id === 'arquivo-mina')
   for (const place of [...silentCreekPlaces, ...stops]) {
     const raw = JSON.parse(readFileSync('public/' + place.interiorPath, 'utf8'))
     const view = createInteriorView(box, parseInterior(raw, place), atlas)

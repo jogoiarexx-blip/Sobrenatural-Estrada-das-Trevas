@@ -54,3 +54,28 @@ test('os três caçadores dobram os joelhos, seguem o olhar e voltam ao repouso 
     }
   } finally { hunters.dispose() }
 })
+
+test('ombros e braços acompanham a mira e os passos laterais não deixam inclinação residual', () => {
+  const actors = createHunterViews()
+  try {
+    for (const view of actors.views.values()) {
+      const angle = (name: string) => view.root.getObjectByName(name)!.rotation
+      const pose = { clip: 'aim', progress: 0, weapon: 'pulse' } as const
+      for (let i = 0; i < 60; i++) view.animate(0, 1 / 30, pose, false, .84)
+      expect(angle('spine').x).toBeCloseTo(-.84 * .32)
+      const arm = angle('arm-right').x
+      expect(arm).toBeLessThan(-1.85)
+      let step = 0
+      for (let i = 0; i < 60; i++) {
+        view.animate(2, 1 / 30, pose, false, -.8, 1, 0)
+        step = Math.max(step, Math.abs(angle('leg-left').z))
+      }
+      expect(angle('arm-right').x - arm).toBeGreaterThan(.94)
+      expect(step).toBeGreaterThan(.2)
+      for (let i = 0; i < 90; i++) view.animate(0, 1 / 30)
+      expect(angle('spine').x).toBeCloseTo(0)
+      expect(angle('leg-left').z).toBeCloseTo(0)
+      expect(Math.abs(angle('arm-right').x)).toBeLessThan(.05)
+    }
+  } finally { actors.dispose() }
+})
