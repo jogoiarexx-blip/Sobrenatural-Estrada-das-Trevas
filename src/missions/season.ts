@@ -1,3 +1,5 @@
+import { investigateMoon, validMoon } from './moon'
+import type { MoonStage, MoonAction } from './moon'
 import { distance } from '../hunts/catalog'
 import type { HuntSite } from '../hunts/catalog'
 import type { Point } from '../world/training-ground'
@@ -10,11 +12,13 @@ import type { HuntActivity } from '../progression/progression'
 export interface Season {
   step: number
   clues: number
+  moon?: MoonStage
   witness?: 'guardioes' | 'ordem'
   map?: 'veu' | 'ordem'
 }
 export const opening: Season = { step: 0, clues: 0 }
 export type StoryAction =
+  | MoonAction
   | { kind: 'report'; step: number; position?: Point; choice?: string }
   | { kind: 'sign'; step: number; sign: number }
   | { kind: 'clear'; step: number; activity?: HuntActivity }
@@ -34,7 +38,7 @@ interface Scene {
 export const scenes: Scene[] = [
   { chapter: 1, title: 'Ruído na Estrada', gps: 'motel', at: { x: 19, z: -123 },
     line: 'Jim — O rádio está desligado. Então quem acabou de pedir socorro?',
-    goal: 'Entre no carro com F e siga pela Rodovia 17. A pé, procure o boletim na entrada do Motel Alvorada. Abra a temporada com N.' },
+    goal: 'Entre no carro com F e siga pela Rodovia 17. Leia o boletim na entrada do Motel Alvorada com N ou entre e examine a cópia à esquerda do balcão com E.' },
   { chapter: 2, title: 'Vozes de Blackwood', gps: 'cabana', fixed: 'wendigo',
     line: 'Sam — Três desaparecidos. A voz do rádio é de uma menina que sumiu perto da cabana.',
     goal: 'Na clareira da Cabana da Trilha, use B nos dois vestígios. Inicie a caçada, resgate a vítima e vença o Wendigo. Volte a N.' },
@@ -56,7 +60,7 @@ export const scenes: Scene[] = [
     line: 'Bob — O dono do crachá morreu há onze anos. Ontem ele bateu o ponto.',
     goal: 'Vá ao pátio do Arquivo da Mina em Raven Falls. Examine os vestígios com B, resgate o mineiro e desfaça o ninho.',
     hunt: { species: 'vampiro', title: 'Sangue na Mina', location: 'Arquivo da Mina', color: 0x983d56,
-      start: { x: -15, z: -1479 }, victim: { x: -11, z: -1476 }, device: { x: -18, z: -1482 }, spawns: [{ x: -20, z: -1477 }, { x: -12, z: -1484 }],
+      start: { x: -15, z: -1479 }, survivor: 'miner', victim: { x: -11, z: -1476 }, device: { x: -18, z: -1482 }, spawns: [{ x: -20, z: -1477 }, { x: -12, z: -1484 }],
       signs: [{ at: { x: -10, z: -1478 }, text: 'Dois mineiros sem pulso assinaram a folha de presença.' },
         { at: { x: -17, z: -1484 }, text: 'O gravador repete uma confissão com a voz de Bob.' }] } },
   { chapter: 6, title: 'Vozes Emprestadas', gps: 'church',
@@ -86,7 +90,7 @@ export function ending(s: Season) {
 }
 
 export function validSeason(s: Season, state: Campaign) {
-  return !!s && Number.isInteger(s.step) && s.step >= 0 && s.step <= scenes.length &&
+  return !!s && Number.isInteger(s.step) && s.step >= 0 && s.step <= scenes.length && validMoon(s) &&
     Number.isInteger(s.clues) && s.clues >= 0 && s.clues <= (scenes[s.step]?.hunt ? 3 : 0) &&
     (s.step < 2 || state.fixedPaid.includes('wendigo')) && (s.step < 3 || state.fixedPaid.includes('fantasma')) &&
     (s.step < 3 ? s.witness === undefined : s.witness === 'ordem' || s.witness === 'guardioes') &&
@@ -97,6 +101,7 @@ export function advance(state: Campaign, action: StoryAction): Campaign {
   const s = state.season ?? opening
   const scene = scenes[s.step]
   if (!scene || s.step !== action.step) return state
+  if (action.kind === 'moon') return investigateMoon(state, s, action)
   const season = { ...s, step: s.step + 1, clues: 0 }
   if (scene.hunt) {
     if (action.kind === 'sign' && (action.sign === 0 || action.sign === 1)) {

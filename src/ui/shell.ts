@@ -9,6 +9,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   const game = element('game-interface')
   const pause = element<HTMLDialogElement>('pause-dialog')
   const settings = element<HTMLDialogElement>('settings-dialog')
+  const guide = element<HTMLDialogElement>('field-guide')
   const credits = element<HTMLDialogElement>('credits-dialog')
   const restore = element<HTMLDialogElement>('load-dialog')
   const list = element<HTMLSelectElement>('profile-list')
@@ -18,6 +19,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   const settingsQuality = element<HTMLSelectElement>('settings-quality')
   const volume = element<HTMLInputElement>('settings-volume')
   const sensitivity = element<HTMLInputElement>('settings-sensitivity')
+  const invertY = element<HTMLInputElement>('settings-invert-y')
   const invert = element<HTMLInputElement>('settings-invert')
   const reduced = element<HTMLInputElement>('settings-motion')
   const fullscreenStatus = element('fullscreen-status')
@@ -81,6 +83,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     show(restore)
   }, listeners)
   bind('load-confirm', () => { restore.close(); choose(list.value) })
+  bind('launcher-guide', () => show(guide))
   bind('launcher-settings', () => show(settings))
   bind('pause-settings', () => show(settings))
   bind('launcher-credits', () => show(credits))
@@ -96,17 +99,18 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     continueButton.focus()
   })
   pause.addEventListener('close', () => { if (playing) focusGame() }, listeners)
-  for (const dialog of [settings, credits, restore]) dialog.querySelector<HTMLButtonElement>('[data-close]')!.addEventListener('click', () => dialog.close(), listeners)
+  for (const dialog of [settings, credits, restore, guide]) dialog.querySelector<HTMLButtonElement>('[data-close]')!.addEventListener('click', () => dialog.close(), listeners)
 
   quality.value = preferences.quality
   settingsQuality.value = preferences.quality
   volume.value = String(preferences.volume)
   sensitivity.value = String(preferences.sensitivity)
+  invertY.checked = preferences.invertY
   invert.checked = preferences.invert
   reduced.checked = preferences.reduced
   savePreferences()
   quality.addEventListener('change', () => {
-    preferences.quality = quality.value === 'medium' || quality.value === 'high' ? quality.value : 'low'
+    preferences.quality = quality.value === 'medium' || quality.value === 'high' || quality.value === 'ultra' ? quality.value : 'low'
     settingsQuality.value = preferences.quality
     savePreferences()
   }, listeners)
@@ -124,6 +128,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   }
   setRange(volume, 'volume')
   setRange(sensitivity, 'sensitivity')
+  invertY.addEventListener('change', () => { preferences.invertY = invertY.checked; savePreferences() }, listeners)
   invert.addEventListener('change', () => { preferences.invert = invert.checked; savePreferences() }, listeners)
   reduced.addEventListener('change', () => { preferences.reduced = reduced.checked; savePreferences() }, listeners)
   bind('settings-fullscreen', () => {

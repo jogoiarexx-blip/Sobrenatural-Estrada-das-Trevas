@@ -76,18 +76,25 @@ test('conecta as três cidades, abre os interiores sob demanda e persiste visita
   await expect(metrics).toHaveAttribute('data-seat', 'driver')
   await expect(page.locator('#vehicle-occupancy')).toContainText('Traseiro esquerdo · Bob', { timeout: 15_000 })
   await destination(page, 'Raven Falls')
-  await park(page, -1430, 48_000)
+  // Leave enough space in front of the car even when coasting starts a few
+  // frames late. The workshop wall begins at z = -1437.
+  await park(page, -1427, 48_000)
   await expect(metrics).toHaveAttribute('data-city', 'raven-falls')
   await expect(page.locator('#route-text')).toHaveText('Chegada a Raven Falls')
 
   await page.keyboard.press('KeyL')
   await services.getByRole('button', { name: /Encher tanque/ }).click()
-  await expect(services.locator('#services-status')).toHaveText('Operação concluída.')
+  await expect(services.locator('#services-status')).toHaveText('Abastecido · 1800 m de autonomia.')
   await services.getByRole('button', { name: 'Fechar' }).click()
   await expect(metrics).toHaveAttribute('data-fuel', '1800000')
   await page.keyboard.press('KeyF')
-  await walkTo(page, 'z', -1435.7, true)
+  await expect(metrics).toHaveAttribute('data-seat', 'foot')
+  // Cross the clear part of the lot before approaching the door on foot.
+  await walkTo(page, 'z', -1434.65)
   await walkTo(page, 'x', 17, true)
+  await walkTo(page, 'z', -1435.7)
+  await expect(page.locator('#place-action')).toContainText('Oficina da Cascata')
+  await expect(page.locator('#place-action')).toBeEnabled()
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'oficina-raven')
   await page.keyboard.press('KeyG')

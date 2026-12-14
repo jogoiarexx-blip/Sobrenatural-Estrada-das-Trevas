@@ -6,6 +6,8 @@ import igreja from '../../public/assets/world/silent-creek/igreja-interior.json'
 import fazenda from '../../public/assets/world/silent-creek/fazenda-interior.json'
 import oficina from '../../public/assets/world/raven-falls/oficina-raven-interior.json'
 import arquivo from '../../public/assets/world/raven-falls/arquivo-mina-interior.json'
+import galeria from '../../public/assets/world/raven-falls/galeria-interior.json'
+import estacao from '../../public/assets/world/raven-falls/estacao-interior.json'
 import refugio from '../../public/assets/world/raven-falls/refugio-raven-interior.json'
 import { parseManifests } from '../../src/data/manifests'
 import { decodeCampaign, encodeCampaign, newCampaign } from '../../src/missions/campaign'
@@ -101,8 +103,8 @@ it('atravessa cidades repetidamente com três assentos, sem lacunas e com descar
   expect(scene.children).toHaveLength(0)
 })
 
-it('dá acesso às seis plantas com espaço para a equipe e saída acessível', () => {
-  const plants = [bar, igreja, fazenda, oficina, arquivo, refugio]
+it('dá acesso às oito plantas com espaço para a equipe e saída acessível', () => {
+  const plants = [bar, igreja, fazenda, oficina, arquivo, refugio, estacao, galeria]
   for (const [index, place] of regionalPlaces.entries()) {
     const interior = parseInterior(plants[index], place)
     for (const { door, spawn, threshold } of interior.doorways) {

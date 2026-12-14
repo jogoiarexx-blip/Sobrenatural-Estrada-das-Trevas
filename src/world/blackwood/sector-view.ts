@@ -196,7 +196,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         const facing = x > 0 ? -1 : 1
         details.push({ at: [x, .32, front], scale: [width + .12, .61, .2], color: 0x544e4a })
         details.push({ at: [edge, .32, z - center], scale: [.2, .61, depth], color: 0x544e4a })
-        for (let floor = 1.95; floor < h - .65; floor += 2.68) {
+        for (let floor = 1.95; place?.id !== 'galeria' && floor < h - .65; floor += 2.68) {
           for (let side = box.minZ + 1.75; side < box.maxZ - 1; side += 3) {
             windows.push({ at: [edge + facing * .04, floor, side - center], scale: [.095, 1.16, 1.38],
               color: Math.floor(side + floor) % 3 ? 0xffefda : 0x535a68 })
@@ -207,13 +207,14 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         for (const end of [box.minX, box.maxX]) {
           details.push({ at: [end, h / 2, front], scale: [.2, h, .22], color: 0x554e47 })
         }
-        if (h > 4 && place?.id !== 'igreja') {
+        if (h > 4 && place?.id !== 'igreja' && place?.id !== 'galeria') {
           details.push({ at: [x + 1.7, h + .68, z - center], scale: [1.82, .87, 1.28], color: 0x717675 })
           for (let slat = 0; slat < 4; slat++) details.push({
             at: [x + 1.7, h + .41 + slat * .16, z - center + .65], scale: [1.56, .08, .035], color: 0x303638,
           })
         }
-        if (!place && h < 6) {
+        const residential = (!place || place.id === 'leal') && h < 6
+        if (residential) {
           const rise = Math.min(width * .16, 2)
           const run = width / 2 + .45
           for (const side of [-1, 1]) {
@@ -229,10 +230,19 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           details.push({ at: [chimneyX, h + rise * 1.15 + .5, z - center], scale: [.92, .17, 1], color: 0x423934 })
         }
         if (place) decorateLandmark(place, near, z - center)
-        for (let facade = box.minX + 1.8; facade < box.maxX - 1; facade += 3.3) {
+        for (let facade = box.minX + 1.8; place?.id !== 'galeria' && facade < box.maxX - 1; facade += 3.3) {
           if (place?.doors.some(door => !door.rear && Math.abs(door.threshold.x - facade) < 1.6)) continue
           for (let y = 1.95; y < h - .65; y += 2.68) {
             windows.push({ at: [facade, y, front + .027], scale: [1.35, 1.02, .08], color: 0xfff5dd })
+            if (residential && Math.floor(facade + z) % 3 !== 0) {
+              const shutter = x > 0 ? 0x394946 : 0x653d35
+              for (const side of [-1, 1]) {
+                details.push({ at: [facade + side * .96, y, front + .064], scale: [.37, 1.15, .085], color: shutter })
+                for (const band of [-.32, .32]) details.push({
+                  at: [facade + side * .96, y + band, front + .115], scale: [.38, .07, .04], color: 0x292726,
+                })
+              }
+            }
             for (const offset of [-.71, 0, .71]) details.push({
               at: [facade + offset, y, front + .09], scale: [.066, 1.14, .07], color: 0x393533,
             })
@@ -428,12 +438,25 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         const label = new Mesh(labelGeometry[index]!, sign)
         label.position.set((place.bounds.minX + place.bounds.maxX) / 2, place.height + 0.88, place.bounds.maxZ + 0.38 - center)
         target.add(label)
-        if (place.id === 'motel') {
+        if (place.id === 'radio') {
+          posts.push({ at: [-37, 7, localZ], scale: [.13, 6, .13] })
+          for (const y of [7, 8, 9]) posts.push({ at: [-37, y, localZ], scale: [11 - y, .08, .09] })
+          lights.push({ at: [-37, 10, localZ], scale: [.21, .28, .21], color: 0xff4332 })
+          for (const y of [2.88, 3.16]) details.push({ at: [-33, y, localZ + 4.58], scale: [12, .14, .09], color: 0xf3c887 })
+        } else if (place.id === 'leal') {
+          roofs.push({ at: [28, 2.8, localZ + 5], scale: [5, .18, 1.5] })
+          for (const x of [25.7, 30.3]) details.push({ at: [x, 1.38, localZ + 5.5], scale: [.14, 2.76, .14], color: 0xf0d9b5 })
+        } else if (place.id === 'motel') {
           roofs.push({ at: [25, 2.88, localZ + 7.1], scale: [27.2, 0.23, 2.35] })
           for (const x of [12.3, 24, 37.7]) posts.push({ at: [x, 1.45, localZ + 8.1], scale: [0.18, 2.9, 0.18] })
         } else if (place.id === 'posto') {
           body.push({ at: [-20, 4.05, localZ + 15.5], scale: [15.4, 0.5, 8.3], color: 0x937e4f })
+          details.push({ at: [-20, 4.12, localZ + 19.67], scale: [15.45, .18, .08], color: 0xc35336 })
           for (const x of [-26, -14]) {
+            details.push({ at: [x + 1.1, 1.32, localZ + 15.5], scale: [.83, .14, .58], color: 0xdb593f })
+            details.push({ at: [x + 1.1, 1, localZ + 15.5], scale: [.62, .32, .59], color: 0x273735 })
+            details.push({ at: [x + 1.1, 1.04, localZ + 15.5], scale: [.44, .09, .6], color: 0xc1dc9c })
+            details.push({ at: [x + 1.1, .14, localZ + 15.5], scale: [1.24, .24, .92], color: 0x615f52 })
             posts.push({ at: [x, 1.95, localZ + 16], scale: [0.27, 3.9, 0.27] })
             body.push({ at: [x + 1.1, 0.65, localZ + 15.5], scale: [0.8, 1.3, 0.55], color: 0x97a79b })
           }
@@ -467,6 +490,26 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           const { minX, maxX, maxZ } = place.bounds
           const x = (minX + maxX) / 2
           const z = maxZ - center
+          if (place.id === 'galeria') {
+            // Crags, timber portal and the narrow gauge railway on the forecourt.
+            for (const side of [-1, 1]) {
+              for (let i = 0; i < 6; i++) {
+                const height = 5.6 + 1.7 * Math.sin(i * 2.38 + side)
+                body.push({ at: [x + side * (3.8 + i * 1.07), height * .5, z - 1.3],
+                  scale: [1.86, height, 2.95], color: i % 2 ? 0x4c4442 : 0x595457 })
+              }
+              details.push({ at: [x + side * 2.8, 2.1, z + .16], scale: [.52, 4.2, .42], color: 0x784227 })
+              details.push({ at: [x + side * 2.29, 3.54, z + .16], scale: [.32, 1.7, .38], tilt: side * .8, color: 0x976238 })
+              lights.push({ at: [x + side * 2.8, 2.62, z + .45], scale: [.29, .54, .25], color: 0xffb960 })
+              posts.push({ at: [x + side * .72, .07, z + 5.5], scale: [.09, .054, 11] })
+            }
+            for (let i = 0; i < 14; i++) details.push({ at: [x, .04, z + .44 + i * .78],
+              scale: [2.2, .025, .23], color: 0x583a2d })
+            details.push({ at: [x, 4.36, z + .16], scale: [6.57, .57, .48], color: 0x83512b })
+            lights.push({ at: [x, 3.83, z + .3], scale: [1.64, .12, .29], color: 0xffc578 })
+            label.position.set(x, 5.17, z + .42)
+            return
+          }
           roofs.push({ at: [x, 2.55, z + 0.9], scale: [place.id === 'garagem' ? 4 : maxX - minX + 0.5, 0.2, 2.7] })
           if (place.id === 'mercado') {
             for (let i = 0; i < 16; i++) {
@@ -488,6 +531,24 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
               })
               lights.push({ at: [bay, 4.1, z + .2], scale: [2.2, .14, .2] })
             }
+          }
+          if (place.id === 'estacao') {
+            roofs.push({ at: [x, 3.16, z + 1.84], scale: [20, .24, 4.5] })
+            for (const side of [-1, 1]) {
+              for (const offset of [3.1, 8.7]) {
+                const bay = x + side * offset
+                posts.push({ at: [bay, 1.56, z + 3.26], scale: [.18, 3.12, .18] })
+                details.push({ at: [bay, 2.91, z + 3.26], scale: [.88, .29, .29], color: 0x477674 })
+                lights.push({ at: [bay, 2.92, z + 2], scale: [.7, .17, .4], color: 0xffc377 })
+              }
+              for (let k = 0; k < 10; k++) details.push({
+                at: [x + side * (k + .5), 3.03, z + 4.06], scale: [1, .24, .12], color: k % 2 ? 0x30595a : 0xe6ce99,
+              })
+            }
+            for (const offset of [4.62, 5.68]) posts.push({ at: [x, .072, z + offset], scale: [21, .045, .094] })
+            for (let k = -12; k <= 12; k++) details.push({
+              at: [x + k * .83, .04, z + 5.15], scale: [.24, .05, 1.66], color: 0x553d32,
+            })
           }
           if (place.id === 'igreja') {
             body.push({ at: [x, 7.3, localZ], scale: [3.5, 4, 3.5], color: place.color })

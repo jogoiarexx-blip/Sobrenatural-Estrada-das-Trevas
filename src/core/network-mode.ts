@@ -1,3 +1,5 @@
+import { broadcastSteps, broadcastTitle } from '../missions/broadcast'
+import type { Worker } from '../world/region/roster'
 import type { Scene } from 'three'
 import { canRecruit, chanceFor, contacts, emptyRelations, factions, factionIds, nearestContact, regions, sponsorFor } from '../network/relations'
 import type { ContactId, RegionId } from '../network/relations'
@@ -14,6 +16,8 @@ import type { createCampaignMode } from './campaign-mode'
 interface NetworkWorld {
   usable(): boolean
   position(): Point | undefined
+  followBroadcast(): void
+  host(): { id: 'helena' | 'celia' | Worker; point: Point } | undefined
   outdoorView(): Point | undefined
   minute(): number
   ready(z: number): boolean
@@ -97,6 +101,26 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
         }
       }
     }
+    if (contact === 'mara' && contact !== awayContact()) {
+      const task = section(broadcastTitle)
+      task.className = 'broadcast-card'
+      const point = world.position()
+      if (!state.broadcast && point) {
+        paragraph(task, 'Mara • Ouvi Raul Leal apresentar o programa da madrugada. Fui ao enterro dele há três anos.')
+        const question = document.createElement('details')
+        const prompt = document.createElement('summary')
+        prompt.textContent = 'Tem certeza de que era ele?'
+        question.append(prompt)
+        paragraph(question, 'Ele dedicou uma canção à filha, Helena. Chamou ela de Estrelinha. Só quem cresceu aqui conhece esse apelido. Tente a velha mesa da Aurora, em 91,7 FM.')
+        task.append(question)
+        button(task, 'Investigar a transmissão', true,
+          { type: 'broadcast', step: 'accept', room: 'outdoor', position: { ...point }, minute })
+      } else if (state.broadcast) {
+        paragraph(task, state.broadcast === 'private' ? 'Mara • Helena voltou a dormir. Eu também vou guardar esse segredo.'
+          : state.broadcast === 'archive' ? 'Mara • A Ordem encontrou a mesma sirene em mais duas fitas. Vamos avisar os moradores.'
+          : broadcastSteps[state.broadcast].goal)
+      }
+    }
     const missions = section('Contratos')
     if (state.phase === 'offered') {
       const sponsor = sponsorFor(state.seed, state.index)
@@ -155,6 +179,7 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
     render()
     try {
       const result = await campaign.execute(action)
+      if (!signal.aborted && action.type === 'broadcast' && result === 'applied') world.followBroadcast()
       if (!signal.aborted) status.textContent = result === 'applied' ? 'Gravado no save da campanha.'
         : result === 'ignored' ? 'A ação ficou indisponível. Confira a missão, o estoque ou o saldo.' : 'Falha ao gravar. Tente novamente.'
     } finally {
@@ -187,8 +212,12 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
 
   return {
     open() { show(!!nearby()) },
+    speaker(point: Point) {
+      const id = nearestContact(point, 6)
+      return id && id !== awayContact() ? contacts[id].point : undefined
+    },
     update() {
-      view.update(world.outdoorView(), awayContact(), world.ready)
+      view.update(world.outdoorView(), awayContact(), world.ready, world.host(), world.usable())
       const local = nearby()
       interact.hidden = !local
       if (local) {

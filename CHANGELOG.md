@@ -1,5 +1,35 @@
 # CHANGELOG — Sobrenatural: Estradas das Trevas
 
+## V2.0 em desenvolvimento
+
+- [A voz sob os trilhos](docs/QA-raven-falls.md) abre a Galeria do Eco em Raven Falls. As marcas do vagonete e os sinais do painel permitem identificar uma gravação para o capítulo 5. O jogo salva cada descoberta. Nara Reis e Ivo Dias se revezam na mesa de escuta e fazem rondas em horários diferentes.
+- A mira a pé acompanha os dois eixos além da borda da tela quando o navegador permite a captura do mouse. Soltar o último comando ou trocar de janela libera o cursor. Jim, Sam e Bob acompanham a inclinação com o tronco e os braços e ajustam os passos ao recuar ou andar de lado.
+
+- [O trem das 2h17](docs/QA-raven-falls.md) liga a nova Estação da Serra ao Arquivo da Mina. O caso opcional guarda as pistas, atualiza o GPS e pode identificar a folha de ponto em Sangue na Mina. Lia Nunes e Bento Luz têm horários de trabalho, ronda e descanso.
+- A câmera e a lanterna acompanham a inclinação vertical. Corrigida a interrupção ao usar dois botões do mouse. O analógico direito usa os dois eixos e a inversão de cada eixo é independente. Home nivela a visão.
+- Jim, Sam e Bob flexionam os joelhos ao caminhar e agachar, inclinam o corpo ao correr e acompanham a visão com a cabeça. Moradores próximos alternam os braços e as pernas ao caminhar.
+
+- [O nome no sino](docs/QA-silent-creek.md) abre um caminho alternativo para o capítulo 4. Célia reage ao depoimento do motel e ao caçador ativo. O livro de contas permite continuar depois do expediente. A decisão na igreja tem confirmação, consequência na mina e lembrança no epílogo.
+- Otimizada a seleção de mipmap do atlas nos interiores densos com anisotropia de até 4×. O teste da praça contorna o carro parado antes de atravessar.
+- Novos detalhes na Fazenda Holloway, no Bar do Riacho e na Igreja da Colina. GPS com novos destinos no bar e no cemitério e acesso aos pátios da fazenda e da igreja. O carrilhão combina sinais sonoros e texto.
+
+- [A última transmissão](docs/QA-radio.md) acrescenta um caso opcional com Mara Voss e Helena Leal, sintonia de FM, duas decisões com consequências de reputação e transcrição persistente. Rádio Aurora e Casa Leal abrem sob demanda na Rua do Centro.
+- A câmera abre espaço para ver o contato no acostamento. Mara, Inês, Otto e Helena compartilham animações de proximidade. Jim, Sam e Bob passam a compensar a passada com os ombros e a cabeça.
+- Norte e orientação corrigidos nos mapas. GPS atualizado a pé, pátios do motel e do posto no grafo e marcador circular que preserva a direção.
+- A história e os casos paralelos têm abas próprias. Duas investigações opcionais com progresso salvo e recompensas únicas. O boletim inicial também pode ser encontrado no interior do motel.
+- Formação por missão, reservas, retratos, barras de vida e guia de campo. Novos detalhes nos três modelos e nas bombas de combustível.
+- Abastecimento fracionado, autonomia e alerta de reserva. A diária no motel e na pousada recupera a equipe presente e avança para 06h30. [Roteiro e validação](docs/QA-missoes.md).
+
+- Interiores detalhados passam a preparar a malha dos móveis fixos ao entrar. As torneiras, a gaveta e as luzes mantêm seus controles.
+- A Cabana da Trilha e a Fazenda Holloway receberam cozinhas com torneiras funcionais. O Motel Alvorada recebeu banheiro, balcão de recepção e uma indicação sobre o quarto 12 no espelho.
+- A câmera considera divisórias internas. A vítima da clareira e o mineiro agora têm roupas, rostos e gestos de atenção próprios, com redução de detalhes à distância.
+- A gaveta da Cabana da Trilha guarda uma foto examinável. O verso orienta a busca pelo recibo do quarto 12.
+- Ação E com X alternativo, seleção radial Y, passo furtivo K, inspeção de procedência e lanterna.
+- Câmera com limite de obstáculos, cabine do carro com inclinação, interior da cabana, venezianas e interruptores.
+- Audição e memória das criaturas, variação de silhueta, postura da vítima e sons sintetizados.
+- Qualidade Ultra, validação de recarga de setores e testes de navegadores no PR.
+- Consulte [escopo e pendências](ROADMAP_V2.md). Versão em avaliação, sem migração de formato de campanha.
+
 ## CP16 — V0.15 em validação
 
 - [CP16.5](docs/CP16-imersao.md) integra RV01, objetivos recolhíveis, atalhos, minimapa com edifícios e nova iluminação da Rodovia 17.

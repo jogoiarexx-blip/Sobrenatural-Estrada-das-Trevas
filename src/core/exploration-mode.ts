@@ -1,5 +1,7 @@
+import { inclineCamera, overlapsReticleRow, verticalLook } from '../characters/vertical-view'
+import { atDesk } from '../world/region/roster'
 import { createStreetView } from '../world/region/street-view'
-import { InstancedMesh, MathUtils, Object3D } from 'three'
+import { InstancedMesh, MathUtils, Object3D, SpotLight } from 'three'
 import { createNavigationHud } from '../ui/navigation-hud'
 import type { PerspectiveCamera, Scene } from 'three'
 import { Exploration, hunterIds, hunterRadius, hunters as roster, isHunterId } from '../characters/exploration'
@@ -20,11 +22,17 @@ import { createInteriorAccess } from '../world/blackwood/interior-access'
 import { createRoomParty } from '../world/blackwood/room-party'
 import { interiorOffsetX } from '../world/blackwood/interior-view'
 import { blackwoodRoute, nearestDoor } from '../world/blackwood/layout'
-import { isGroundFree } from '../world/training-ground'
+import { firstBarrier } from '../combat/targeting'
+import { nearbyObstacles, isGroundFree } from '../world/training-ground'
 import type { GroundLayout, Point, Rectangle } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
+import { createInteriorCaseMode } from './interior-case-mode'
+import { createBroadcastMode } from './broadcast-mode'
+import { createTrainMode } from './train-mode'
+import { createMoonMode } from './moon-mode'
+import { onShift } from '../missions/moon'
 import { createSeasonMode } from './season-mode'
 import { createNetworkMode } from './network-mode'
 import { createPropertyMode } from './property-mode'
@@ -53,7 +61,26 @@ export function createExplorationMode(
   resetClock?: () => void,
 ): SceneMode {
   const exploration = new Exploration()
-  const input = createExplorationInput(canvas, signal, () => !!combat?.engaged())
+  const wheel = world ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : null
+  const bag = wheel?.querySelector<HTMLButtonElement>('[value=bag]')
+  const flashlight = new SpotLight(0xffefd0, 32, 23, .43, .58, 1.45)
+  flashlight.visible = false
+  if (wheel) scene.add(flashlight, flashlight.target)
+  let lightOn = false
+  wheel?.querySelector('form')!.addEventListener('submit', event => {
+    event.preventDefault()
+    const choice = event.submitter instanceof HTMLButtonElement ? event.submitter.value : ''
+    wheel.close()
+    if (choice === 'light') lightOn = !lightOn
+    if (choice === 'inspect' || choice === 'emf') {
+      const selector = document.querySelector<HTMLSelectElement>('#investigation-tool')!
+      selector.value = choice
+      selector.dispatchEvent(new Event('change'))
+    }
+    canvas.focus({ preventScroll: true })
+    if (choice === 'bag') services?.openInventory()
+  }, { signal })
+  const input = createExplorationInput(canvas, signal, () => !!combat?.engaged(), !!world)
   const training = world ? undefined : createTrainingView(resources.box)
   const access = world ? createInteriorAccess(scene, resources.box, signal, resources.surfaces) : undefined
   const hunters = createHunterViews(resources.surfaces)
@@ -97,12 +124,13 @@ export function createExplorationMode(
   const marker = createRouteMarker()
   const hud = createVehicleHud()
   const roomParty = access ? createRoomParty(access, exploration, exitPositionFree, allLandmarks) : undefined
-  const team = world && roomParty ? createTeamMode(exploration, car, {
+  const team: ReturnType<typeof createTeamMode> | undefined = world && roomParty ? createTeamMode(exploration, car, {
     ground: ground ?? world.ground,
     rooms: roomParty,
     ready: z => world.stream.isReady(z, hunterRadius),
     outsideFree: exitPositionFree,
     seatsChanged: syncSeats,
+    safe: () => !combat?.engaged() && !access?.loading,
     canPlay: () => canPlay() && !access?.loading,
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal) : undefined
@@ -112,14 +140,23 @@ export function createExplorationMode(
     environment: world.environment,
     usable: () => canPlay() && !car.seatOf(exploration.activeId) &&
       !roomParty?.inside(exploration.activeId) && !access?.loading,
-    canHandoff: id => !car.seatOf(id) && !roomParty?.inside(id),
+    canHandoff: id => !team?.isReserve(id) && !car.seatOf(id) && !roomParty?.inside(id),
     handoff: id => select(id, true),
+    inView: figure => {
+      // A look and a click can arrive in the same simulation tick, before render.
+      const { x, z } = exploration.hunter.position
+      placeOutdoorCamera(x, z, exploration.yaw, true)
+      inclineCamera(camera, pitch, x, z, Infinity)
+      camera.updateMatrixWorld()
+      return overlapsReticleRow(camera, figure)
+    },
     ghostReady: () => investigation?.diagnosis === 'fantasma',
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal, campaign) : undefined
   const services: ReturnType<typeof createServiceMode> | undefined = campaign ? createServiceMode(campaign, car, exploration, {
     room: id => roomParty?.inside(id) ? access?.entrance?.place.id : undefined,
     canOpen: () => canPlay() && !combat?.engaged() && !access?.loading,
+    minute: () => Math.floor(Math.max(world?.environment.minute ?? 0, campaign.state.world?.minute ?? 0)),
     wait: when => environment?.wait(when) ?? Promise.resolve(false),
     reset() {
       resetClock?.()
@@ -143,6 +180,7 @@ export function createExplorationMode(
     const canOpen = canPlay() && !combat?.engaged() && !access?.loading
     return {
       point: exploration.hunter.position,
+      ground: roomParty?.roomFor(id)?.ground ?? world.ground,
       area: (roomParty?.inside(id) ? access?.entrance?.place.id : undefined) ?? 'outdoor',
       canOpen,
       usable: canOpen && !car.seatOf(id) && exploration.hunter.hp > 0,
@@ -152,7 +190,8 @@ export function createExplorationMode(
     if (!document.querySelector<HTMLDialogElement>('#investigation-journal')?.open) canvas.focus({ preventScroll: true })
   }, index => progression?.record({ type: 'journal', index, hunter: exploration.activeId })) : undefined
   const regional = world && createRegionalGps(signal, () => canPlay() && !combat?.engaged() && !access?.loading,
-    () => car.pose, () => {
+    () => roomParty?.inside(exploration.activeId) ? roomParty.portal!.outside
+      : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position, () => {
       resetClock?.()
       canvas.focus({ preventScroll: true })
     })
@@ -200,12 +239,51 @@ export function createExplorationMode(
     usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
     point: () => roomParty?.inside(exploration.activeId) || car.seatOf(exploration.activeId) ? undefined : exploration.hunter.position,
     route: destination => regional?.choose(destination, false),
+    form: size => team?.form(size),
+    canForm: () => car.stopped && hunterIds.every(id => !roomParty?.inside(id) && exploration.states[id].hp > 0),
     focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
   })
+  const interiorWorld = {
+    room: () => roomParty?.inside(exploration.activeId) ? access?.entrance?.place.id : undefined,
+    position: () => exploration.hunter.position,
+    usable: () => canPlay() && !access?.loading && !combat?.engaged() && exploration.hunter.hp > 0,
+  }
+  const updateCases = season && campaign && createInteriorCaseMode(scene, resources, campaign, signal, {
+    ...interiorWorld, report: season.report,
+  })
+  const localMinute = () => Math.max(world?.environment.minute ?? 0, campaign?.state.world?.minute ?? 0)
+  const updateTrain = season && campaign && createTrainMode(campaign, signal, {
+    ...interiorWorld,
+    minute: localMinute,
+    follow: season.followTrain,
+    followGallery: season.followGallery,
+    focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
+  })
+  const updateMoon = season && campaign && createMoonMode(campaign, signal, {
+    ...interiorWorld,
+    minute: localMinute,
+    hunter: () => exploration.activeId,
+    follow: season.followMoon,
+    focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
+  })
+  const updateBroadcast = season && campaign && createBroadcastMode(campaign, signal, {
+    ...interiorWorld,
+    follow: season.followBroadcast,
+    focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
+  })
+  document.querySelector('#gps-destination')?.addEventListener('change', () => season?.clearTracking(), { signal })
   const network = world && campaign && createNetworkMode(scene, resources, campaign, {
     usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
     position: () => car.seatOf(exploration.activeId) || roomParty?.inside(exploration.activeId)
       ? undefined : exploration.hunter.position,
+    host() {
+      const room = interiorWorld.room()
+      const worker = atDesk(room, localMinute())
+      if (worker) return { id: worker, point: exploration.hunter.position }
+      if (room === 'leal') return { id: 'helena', point: exploration.hunter.position }
+      if (room === 'bar' && onShift(localMinute())) return { id: 'celia', point: exploration.hunter.position }
+    },
+    followBroadcast: () => season?.followBroadcast(),
     outdoorView: () => roomParty?.inside(exploration.activeId) ? undefined
       : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position,
     minute: () => Math.max(world.environment.minute, campaign.state.world?.minute ?? 0),
@@ -221,9 +299,31 @@ export function createExplorationMode(
   scene.add(carView.root, marker.root)
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let lastSnapshot = -Infinity
+  let stride = 0
+  let engineInterval = 0
   let interactHeld = false
   let doorHeld = false
   let carLook = 0
+  let pitch = 0
+
+  function placeOutdoorCamera(x: number, z: number, yaw: number, shoulder: boolean) {
+    if (!world) return
+    if (shoulder) {
+      const sine = Math.sin(yaw), cosine = Math.cos(yaw)
+      camera.position.set(x + sine * 3.1 + cosine * .68, 1.72, z + cosine * 3.1 - sine * .68)
+      camera.lookAt(x - sine * 21, 1.42, z - cosine * 21)
+    }
+    const dx = camera.position.x - x, dz = camera.position.z - z
+    const length = Math.hypot(dx, dz)
+    const walls = nearbyObstacles(world.ground, Math.min(z, z + dz), Math.max(z, z + dz))
+    const hit = firstBarrier({ x, z }, { x: dx / length, z: dz / length }, walls, length)
+    if (hit < length) {
+      const factor = Math.max(.05, hit - .26) / length
+      camera.position.x = x + dx * factor
+      camera.position.z = z + dz * factor
+      if (!shoulder) camera.lookAt(x, 1.63, z)
+    }
+  }
 
   function syncSeats() {
     for (const [id, view] of hunters.views) {
@@ -252,7 +352,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['investigate-action', 'hunt-action', 'place-action', 'team-rescue',
+  const actions = ['train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -261,7 +361,7 @@ export function createExplorationMode(
     if (next !== primary) {
       primary?.removeAttribute('data-primary')
       primary = next
-      primary?.setAttribute('data-primary', 'X')
+      primary?.setAttribute('data-primary', world ? 'E' : 'X')
     }
     return primary
   }
@@ -314,6 +414,8 @@ export function createExplorationMode(
     const passed = await roomParty.use(id)
     if (signal.aborted) return
     if (passed) {
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: 'door' }))
+      pitch = 0
       exploration.yaw = 0
       input.reset()
     }
@@ -323,7 +425,7 @@ export function createExplorationMode(
 
   function selectable(id: HunterId): boolean {
     if (id === exploration.activeId) return true
-    return exploration.states[id].hp > 0 && !access?.loading &&
+    return exploration.states[id].hp > 0 && !team?.isReserve(id) && !access?.loading &&
       (!roomParty || roomParty.sameSpace(exploration.activeId, id)) &&
       (!team || car.stopped || (!car.seatOf(exploration.activeId) && !car.seatOf(id)))
   }
@@ -341,7 +443,7 @@ export function createExplorationMode(
     selector.value = id
     team?.switching(previous, id)
     combat?.switching(previous)
-    carLook = 0
+    carLook = pitch = 0
     input.reset()
     hud.clearMessage()
     lastSnapshot = -Infinity
@@ -351,6 +453,41 @@ export function createExplorationMode(
   const listeners = { signal }
   selector.addEventListener('change', () => {
     if (isHunterId(selector.value)) select(selector.value)
+  }, listeners)
+  const photo = document.querySelector<HTMLDialogElement>('#cabin-photo')!
+  const front = photo.querySelector('figure')!
+  const back = photo.querySelector('blockquote')!
+  const flip = photo.querySelector('button')!
+  function showBack(visible: boolean) {
+    front.hidden = visible
+    back.hidden = !visible
+    flip.textContent = visible ? 'Ver frente' : 'Ver verso'
+  }
+  flip.addEventListener('click', () => showBack(!!back.hidden), listeners)
+  photo.addEventListener('close', () => {
+    input.reset()
+    canvas.focus({ preventScroll: true })
+  }, listeners)
+  document.getElementById('drawer-action')!.addEventListener('click', () => {
+    if (!canPlay() || !roomParty?.inside(exploration.activeId)) return
+    access?.toggleDrawer(exploration.hunter.position)
+    canvas.focus({ preventScroll: true })
+  }, listeners)
+  document.getElementById('photo-action')!.addEventListener('click', () => {
+    if (!canPlay() || !roomParty?.inside(exploration.activeId) || !access?.canExamine(exploration.hunter.position)) return
+    input.reset()
+    showBack(false)
+    photo.showModal()
+  }, listeners)
+  document.getElementById('tap-action')!.addEventListener('click', () => {
+    if (!canPlay() || !roomParty?.inside(exploration.activeId)) return
+    access?.toggleTap(exploration.hunter.position)
+    canvas.focus({ preventScroll: true })
+  }, listeners)
+  document.getElementById('room-light')!.addEventListener('click', () => {
+    if (!canPlay() || !roomParty?.inside(exploration.activeId)) return
+    access?.toggleLight(exploration.hunter.position)
+    canvas.focus({ preventScroll: true })
   }, listeners)
   hud.interact.addEventListener('click', interact, listeners)
   access?.action.addEventListener('click', () => void useDoor(), listeners)
@@ -365,7 +502,16 @@ export function createExplorationMode(
   }, listeners)
   canvas.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return
-    if (event.code === 'KeyX') {
+    if (event.code === 'KeyY' && wheel && canPlay() && !access?.loading && !combat?.engaged() && !car.seatOf(exploration.activeId)) {
+      event.preventDefault()
+      const tool = document.querySelector<HTMLSelectElement>('#investigation-tool')!.value
+      for (const item of wheel.querySelectorAll<HTMLButtonElement>('button:not([value=close])')) {
+        item.setAttribute('aria-pressed', String(item.value === 'light' ? lightOn : item.value === tool))
+      }
+      if (bag) bag.disabled = !campaign?.ready
+      input.reset()
+      wheel.showModal()
+    } else if (event.code === 'KeyX' || (world && event.code === 'KeyE')) {
       event.preventDefault()
       refreshAction()?.click()
     } else if (event.code === 'KeyF') {
@@ -420,11 +566,15 @@ export function createExplorationMode(
   return {
     step(elapsed) {
       const motion = input.read()
+      pitch = verticalLook(pitch, motion, elapsed)
       const interactNow = motion.interact && !interactHeld
       interactHeld = motion.interact
       const doorNow = motion.door && !doorHeld
       doorHeld = motion.door
-      if (interactNow) interact()
+      if (interactNow) {
+        if (world) refreshAction()?.click()
+        else interact()
+      }
       if (doorNow) void useDoor()
       if (access?.loading) return
       const id = exploration.activeId
@@ -444,7 +594,7 @@ export function createExplorationMode(
         if (dodge) {
           exploration.move(id, dodge, elapsed, walkBlocked, ground)
         } else {
-          const pace = healing ? 0 : combat?.aiming ? 0.56 : 1
+          const pace = healing ? 0 : motion.crouch ? .43 : combat?.aiming ? 0.56 : 1
           const move = pace === 1 ? motion : { ...motion, right: motion.right * pace, forward: motion.forward * pace, sprint: false }
           exploration.step(move, elapsed, room ? undefined : walkBlocked, room?.ground ?? ground)
         }
@@ -452,10 +602,26 @@ export function createExplorationMode(
       combat?.actions(motion, elapsed, canFight, point =>
         distanceToCar(car.pose, point) < 0.72 || (!!world && !world.stream.isReady(point.z, 0.72)))
       const active = exploration.activeId
+      if (world && seat) {
+        engineInterval -= elapsed
+        if (engineInterval <= 0) {
+          engineInterval = .22
+          document.dispatchEvent(new CustomEvent('engine-speed', { detail: Math.abs(car.speed) }))
+        }
+      } else if (world && exploration.hunter.speed > .2 && !dodge) {
+        stride += exploration.hunter.speed * elapsed
+        if (stride > (motion.sprint ? 1.65 : 1.22)) {
+          stride = 0
+          const surface = room ? 'floor' : Math.abs(exploration.hunter.position.x) < 5 ? 'road' : 'earth'
+          document.dispatchEvent(new CustomEvent('footstep', { detail: { surface, quiet: motion.crouch } }))
+        }
+      }
       if (!car.seatOf(active)) {
         const pose = combat?.pose()
-        if (pose && pose.clip !== 'dodge') exploration.hunter.facing = exploration.yaw + Math.PI
-        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose)
+        if (combat?.aiming || (pose && pose.clip !== 'dodge')) exploration.hunter.facing = exploration.yaw + Math.PI
+        const strafe = combat?.aiming && !dodge && exploration.hunter.speed > .01
+        hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose, motion.crouch && !dodge, pitch,
+          strafe ? motion.right : 0, strafe ? motion.forward : 1)
       }
       team?.step(elapsed, room ? 1 : world?.environment.visibility)
       if (team) for (const other of hunterIds) {
@@ -479,10 +645,10 @@ export function createExplorationMode(
         services.track(metres, impact, elapsed)
       }
       const driver = car.occupant('driver')
+      if (!room) regional?.gps.update(seat ? car.pose : exploration.hunter.position, elapsed)
       if (driver) {
         if (x !== car.pose.x || z !== car.pose.z) {
           progression?.arrive(x, z, car.pose, driver)
-          regional?.gps.update(car.pose, elapsed)
           if (progression) for (const [index, point] of visitWaypoints.entries()) {
             const inside = Math.hypot(car.pose.x - point.x, car.pose.z - point.z) <= point.radius
             if (inside && Math.hypot(x - point.x, z - point.z) > point.radius) {
@@ -523,32 +689,66 @@ export function createExplorationMode(
       const heading = MathUtils.lerp(car.previous.yaw, car.pose.yaw, alpha)
       carView.root.position.set(px, 0, pz)
       carView.root.rotation.y = heading
+      const yawStep = car.pose.yaw - car.previous.yaw
+      const roll = MathUtils.clamp(yawStep * car.speed * .14, -.045, .045)
+      carView.root.rotation.z = reducedMotion.matches ? 0 : roll
       const seat = car.seatOf(exploration.activeId)
       const x = seat ? px : MathUtils.lerp(previous.x, position.x, alpha)
       const z = seat ? pz : MathUtils.lerp(previous.z, position.z, alpha)
       street?.draw(x, z, !!room)
       const yaw = seat ? heading + carLook : exploration.yaw
-      const distance = seat ? 8.4 : reducedMotion.matches ? 6.3 : 5.8
+      // Open a sightline over the shoulder when approaching someone head on.
+      const speaker = !room && !seat && !combat?.aiming && network?.speaker(position)
+      const sine = Math.sin(yaw), cosine = Math.cos(yaw)
+      let talk = 0
+      if (speaker) {
+        const dx = speaker.x - x, dz = speaker.z - z
+        const forward = -sine * dx - cosine * dz
+        talk = MathUtils.smoothstep(forward, -.1, .68) * (1 - MathUtils.smoothstep(Math.hypot(dx, dz), 2.5, 6))
+      }
+      const distance = seat ? 8.4 : MathUtils.lerp(reducedMotion.matches ? 6.3 : 5.8, 2.35, talk)
       camera.position.set(x + Math.sin(yaw) * distance, seat ? 4.1 : 2.85, z + Math.cos(yaw) * distance)
       if (room) {
         const bounds = room.ground.bounds
         camera.position.set(
-          interiorOffsetX + MathUtils.clamp(x + Math.sin(yaw) * 3.3, bounds.minX + 0.35, bounds.maxX - 0.35),
+          interiorOffsetX + MathUtils.clamp(x + Math.sin(yaw) * 3.3 + Math.cos(yaw) * .68, bounds.minX + 0.35, bounds.maxX - 0.35),
           2.22,
-          MathUtils.clamp(z + Math.cos(yaw) * 3.3, bounds.minZ + 0.35, bounds.maxZ - 0.35),
+          MathUtils.clamp(z + Math.cos(yaw) * 3.3 - Math.sin(yaw) * .68, bounds.minZ + 0.35, bounds.maxZ - 0.35),
         )
+        if (room.cameraWalls.length) {
+          const dx = camera.position.x - interiorOffsetX - x
+          const dz = camera.position.z - z
+          const len = Math.hypot(dx, dz)
+          if (len > .001) {
+            const limit = firstBarrier({ x, z }, { x: dx / len, z: dz / len }, room.cameraWalls, len)
+            if (limit < len) {
+              const scale = Math.max(.05, limit - .24) / len
+              camera.position.x = interiorOffsetX + x + scale * dx
+              camera.position.z = z + scale * dz
+            }
+          }
+        }
+        camera.lookAt(interiorOffsetX + x - Math.sin(yaw) * 1.6, 1.12, z - Math.cos(yaw) * 1.6)
+      } else {
+        camera.position.x += cosine * talk * 3.12
+        camera.position.z -= sine * talk * 3.12
+        camera.lookAt(x - sine * talk, seat ? 1.38 : 1.63 - talk * .37, z - cosine * talk)
       }
-      camera.lookAt(x + (room ? interiorOffsetX : 0), seat ? 1.38 : room ? 1.25 : 1.63, z)
-      if (combat?.aiming && !seat && !room) {
-        const sine = Math.sin(yaw)
-        const cosine = Math.cos(yaw)
-        camera.position.set(x + sine * 3.1 + cosine * 0.68, 1.72, z + cosine * 3.1 - sine * 0.68)
-        camera.lookAt(x - sine * 21, 1.42, z - cosine * 21)
+      if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
+      inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
+      flashlight.visible = lightOn && !seat
+      if (flashlight.visible) {
+        const originX = x + (room ? interiorOffsetX : 0)
+        flashlight.position.set(originX + Math.cos(yaw) * .24, 1.47, z - Math.sin(yaw) * .24)
+        const reach = 8 * Math.cos(pitch)
+        flashlight.target.position.set(originX - sine * reach, .78 + 8 * Math.sin(pitch), z - cosine * reach)
       }
       shadows.count = 0
       if (!room) shadow(px, pz, heading, 3.8, 7.3)
       for (const [id, hunter] of hunters.views) {
-        hunter.root.visible = !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
+        const tooClose = !seat && Math.hypot(hunter.root.position.x - camera.position.x,
+          hunter.root.position.z - camera.position.z) < .84
+        hunter.root.visible = !tooClose && !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
           Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
         if (hunter.root.visible && !car.seatOf(id) && !room && !roomParty?.inside(id)) {
           shadow(hunter.root.position.x, hunter.root.position.z, 0, 1.48, 1.13)
@@ -587,6 +787,10 @@ export function createExplorationMode(
           }
         }
         season?.update()
+        updateCases?.()
+        updateBroadcast?.()
+        updateMoon?.()
+        updateTrain?.()
         network?.update()
         property?.update()
         environment?.update(metrics)
@@ -598,8 +802,10 @@ export function createExplorationMode(
         }
         progression?.update(now, metrics)
         services?.update(metrics)
+        if (wheel?.open && bag) bag.disabled = !campaign?.ready
         combat?.update(metrics)
         investigation?.update(now, metrics)
+        access?.updateFurniture(position, !!room && canPlay())
         refreshAction()
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)
@@ -607,6 +813,7 @@ export function createExplorationMode(
         metrics.dataset.x = (seat ? car.pose.x : position.x).toFixed(2)
         metrics.dataset.z = (seat ? car.pose.z : position.z).toFixed(2)
         metrics.dataset.yaw = yaw.toFixed(2)
+        metrics.dataset.pitch = pitch.toFixed(3)
         metrics.dataset.seat = seat ?? 'foot'
         metrics.dataset.carX = car.pose.x.toFixed(2)
         metrics.dataset.carZ = car.pose.z.toFixed(2)
@@ -630,6 +837,11 @@ export function createExplorationMode(
     },
     dispose() {
       primary?.removeAttribute('data-primary')
+      photo.close()
+      wheel?.close()
+      flashlight.removeFromParent()
+      flashlight.target.removeFromParent()
+      flashlight.dispose()
       street?.dispose()
       navigation?.dispose()
       network?.dispose()

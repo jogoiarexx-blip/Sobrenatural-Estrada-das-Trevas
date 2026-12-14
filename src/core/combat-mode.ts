@@ -25,6 +25,7 @@ interface CombatWorld {
   usable(): boolean
   canHandoff(id: HunterId): boolean
   handoff(id: HunterId): void
+  inView(figure: Point & { radius: number }): boolean
   ghostReady(): boolean
   focus(): void
 }
@@ -100,8 +101,9 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   function attack(strike: Strike, amount: number, range: number, assist: number) {
     const { position } = exploration.hunter
     const hunt = hunts.encounter
+    const visible = aiming ? world.inView : undefined
     if (hunt) {
-      const target = targetAhead(position, exploration.yaw, hunt.visibleTargets(), hunt.ground.obstacles, range, assist)
+      const target = targetAhead(position, exploration.yaw, hunt.visibleTargets(), hunt.ground.obstacles, range, assist, visible)
       if (target) {
         const hp = target.hp
         const id = exploration.activeId
@@ -112,7 +114,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       }
       return
     }
-    const target = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, range, assist)
+    const target = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, range, assist, visible)
     if (!target) return
     arena.hit(target, amount)
     mark = 0.19
@@ -184,7 +186,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       shot = Math.max(0, shot - dt)
       mark = Math.max(0, mark - dt)
       if (pendingMelee) pendingMelee.delay -= dt
-      aiming = engaged() && allowActions && motion.aim && maneuvers.state(exploration.activeId).dodge === 0
+      aiming = allowActions && motion.aim && maneuvers.state(exploration.activeId).dodge === 0
       const id = exploration.activeId
       if (engaged() && allowActions && motion.dodge && !prior.dodge) {
         const magnitude = Math.hypot(motion.right, motion.forward)
@@ -244,7 +246,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       const hunt = hunts.encounter
       if (hunt) {
         hunt.step(dt, position, amount => damage(id, amount), blocked,
-          world.environment.visibility, world.environment.period === 'night')
+          world.environment.visibility, world.environment.period === 'night',
+          motion.crouch, motion.fire ? 16 : Math.min(10, exploration.hunter.speed * 1.5))
         if (hunt.phase !== 'active') finishHunt(hunt.message, hunt.phase === 'failed')
       } else {
         arena.step(dt, position, amount => damage(id, amount), blocked)

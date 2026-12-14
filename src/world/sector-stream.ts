@@ -78,6 +78,8 @@ export class SectorStream {
   dispose(): void {
     for (const sector of this.active.values()) sector.dispose()
     this.active.clear()
+    this.row = NaN
+    this.predicted = NaN
     this.desired = []
     this.queue = []
   }

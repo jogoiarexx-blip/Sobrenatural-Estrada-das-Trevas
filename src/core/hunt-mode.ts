@@ -8,6 +8,7 @@ import { HuntEncounter } from '../hunts/encounter'
 import { createHuntView } from '../hunts/view'
 import type { CampaignAction } from '../missions/campaign'
 import { fixedPayout, hasProof } from '../missions/director'
+import { clearPath } from '../world/training-ground'
 import type { GroundLayout, Point } from '../world/training-ground'
 import type { SceneResources } from '../world/scene-resources'
 import { dollars } from './campaign-mode'
@@ -63,7 +64,7 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
     if (pending) return site === pending.site ? { name: 'Tentar salvar recompensa' } : undefined
     if (completed(site)) return
     const bits = seen(site)
-    const sign = site.signs?.findIndex((item, i) => item && !(bits & (1 << i)) && distance(point, item.at) <= 2.25)
+    const sign = site.signs?.findIndex((item, i) => item && !(bits & (1 << i)) && distance(point, item.at) <= 2.25 && clearPath(point, item.at, ground))
     if (sign !== undefined && sign >= 0) return { name: sign === 2 ? campaign.offer.event.action : 'Registrar vestígio', site, sign }
     if (unlock(site, ghostReady) && distance(point, site.start) <= 3) return { name: 'Iniciar caçada', site }
   }

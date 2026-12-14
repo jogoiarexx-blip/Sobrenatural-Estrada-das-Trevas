@@ -30,6 +30,7 @@ export class HuntEncounter {
   elapsed = 0
   message = ''
   private perception = 0
+  private memory = 5
   private readonly contact: Point
 
   constructor(readonly site: HuntSite, world: GroundLayout) {
@@ -72,8 +73,8 @@ export class HuntEncounter {
   action(point: Point) {
     if (this.phase !== 'active' || this.channel > 0) return undefined
     const { species, victim, device } = this.site
-    if (victim && !this.rescued) return distance(point, victim) <= reach ? 'Resgatar vítima' : undefined
-    if (distance(point, device) > reach) return undefined
+    if (victim && !this.rescued) return distance(point, victim) <= reach && this.clear(point, victim, distance(point, victim)) ? 'Resgatar vítima' : undefined
+    if (distance(point, device) > reach || !this.clear(point, device, distance(point, device))) return undefined
     switch (species) {
       case 'fantasma': return this.containment > 0 ? 'Purificar vínculo' : 'Conter manifestação'
       case 'vampiro': return this.prepared ? undefined : 'Neutralizar ninho'
@@ -192,7 +193,7 @@ export class HuntEncounter {
   }
 
   step(dt: number, point: Point, damage: (amount: number) => void, blocked?: (point: Point) => boolean,
-    visibility = 1, night = false) {
+    visibility = 1, night = false, crouched = false, noise = 0) {
     if (this.phase !== 'active') return
     this.elapsed += dt
     this.containment = Math.max(0, this.containment - dt)
@@ -210,14 +211,18 @@ export class HuntEncounter {
     }
 
     // Percepção em cadência própria. Movimento, janelas de ataque e interações seguem o tick fixo.
+    this.memory = Math.max(0, this.memory - dt)
     this.perception -= dt
     if (this.perception <= 0) {
       this.perception = 0.10
-      const sight = 19 * (0.72 + visibility * 0.28) + (nocturnal ? 2.5 : 0)
+      const sight = (19 * (0.72 + visibility * 0.28) + (nocturnal ? 2.5 : 0)) * (crouched ? .58 : 1)
       if (this.targets.some(target => {
         const gap = distance(target, point)
-        return target.hp > 0 && gap < sight && this.clear(target, point, gap)
+        if (target.hp <= 0) return false
+        const clear = this.clear(target, point, gap)
+        return (clear && gap < sight) || gap < noise * (clear ? 1 : .48)
       })) {
+        this.memory = 5
         this.contact.x = point.x
         this.contact.z = point.z
       }
@@ -260,7 +265,7 @@ export class HuntEncounter {
         }
       }
       if (species === 'demonio') continue
-      let destination = this.contact
+      let destination = this.memory > 0 ? this.contact : target.spawn
       if (species === 'fantasma') {
         const anchor = this.site.device
         destination = {
@@ -270,7 +275,7 @@ export class HuntEncounter {
       } else if (target.behavior === 'retreat') {
         destination = species === 'vampiro' ? this.site.device : target.spawn
       }
-      const flank = species === 'vampiro' && target.behavior === 'watch' && gap > 5 ? (index === 0 ? -1 : 1) * 2.6 : 0
+      const flank = this.memory > 0 && species === 'vampiro' && target.behavior === 'watch' && gap > 5 ? (index === 0 ? -1 : 1) * 2.6 : 0
       const x = destination.x + flank - target.x
       const z = destination.z - target.z
       const length = Math.hypot(x, z)

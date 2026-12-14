@@ -7,10 +7,12 @@ import type { JournalState } from '../investigation/journal'
 import { openInvestigationStore } from '../save/investigation-store'
 import { createInvestigationHud } from '../ui/investigation-hud'
 import { interiorOffsetX } from '../world/blackwood/interior-view'
-import type { Point } from '../world/training-ground'
+import { clearPath } from '../world/training-ground'
+import type { GroundLayout, Point } from '../world/training-ground'
 
 interface FieldContext {
   point: Point
+  ground: GroundLayout
   area: Area
   usable: boolean
   canOpen: boolean
@@ -105,13 +107,19 @@ export function createInvestigationMode(
     redraw()
   }
 
+  function reachable(point: Point, area: Area, ground: GroundLayout) {
+    const clue = nearestEvidence(point, area, journal)
+    return clue && clearPath(point, clue.point, ground) ? clue : undefined
+  }
+
   function inspect() {
-    const { point, area, usable } = context()
+    const { point, area, ground, usable } = context()
     if (!ready || !usable) return
     const clue = nearestEvidence(point, area, journal)
-    if (!clue) return
+    if (!clue || !clearPath(point, clue.point, ground)) return
     if (clue.tool === tool) {
       change(record(journal, clue.id))
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: tool === 'emf' ? 'emf' : 'record' }))
       onClue?.(clues.findIndex(candidate => candidate.id === clue.id))
       notice = `Pista registrada: ${clue.name}`
       noticeUntil = performance.now() + 2600
@@ -133,9 +141,9 @@ export function createInvestigationMode(
       }
     },
     update(now: number, metrics: HTMLElement) {
-      const { point, area, usable, canOpen } = context()
+      const { point, area, ground, usable, canOpen } = context()
       hud.availability(canOpen)
-      const clue = ready && usable ? nearestEvidence(point, area, journal) : undefined
+      const clue = ready && usable ? reachable(point, area, ground) : undefined
       const trace = ready && usable && tool === 'emf' ? nearestEvidence(point, area, journal, 8) : undefined
       const strength = trace?.tool === 'emf'
         ? Math.max(1, 5 - Math.floor(Math.hypot(point.x - trace.point.x, point.z - trace.point.z) / 1.6))

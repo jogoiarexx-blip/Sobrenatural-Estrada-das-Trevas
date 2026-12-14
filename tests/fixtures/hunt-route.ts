@@ -24,6 +24,11 @@ export async function parkAtPlaza(page: Page) {
 export async function reachPlazaHunt(page: Page) {
   const metrics = page.locator('#metrics')
   await parkAtPlaza(page)
+  // The stopping position varies with input latency. Clear the front of
+  // the parked car before crossing from the driver's side to the plaza.
+  const carZ = Number(await metrics.getAttribute('data-car-z'))
+  await walkTo(page, 'z', carZ - 4.5)
+  await walkTo(page, 'x', 9.5)
   await walkTo(page, 'z', -265)
   await walkTo(page, 'x', 15, true)
   await expect(page.getByRole('button', { name: 'Registrar vestígio' })).toBeVisible()

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1, "id": "radio", "width": 12, "depth": 9, "height": 3.4,
+  "walls": 5331040, "floor": 4996657,
+  "furniture": [
+    {"kind":"studio","x":0,"z":-2.45,"width":3.8,"depth":1.35,"height":0.94,"color":7554618},
+    {"x":-4.55,"z":-3.8,"width":2.2,"depth":0.86,"height":2.15,"color":5851973},
+    {"x":4.55,"z":-3.8,"width":2.2,"depth":0.86,"height":2.15,"color":5851973},
+    {"kind":"parlor","x":3.7,"z":2,"width":3.2,"depth":1.1,"height":1.08,"color":3886178}
+  ]
+}

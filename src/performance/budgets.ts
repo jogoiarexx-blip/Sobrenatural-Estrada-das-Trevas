@@ -16,6 +16,7 @@ export const profiles = {
   low: { scale: 0.8, anisotropy: 2 },
   medium: { scale: 0.9, anisotropy: 4 },
   high: { scale: 1, anisotropy: 8 },
+  ultra: { scale: 1.15, anisotropy: 16 },
 } as const
 
 export type Quality = keyof typeof profiles

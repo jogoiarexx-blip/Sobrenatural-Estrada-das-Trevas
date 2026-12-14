@@ -1,3 +1,11 @@
+import { applyGallery, validGallery } from './gallery'
+import type { GalleryStage, GalleryAction } from './gallery'
+import { applyTrain, validTrain } from './last-train'
+import type { TrainStage, TrainAction } from './last-train'
+import { applyBroadcast, validBroadcast } from './broadcast'
+import type { Broadcast, BroadcastAction } from './broadcast'
+import { readEvidence, validCases } from './interior-cases'
+import type { CaseProgress, Reading } from './interior-cases'
 import { relays } from '../world/environment/relays'
 import { advance, validSeason } from './season'
 import type { Season, StoryAction } from './season'
@@ -15,7 +23,7 @@ import type { Economy, MarketAction } from '../economy/market'
 import { speciesIds } from '../investigation/case-file'
 import type { SpeciesId } from '../investigation/case-file'
 import { fixedPayout, generateContract, hasProof } from './director'
-import { maximumMinute, periodAt, startMinute } from '../world/environment/cycle'
+import { maximumMinute, nextVisitTime, periodAt, startMinute } from '../world/environment/cycle'
 import { eventAvailable, rewardBit } from '../world/environment/road-events'
 import type { RoadReward } from '../world/environment/road-events'
 
@@ -25,6 +33,10 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  gallery?: GalleryStage
+  train?: TrainStage
+  broadcast?: Broadcast
+  cases?: CaseProgress
   relay?: number
   season?: Season
   seed: number
@@ -43,12 +55,17 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | GalleryAction
+  | TrainAction
+  | BroadcastAction
+  | Reading
   | { type: 'relay'; stage: number; minute: number }
   | { type: 'story'; action: StoryAction }
   | { type: 'network'; action: NetworkAction }
   | { type: 'sponsored'; id: string }
   | { type: 'property'; action: PropertyAction }
   | { type: 'checkpoint'; site: PropertyId }
+  | { type: 'overnight'; minute: number }
   | { type: 'world-time'; minute: number }
   | { type: 'road-event'; event: RoadReward; minute: number }
   | { type: 'market'; action: MarketAction; actor?: HunterId }
@@ -67,7 +84,21 @@ export function newCampaign(seed: number): Campaign {
 
 export const earnedBunker = (state: Campaign) => state.contractTotal > 0 || state.fixedPaid.length > 0
 
+// Each investigation can replace one clue, even when solved before chapter 5.
+function checkMine(state: Campaign): Campaign {
+  const s = state.season
+  if (s?.step !== 5) return state
+  const clues = s.clues | (state.train === 'closed' ? 1 : 0) | (state.gallery === 'resolved' ? 2 : 0)
+  return clues === s.clues ? state : { ...state, season: { ...s, clues } }
+}
+
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'train' || action.type === 'gallery') {
+    const next = action.type === 'train' ? applyTrain(state, action) : applyGallery(state, action)
+    return next === state ? state : checkMine(next)
+  }
+  if (action.type === 'broadcast') return applyBroadcast(state, action)
+  if (action.type === 'read') return readEvidence(state, action)
   if (action.type === 'relay') {
     const world = state.world ?? { minute: startMinute, roadside: 0 }
     if (action.stage !== (state.relay ?? 0) || action.stage >= relays.length ||
@@ -81,7 +112,10 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
     }
     return { ...state, relay, economy, world: { ...world, minute: action.minute } }
   }
-  if (action.type === 'story') return advance(state, action.action)
+  if (action.type === 'story') {
+    const next = advance(state, action.action)
+    return next === state ? state : checkMine(next)
+  }
   if (action.type === 'network') {
     const world = state.world ?? { minute: startMinute, roadside: 0 }
     const result = applyNetwork(state.relations ?? emptyRelations, state.economy, state.wallet, state.seed,
@@ -116,6 +150,15 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
       ...state, economy: { ...economy, fuel, bag: { ...economy.bag, medkit } },
       world: { minute, roadside: progress.roadside | rewardBit(event) },
     }
+  }
+  if (action.type === 'overnight') {
+    const world = state.world ?? { minute: startMinute, roadside: 0 }
+    if (!integer(action.minute, world.minute, maximumMinute)) return state
+    const minute = nextVisitTime(action.minute, 'morning')
+    if (minute === maximumMinute) return state
+    const economy = applyMarket(state.economy, state.wallet, { kind: 'rest' })
+    if (economy === state.economy) return state
+    return { ...state, world: { ...world, minute }, economy, wallet: state.wallet + state.economy.spent - economy.spent }
   }
   if (action.type === 'market') {
     const economy = applyMarket(state.economy, state.wallet, action.action)
@@ -223,13 +266,17 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { relay, season, world, estate, relations, progression, ...campaign } = state
+  const { gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(gallery ? { gallery, galleryHash: checksum([integrityHash, gallery]) } : {}),
+    ...(train ? { train, trainHash: checksum([integrityHash, train]) } : {}),
+    ...(broadcast ? { broadcast, broadcastHash: checksum([integrityHash, broadcast]) } : {}),
+    ...(cases ? { cases, casesHash: checksum([integrityHash, cases]) } : {}),
     ...(relay ? { relay, relayHash: checksum([integrityHash, relay]) } : {}),
     ...(season ? { season, seasonHash: checksum([integrityHash, season]) } : {}),
     ...(regionalRoute === undefined ? {} : { regionalRoute, regionalIntegrityHash: checksum([integrityHash, regionalRoute]) }),
@@ -263,6 +310,23 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.gallery !== undefined || raw.galleryHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validGallery(raw.gallery) || raw.galleryHash !== checksum([integrity, raw.gallery])) return
+    state.gallery = raw.gallery
+  }
+  if (raw.train !== undefined || raw.trainHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validTrain(raw.train) || raw.trainHash !== checksum([integrity, raw.train])) return
+    state.train = raw.train
+  }
+  if (raw.broadcast !== undefined || raw.broadcastHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validBroadcast(raw.broadcast) ||
+        raw.broadcastHash !== checksum([integrity, raw.broadcast])) return
+    state.broadcast = raw.broadcast
+  }
+  if (raw.cases !== undefined || raw.casesHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validCases(raw.cases) || raw.casesHash !== checksum([integrity, raw.cases])) return
+    state.cases = raw.cases
   }
   if (raw.relay !== undefined || raw.relayHash !== undefined) {
     if (raw.schemaVersion !== 3 || !integer(raw.relay, 1, relays.length) ||

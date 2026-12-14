@@ -134,7 +134,13 @@
   background: var(--panel);
   border-inline-start-color: var(--accent);
 }
-.campaign-ui #investigation-field { top: auto; bottom: 8rem; }
+/* Flow the clue prompt above the roster, including when the status wraps. */
+.campaign-ui #party-stack {
+  position:absolute;inset:auto auto 1.25rem 1.3rem;max-width:calc(100% - 2rem);
+  display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;pointer-events:none
+}
+.campaign-ui #party-stack :is(#team-hud,#investigation-field) {position:static;inset:auto}
+.campaign-ui #party-stack #investigation-field {pointer-events:auto;max-width:min(31rem,90vw)}
 .campaign-ui #place-status { top: max(7rem, 16vh); pointer-events: none; }
 .campaign-ui #road-event-message {
   position: fixed; z-index: 2; inset: auto 23% 6rem; padding: .42rem; text-align: center;
@@ -162,8 +168,8 @@
 #mini-map i { position: absolute; left: 0; top: 0; height: 4px; background: #74817c; transform-origin: left center; }
 #mini-map .dirt { background: #887763; height: 2px; }
 #mini-route i { background: #edbb78; height: 2px; }
-#mini-player { position: absolute; left: 50%; top: 50%; color: #f7f7ea; font-size: .9rem; text-shadow: 0 0 3px #000; }
-#mini-marker { position: absolute; border-radius: 50%; width: 7px; height: 7px; background: #edbb78; transform: translate(-50%, -50%); }
+#mini-player { z-index:2; position: absolute; left: 50%; top: 50%; color: #f7f7ea; font-size: .9rem; text-shadow: 0 0 3px #000; }
+#mini-marker { z-index:1; box-shadow:0 0 0 2px #201610,0 0 0 4px #ffc27780; position: absolute; border-radius: 50%; width: 7px; height: 7px; background: #edbb78; transform: translate(-50%, -50%); }
 #mini-target { margin: 0; padding: .28rem .3rem; background: var(--panel); }
 #mini-target:empty { display: none; }
 #game-loading { display: none; }
@@ -213,7 +219,7 @@
   .campaign-ui :is(.game-brand, .controls #environment-readout) { display: none; }
   #navigation-hud { right: .45rem; top: max(7.6rem, 16vh); transform: scale(.72); transform-origin: top right; }
   .campaign-ui :is(#hunt-hud, #investigation-field, #vehicle-status, #place-status) { top: max(7.6rem, 16vh); left: .45rem; }
-  .campaign-ui #investigation-field { top: auto; bottom: 6.8rem; }
+  .campaign-ui #party-stack {inset:auto auto 3.5rem .6rem}
   .campaign-ui #team-hud { left: .4rem; bottom: .35rem; font-size: .64rem; padding: .32rem; }
   .campaign-ui #combat-hud, .campaign-ui #drive-hud { right: .4rem; bottom: .35rem; font-size: .67rem; }
   #driving-interactions { inset: auto 14% 5.5rem; font-size: .78rem; }
@@ -288,6 +294,7 @@
 .campaign-ui :is(#vehicle-status,#hunt-hud){top:5rem}
 .campaign-ui :is(#drive-hud,#combat-hud,#investigation-field){z-index:2}
 @media(max-width:1000px){
+  .campaign-ui #party-stack {inset:auto auto 3.5rem .6rem}
   .campaign-ui #game-interface > .controls {padding:.6rem;gap:.3rem}
   .campaign-ui .controls > #environment-readout {left:.7rem;top:2.9rem}
   #field-bar {top:auto;bottom:.6rem}
@@ -303,7 +310,7 @@
   .campaign-ui #gps-region::before {display:none}
   .campaign-ui #hunter,.campaign-ui #team-menu summary,.campaign-ui #pause {font-size:.74rem;padding:.25rem;min-height:32px}
   .campaign-ui #pause {font-size:0;width:32px}
-  .campaign-ui #pause::before {content:'Ⅱ';font-size:1rem}
+  .campaign-ui #pause::before {content:'';display:inline-block;width:4px;height:13px;border-inline:3px solid currentColor}
   .campaign-ui #team-hud {font-size:.68rem}
   .campaign-ui #game-interface > .controls #environment-readout {display:block;font-size:.68rem}
   #field-bar button:is(:hover,:focus-visible)::after {position:fixed;bottom:105%}
@@ -366,3 +373,265 @@
   border-radius: 4px;
 }
 .campaign-ui button[data-primary]:is(:hover, :focus-visible) { background: #533e23; }
+
+/* Preserve sight lines in the centre of the viewport. */
+.campaign-ui .playfield::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 54%, #090d1645);
+  pointer-events: none;
+}
+#launcher nav button { transition: padding .16s, color .16s; }
+#launcher nav button:enabled:is(:hover, :focus-visible) { padding-inline-start: 1.55rem; }
+@media (prefers-reduced-motion: reduce) {
+  #launcher nav button { transition: none; }
+}
+.reduce-interface-motion #launcher nav button { transition: none; }
+.campaign-ui #investigation-field:has(button[data-primary]) {
+  border-color: #deb986;
+  background: linear-gradient(120deg, #13171afa, #20292df0);
+  border-radius: .35rem;
+}
+
+.campaign-ui #equipment-wheel {
+  width: min(25rem, 90vw, 88dvh);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #15191ff0 26%, #202a30eb 27% 59%, #101418f5 60%);
+  border: 1px solid #b69664;
+}
+#equipment-wheel form {
+  display: grid;
+  height: 100%;
+  grid-template: repeat(3, 1fr) / 38% 24% 38%;
+  align-items: center;
+  justify-items: center;
+}
+#equipment-wheel button { padding: .6em .35em; font-size: clamp(.68rem, 2.9vmin, .95rem); }
+#equipment-wheel [value=inspect] { grid-area: 1 / 1 / 2 / 4; }
+#equipment-wheel [value=emf] { grid-area: 2 / 3; }
+#equipment-wheel [value=light] { grid-area: 2 / 1; }
+#equipment-wheel [value=bag] { grid-area: 3 / 1 / 4 / 4; }
+#equipment-wheel [value=close] { grid-area: 2 / 2; border-radius: 50%; width: 2.6em; }
+#equipment-wheel [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+
+.campaign-ui #cabin-photo { width: min(34rem, 86vw); max-height: 88dvh; }
+#cabin-photo h2 { font: 1.45rem Georgia, serif; margin: 0 0 1rem; }
+#cabin-photo :is(figure, blockquote) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: .85rem;
+  color: #312621;
+  background: #ebddbe;
+  box-shadow: 0 .5rem 1rem #0006;
+  transform: rotate(-1deg);
+}
+#cabin-photo img { width: 100%; display: block; filter: sepia(.62) contrast(.92); }
+#cabin-photo figcaption { margin-top: .75rem; font: italic 1.05rem Georgia, serif; }
+#cabin-photo blockquote {
+  display: grid;
+  align-items: center;
+  min-height: 14rem;
+  padding: 2rem;
+  font: italic 1.23rem/1.6 Georgia, serif;
+  background: repeating-linear-gradient(#ebddbe 0 1.9rem, #cdbd9e 1.9rem 1.95rem);
+}
+#cabin-photo footer { display: flex; gap: .5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+
+/* Field guide, dispatch and service counters */
+.season-stamp {
+  display:flex;align-items:center;gap:.85rem;margin-bottom:1.6rem;
+  font:600 .71rem system-ui;letter-spacing:.19em;color:#efd4a8
+}
+.season-stamp span {
+  border:1px solid currentColor;border-radius:3px 3px 50% 50%;letter-spacing:0;
+  padding:.18rem .46rem .35rem;font:700 1rem Georgia
+}
+#launcher nav {
+  border-top:1px solid #eccb902b;padding-top:.55rem;counter-reset:menu;gap:.22rem;
+  max-width:min(100%,20rem)
+}
+#launcher nav button {counter-increment:menu;display:flex;align-items:center;gap:1.2rem}
+#launcher nav button::before {content:counter(menu,decimal-leading-zero) / "";font: .74rem monospace;letter-spacing:.1em;color:#cea371}
+#launcher nav button:focus-visible {outline:1px solid var(--accent);outline-offset:0}
+.campaign-ui dialog {
+  background:linear-gradient(142deg,#253331,#131e1e 55%,#0f1618);
+  box-shadow:0 1.2rem 4rem #0009,inset 0 2px #d2aa74;border:1px solid #dbbb845e;border-radius:.45rem
+}
+.campaign-ui dialog header {padding-block:.2rem .9rem;border-bottom:1px solid var(--line)}
+.campaign-ui dialog button:not(:disabled):is(:hover,:focus-visible) {background:#554229;color:#fff3d5}
+.campaign-ui dialog summary {cursor:pointer}
+#field-guide header {display:flex;justify-content:space-between;align-items:center}
+#field-guide details {border-top:1px solid var(--line);padding:.9rem .35rem;line-height:1.55}
+#field-guide summary {color:var(--accent);font-weight:600}
+#field-guide p {font-size:.91rem}
+#field-guide kbd {padding:.1rem .4rem;background:#0c1514;border:1px solid var(--line);border-radius:3px;color:var(--accent)}
+.campaign-ui #season-dialog {width:min(42rem,calc(100% - 1.5rem))}
+#case-nav {display:flex;margin-top:1rem;gap:.35rem}
+#case-nav button {flex:1;padding:.6rem .35rem;font-size:.92rem}
+#case-nav [aria-pressed=true],#team-menu [aria-pressed=true] {
+  border-color:var(--accent);color:#ffe3b7;background:#473822;box-shadow:inset 0 -2px var(--accent)
+}
+#season-content {margin-top:.95rem}
+#season-content ol {list-style:none;display:flex;gap:.3rem;padding:0;margin:.85rem 0}
+#season-content ol li {
+  flex:1;text-align:center;border-bottom:2px solid #6e9387;padding:.4rem .1rem;
+  font:600 .87rem monospace;color:#b3cebd
+}
+#season-content ol [aria-current] {color:#ffdc9d;border-color:var(--accent);background:#e0b57518}
+#season-content ol [aria-current] ~ li {color:#9ca49f;border-color:#43504b}
+#season-content section, #services-garage, #services-motel, #services-goods li {
+  padding:.9rem 1rem;margin:.6rem 0;border:1px solid #dfc79a38;background:#08100f59;border-radius:5px
+}
+#season-content details {font-size:.9rem;color:#ced6ca}
+#season-content p {margin:.6rem 0}
+#season-content .case-reward {color:#acd1ba;font-size:.89rem}
+#season-content .case-receipt {
+  border-left:3px solid var(--accent);background:#fde1a810;color:#fce4bc;padding:.8rem .9rem;
+  font:1.12rem/1.5 Georgia,serif
+}
+#season-content button,#services-dialog button {padding:.48rem .72rem}
+#services-garage meter {width:100%;height:1rem}
+#services-garage h3 {margin:0}
+#services-wallet {font-weight:bold;color:var(--accent)}
+#services-motel button,#services-garage button {margin:.18rem}
+#services-status:not(:empty) {background:#192827;color:#c0f0d6;border-left:2px solid #8cc7ad;padding:.7rem;position:sticky;bottom:0}
+#services-motel button:first-of-type, #services-garage button:first-of-type, #season-content section > button {
+  color:#ffe0b2;background:#403320;border-color:#c69a62
+}
+.campaign-ui #team-menu > div {
+  min-width:0;width:min(18rem,calc(100vw - 2rem));padding:.9rem;max-height:calc(100dvh - 6rem);overflow:auto;
+  box-sizing:border-box;background:linear-gradient(140deg,#253330,#0d1518);border:1px solid #ebc99555;
+  box-shadow:0 .6rem 1.5rem #0008;border-radius:.4rem
+}
+#team-menu strong {color:var(--accent);font:1.15rem Georgia}
+#team-menu .formations {display:flex;margin-top:.5rem}
+#team-menu .formations button {flex:1}
+#formation-hint {color:#c8cdc1;line-height:1.45;font-size:.82rem;margin:.45rem 0 .7rem}
+#team-menu select {width:100%;margin-top:.35rem}
+.campaign-ui #team-hud {width:min(14rem,36vw);max-width:none;background:linear-gradient(100deg,#0c1516f5,#121e1eeb);font-variant-numeric:tabular-nums}
+.campaign-ui #team-hud li {--life:#91cfaf;grid-template-columns:2rem 1fr;align-items:center;column-gap:.58rem;margin:.38rem 0}
+#team-hud li[data-level=injured] {--life:#f6c16a}
+#team-hud li:is([data-level=down],[data-level=critical]) {--life:#ff826b;color:var(--life)}
+#team-hud .portrait {grid-row:1/3;border:1px solid #77948d;border-radius:.27rem;overflow:hidden}
+#team-hud .portrait svg {display:block;width:100%}
+#team-hud [data-active=true] .portrait {border-color:var(--accent)}
+#team-hud [data-reserve=true] {color:#b5b9b6}
+#team-hud [data-reserve=true] .portrait {filter:grayscale(1)}
+.campaign-ui #team-hud meter {height:.73rem;min-width:0;accent-color:var(--life)}
+.campaign-ui #team-hud meter::-webkit-meter-bar {background:#344441;border-radius:1px}
+.campaign-ui #team-hud meter::-webkit-meter-optimum-value {background:var(--life)}
+.campaign-ui #team-hud meter::-moz-meter-bar {background:var(--life)}
+#compass-heading::before {content:'Rumo ' / "";font-weight:400}
+@media(max-width:700px) {
+  .campaign-ui #team-menu > div {position:fixed;inset:3.3rem .5rem auto auto}
+  .campaign-ui #team-hud li {grid-template-columns:1fr;line-height:1.2}
+  #team-hud .portrait {display:none}
+  #case-nav button {font-size:.81rem}
+  #season-content section {padding:.7rem}
+}
+@media(max-height:570px) {
+  .season-stamp {display:none}
+  #launcher nav {padding:0;gap:.05rem}
+  #launcher nav button {min-height:1.9rem}
+}
+
+/* Rua do Centro */
+#broadcast-content {margin-top:1rem}
+#broadcast-content small {color:var(--accent);letter-spacing:.16em}
+#broadcast-content blockquote {
+  margin:1rem 0;padding:.38rem 1rem;border-left:2px solid var(--accent);
+  font:1.17rem/1.55 Georgia,serif;color:#f0e2cd
+}
+#broadcast-content > button {margin:.3rem .4rem .3rem 0;min-height:2.55rem;text-align:left}
+#broadcast-status:not(:empty) {background:#132322;border-left:2px solid #83b399;color:#c2ecd7;padding:.7rem}
+#season-content .broadcast-card,#network-content .broadcast-card {
+  border:1px solid #ad895552;padding:.9rem 1rem;margin-block:.7rem;
+  background:linear-gradient(115deg,#77573128,#162a2770)
+}
+.broadcast-card details {margin-block:.6rem}
+.radio-panel {margin-block:.75rem;padding:1rem;border:1px solid #997545;border-radius:6px;
+  background:linear-gradient(#202d2b,#0d1716);box-shadow:inset 0 0 1.5rem #0006}
+.radio-panel label {font:.75rem monospace;letter-spacing:.16em;color:#b3b9ae}
+.radio-panel output {display:block;font:500 clamp(1.7rem,6vw,2.65rem) monospace;color:#ffcd80;
+  text-shadow:0 0 16px #ed9a3c55;letter-spacing:.06em;text-align:center;margin:.38rem 0}
+.radio-panel input {width:100%;margin:.45rem 0;accent-color:#ffd58e;cursor:pointer}
+.radio-panel output::after {content:"";display:block;height:1rem;margin-top:.85rem;
+  background:repeating-linear-gradient(90deg,#dfbc83 0 1px,transparent 1px 10%),
+    repeating-linear-gradient(90deg,#b79868aa 0 1px,transparent 1px 2%) bottom /100% 52% no-repeat}
+.radio-panel div {display:flex;align-items:center;gap:.7rem}
+.radio-panel button {white-space:nowrap;min-height:2.5rem}
+.radio-panel meter {flex:1;min-width:0;height:1rem;accent-color:#9ce0b1}
+
+#season-content .moon-card, #moon-dialog {
+  background:radial-gradient(ellipse at top right,#27434788,transparent 70%),#101b1d;
+  border:1px solid #9b8052;
+}
+#moon-content {margin-top:.95rem;line-height:1.5}
+#moon-content small,.moon-card small {color:#eac486;letter-spacing:.13em;font-size:.75rem}
+#moon-content blockquote,.moon-card blockquote {
+  margin:1rem 0;border-inline-start:3px solid #dbaf6a;padding:.85rem 1rem;
+  background:#dfc28b0b;color:#f5e6cb;font:1.1rem/1.5 Georgia,serif;
+}
+#moon-content summary,.moon-card summary {color:#b6dbd3;cursor:pointer;padding:.33rem 0}
+#moon-content > button {margin:.5rem .5rem .12rem 0;padding:.65rem .85rem}
+#moon-content > button:first-of-type {background:#edc58c;color:#191b1d}
+#moon-content output,#moon-status:not(:empty) {display:block;padding:.75rem;color:#d9e6de;background:#0b1214}
+#moon-content output {text-align:center;letter-spacing:.04em}
+#moon-status:not(:empty) {border-left:3px solid #7dac9c;margin-bottom:0}
+.bell-keys {display:grid;grid-template-columns:repeat(3,1fr);gap:.52rem;margin:1rem 0 .35rem}
+.bell-keys button {
+  display:grid;justify-items:center;align-content:end;gap:.57rem;padding:.84rem .24rem;
+  color:#f6dbb0;background:linear-gradient(#233637,#11191c);border-color:#6d6656;
+}
+.bell-keys button:hover,.bell-keys button:focus-visible {background:#384645;border-color:#eac486}
+.bell-keys button::before {
+  content:"";width:2.7rem;aspect-ratio:1;background:linear-gradient(100deg,#9e6434,#ffd591 40%,#bc7846 72%,#ffe4ba);
+  clip-path:polygon(45% 1%,55% 1%,57% 10%,72% 18%,83% 37%,87% 65%,98% 78%,98% 84%,2% 84%,2% 78%,13% 65%,17% 37%,28% 18%,43% 10%,45% 1%,45% 86%,60% 86%,55% 98%,45% 98%,40% 86%,45% 86%);
+}
+.bell-keys button:nth-child(2)::before {width:2.27rem}
+.bell-keys button:last-child::before {width:1.88rem}
+.bell-keys button:active {transform:translateY(1px)}
+
+/* Keep the active desk prompt clear of the roster in compact windows. */
+#train-action:not([hidden]) ~ #place-action:disabled {display:none}
+@media (min-width:601px) and (max-width:1000px) {
+  #driving-interactions:has(#train-action:not([hidden])) {
+    left:17rem;
+    right:clamp(1rem, 100% - 33rem, 17rem);
+  }
+}
+#train-dialog, #season-content .train-card {
+  border:1px solid #99774b;
+  background:linear-gradient(135deg,#162e36,#101618 75%);
+}
+#train-content {line-height:1.5;margin-block:1rem}
+#train-content small,.train-card small {color:#eac486;letter-spacing:.12em}
+#train-content blockquote,.train-card blockquote {
+  margin:.9rem 0;background:#f0dfbd;color:#311f16;padding:1rem 1.2rem;
+  border-inline:4px dotted #8c714c;font:1.06rem/1.5 Georgia,serif;
+}
+#train-content summary {cursor:pointer;color:#b6dbd3;margin:.8rem 0}
+#train-content > button {background:#ebc78b;color:#111d22;padding:.66rem 1rem}
+#train-status:not(:empty) {background:#0b1518;padding:.8rem;border-left:3px solid #76a499}
+.train-files {display:grid;gap:.55rem}
+.train-files button {display:grid;grid-template-columns:5rem 1fr;gap:.3rem .62rem;text-align:left;padding:.8rem}
+.train-files strong {grid-row:span 2;align-self:center;color:#f1c580}
+.train-files span:last-child {font-size:.84rem;color:#b4d6d2}
+.train-files button:hover,.train-files button:focus-visible {background:#2e4649;border-color:#eac486}
+
+.gallery-tapes {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));
+  gap:.6rem;margin:.85rem 0;
+}
+.gallery-tapes button {
+  display:grid;gap:.3rem;text-align:left;padding:.75rem;background:#102025;
+  border:1px solid #5c7473;font-size:.88rem;color:#d4e5e3;
+}
+.gallery-tapes strong {color:#f2cf93;letter-spacing:.06em}
+.gallery-tapes button[aria-pressed=true] {background:#244748;border-color:#f2cf93;box-shadow:inset 0 -3px #f2cf93}
+.gallery-tapes button[aria-pressed=true] strong::after {content:" ✓"}
+.gallery-tapes button:focus-visible {outline:2px solid #fff;outline-offset:2px}

@@ -1,6 +1,6 @@
 import { hunterIds } from '../characters/exploration'
 import type { Exploration, HunterId } from '../characters/exploration'
-import { applyMarket, conditionMax, fuelCapacity, goodIds, goods, servicePrices } from '../economy/market'
+import { applyMarket, conditionMax, fuelCapacity, fuelQuote, goodIds, goods, servicePrices } from '../economy/market'
 import type { Economy, MarketAction } from '../economy/market'
 import type { TrainingCar } from '../vehicles/training-car'
 import { allLandmarks, cityAt, cityNames } from '../world/region/places'
@@ -19,6 +19,7 @@ const percent = (value: number, maximum: number) => value > 0 ? Math.max(1, Math
 type Room = Landmark['id'] | undefined
 interface ServicesWorld {
   room(id: HunterId): Room
+  minute(): number
   canOpen(): boolean
   wait(when: 'morning' | 'evening'): Promise<boolean>
   reset(): void
@@ -29,6 +30,7 @@ export function createServiceMode(
 ) {
   const dialog = document.querySelector<HTMLDialogElement>('#services-dialog')!
   const inventory = document.querySelector<HTMLButtonElement>('#inventory-open')!
+  const local = document.querySelector<HTMLButtonElement>('#local-service')!
   const open = document.querySelector<HTMLButtonElement>('#services-open')!
   const title = document.querySelector<HTMLElement>('#services-title')!
   const close = document.querySelector<HTMLButtonElement>('#services-close')!
@@ -46,9 +48,11 @@ export function createServiceMode(
   let writing: Promise<boolean> | undefined
   let applying = false
   let wasStopped = true
+  let checkedIn = false
 
-  const nodes: Array<{ command: MarketAction; node: HTMLButtonElement }> = []
-  function button(command: MarketAction, label: string) {
+  type ServiceAction = MarketAction | { kind: 'overnight' }
+  const nodes: Array<{ command: ServiceAction; node: HTMLButtonElement }> = []
+  function button(command: ServiceAction, label: string) {
     const node = document.createElement('button')
     node.type = 'button'
     node.textContent = label
@@ -74,8 +78,13 @@ export function createServiceMode(
   shelf.replaceChildren(...rows.map(row => row.row))
   const garageTitle = document.createElement('h3')
   garageTitle.textContent = 'Abastecimento e Oficina Pinheiro'
+  const range = document.createElement('p')
+  const tank = document.createElement('meter')
+  tank.max = fuelCapacity
+  tank.setAttribute('aria-label', 'Nível do tanque')
+  const partial = button({ kind: 'topup' }, '')
   garage.replaceChildren(
-    garageTitle,
+    garageTitle, tank, range, partial,
     button({ kind: 'fuel' }, `Encher tanque · ${dollars(servicePrices.fuel)}`),
     button({ kind: 'repair' }, `Reparar carro · ${dollars(servicePrices.repair)}`),
   )
@@ -87,7 +96,10 @@ export function createServiceMode(
     node.addEventListener('click', () => void waitTime(when), { signal })
     return node
   })
-  motel.replaceChildren(rest, ...waitButtons)
+  const night = button({ kind: 'overnight' }, `Passar a noite · ${dollars(servicePrices.rest)}`)
+  const description = document.createElement('p')
+  description.textContent = 'A diária recupera toda a vida dos hóspedes presentes e avança até 06h30. Descansar recupera vida na hora. Apenas aguardar é grátis.'
+  motel.replaceChildren(description, night, rest, ...waitButtons)
   const shelter = document.createElement('button')
   shelter.type = 'button'
   shelter.textContent = 'Usar abrigo gratuito'
@@ -95,6 +107,7 @@ export function createServiceMode(
   const rescue = button({ kind: 'aid' }, 'Solicitar combustível de emergência')
   aid.replaceChildren(shelter, rescue)
 
+  const pads = [posto, ravenWorkshop, railGarage]
   const activeRoom = () => world.room(party.activeId)
   const fuel = () => Math.max(0, campaign.state.economy.fuel - Math.floor(distance))
   const condition = () => Math.max(0, campaign.state.economy.condition - Math.floor(wear))
@@ -102,8 +115,8 @@ export function createServiceMode(
   function servicePad() {
     if (!car.stopped) return
     const { x, z } = car.pose
-    return [posto, ravenWorkshop, railGarage].find(({ id, lot }) =>
-      x >= lot.minX && x <= lot.maxX + (id === 'posto' ? 15 : 0) && z >= lot.minZ && z <= lot.maxZ)
+    return pads.find(({ id, lot }) =>
+      x >= lot.minX && x <= (id === 'posto' ? 6.5 : lot.maxX) && z >= lot.minZ && z <= lot.maxZ)
   }
   function atGarage() {
     const pad = servicePad()
@@ -123,14 +136,15 @@ export function createServiceMode(
       ids.some(id => party.states[id].hp < 60)
   }
 
-  function available(command: MarketAction, economy: Economy) {
+  function available(command: ServiceAction, economy: Economy) {
     const room = activeRoom()
     switch (command.kind) {
       case 'buy': case 'sell': if (!room || !shops.includes(room)) return false; break
       case 'use':
         if (command.good === 'tools' ? !car.stopped || !inCarReach() : party.hunter.hp <= 0 || party.hunter.hp >= 100) return false
         break
-      case 'fuel': case 'repair': if (!atGarage()) return false; break
+      case 'overnight': return !checkedIn && (room === 'motel' || room === 'pousada') && campaign.state.wallet >= servicePrices.rest
+      case 'fuel': case 'topup': case 'repair': if (!atGarage()) return false; break
       case 'rest': if (!restParty().some(id => party.states[id].hp < 100)) return false; break
       case 'aid': if (!inCarReach() || !car.stopped) return false; break
       case 'road': return false
@@ -154,7 +168,12 @@ export function createServiceMode(
       : inShelter ? `${name} · descanso da equipe presente`
         : garageSite ? `Pátio · ${garageSite.name} · ${vehicle}` : vehicle
     garageTitle.textContent = garageSite?.id === 'posto' ? 'Abastecimento e Oficina Pinheiro' : garageSite?.name ?? ''
+    const quote = fuelQuote(economy.fuel)
+    tank.value = economy.fuel
+    range.textContent = `Autonomia de ${Math.floor(economy.fuel / 1000)} m · Capacidade de ${fuelCapacity / 1000} m`
+    partial.textContent = quote.amount ? `Adicionar +${Math.ceil(quote.amount / 1000)} m · ${dollars(quote.cost)}` : 'Tanque cheio'
     garage.hidden = !garageSite
+    night.hidden = description.hidden = room !== 'motel' && room !== 'pousada'
     motel.hidden = !inShelter
     rest.textContent = room === 'motel' ? `Descansar no Motel · ${dollars(servicePrices.rest)}`
       : `Descansar · ${dollars(servicePrices.rest)}`
@@ -190,7 +209,7 @@ export function createServiceMode(
     }
   }
 
-  async function apply(command: MarketAction) {
+  async function apply(command: ServiceAction) {
     if (!dialog.open || applying || !campaign.ready) return
     applying = true
     status.textContent = 'Registrando…'
@@ -204,19 +223,24 @@ export function createServiceMode(
         status.textContent = 'Serviço indisponível para o saldo, o estoque ou o estado atual.'
         return
       }
-      const result = await campaign.execute({ type: 'market', action: command, actor: party.activeId })
+      const result = await campaign.execute(command.kind === 'overnight'
+        ? { type: 'overnight', minute: world.minute() }
+        : { type: 'market', action: command, actor: party.activeId })
       if (signal.aborted) return
       if (result !== 'applied') {
         status.textContent = result === 'ignored' ? 'O saldo ou serviço mudou. Confira os valores.' : 'Falha ao salvar. Tente novamente.'
         return
       }
-      if (command.kind === 'rest') {
+      if (command.kind === 'overnight') checkedIn = true
+      if (command.kind === 'rest' || command.kind === 'overnight') {
         for (const id of restParty()) party.states[id].hp = 100
       } else if (command.kind === 'use' && command.good !== 'tools') {
         const points = command.good === 'medkit' ? 45 : 15
         party.hunter.hp = Math.min(100, party.hunter.hp + points)
       }
-      status.textContent = command.kind === 'aid' ? 'Combustível de emergência entregue. A viagem pode continuar.' : 'Operação concluída.'
+      status.textContent = command.kind === 'overnight' ? '06h30 · Amanheceu. Hóspedes recuperados, 100 PV.'
+        : command.kind === 'topup' || command.kind === 'fuel' ? `Abastecido · ${Math.floor(fuel() / 1000)} m de autonomia.`
+        : command.kind === 'aid' ? 'Combustível de emergência entregue. A viagem pode continuar.' : 'Operação concluída.'
     } finally {
       applying = false
       if (!signal.aborted) render()
@@ -251,6 +275,7 @@ export function createServiceMode(
     if (!world.canOpen() || dialog.open || !campaign.ready) return
     world.reset()
     status.textContent = ''
+    checkedIn = false
     render()
     dialog.showModal()
   }
@@ -261,10 +286,12 @@ export function createServiceMode(
   }
   open.hidden = false
   inventory.hidden = false
-  inventory.addEventListener('click', () => {
+  function openInventory() {
     show()
     if (dialog.open) document.querySelector<HTMLElement>('#inventory-heading')?.focus()
-  }, { signal })
+  }
+  inventory.addEventListener('click', openInventory, { signal })
+  local.addEventListener('click', show, { signal })
   open.addEventListener('click', show, { signal })
   close.addEventListener('click', hide, { signal })
   dialog.addEventListener('cancel', event => {
@@ -274,6 +301,7 @@ export function createServiceMode(
 
   return {
     open: show,
+    openInventory,
     flush,
     canWorkshop: () => activeRoom() === 'posto' && servicePad()?.id === 'posto',
     get fuel() { return fuel() },
@@ -292,9 +320,15 @@ export function createServiceMode(
     },
     update(metrics: HTMLElement) {
       inventory.disabled = open.disabled = dialog.open ? false : !world.canOpen() || !campaign.ready
+      const room = activeRoom()
+      const service = room === 'motel' || room === 'pousada' ? 'Hospedagem'
+        : atGarage() ? 'Abastecer e reparar' : room && shops.includes(room) ? 'Negociar' : ''
+      local.hidden = !service || open.disabled || dialog.open
+      if (service && local.textContent !== service) local.textContent = service
       drive.hidden = false
       const gauge = `Combustível ${percent(fuel(), fuelCapacity)}% · Condição ${percent(condition(), conditionMax)}%${fuel() === 0 ? ' · Peça socorro em Serviços' : ''}`
-      if (drive.textContent !== gauge) drive.textContent = gauge
+      const readout = gauge + (fuel() > 0 ? ` · ${Math.floor(fuel() / 1000)} m${fuel() < fuelCapacity * .2 ? ' · Reserva! M → Posto' : ''}` : '')
+      if (drive.textContent !== readout) drive.textContent = readout
       const exact = String(fuel())
       if (metrics.dataset.fuel !== exact) metrics.dataset.fuel = exact
       const hull = String(condition())
@@ -302,7 +336,7 @@ export function createServiceMode(
     },
     dispose() {
       dialog.close()
-      open.hidden = true
+      local.hidden = open.hidden = true
       drive.hidden = true
     },
   }

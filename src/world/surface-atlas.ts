@@ -19,6 +19,8 @@ export async function loadSurfaceAtlas(asset: AssetRecord): Promise<Texture | un
   }
 }
 
+export const roomTextureScale = 2.4
+
 const tiles = ['brick', 'wood', 'cloth', 'paint', 'bark', 'leaves', 'roof', 'plaster'] as const
 type Tile = typeof tiles[number]
 
@@ -29,14 +31,20 @@ export function surface(material: MeshLambertMaterial, atlas: Texture | undefine
   const index = tiles.indexOf(tile)
   const settings = new Vector3(index % 4, 1 - Math.floor(index / 4), metres)
   material.map = atlas
-  material.customProgramCacheKey = () => 'surface-atlas-v1'
+  material.customProgramCacheKey = () => 'surface-atlas-v2'
   material.onBeforeCompile = shader => {
     shader.uniforms.tileSettings = { value: settings }
-    shader.vertexShader = 'uniform vec3 tileSettings; varying vec2 tileBase;\n' + shader.vertexShader.replace(
+    shader.vertexShader = `uniform vec3 tileSettings; varying vec2 tileBase;
+      #ifdef PACKED_INTERIOR
+        attribute float plaster;
+      #endif
+      ` + shader.vertexShader.replace(
       '#include <uv_vertex>', `
       #include <uv_vertex>
       tileBase = tileSettings.xy;
-      #ifdef USE_INSTANCING
+      #ifdef PACKED_INTERIOR
+        tileBase = mix(tileBase, vec2(3., 0.), plaster);
+      #elif defined(USE_INSTANCING)
         if (tileSettings.z > 0.) {
           vec3 dimensions = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
           vec2 face = abs(normal.y) > .5 ? dimensions.xz : abs(normal.x) > .5 ? dimensions.zy : dimensions.xy;
@@ -48,7 +56,9 @@ export function surface(material: MeshLambertMaterial, atlas: Texture | undefine
             tileBase = vec2(3., 0.);
         }
       #endif`)
-    shader.fragmentShader = 'varying vec2 tileBase;\n' + shader.fragmentShader.replace(
+    // Read the active filter on upload so a preset switch also affects a loaded room.
+    shader.uniforms.roomMip = { get value() { return atlas.anisotropy <= 4 } }
+    shader.fragmentShader = 'uniform bool roomMip; varying vec2 tileBase;\n' + shader.fragmentShader.replace(
       '#include <map_fragment>', `
       vec2 texel = vec2(1./512., 1./256.);
       vec2 pixelUV = vMapUv * 112.;
@@ -56,7 +66,15 @@ export function surface(material: MeshLambertMaterial, atlas: Texture | undefine
       float footprint = max(length(dx), length(dy));
       vec2 sampleUV = (tileBase * 128. + 8. + fract(vMapUv) * 112.) * texel;
       // Derivatives before wrapping prevent seams. Fade before mips cross the gutter.
-      float detail = textureGrad(map, sampleUV, dx * texel, dy * texel).r;
+      // Small static parts can cover the same pixels several times. Reuse
+      // the footprint for trilinear sampling at low and medium settings.
+      float detail;
+      #ifdef PACKED_INTERIOR
+        if (roomMip) detail = textureLod(map, sampleUV, log2(max(1., footprint))).r;
+        else detail = textureGrad(map, sampleUV, dx * texel, dy * texel).r;
+      #else
+        detail = textureGrad(map, sampleUV, dx * texel, dy * texel).r;
+      #endif
       diffuseColor.rgb *= mix(detail * 1.18, 1., smoothstep(3., 8., footprint));`)
   }
   return material

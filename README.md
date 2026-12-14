@@ -4,7 +4,29 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
-**Interações em Blackwood** — Aproxime-se e pressione **X** ou clique no botão destacado para pegar uma pista, entrar ou sair, resgatar uma vítima ou interagir com o carro. O detector EMF exige selecionar a ferramenta. Os atalhos G, I, B e F continuam disponíveis.
+**V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
+
+- Use **N** para consultar a história principal ou acompanhar um dos casos paralelos. As pastas douradas nos interiores podem ser examinadas com **E**, **X** ou clique.
+- Em **N → Missões paralelas → O trem das 2h17**, escolha **Seguir o trem no GPS**. Procure Lia na Estação da Serra e Bento no Arquivo da Mina. Mesmo fora do plantão, as anotações ficam nos balcões. [Guia de Raven Falls e capturas](docs/QA-raven-falls.md).
+- Em **N → Missões paralelas → A voz sob os trilhos**, marque a **Galeria do Eco** no GPS. Entre com **G**, use **E** junto ao vagonete e ao painel e compare as fitas no fundo da sala. A descoberta conta em **Sangue na Mina**, mesmo se você investigar antes do capítulo 5.
+- Para mirar a pé ao ar livre, segure o **botão direito** ou **Z** e mova o mouse. Solte para liberar o cursor. Se o navegador bloquear a captura, arraste o mouse. O analógico direito também controla os dois eixos. **Page Up** e **Page Down** inclinam a câmera, **Home** volta ao horizonte. Cada eixo pode ser invertido nas configurações.
+- No capítulo 4, abra **N → História principal → O nome no sino → Seguir a investigação no GPS**. Procure o caderno na Fazenda Holloway. Use **G** nas portas e **E** nas pistas. [Guia e capturas de Silent Creek](docs/QA-silent-creek.md).
+- Em [A última transmissão](docs/QA-radio.md), procure Mara Voss no acostamento oeste. Pressione **V** e escolha **Investigar a transmissão**. Use **G** nas portas e **E** para interagir com a mesa da Rádio Aurora e conversar com Helena na Casa Leal.
+- Abra **Equipe** ao ar livre, fora de confronto e com o veículo parado. Escolha Solo, Dupla ou Trio. Para formar uma dupla específica, selecione antes o nome do parceiro.
+- **M** abre o GPS com o norte para cima. No Posto Pinheiro, estacione e pressione **E** para escolher o abastecimento. Use **F** para sair do carro. No motel, use **G** para entrar e abra **Hospedagem** ou **L** para pagar a diária e acordar às 06h30.
+- O **Guia de campo** no menu inicial reúne controles e dicas. As alterações estão no [PR #5](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5).
+
+## V2.0 em desenvolvimento
+
+Acompanhe o [roteiro QA01–16](ROADMAP_V2.md), a [auditoria com capturas](AUDITORIA_V2.md) e os [testes do PR](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks).
+
+Na campanha, **Y** abre a roda de equipamentos quando o caçador está a pé e fora de combate. Selecione inspeção, EMF, lanterna ou inventário. Segure **K** para reduzir a altura e andar devagar. Use vírgula e ponto para girar a câmera ou arraste o mouse. Na área de treino, Q e E também giram. O perfil Ultra é opcional.
+
+**Interações em Blackwood** — Aproxime-se e pressione **E** ou **X** ou clique no botão destacado para pegar uma pista, entrar ou sair, resgatar uma vítima ou interagir com o carro. O detector EMF exige selecionar a ferramenta. Os atalhos G, I, B e F continuam disponíveis.
+
+Na Cabana da Trilha, aproxime-se da frente da cômoda. Use **E** para abrir a gaveta e **E** novamente para examinar a [fotografia](docs/visual/v2-gaveta.webp). Selecione **Ver verso** e pressione **Esc** para voltar. A anotação indica onde buscar o recibo. Só a coleta registra a pista.
+
+No Motel Alvorada, siga à esquerda da recepção até a pia. **E**, **X** ou o botão da torneira revela um número no espelho e orienta a busca pela chave. Use o mesmo comando nas cozinhas da cabana e da Fazenda Holloway. Na clareira e na mina, aproxime-se do sobrevivente até aparecer **Resgatar vítima**. [Capturas, comandos e limites da revisão](docs/QA05-06.md).
 
 **CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar** ou **Novo jogo**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
 

@@ -11,14 +11,16 @@ test('registra um relato, compara uma hipótese e recupera a cópia anterior do 
   await walkTo(page, 'x', -1.65)
   await walkTo(page, 'z', 5.85)
   await expect(page.getByRole('button', { name: 'Investigar (I)' })).toBeVisible()
-  await expect(page.locator('#investigate-action')).toHaveAttribute('data-primary', 'X')
-  await page.keyboard.press('KeyX')
+  await expect(page.locator('#investigate-action')).toHaveAttribute('data-primary', 'E')
+  await page.keyboard.press('KeyE')
   await expect(metrics).toHaveAttribute('data-clues', '1')
 
   await page.keyboard.press('KeyJ')
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Pistas', exact: true }).click()
   await expect(dialog.getByText('Bilhete no acostamento')).toBeVisible()
+  await dialog.getByText('Examinar procedência').click()
+  await expect(dialog.getByText(/Ponto de partida, à esquerda da rodovia · Inspeção/)).toBeVisible()
   await expect(dialog.getByText('Relato inconclusivo', { exact: false })).toBeVisible()
   await dialog.getByRole('button', { name: 'Bestiário', exact: true }).click()
   await expect(dialog.getByRole('listitem')).toHaveCount(5)
@@ -54,6 +56,8 @@ test('registra um relato, compara uma hipótese e recupera a cópia anterior do 
   await expect(dialog.getByLabel('Hipótese')).toHaveValue('')
   await dialog.getByRole('button', { name: 'Pistas', exact: true }).click()
   await expect(dialog.getByText('Bilhete no acostamento')).toBeVisible()
+  await dialog.getByText('Examinar procedência').click()
+  await expect(dialog.getByText(/Ponto de partida, à esquerda da rodovia · Inspeção/)).toBeVisible()
 })
 
 test('purifica o fantasma, trata ferimentos no motel e restaura o diagnóstico', async ({ page }) => {

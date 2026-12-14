@@ -103,6 +103,9 @@ export class Exploration {
     const dx = position.x - previous.x
     const dz = position.z - previous.z
     state.speed = Math.hypot(dx, dz) / elapsed
-    if (state.speed > 0.001) state.facing = Math.atan2(dx, dz)
+    if (state.speed > 0.001) {
+      const turn = Math.atan2(dx, dz) - state.facing
+      state.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-18 * elapsed))
+    }
   }
 }

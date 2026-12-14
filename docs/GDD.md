@@ -73,6 +73,16 @@ Encontrar acontecimentos → viajar → investigar → identificar criaturas →
 
 O jogador terá liberdade para interromper a campanha e realizar atividades secundárias.
 
+A história principal de **A Lua de Silent Creek** inclui a investigação opcional [O nome no sino](QA-silent-creek.md). A equipe pode seguir a corrente na fazenda ou ler o caderno de Adélia. A segunda rota inclui o Bar do Riacho e um carrilhão na Igreja da Colina. O depoimento de Célia ou o livro de contas dá a sequência. Confirmar a libertação de Davi exige os dois vestígios no cemitério e a solução do carrilhão. Essa saída concede até seis pontos de reputação em Silent Creek uma única vez e abre o capítulo da mina. A caçada original segue disponível até a confirmação. A libertação não concede XP de caçada nem altera o saldo.
+
+O caso opcional [O trem das 2h17](QA-raven-falls.md) liga a Estação da Serra ao Arquivo da Mina em Raven Falls. O jogador compara carro e horário do bilhete com as fichas dos mineiros e confere a gravação de um turno desaparecido. Lia Nunes e Bento Luz atendem em horários diferentes. Os documentos permanecem acessíveis durante as rondas e o descanso. A entrega da lista às famílias concede até seis pontos de reputação regional uma vez por campanha, com teto de 100. Identifica a folha de ponto de **Sangue na Mina** mesmo se o caso tiver sido encerrado antes do capítulo. O resgate permanece no pátio.
+
+Em **A voz sob os trilhos**, o jogador explora a Galeria do Eco. O vagonete e o painel registram pistas em qualquer ordem. Na mesa de escuta, três fitas reproduzem sinais com transcrições equivalentes. A técnica Nara Reis trabalha de dia e o vigia Ivo Dias à noite. O livro de plantão permite continuar sem esperar por eles. A identificação da gravação vale pelo segundo vestígio do capítulo 5. As duas investigações são opcionais e o caminho original pelo pátio continua disponível.
+
+O caso opcional **A última transmissão** começa perto de Mara Voss em Blackwood. Uma gravação da Rádio Aurora abre a conversa com Helena Leal. Preservar a intimidade da família aumenta a reputação local. Enviar uma cópia para investigação aumenta a relação com a Ordem dos Caçadores. Cada opção concede até oito pontos, limitada ao teto de 100 e disponível uma vez por campanha. O capítulo, o contrato e o saldo permanecem independentes. As falas são textuais e a gravação fica disponível para leitura no diário.
+
+Na V2, a temporada mantém sete capítulos. As missões paralelas O hóspede sem nome e A rota das lanternas têm objetivos próprios em interiores e não ocupam os contratos. O boletim da missão Ruído na Estrada também pode ser lido na recepção. O jogador escolhe se parte sozinho, em dupla ou com os três caçadores. A composição sugerida é opcional. Os demais aguardam na reserva e podem voltar em segurança fora de confrontos.
+
 ## 7. Mundo semiaberto
 
 Cidades conectadas por rodovias, estradas rurais e caminhos alternativos.
@@ -95,6 +105,8 @@ As cidades possuirão bairros, estabelecimentos, habitantes, interiores, áreas 
 ## 8. Locais exploráveis
 
 Motéis e hotéis, bares e restaurantes, postos de combustível, hospitais e delegacias, igrejas e cemitérios, escolas e bibliotecas, lojas de armas, lojas ocultistas, oficinas, fazendas, mansões, florestas, cavernas, minas, fábricas abandonadas, esgotos, casas assombradas, bunkers secretos e dimensões sobrenaturais.
+
+Na revisão [QA05 e QA06](QA05-06.md), o vapor no espelho do Motel Alvorada indica a ligação com o quarto 12. O jogador ainda precisa investigar a chave ou obter a duplicata. Abrir a torneira é opcional e não altera XP, saldo ou o número de pistas.
 
 ## 9. Diretor dinâmico de acontecimentos
 
@@ -195,6 +207,8 @@ Benefícios: identificação mais rápida, descoberta de pontos fracos, maior ef
 Uma criatura comum que inicialmente demora dois minutos para ser derrotada poderá ser vencida em poucos segundos por um veterano bem equipado. Os inimigos das regiões iniciais não aumentarão automaticamente de nível com o jogador; chefes e criaturas lendárias continuarão desafiadores.
 
 ## 19. Economia
+
+No protótipo V2, a autonomia do tanque cheio é de 1.800 m no mapa. O serviço completo mantém o preço fixo de $45. A opção fracionada adiciona até um quarto do tanque e cobra pela fração efetiva. A diária de $45 no motel ou na pousada restaura a vida de quem estiver no interior e avança até as próximas 06h30. A espera gratuita e o descanso imediato permanecem disponíveis.
 
 Moeda fictícia baseada no dólar. O grupo começará com $500, um carro e equipamentos básicos. Fontes de renda: contratos de caçada, investigações, resgates, venda de artefatos, trabalhos para outros caçadores, missões secundárias, atividades em estabelecimentos e operações da organização de caçadores.
 

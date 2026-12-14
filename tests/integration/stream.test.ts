@@ -49,6 +49,10 @@ it('continua a fila em outro quadro e remove grupos fora da janela', () => {
     stream.update(-768, -1)
     expect(scene.children.every(group => group.position.z < 0)).toBe(true)
     expect(scene.children[0]?.position.z).toBe(-768)
+    stream.dispose()
+    expect(scene.children).toHaveLength(0)
+    stream.update(-768, -1)
+    expect(scene.children[0]?.position.z).toBe(-768)
   } finally {
     now.mockRestore()
     stream.dispose()

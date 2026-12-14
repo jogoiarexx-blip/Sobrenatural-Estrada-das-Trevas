@@ -24,7 +24,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const seed = Array.from({ length: 100 }, (_, i) => i).find(i =>
         weatherAt(i, 1280, 'woodland') === 'storm' && weatherAt(i, 1280, 'farms') !== 'clear')!
       await seedCampaign(page, { ...newCampaign(seed), world: { minute: 1280, roadside: 0 } })
-    } else if (mode === 'CP03' || mode === 'CP06' || mode === 'CP14') {
+    } else if (mode === 'CP03' || mode === 'CP04' || mode === 'CP06' || mode === 'CP14') {
       await seedCampaign(page, newCampaign(1050))
     }
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
@@ -63,8 +63,9 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     }
     if (mode === 'CP14') {
       await page.locator('#viewport canvas').focus()
-      await walkTo(page, 'z', -8, true)
+      // Cross before the first southbound sedan, then use the west shoulder.
       await walkTo(page, 'x', -7.5, true)
+      await walkTo(page, 'z', -8, true)
       await expect(page.getByRole('button', { name: 'Conversar com Mara Voss' })).toBeEnabled()
     }
     const stats = await page.evaluate(async ({ sampleMs, warmupMs, mode, regional }) => {

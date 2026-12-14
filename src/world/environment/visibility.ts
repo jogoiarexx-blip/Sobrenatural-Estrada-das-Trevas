@@ -1,7 +1,7 @@
 import type { Quality } from '../../performance/budgets'
 import { dailyMinute } from './cycle'
 
-const nightRange = { low: 150, medium: 184, high: 220 }
+const nightRange = { low: 150, medium: 184, high: 220, ultra: 265 }
 const smooth = (x: number) => x * x * (3 - 2 * x)
 
 export function sightRange(minute: number, mist: number, quality: Quality) {

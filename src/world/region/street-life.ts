@@ -1,3 +1,5 @@
+import { routine, staff, workerIds } from './roster'
+import type { Worker } from './roster'
 import { districtPlaces } from './places'
 import { placeSedan } from './traffic-ground'
 import { rectangle } from '../blackwood/layout'
@@ -15,29 +17,35 @@ const walks = [...districtPlaces.map(p => ({ x: p.doors[0]!.outside.x + 2, z: p.
 export function createStreetLife() {
   const residents = walks.flatMap(({x,z}, i) => [0,1].map(j => ({
     x: x + j * 6, z: z + j * 2, start: x, phase: j * 6, direction: 1,
-    stride: 0, color: paints[(i + j * 3) % paints.length]!, late: !j, visible: false,
+    worker: undefined as Worker | undefined, stride: 0, color: paints[(i + j * 3) % paints.length]!, late: !j, visible: false,
   })))
+  for (const worker of workerIds) {
+    const { walkX: x, walkZ: z, tint: color } = staff[worker]
+    residents.push({ x, z, start: x, phase: 0, direction: 1, stride: 0, worker, color, late: true, visible: false })
+  }
   // The seam lies beyond both playable ends of the road.
   const traffic = Array.from({length: 9}, (_, i) => ({
     x: -2.45, z: -45 - i * 200, speed: 10, braking: false, bounds: placeSedan(rectangle(0,0,0,0), -2.45, -45 - i * 200),
     color: paints[i % paints.length]!, visible: false,
   }))
   return { residents, traffic,
-    step(dt: number, focus: Point, sky: Pick<EnvironmentCycle, 'period' | 'weather'>,
+    step(dt: number, focus: Point, sky: Pick<EnvironmentCycle, 'period' | 'weather'> & { minute?: number },
       ready: (z: number) => boolean, blocked: (x: number, z: number) => boolean, occupied?: (box: Rectangle) => boolean) {
       const quiet = sky.period === 'night' || sky.weather === 'storm'
       for (const person of residents) {
-        person.visible = (person.late || !quiet) && Math.abs(person.z - focus.z) < 62 &&
-          Math.abs(person.x - focus.x) < 62 && ready(person.z)
+        person.visible = Math.abs(person.z - focus.z) < 62 && Math.abs(person.x - focus.x) < 62 && ready(person.z) &&
+          (person.worker ? routine(person.worker, sky.minute ?? 0) === 'round' : person.late || !quiet)
         if (!person.visible) continue
         const previous = person.x
-        const phase = (person.phase + dt * (person.late ? 1.1 : 1.38)) % 24
-        const x = person.start + Math.min(9, phase, 21 - phase)
+        const speed = person.worker ? staff[person.worker].speed : person.late ? 1.1 : 1.38
+        const pause = person.worker === 'ivo' ? 4.5 : person.worker === 'nara' ? 1.5 : 3
+        const phase = (person.phase + dt * speed) % (18 + 2 * pause)
+        const x = person.start + Math.min(9, phase, 18 + pause - phase)
         const next = Math.max(person.start, x)
         if (!blocked(next, person.z)) {
           person.phase = phase
           person.x = next
-          person.direction = phase < 12 ? 1 : -1
+          person.direction = phase < 9 + pause ? 1 : -1
         }
         person.stride = person.x === previous ? 0 : Math.sin(phase * 5)
       }

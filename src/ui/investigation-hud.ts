@@ -4,13 +4,22 @@ import type { Tool } from '../investigation/case-file'
 import { assess, knownSpecies } from '../investigation/journal'
 import type { JournalState } from '../investigation/journal'
 
-function entry(title: string, description: string): HTMLLIElement {
+function entry(title: string, description: string, source?: string): HTMLLIElement {
   const row = document.createElement('li')
   const heading = document.createElement('strong')
   const text = document.createElement('p')
   heading.textContent = title
   text.textContent = description
   row.append(heading, text)
+  if (source) {
+    const details = document.createElement('details')
+    const summary = document.createElement('summary')
+    summary.textContent = 'Examinar procedência'
+    const origin = document.createElement('p')
+    origin.textContent = source
+    details.append(summary, origin)
+    row.append(details)
+  }
   return row
 }
 
@@ -121,7 +130,7 @@ export function createInvestigationHud(actions: Actions, signal: AbortSignal) {
       saveStatus.textContent = storage
       const collected = clues.filter(clue => state.collected.includes(clue.id))
       found.replaceChildren(...(collected.length
-        ? collected.map(clue => entry(clue.name, `${evidenceNames[clue.kind]} · ${clue.text}`))
+        ? collected.map(clue => entry(clue.name, `${evidenceNames[clue.kind]} · ${clue.text}`, `${clue.location} · ${toolNames[clue.tool]}`))
         : [entry('Sem pistas registradas', 'Use I quando estiver ao alcance de uma pista.')]))
       leads.replaceChildren(...clues.filter(clue => !state.collected.includes(clue.id)).map(clue =>
         entry(clue.location, toolNames[clue.tool])))
