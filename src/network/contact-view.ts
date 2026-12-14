@@ -1,5 +1,6 @@
 import { Color, InstancedMesh, Mesh, MeshLambertMaterial, Object3D, Sphere, Vector3 } from 'three'
 import type { Scene } from 'three'
+import { celia } from '../missions/moon'
 import { helena } from '../missions/broadcast'
 import { preferences } from '../ui/preferences'
 import { interiorOffsetX } from '../world/blackwood/interior-view'
@@ -12,9 +13,13 @@ const cast = {
   mara: { skin: 0xcb8f68, hair: 0x372321, trim: 0xc58b42 },
   ines: { skin: 0x9e6244, hair: 0x211c24, trim: 0x85b1ad },
   otto: { skin: 0xd6a582, hair: 0x99897a, trim: 0x9b5441 },
+  celia: { skin: 0xbe805d, hair: 0x33222b, trim: 0xedb058 },
   helena: { skin: 0xe9b896, hair: 0x713626, trim: 0xe4b984 },
 }
-const resident = { point: helena, tint: 0x8d4542 }
+const residents = {
+  helena: { point: helena, tint: 0x8d4542 },
+  celia: { point: celia, tint: 0x307172 },
+}
 
 export function createContactView(scene: Scene, resources: SceneResources) {
   // One local rig for the closest visible speaker, updated with the HUD at 10 Hz.
@@ -78,6 +83,12 @@ export function createContactView(scene: Scene, resources: SceneResources) {
       if (id === 'otto') part(0, face - .135, .055, .233, .1, .174, hair)
       else part(0, face - .084, -.12, .275, .361, .107, hair)
       if (id === 'mara') part(0, face + .103, .122, .308, .034, .183, coat)
+      if (id === 'celia') {
+        part(0, face + .19, -.105, .18, .165, .168, hair)
+        part(0, 1.113 + lift, .167, .33, .382, .025, 0xe1cca1)
+        part(.084, 1.215 + lift, .183, .113, .052, .012, 0x684536)
+        for (const side of [-1, 1]) part(.133 * side, face - .082, .05, .036, .094, .036, trim)
+      }
       if (id === 'helena') part(0, 1.39 + lift, .142, .387, .106, .1, trim)
     }
     root.instanceMatrix.needsUpdate = true
@@ -86,14 +97,15 @@ export function createContactView(scene: Scene, resources: SceneResources) {
 
   return {
     update(outdoor: Point | undefined, away: ContactId | undefined, ready: (z: number) => boolean,
-      inside: Point | undefined, running: boolean) {
-      const point = inside ?? outdoor
-      const id = inside ? 'helena' : outdoor && nearestContact(outdoor, 32)
-      if (!point || !id || id === away || (id !== 'helena' && !ready(contacts[id].point.z))) {
+      inside: { id: keyof typeof residents; point: Point } | undefined, running: boolean) {
+      const point = inside?.point ?? outdoor
+      const id = inside?.id ?? (outdoor && nearestContact(outdoor, 32))
+      const actor = id && (id === 'helena' || id === 'celia' ? residents[id] : contacts[id])
+      if (!point || !id || !actor || id === away || (!inside && !ready(actor.point.z))) {
         root.visible = false
         return
       }
-      const { point: position, tint } = id === 'helena' ? resident : contacts[id]
+      const { point: position, tint } = actor
       const distance = Math.hypot(point.x - position.x, point.z - position.z)
       const close = distance < 12
       const greeting = distance < 3.4

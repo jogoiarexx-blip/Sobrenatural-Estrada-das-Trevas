@@ -3,6 +3,7 @@ import { roomTextureScale, surface as applySurface } from '../surface-atlas'
 import type { BoxGeometry, Texture } from 'three'
 import type { Interior } from './interior-data'
 import { fixtureMesh } from './fixture-geometry'
+import { furnishCreek } from './creek-fixtures'
 import { furnish } from './room-fixtures'
 import type { Piece } from './room-fixtures'
 
@@ -37,6 +38,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   for (const item of room.furniture) {
     if (item.kind) tap = furnish(item, pieces, lit, running) ?? tap
   }
+  furnishCreek(room.id, pieces, lit)
   if (cabin) {
     const timber = 0x523728
     if (table) {

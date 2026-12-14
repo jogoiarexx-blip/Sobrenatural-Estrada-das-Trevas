@@ -21,6 +21,10 @@ Base [e43ecfa](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Treva
 |15 Em validação|Cobrir atalhos, luz, procedência, navegadores e evidência visual|tests/e2e, tests/integration, playwright.config.ts, docs/visual · 6418dfa, 6cc1e23, 85483a0, d0cc4df|[Execução do PR](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks). [Comparativo](AUDITORIA_V2.md)|Sem carga adicional no jogo. Faltam ensaios de hardware e saves legados de usuários|
 |16 Bloqueado|Integração condicional aos critérios da V2|.github/workflows/ci-pages.yml, README.md, CHANGELOG.md, ROADMAP_V2.md · d0cc4df e commit de documentação no PR #5|PR em rascunho. Verificar no Pages após futura aprovação|Pendentes conteúdo, desempenho e homologação. Publicação da V2 não autorizada pelos critérios atuais|
 
+## QA02, QA03, QA05, QA06, QA08, QA11 e QA12 · Silent Creek
+
+[O nome no sino](docs/QA-silent-creek.md) amplia o capítulo 4 com uma testemunha, pistas nos interiores e uma alternativa de resolução confirmada no altar. O GPS acompanha os vestígios originais. A comparação no bar cobre apenas um interior. Continuam pendentes a medição na GTX 1050 e a homologação da V2 em QA16.
+
 ## QA02, QA03, QA04, QA05, QA06, QA08 e QA12 · Rua do Centro
 
 [A última transmissão](docs/QA-radio.md) liga a rede, a investigação por sintonia, o GPS e uma escolha de reputação. As casas existentes receberam interiores com carregamento individual. O caso tem diálogos por escrito e feedback sonoro da sintonia. Faltam dublagem, animações faciais e medição em GPU física. QA16 continua bloqueado.

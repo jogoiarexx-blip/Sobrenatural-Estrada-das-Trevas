@@ -28,6 +28,8 @@ import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
 import { createInteriorCaseMode } from './interior-case-mode'
 import { createBroadcastMode } from './broadcast-mode'
+import { createMoonMode } from './moon-mode'
+import { onShift } from '../missions/moon'
 import { createSeasonMode } from './season-mode'
 import { createNetworkMode } from './network-mode'
 import { createPropertyMode } from './property-mode'
@@ -238,6 +240,14 @@ export function createExplorationMode(
   const updateCases = season && campaign && createInteriorCaseMode(scene, resources, campaign, signal, {
     ...interiorWorld, report: season.report,
   })
+  const localMinute = () => Math.max(world?.environment.minute ?? 0, campaign?.state.world?.minute ?? 0)
+  const updateMoon = season && campaign && createMoonMode(campaign, signal, {
+    ...interiorWorld,
+    minute: localMinute,
+    hunter: () => exploration.activeId,
+    follow: season.followMoon,
+    focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
+  })
   const updateBroadcast = season && campaign && createBroadcastMode(campaign, signal, {
     ...interiorWorld,
     follow: season.followBroadcast,
@@ -248,7 +258,11 @@ export function createExplorationMode(
     usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
     position: () => car.seatOf(exploration.activeId) || roomParty?.inside(exploration.activeId)
       ? undefined : exploration.hunter.position,
-    host: () => interiorWorld.room() === 'leal' ? exploration.hunter.position : undefined,
+    host() {
+      const room = interiorWorld.room()
+      if (room === 'leal') return { id: 'helena', point: exploration.hunter.position }
+      if (room === 'bar' && onShift(localMinute())) return { id: 'celia', point: exploration.hunter.position }
+    },
     followBroadcast: () => season?.followBroadcast(),
     outdoorView: () => roomParty?.inside(exploration.activeId) ? undefined
       : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position,
@@ -298,7 +312,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -747,6 +761,7 @@ export function createExplorationMode(
         season?.update()
         updateCases?.()
         updateBroadcast?.()
+        updateMoon?.()
         network?.update()
         property?.update()
         environment?.update(metrics)

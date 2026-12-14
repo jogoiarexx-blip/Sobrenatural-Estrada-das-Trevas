@@ -15,6 +15,7 @@ export interface Furnishing {
 }
 
 export interface Interior {
+  readonly id: Landmark['id']
   readonly ground: GroundLayout
   readonly cameraWalls: readonly Rectangle[]
   readonly height: number
@@ -67,7 +68,7 @@ export function parseInterior(raw: unknown, place: Landmark): Interior {
     if (!isGroundFree(threshold, 0.5, ground) || !isGroundFree(spawn, 0.5, ground)) throw invalid()
     return { door, threshold, spawn }
   })
-  return { ground, cameraWalls, height, walls: raw.walls, floor: raw.floor, furniture, doorways }
+  return { id: place.id, ground, cameraWalls, height, walls: raw.walls, floor: raw.floor, furniture, doorways }
 }
 
 export async function loadInterior(place: Landmark, signal: AbortSignal): Promise<Interior> {

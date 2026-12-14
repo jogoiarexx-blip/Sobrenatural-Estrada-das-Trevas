@@ -7,6 +7,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
 - Use **N** para consultar a história principal ou acompanhar um dos casos paralelos. As pastas douradas nos interiores podem ser examinadas com **E**, **X** ou clique.
+- No capítulo 4, abra **N → História principal → O nome no sino → Seguir a investigação no GPS**. Procure o caderno na Fazenda Holloway. Use **G** nas portas e **E** nas pistas. [Guia e capturas de Silent Creek](docs/QA-silent-creek.md).
 - Em [A última transmissão](docs/QA-radio.md), procure Mara Voss no acostamento oeste. Pressione **V** e escolha **Investigar a transmissão**. Use **G** nas portas e **E** para interagir com a mesa da Rádio Aurora e conversar com Helena na Casa Leal.
 - Abra **Equipe** ao ar livre, fora de confronto e com o veículo parado. Escolha Solo, Dupla ou Trio. Para formar uma dupla específica, selecione antes o nome do parceiro.
 - **M** abre o GPS com o norte para cima. No Posto Pinheiro, estacione e pressione **E** para escolher o abastecimento. Use **F** para sair do carro. No motel, use **G** para entrar e abra **Hospedagem** ou **L** para pagar a diária e acordar às 06h30.

@@ -73,6 +73,8 @@ Encontrar acontecimentos → viajar → investigar → identificar criaturas →
 
 O jogador terá liberdade para interromper a campanha e realizar atividades secundárias.
 
+A história principal de **A Lua de Silent Creek** inclui a investigação opcional [O nome no sino](QA-silent-creek.md). A equipe pode seguir a corrente na fazenda ou ler o caderno de Adélia. A segunda rota inclui o Bar do Riacho e um carrilhão na Igreja da Colina. O depoimento de Célia ou o livro de contas dá a sequência. Confirmar a libertação de Davi exige os dois vestígios no cemitério e a solução do carrilhão. Essa saída concede até seis pontos de reputação em Silent Creek uma única vez e abre o capítulo da mina. A caçada original segue disponível até a confirmação. A libertação não concede XP de caçada nem altera o saldo.
+
 O caso opcional **A última transmissão** começa perto de Mara Voss em Blackwood. Uma gravação da Rádio Aurora abre a conversa com Helena Leal. Preservar a intimidade da família aumenta a reputação local. Enviar uma cópia para investigação aumenta a relação com a Ordem dos Caçadores. Cada opção concede até oito pontos, limitada ao teto de 100 e disponível uma vez por campanha. O capítulo, o contrato e o saldo permanecem independentes. As falas são textuais e a gravação fica disponível para leitura no diário.
 
 Na V2, a temporada mantém sete capítulos. As missões paralelas O hóspede sem nome e A rota das lanternas têm objetivos próprios em interiores e não ocupam os contratos. O boletim da missão Ruído na Estrada também pode ser lido na recepção. O jogador escolhe se parte sozinho, em dupla ou com os três caçadores. A composição sugerida é opcional. Os demais aguardam na reserva e podem voltar em segurança fora de confrontos.

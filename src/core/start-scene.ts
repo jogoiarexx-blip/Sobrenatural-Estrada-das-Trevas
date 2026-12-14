@@ -92,12 +92,13 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const progression = ui.blackwood ? document.querySelector<HTMLDialogElement>('#progression-dialog') : undefined
   const gps = ui.blackwood ? document.querySelector<HTMLDialogElement>('#gps-dialog') : undefined
   const property = ui.blackwood ? document.querySelector<HTMLDialogElement>('#property-dialog') : undefined
+  const moonDialog = ui.blackwood ? document.querySelector<HTMLDialogElement>('#moon-dialog') : undefined
   const radio = ui.blackwood ? document.querySelector<HTMLDialogElement>('#broadcast-dialog') : undefined
   const season = ui.blackwood ? document.querySelector<HTMLDialogElement>('#season-dialog') : undefined
   const network = ui.blackwood ? document.querySelector<HTMLDialogElement>('#network-dialog') : undefined
   const equipment = ui.blackwood ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : undefined
   const photo = document.querySelector<HTMLDialogElement>('#cabin-photo')
-  const canPlay = () => !photo?.open && !equipment?.open && active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !radio?.open && !season?.open && document.hasFocus()
+  const canPlay = () => !photo?.open && !equipment?.open && active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !radio?.open && !moonDialog?.open && !season?.open && document.hasFocus()
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(

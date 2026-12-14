@@ -565,3 +565,33 @@
 .radio-panel div {display:flex;align-items:center;gap:.7rem}
 .radio-panel button {white-space:nowrap;min-height:2.5rem}
 .radio-panel meter {flex:1;min-width:0;height:1rem;accent-color:#9ce0b1}
+
+#season-content .moon-card, #moon-dialog {
+  background:radial-gradient(ellipse at top right,#27434788,transparent 70%),#101b1d;
+  border:1px solid #9b8052;
+}
+#moon-content {margin-top:.95rem;line-height:1.5}
+#moon-content small,.moon-card small {color:#eac486;letter-spacing:.13em;font-size:.75rem}
+#moon-content blockquote,.moon-card blockquote {
+  margin:1rem 0;border-inline-start:3px solid #dbaf6a;padding:.85rem 1rem;
+  background:#dfc28b0b;color:#f5e6cb;font:1.1rem/1.5 Georgia,serif;
+}
+#moon-content summary,.moon-card summary {color:#b6dbd3;cursor:pointer;padding:.33rem 0}
+#moon-content > button {margin:.5rem .5rem .12rem 0;padding:.65rem .85rem}
+#moon-content > button:first-of-type {background:#edc58c;color:#191b1d}
+#moon-content output,#moon-status:not(:empty) {display:block;padding:.75rem;color:#d9e6de;background:#0b1214}
+#moon-content output {text-align:center;letter-spacing:.04em}
+#moon-status:not(:empty) {border-left:3px solid #7dac9c;margin-bottom:0}
+.bell-keys {display:grid;grid-template-columns:repeat(3,1fr);gap:.52rem;margin:1rem 0 .35rem}
+.bell-keys button {
+  display:grid;justify-items:center;align-content:end;gap:.57rem;padding:.84rem .24rem;
+  color:#f6dbb0;background:linear-gradient(#233637,#11191c);border-color:#6d6656;
+}
+.bell-keys button:hover,.bell-keys button:focus-visible {background:#384645;border-color:#eac486}
+.bell-keys button::before {
+  content:"";width:2.7rem;aspect-ratio:1;background:linear-gradient(100deg,#9e6434,#ffd591 40%,#bc7846 72%,#ffe4ba);
+  clip-path:polygon(45% 1%,55% 1%,57% 10%,72% 18%,83% 37%,87% 65%,98% 78%,98% 84%,2% 84%,2% 78%,13% 65%,17% 37%,28% 18%,43% 10%,45% 1%,45% 86%,60% 86%,55% 98%,45% 98%,40% 86%,45% 86%);
+}
+.bell-keys button:nth-child(2)::before {width:2.27rem}
+.bell-keys button:last-child::before {width:1.88rem}
+.bell-keys button:active {transform:translateY(1px)}

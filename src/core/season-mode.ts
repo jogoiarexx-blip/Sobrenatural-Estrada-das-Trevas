@@ -3,6 +3,7 @@ import { caseIds, cases, emptyCases, evidenceFor } from '../missions/interior-ca
 import type { CaseId, Reading } from '../missions/interior-cases'
 import { goods } from '../economy/market'
 import { relays } from '../world/environment/relays'
+import { barClue, inscription, moonGoal, moonTitle, notebook, sealed } from '../missions/moon'
 import { ending, opening, scenes } from '../missions/season'
 import { distance } from '../hunts/catalog'
 import type { Point } from '../world/training-ground'
@@ -20,7 +21,17 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   const story = document.querySelector<HTMLButtonElement>('#story-tab')!
   const side = document.querySelector<HTMLButtonElement>('#side-tab')!
   let parallel = false
-  let tracking: CaseId | 'broadcast' | undefined
+  let tracking: CaseId | 'broadcast' | 'moon' | undefined
+  let moonDestination: Destination | undefined
+  function followMoon() {
+    // An explicitly tracked side case keeps priority until the player switches.
+    if (tracking && tracking !== 'moon') return
+    parallel = false
+    const s = campaign.state.season ?? opening
+    moonDestination = moonGoal(s)?.destination
+    tracking = moonDestination ? 'moon' : undefined
+    world.route(moonDestination ?? scenes[s.step]?.gps)
+  }
   function followBroadcast() {
     const next = broadcastSteps[campaign.state.broadcast ?? 'offered'].destination
     parallel = true
@@ -128,6 +139,7 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     if (!scene) {
       add('h3', 'Epílogo • O mapa dos selos')
       add('p', ending(s))
+      if (s.moon === 'freed') add('blockquote', 'Adélia deixou um recado. Davi voltou a trabalhar na fazenda. Toda sexta ele leva café para Célia.')
       add('p', 'A primeira temporada terminou. A estrada continua aberta para contratos, operações e exploração.')
       return
     }
@@ -147,6 +159,29 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const reserved = scene.fixed && !done && state.phase === 'accepted' && campaign.offer.anchor === scene.fixed
     add('p', done ? 'Caçada registrada no diário. Confirme o relato para seguir.' : reserved
       ? 'O contrato ativo ocupa esta área. Conclua-o antes de voltar ao caso fixo.' : scene.goal)
+    const trail = moonGoal(s)
+    if (trail) {
+      const panel = add('section', '')
+      panel.className = 'moon-card'
+      panel.append(add('small', 'CAMINHO ALTERNATIVO   /   CAP. 04'), add('h3', moonTitle), add('p', trail.goal))
+      if (s.moon) {
+        const notes = add('details', '')
+        notes.append(add('summary', 'Rever as pistas'), add('blockquote', notebook))
+        if (s.moon !== 'book') notes.append(add('blockquote', barClue(s)))
+        if (sealed(s)) notes.append(add('blockquote', inscription))
+        panel.append(notes)
+      }
+      const track = add('button', tracking === 'moon' ? 'Parar de acompanhar' : 'Seguir a investigação no GPS')
+      track.onclick = () => {
+        const stop = tracking === 'moon'
+        tracking = undefined
+        if (stop) world.route(undefined)
+        else followMoon()
+        close()
+      }
+      panel.append(track)
+    }
+    if (s.moon === 'freed' && s.step === 5) add('blockquote', 'Davi — O crachá era do meu pai. Guardem o número do turno. É a única coisa que lembro de ontem.')
     const position = world.point()
     const target = scene.at ?? scene.hunt?.start
     if (position && target) add('p', Math.round(distance(position, target)) + ' m até o local')
@@ -201,16 +236,18 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   dialog.querySelector('#season-close')!.addEventListener('click', close, { signal })
   dialog.addEventListener('cancel', event => { event.preventDefault(); close() }, { signal })
   signal.addEventListener('abort', () => { dialog.close(); launch.hidden = true; content.replaceChildren() }, { once: true })
-  return { open, report, followBroadcast, clearTracking() { tracking = undefined }, update() {
+  return { open, report, followBroadcast, followMoon, clearTracking() { tracking = undefined }, update() {
     const stage = campaign.state.season ?? opening
     const scene = scenes[stage.step]
     const point = world.point()
     const atClue = scene?.at && point && distance(point, scene.at) <= 6
     const report = scene?.fixed ? campaign.state.fixedPaid.includes(scene.fixed) : scene?.choices
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
-    const task = tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
+    const trail = tracking === 'moon' ? moonGoal(stage) : undefined
+    if (tracking === 'moon' && trail?.destination !== moonDestination) followMoon()
+    const task = tracking === 'moon' ? trail : tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
       : tracking && evidenceFor(campaign.state, tracking)
-    const name = tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
+    const name = tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
     const hint = task ? task.goal + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name

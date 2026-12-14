@@ -94,6 +94,7 @@
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="moon-action" type="button" aria-haspopup="dialog" hidden>Examinar caderno</button>
             <button id="broadcast-action" type="button" aria-haspopup="dialog" hidden>Sintonizar rádio</button>
             <button id="case-action" type="button" hidden>Examinar pista</button>
             <button id="local-service" type="button" aria-haspopup="dialog" hidden>Serviços locais</button>
@@ -255,6 +256,11 @@
             <button id="side-tab" type="button">Missões paralelas</button>
           </nav>
           <div id="season-content" aria-live="polite"></div>
+        </dialog>
+        <dialog id="moon-dialog" class="shell-dialog" aria-labelledby="moon-name">
+          <header><h2 id="moon-name"></h2><button id="moon-close" type="button">Fechar</button></header>
+          <div id="moon-content"></div>
+          <p id="moon-status" role="status"></p>
         </dialog>
         <dialog id="broadcast-dialog" class="shell-dialog" aria-labelledby="broadcast-name">
           <header><h2 id="broadcast-name"></h2><button id="broadcast-close" type="button">Fechar</button></header>

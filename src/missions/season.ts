@@ -1,3 +1,5 @@
+import { investigateMoon, validMoon } from './moon'
+import type { MoonStage, MoonAction } from './moon'
 import { distance } from '../hunts/catalog'
 import type { HuntSite } from '../hunts/catalog'
 import type { Point } from '../world/training-ground'
@@ -10,11 +12,13 @@ import type { HuntActivity } from '../progression/progression'
 export interface Season {
   step: number
   clues: number
+  moon?: MoonStage
   witness?: 'guardioes' | 'ordem'
   map?: 'veu' | 'ordem'
 }
 export const opening: Season = { step: 0, clues: 0 }
 export type StoryAction =
+  | MoonAction
   | { kind: 'report'; step: number; position?: Point; choice?: string }
   | { kind: 'sign'; step: number; sign: number }
   | { kind: 'clear'; step: number; activity?: HuntActivity }
@@ -86,7 +90,7 @@ export function ending(s: Season) {
 }
 
 export function validSeason(s: Season, state: Campaign) {
-  return !!s && Number.isInteger(s.step) && s.step >= 0 && s.step <= scenes.length &&
+  return !!s && Number.isInteger(s.step) && s.step >= 0 && s.step <= scenes.length && validMoon(s) &&
     Number.isInteger(s.clues) && s.clues >= 0 && s.clues <= (scenes[s.step]?.hunt ? 3 : 0) &&
     (s.step < 2 || state.fixedPaid.includes('wendigo')) && (s.step < 3 || state.fixedPaid.includes('fantasma')) &&
     (s.step < 3 ? s.witness === undefined : s.witness === 'ordem' || s.witness === 'guardioes') &&
@@ -97,6 +101,7 @@ export function advance(state: Campaign, action: StoryAction): Campaign {
   const s = state.season ?? opening
   const scene = scenes[s.step]
   if (!scene || s.step !== action.step) return state
+  if (action.kind === 'moon') return investigateMoon(state, s, action)
   const season = { ...s, step: s.step + 1, clues: 0 }
   if (scene.hunt) {
     if (action.kind === 'sign' && (action.sign === 0 || action.sign === 1)) {
