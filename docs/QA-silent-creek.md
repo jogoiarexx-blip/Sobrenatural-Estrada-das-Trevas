@@ -46,7 +46,17 @@ Seed 1050, Jim solo, movimento reduzido, AMD EPYC 9V74 virtualizado, Chromium 15
 |5974226|676 × 380|9|2.328|59,9|16,7 ms|16,8 ms|0|
 |Com Célia e cenário detalhado|568 × 319|11|5.352|59,9|33,3 ms|33,4 ms|0|
 
-O aumento do p95 exige investigação com resolução fixa. As duas chamadas adicionais correspondem à moradora e ao marcador. O módulo de cena passou de 238,00 kB para 242,86 kB em gzip. O Vite ainda alerta para o tamanho do módulo acima de 500 kB antes de gzip. Faltam execução em GTX 1050, consumo real de VRAM, teste auditivo e homologação da V2.
+As duas chamadas adicionais correspondem à moradora e ao marcador. O módulo de cena passou de 238,00 kB para 242,86 kB em gzip antes da otimização e 243,02 kB depois. O Vite ainda alerta para o tamanho do módulo acima de 500 kB antes de gzip. Faltam execução em GTX 1050, consumo real de VRAM, teste auditivo e homologação da V2.
+
+## Filtragem do atlas em interiores densos
+
+A repetição no perfil Médio com resolução fixa confirmou a regressão. Em três passagens alternadas de 120 s por build no balcão, a mediana do p95 subiu de 16,8 ms na base para 33,4 ms em a2a50b0. O p99 passou de 33,3 para 50,0 ms. As médias calculadas pelo número de quadros em 120 s ficaram perto de 59,0 e 42,5 FPS, respectivamente, na execução central de cada série.
+
+Em uma cópia temporária, retirar a moradora ou trocar a ordem dos objetos teve pouco efeito. Desativar o atlas como controle isolou o custo de amostragem. A correção mantém o atlas e os objetos. A malha estática dos interiores densos usa o tamanho já calculado do pixel na textura para escolher o nível de mipmap quando a anisotropia ativa é de até 4×. A filtragem trilinear pode suavizar texturas vistas em ângulo rasante. Acima de 4× e nos demais objetos, segue o caminho com gradientes. A troca de perfil vale com o interior aberto.
+
+Em um ensaio isolado de 12 s por opção, com 3 s de aquecimento, Jim no mesmo ponto local (−0,10 e −1,76), perfil Médio e 720 × 405 internos, o p95 passou de 33,4 para 16,7 ms. A contagem permaneceu em 11 chamadas e 5.352 triângulos. As capturas de 800 × 450 deram diferença quadrática média com raiz normalizada de 0,00759 pelo ImageMagick. Essa comparação é de uma única posição. Os resultados das repetições longas da correção ficam no [PR #5](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5).
+
+Na [primeira execução do CI](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/actions/runs/49273371557), o teste da praça excedeu 16 s ao atravessar a partir da porta do motorista. O roteiro agora contorna o carro pela frente com base na posição real de parada. As colisões do jogo e o limite de tempo foram mantidos. Em Chromium local, passaram os quatro testes de atlas, praça e capítulo 4, inclusive alternando os quatro perfis no bar. Também passaram novamente typecheck, lint, build e 133 testes de lógica e integração.
 
 ## Capturas da build de teste
 

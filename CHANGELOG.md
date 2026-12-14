@@ -3,6 +3,7 @@
 ## V2.0 em desenvolvimento
 
 - [O nome no sino](docs/QA-silent-creek.md) abre um caminho alternativo para o capítulo 4. Célia reage ao depoimento do motel e ao caçador ativo. O livro de contas permite continuar depois do expediente. A decisão na igreja tem confirmação, consequência na mina e lembrança no epílogo.
+- Otimizada a seleção de mipmap do atlas nos interiores densos com anisotropia de até 4×. O teste da praça contorna o carro parado antes de atravessar.
 - Novos detalhes na Fazenda Holloway, no Bar do Riacho e na Igreja da Colina. GPS com novos destinos no bar e no cemitério e acesso aos pátios da fazenda e da igreja. O carrilhão combina sinais sonoros e texto.
 
 - [A última transmissão](docs/QA-radio.md) acrescenta um caso opcional com Mara Voss e Helena Leal, sintonia de FM, duas decisões com consequências de reputação e transcrição persistente. Rádio Aurora e Casa Leal abrem sob demanda na Rua do Centro.

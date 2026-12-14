@@ -12,6 +12,7 @@ test(benchmark ? 'Silent Creek • amostra no balcão' : 'Silent Creek • cader
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   page.on('response', res => { if (res.status() >= 400) errors.push(res.url()) })
   let state = newCampaign(1050)
   for (const sign of [0,1]) state = applyCampaign(state, { type: 'fixed-evidence', species: 'wendigo', sign })
@@ -96,6 +97,10 @@ test(benchmark ? 'Silent Creek • amostra no balcão' : 'Silent Creek • cader
   await shot('bar')
 
   await expect(page.locator('#local-service')).toBeEnabled()
+  for (const profile of ['medium', 'high', 'ultra', 'low']) {
+    await changeQuality(page, profile)
+    await expect(metrics).toHaveAttribute('data-room', 'bar')
+  }
   await open()
   await modal.getByText('Se era Davi no bar, quem estava no celeiro?').click()
   await expect(modal.getByText(/gravador vazio/)).toBeVisible()
