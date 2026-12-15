@@ -1,0 +1,75 @@
+import type { CampaignAction } from '../missions/campaign'
+
+// Shape, start/end frequency, decay in seconds, peak gain, offset and attack.
+// Grain sweeps a band of noise. Other layers are short pitched transients.
+type Layer = readonly ['grain' | 'sine' | 'triangle' | 'square', number, number, number, number, number?, number?]
+const grain = (a:number,b:number,t:number,v:number,delay=0):Layer => ['grain',a,b,t,v,delay]
+const tone = (a:number,b:number,t:number,v:number,delay=0):Layer => ['sine',a,b,t,v,delay]
+const tick = (hz:number,d=0):Layer => ['triangle',hz,hz*.35,.065,.10,d]
+const radio = (a:number,b:number):Layer[] => [grain(1800,620,.16,.13),tone(a,a,.12,.077,.03),tone(b,b,.20,.068,.14)]
+export const effects = {
+  click:[tick(375)],
+  floor:[tone(172,72,.17,.12),grain(1350,390,.19,.14),tick(265,.055)],
+  earth:[grain(480,160,.22,.37),grain(4750,900,.25,.12,.046),tone(82,44,.11,.07)],
+  road:[tone(137,50,.12,.13),grain(2400,300,.135,.17),grain(3700,1780,.08,.092,.066)],
+  door:[tick(920),grain(258,800,.36,.16,.04),tone(253,425,.42,.043,.075),tone(115,39,.24,.18,.28)],
+  drawer:[grain(550,1320,.35,.22),grain(2150,500,.13,.10,.24),tick(255,.27)],
+  switch:[tick(1170),grain(5400,1680,.05,.13,.032)],
+  shutter:[grain(3620,770,.08,.24),tick(1280),tick(478,.089),grain(2240,350,.14,.18,.102)],
+  record:[grain(4620,730,.27,.2),tone(635,655,.21,.06,.09),tone(980,980,.33,.06,.18)],
+  emf:radio(936,1245), Grave:[tone(294,294,.66,.15)], Médio:[tone(370,370,.66,.15)], Agudo:[tone(554,554,.66,.15)],
+  water:[grain(1100,3500,.66,.16),tone(620,1380,.13,.05),tone(435,958,.18,.041,.21)],
+  rail:[grain(233,145,.29,.25),tone(167,51,.28,.15),tone(743,650,.46,.045)],
+  ignition:[grain(870,117,.29,.25),tone(51,119,.56,.17,.10),tone(120,46,.59,.09,.36)],
+  carDoor:[tick(385),grain(718,190,.18,.28,.08),tone(125,37,.29,.21,.085),tick(632,.155)],
+  brake:[grain(4200,815,.43,.10),tone(865,370,.4,.026)],
+  impact:[grain(1310,200,.35,.34),tone(130,29,.43,.26),tick(681,.12)],
+  fuel:[grain(520,1430,.62,.26),tone(240,440,.19,.05,.18),tone(360,674,.22,.05,.34),tick(670,.55)],
+  repair:[tick(947),tick(564,.09),grain(3800,500,.37,.23,.19),tick(710,.47)],
+  cash:[tick(1127),tone(1440,1440,.31,.077,.05),tone(1870,1870,.43,.06,.135)],
+  rest:[tone(330,330,.68,.067),tone(494,494,.74,.064,.20),tone(659,659,.79,.05,.38)],
+  aid:[grain(3130,570,.25,.14),tone(329,329,.27,.068,.06),tone(493,493,.44,.065,.20)],
+  jim:radio(221,332), sam:radio(370,555), bob:radio(294,196), order:radio(480,415),
+  phone:[tone(440,440,.34,.046),tone(481,481,.34,.046),tone(440,440,.36,.046,.37),tone(481,481,.36,.046,.37)],
+  tuning:[grain(740,2940,.45,.25),tone(554,554,.25,.09,.06),tone(294,294,.25,.09,.36),tone(370,370,.33,.09,.66)],
+  error:[tone(170,130,.21,.095),tone(134,85,.27,.078,.16)],
+  success:[tone(247,247,.42,.093),tone(370,370,.56,.082,.13),tone(494,494,.85,.07,.26)],
+  gps:radio(494,740), voice:[grain(2500,1080,.15,.12),tick(328)],
+  dodge:[grain(470,2130,.24,.21)], swing:[grain(1885,166,.31,.3),tone(143,43,.23,.14,.13)],
+  pulse:[tone(349,43,.31,.2),grain(4800,580,.27,.27),tone(106,34,.37,.13,.04)],
+  scatter:[grain(2500,133,.43,.34),tone(151,37,.44,.25),grain(1280,210,.31,.18,.10)],
+  reload:[tick(724),grain(1850,380,.27,.17,.095),tick(381,.35)],
+  hurt:[tone(89,38,.34,.19),grain(919,179,.29,.17),tone(86,39,.29,.13,.22)],
+  wendigo:[['triangle',615,138,1.2,.105,0,.14],grain(2570,370,.92,.21)],
+  fantasma:[['sine',340,760,1.45,.083,0,.29],['sine',344,753,1.5,.061,0,.32]],
+  lobisomem:[['triangle',216,485,1.15,.097,0,.26],tone(480,169,.94,.074,.57)],
+  vampiro:[grain(6900,1200,.71,.24),tone(186,76,.33,.15,.23),tone(145,63,.32,.14,.43)],
+  demonio:[['triangle',110,43,1.4,.12],tone(131,50,1.29,.1),grain(1170,190,1,.13)],
+} as const satisfies Record<string, readonly Layer[]>
+export type Cue = keyof typeof effects
+export function layers(name: Cue): readonly Layer[] { return effects[name] }
+
+export function cue(name: Cue, pan = 0, volume = 1, rate = 1) {
+  document.dispatchEvent(new CustomEvent('sound-effect', { detail: { name, pan, volume, rate } }))
+}
+
+// Only committed transactions produce a confirmation. Autosaves are silent.
+export function receiptSound(command: CampaignAction): Cue | undefined {
+  switch (command.type) {
+    case 'market':
+      switch (command.action.kind) {
+        case 'road': return
+        case 'buy': case 'sell': return 'cash'
+        case 'use': case 'aid': return 'aid'
+        case 'fuel': case 'topup': return 'fuel'
+        default: return command.action.kind
+      }
+    case 'overnight': return 'rest'
+    case 'workshop': return 'repair'
+    case 'fixed-evidence': case 'evidence': case 'read': case 'relay': return 'record'
+    case 'story': return command.action.kind === 'sign' ? 'record' : 'success'
+    case 'accept': case 'sponsored': case 'network': case 'property': return 'order'
+    case 'road-event': return 'aid'
+    case 'fixed-settle': case 'settle': return 'success'
+  }
+}

@@ -1,3 +1,4 @@
+import { transmit } from '../ui/dispatch'
 import { broadcastSteps, broadcastTitle } from '../missions/broadcast'
 import type { Worker } from '../world/region/roster'
 import type { Scene } from 'three'
@@ -204,6 +205,7 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
     status.textContent = ''
     render()
     dialog.showModal()
+    if (contact) transmit(contacts[contact].name,contacts[contact].report)
   }
 
   function hide() {

@@ -1,3 +1,4 @@
+import { receivers } from '../../missions/crews'
 import { parked } from './street-life'
 import type { SectorDef } from '../../data/manifests'
 import { seededRandom } from '../../data/random'
@@ -66,6 +67,7 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
     }
   }
   const obstacles = [
+    ...Object.values(receivers).map(phone => rectangle(phone.x,phone.z,.67,.5)),
     ...parked.map(p => rectangle(p.x, p.z, 4.2, 1.82)),
     ...allBuildings.map(building => building.bounds),
     wreck, ...radioSites,

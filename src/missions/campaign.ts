@@ -1,3 +1,5 @@
+import { applySignal } from './crews'
+import type { SignalAction } from './crews'
 import { applyNegatives, validNegatives } from './negatives'
 import type { NegativeAction, Negatives } from './negatives'
 import { applyGallery, validGallery } from './gallery'
@@ -35,6 +37,7 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  signalStage?: number
   negatives?: Negatives
   gallery?: GalleryStage
   train?: TrainStage
@@ -58,6 +61,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | SignalAction
   | NegativeAction
   | GalleryAction
   | TrainAction
@@ -97,11 +101,15 @@ function linkEvidence(state: Campaign): Campaign {
     return clues === s.clues ? state : { ...state, season: { ...s, clues } }
   }
   if (s?.step !== 5) return state
-  const clues = s.clues | (state.train === 'closed' ? 1 : 0) | (state.gallery === 'resolved' ? 2 : 0)
+  const clues = s.clues | (state.train === 'closed' ? 1 : 0) | (state.gallery === 'resolved' || state.signalStage === 3 ? 2 : 0)
   return clues === s.clues ? state : { ...state, season: { ...s, clues } }
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'signal') {
+    const next = applySignal(state, action)
+    return next === state ? state : linkEvidence(next)
+  }
   if (action.type === 'negatives') {
     const next = applyNegatives(state, action)
     return next === state ? state : linkEvidence(next)
@@ -279,13 +287,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(signalStage ? { signalStage, signalHash: checksum([integrityHash, signalStage]) } : {}),
     ...(negatives ? { negatives, negativesHash: checksum([integrityHash, negatives]) } : {}),
     ...(gallery ? { gallery, galleryHash: checksum([integrityHash, gallery]) } : {}),
     ...(train ? { train, trainHash: checksum([integrityHash, train]) } : {}),
@@ -324,6 +333,10 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.signalStage !== undefined || raw.signalHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !integer(raw.signalStage,1,3) || raw.signalHash !== checksum([integrity,raw.signalStage])) return
+    state.signalStage = raw.signalStage
   }
   if (raw.negatives !== undefined || raw.negativesHash !== undefined) {
     if (raw.schemaVersion !== 3 || !validNegatives(raw.negatives) || raw.negativesHash !== checksum([integrity, raw.negatives])) return

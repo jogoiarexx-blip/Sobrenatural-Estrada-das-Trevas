@@ -31,7 +31,7 @@ test(benchmark ? 'Silent Creek • amostra no balcão' : 'Silent Creek • cader
   }
   await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 20000 })
   await page.locator('#team-menu summary').click()
-  await page.getByRole('button', { name: 'Solo', exact: true }).click()
+  await page.getByRole('button', { name: 'Aguardar', exact: true }).click()
   const modal = page.locator('#moon-dialog')
   const open = async () => {
     await expect(page.locator('#moon-action')).toHaveAttribute('data-primary', 'E')

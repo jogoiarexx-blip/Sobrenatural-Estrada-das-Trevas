@@ -11,6 +11,7 @@ import type { createCampaignMode } from './campaign-mode'
 const ids = ['bulletin', ...caseIds] as const
 export function createInteriorCaseMode(scene: Scene, assets: SceneResources, campaign: ReturnType<typeof createCampaignMode>,
   signal: AbortSignal, world: {
+    duo(): boolean
     room(): string | undefined
     position(): Point
     usable(): boolean
@@ -51,6 +52,10 @@ export function createInteriorCaseMode(scene: Scene, assets: SceneResources, cam
     const found = nearby(room)
     if (!found) return
     const { id, item } = found
+    if (id === 'bulletin' && !world.duo()) {
+      world.report(id,'Jim e Sam precisam comparar o boletim. Volte para fora e escolha Dupla em Equipe.')
+      return
+    }
     const stage = id === 'bulletin' ? 0 : campaign.state.cases?.[id] ?? 0
     const final = id !== 'bulletin' && stage + 1 === cases[id].steps.length
     if (id !== 'bulletin' && final && campaign.state.economy.bag[cases[id].reward] >= bagLimit) {

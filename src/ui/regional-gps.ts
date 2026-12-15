@@ -1,3 +1,4 @@
+import { cue } from '../audio/effects'
 import { cityAt, cityNames, districtNames } from '../world/region/places'
 import { RegionalGps } from '../world/region/gps'
 import type { Point } from '../world/training-ground'
@@ -107,6 +108,7 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
   }
 
   function updateSelection() {
+    cue('gps')
     const origin = position()
     gps.select(isDestination(selection.value) ? selection.value : undefined, rural.checked, origin)
     draw(origin)

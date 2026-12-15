@@ -229,7 +229,7 @@ test('segue as três pistas do hóspede, abastece por fração e chama a reserva
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#team-menu summary').click()
-  await page.getByRole('button', { name: 'Solo', exact: true }).click()
+  await page.getByRole('button', { name: 'Aguardar', exact: true }).click()
   await page.locator('#season-open').click()
   await page.locator('#side-tab').click()
   await page.locator('#season-content section').filter({ hasText: 'O hóspede sem nome' }).getByRole('button').click()

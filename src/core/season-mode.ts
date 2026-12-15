@@ -1,3 +1,6 @@
+import { cue } from '../audio/effects'
+import { crewName, storyCrew, signalSteps, signalEnding, signalTitle, transcript as signalNote } from '../missions/crews'
+import type { Crew } from '../missions/crews'
 import { createAlbum } from '../ui/iris-album'
 import { negativeGoal, negativeTitle, outcome, found } from '../missions/negatives'
 import { galleryGoals, galleryHas, galleryNotes, galleryTitle } from '../missions/gallery'
@@ -19,14 +22,21 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   point(): Point | undefined
   route(id: Destination | undefined): void
   form(size: number): void
+  crew(): Crew
   canForm(): boolean
   focus(): void
 }) {
   const story = document.querySelector<HTMLButtonElement>('#story-tab')!
   const side = document.querySelector<HTMLButtonElement>('#side-tab')!
   let parallel = false
-  let tracking: CaseId | 'broadcast' | 'moon' | 'train' | 'gallery' | 'negatives' | undefined
+  let tracking: CaseId | 'signal' | 'broadcast' | 'moon' | 'train' | 'gallery' | 'negatives' | undefined
   let moonDestination: Destination | undefined
+  function followSignal() {
+    const step = signalSteps[campaign.state.signalStage ?? 0]
+    tracking = step ? 'signal' : undefined
+    parallel = true
+    world.route(step?.at)
+  }
   function followNegatives() {
     if (tracking && tracking !== 'negatives') return
     const { negatives, season } = campaign.state
@@ -188,6 +198,24 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
         }
         entry.append(track)
       }
+      const signalPanel = add('section','')
+      signalPanel.className = 'signal-card'
+      const progress = state.signalStage ?? 0
+      const station = signalSteps[progress]
+      signalPanel.append(add('small','BLACKWOOD   /   '+(station ? progress+' DE 3' : 'CONCLUÍDA')),
+        add('h3',signalTitle),add('p',station?.goal ?? signalEnding))
+      if (progress) signalPanel.append(add('blockquote',signalNote))
+      if (station) {
+        const follow = add('button',tracking === 'signal' ? 'Parar de acompanhar' : 'Seguir o sinal no GPS')
+        follow.onclick = () => {
+          close()
+          if (tracking === 'signal') { tracking = undefined; world.route(undefined) }
+          else followSignal()
+          cue('gps')
+        }
+        signalPanel.append(follow)
+      }
+      signalPanel.append(add('p','A gravação identifica a voz na mina no capítulo 5.'))
       trainCard()
       galleryCard()
       negativeCard()
@@ -258,7 +286,17 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     add('small', 'TEMPORADA 01   /   CASO 0' + scene.chapter + ' DE 07')
     add('h3', scene.title)
     add('blockquote', scene.line)
-    add('p', 'Equipe sugerida · ' + (scene.at ? 'Solo' : scene.hunt?.boss ? 'Trio' : 'Dupla') + ' · Ajuste pelo menu Equipe.').className = 'case-reward'
+    const expected = storyCrew(scene.chapter)
+    const matches = world.crew() === expected
+    add('p', 'Na história · ' + crewName[expected] + (matches ? ' • Em campo' :
+      ' • Troque de grupo a pé, fora de perigo. As pistas são compartilhadas.')).className = 'case-reward'
+    if (s.step === 5 && state.signalStage === 3) add('blockquote',signalEnding)
+    if (!matches && world.canForm()) {
+      add('button', 'Assumir ' + crewName[expected]).onclick = () => {
+        close()
+        world.form(expected==='bob' ? 1 : expected==='partners' ? 2 : 3)
+      }
+    }
     const done = scene.fixed && state.fixedPaid.includes(scene.fixed)
     const reserved = scene.fixed && !done && state.phase === 'accepted' && campaign.offer.anchor === scene.fixed
     let objective = scene.goal
@@ -307,17 +345,18 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     if (scene.hunt) add('p', 'Vestígios • ' + ((s.clues & 1) + (s.clues >> 1)) + ' de 2')
     if (!done && (!scene.choices || scene.fixed)) {
       if (world.canForm()) {
-        const size = scene.at ? 1 : scene.hunt?.boss ? 3 : 2
+        const size = expected === 'bob' ? 1 : expected === 'trio' ? 3 : 2
         add('button', size === 1 ? 'Partir solo' : size === 2 ? 'Partir em dupla' : 'Partir em trio').onclick = () => {
           tracking = undefined
-          world.route(scene.gps)
           close()
           world.form(size)
+          world.route(scene.gps)
+          cue('gps')
         }
       }
       add('button', 'Marcar no GPS').onclick = () => { tracking = undefined; world.route(scene.gps); close() }
     }
-    if (done || (!scene.fixed && !scene.hunt && (!scene.at || position && distance(position, scene.at) <= 6))) {
+    if (matches && (done || (!scene.fixed && !scene.hunt && (!scene.at || position && distance(position, scene.at) <= 6)))) {
       if (scene.choices) add('p', 'Esta decisão é permanente e influencia o final.')
       for (const [choice, label] of scene.choices ?? [['', scene.at ? 'Recolher pista' : 'Confirmar relato'] as const]) {
         add('button', label).onclick = async () => {
@@ -355,7 +394,7 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   dialog.querySelector('#season-close')!.addEventListener('click', close, { signal })
   dialog.addEventListener('cancel', event => { event.preventDefault(); close() }, { signal })
   signal.addEventListener('abort', () => { dialog.close(); launch.hidden = true; content.replaceChildren() }, { once: true })
-  return { open, report, followBroadcast, followMoon, followTrain, followGallery, followNegatives, clearTracking() { tracking = undefined }, update() {
+  return { open, report, followSignal, followBroadcast, followMoon, followTrain, followGallery, followNegatives, clearTracking() { tracking = undefined }, update() {
     const stage = campaign.state.season ?? opening
     const scene = scenes[stage.step]
     const point = world.point()
@@ -364,12 +403,12 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
     const trail = tracking === 'moon' ? moonGoal(stage) : undefined
     if (tracking === 'moon' && trail?.destination !== moonDestination) followMoon()
-    const task = tracking === 'negatives' ? negativeGoal(campaign.state.negatives)
+    const task = tracking === 'signal' ? signalSteps[campaign.state.signalStage ?? 0] : tracking === 'negatives' ? negativeGoal(campaign.state.negatives)
       : tracking === 'gallery' ? { goal: galleryGoals[campaign.state.gallery ?? 'offered'] }
       : tracking === 'train' ? trainSteps[campaign.state.train ?? 'offered'] : tracking === 'moon' ? trail : tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
       : tracking && evidenceFor(campaign.state, tracking)
-    const name = tracking === 'negatives' ? negativeTitle : tracking === 'gallery' ? galleryTitle : tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
-    const hint = task ? task.goal + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
+    const name = tracking === 'signal' ? signalTitle : tracking === 'negatives' ? negativeTitle : tracking === 'gallery' ? galleryTitle : tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
+    const hint = task ? task.goal + ' · N' : scene && world.crew() !== storyCrew(scene.chapter) ? 'História com ' + crewName[storyCrew(scene.chapter)] + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name
     if (goal.textContent !== hint) goal.textContent = hint

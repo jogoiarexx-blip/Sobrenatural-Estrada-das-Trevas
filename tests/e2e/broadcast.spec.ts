@@ -26,7 +26,7 @@ test('A última transmissão • conversa, sintonia e decisão na Casa Leal pers
   const canvas = page.locator('#viewport canvas')
   await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 20000 })
   await page.locator('#team-menu summary').click()
-  await page.getByRole('button', { name: 'Solo', exact: true }).click()
+  await page.getByRole('button', { name: 'Aguardar', exact: true }).click()
   await page.locator('#season-open').click()
   await page.locator('#side-tab').click()
   const card = page.locator('#season-content .broadcast-card')

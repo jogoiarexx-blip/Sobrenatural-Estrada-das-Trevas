@@ -1,0 +1,43 @@
+.campaign-ui #switch-dialog,.campaign-ui #line-dialog {
+  width:min(43rem,calc(100% - 1.5rem));max-height:91dvh;box-sizing:border-box;
+  background:linear-gradient(130deg,#1b302e,#0c1518 66%);border:1px solid #a8936f;color:#f1edda;
+}
+#switch-dialog header h2,#line-dialog header h2 {font:1.7rem Georgia,serif}
+#crew-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.1rem}
+#crew-cards button {display:flex;align-items:flex-start;flex-direction:column;gap:.45rem;white-space:normal;
+  padding:.68rem;background:#111f20;border:1px solid #afc5af55;text-align:left;line-height:1.4}
+#crew-cards button[aria-pressed=true] {border-color:#fbc990;background:#342b20}
+#crew-cards button:disabled {opacity:.5}
+#crew-cards small {font:600 .73rem system-ui;color:#96e6c3;letter-spacing:.15em;text-transform:uppercase}
+#crew-cards svg {width:100%;max-height:25vh;display:block;background:#0e171a}
+#crew-cards strong {font:1.35rem Georgia,serif;color:#ffdca7}
+#crew-cards span {color:#e2e5da;font-size:.84rem}
+#crew-cards span:last-of-type {color:#b0bfb9}
+#crew-brief,#line-result {color:#ffdda4;line-height:1.5;font-size:.94rem}
+#switch-crew,#fetch-car {margin-top:.5rem;width:100%;color:#ffda9d}
+#team-menu .formations button {padding:.34rem .2rem;font-size:.85rem}
+#radio-line {position:absolute;top:5.2rem;left:50%;transform:translateX(-50%);z-index:4;
+  width:min(33vw,27rem);box-sizing:border-box;pointer-events:none;
+  background:linear-gradient(100deg,#0b1619f7,#101c1eeb);padding:.6rem .95rem;
+  border-left:3px solid #83cdad;line-height:1.43;color:#eef0df;font-size:.91rem}
+#radio-line strong {color:#99ecc8;letter-spacing:.09em;margin-right:.6rem;text-transform:uppercase;font-size:.75rem}
+#radio-line[hidden],body:has(dialog[open]) #radio-line {display:none}
+.campaign-ui #line-dialog {width:min(32rem,calc(100% - 1rem))}
+#line-content {display:grid;gap:.55rem;line-height:1.6;margin-top:.6rem}
+#line-content button {text-align:left;white-space:normal;background:#142528;border:1px solid #9ac5b777;border-radius:4px;padding:.7rem}
+#line-content p {font:1.09rem/1.55 Georgia,serif}
+#season-content .signal-card {border-left:3px solid #9ae1c6}
+.campaign-ui #team-hud li[data-reserve=true] .roster-label span {color:#cceade}
+@media(max-width:760px) {
+  #radio-line {top:auto;bottom:4rem;width:92%;font-size:.8rem}
+  .playfield:has(#drive-hud:not([hidden])) #radio-line {top:3.8rem;bottom:auto;width:55%}
+  #crew-cards {gap:.45rem}
+  #crew-cards button {padding:.37rem}
+}
+@media(max-width:530px) {
+  #crew-cards {grid-template-columns:1fr}
+  #crew-cards button {display:grid;grid-template-columns:4.8rem 1fr;gap:.14rem .7rem;align-items:center}
+  #crew-cards svg {grid-row:1/5;grid-column:1;max-height:6.7rem}
+  #crew-cards :not(svg):not(path) {font-size:.82rem}
+  #crew-cards strong {font-size:1.2rem}
+}

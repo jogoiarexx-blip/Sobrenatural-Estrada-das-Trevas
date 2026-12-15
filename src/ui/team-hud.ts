@@ -1,3 +1,4 @@
+import { cue } from '../audio/effects'
 import { hunterIds, hunters, isHunterId } from '../characters/exploration'
 import type { Exploration, HunterId } from '../characters/exploration'
 import { hunterPortrait } from './hunter-portrait'
@@ -5,7 +6,7 @@ import { isOrder } from '../ai/companions'
 import type { Order } from '../ai/companions'
 
 export function createTeamHud(exploration: Exploration, signal: AbortSignal, order: (id: HunterId, command: Order) => void,
-  form: (size: number, partner?: HunterId) => void) {
+  form: (size: number) => void) {
   const panel = document.querySelector<HTMLDetailsElement>('#team-menu')!
   const target = document.querySelector<HTMLSelectElement>('#team-target')!
   const drill = document.querySelector<HTMLButtonElement>('#team-drill')!
@@ -37,15 +38,17 @@ export function createTeamHud(exploration: Exploration, signal: AbortSignal, ord
   const hint = document.querySelector<HTMLElement>('#formation-hint')!
   const tip = hint.textContent!
   for (const button of formations) button.addEventListener('click', () => {
-    form(Number(button.dataset.size), isHunterId(target.value) ? target.value : undefined)
+    form(Number(button.dataset.size))
     panel.open = false
   }, { signal })
   panel.hidden = false
   roster.hidden = false
-  panel.querySelectorAll<HTMLButtonElement>('[data-order]').forEach(button => {
+  const orders = panel.querySelectorAll<HTMLButtonElement>('[data-order]')
+  orders.forEach(button => {
     button.addEventListener('click', () => {
       const command = button.dataset.order ?? ''
       if (!isOrder(command)) return
+      cue('order')
       const selected = target.value
       for (const id of hunterIds) {
         if (id !== exploration.activeId && (selected === 'all' || selected === id)) order(id, command)
@@ -85,8 +88,11 @@ export function createTeamHud(exploration: Exploration, signal: AbortSignal, ord
         const away = String(reserve.has(id))
         if (row.dataset.reserve !== away) row.dataset.reserve = away
       }
-      for (const option of target.options) option.disabled = option.value === exploration.activeId
-      if (target.value === exploration.activeId) target.value = 'all'
+      for (const option of target.options) {
+        option.disabled = option.value === exploration.activeId || (isHunterId(option.value) && reserve.has(option.value))
+      }
+      if (target.selectedOptions[0]?.disabled) target.value = 'all'
+      for (const button of orders) button.disabled = reserve.size === 2
       drill.disabled = !canDrill
       rescue.hidden = !canRescue
     },

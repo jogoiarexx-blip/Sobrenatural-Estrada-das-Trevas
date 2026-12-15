@@ -14,7 +14,9 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 - Para mirar a pé ao ar livre, segure o **botão direito** ou **Z** e mova o mouse. Solte para liberar o cursor. Se o navegador bloquear a captura, arraste o mouse. O analógico direito também controla os dois eixos. **Page Up** e **Page Down** inclinam a câmera, **Home** volta ao horizonte. Cada eixo pode ser invertido nas configurações.
 - No capítulo 4, abra **N → História principal → O nome no sino → Seguir a investigação no GPS**. Procure o caderno na Fazenda Holloway. Use **G** nas portas e **E** nas pistas. [Guia e capturas de Silent Creek](docs/QA-silent-creek.md).
 - Em [A última transmissão](docs/QA-radio.md), procure Mara Voss no acostamento oeste. Pressione **V** e escolha **Investigar a transmissão**. Use **G** nas portas e **E** para interagir com a mesa da Rádio Aurora e conversar com Helena na Casa Leal.
-- Abra **Equipe** ao ar livre, fora de confronto e com o veículo parado. Escolha Solo, Dupla ou Trio. Para formar uma dupla específica, selecione antes o nome do parceiro.
+- Pressione **O** para abrir os retratos, **1** para Jim, **2** para Sam ou **3** para Bob. Jim e Sam começam juntos. Bob atua sozinho. Troque de grupo ao ar livre, com todos fora do carro e em segurança. O menu **Equipe** permite reunir o trio, reagrupar um parceiro ou trazer o sedã vazio ao acostamento quando ficar longe.
+- Em **N → Missões paralelas → [Sinal de retorno](docs/QA-equipes.md)**, marque o telefone leste. Grave o sinal com a dupla, troque para Bob e use **E** no telefone oeste. Compare as notas pelo ouvido ou consulte a transcrição. Reúna os três no telefone para descobrir uma pista de Sangue na Mina.
+- Converse com moradores na rua e escolha o destino que quer marcar no GPS. Há efeitos sonoros ao caminhar, dirigir, investigar e interagir. Para ouvir falas, habilite **Configurações → Ler falas por voz local em português**. A leitura depende das vozes instaladas no dispositivo.
 - **M** abre o GPS com o norte para cima. No Posto Pinheiro, estacione e pressione **E** para escolher o abastecimento. Use **F** para sair do carro. No motel, use **G** para entrar e abra **Hospedagem** ou **L** para pagar a diária e acordar às 06h30.
 - O **Guia de campo** no menu inicial reúne controles e dicas. A expansão anterior de Raven Falls foi integrada pelo [PR #5](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5).
 
@@ -70,7 +72,7 @@ No Motel Alvorada, siga à esquerda da recepção até a pia. **E**, **X** ou o 
 | Entrar ou sair | F junto ao carro ou botão da interface | Botão inferior |
 | Girar câmera | Q/E ou arrastar na cena | Analógico direito |
 | Usar portas | G perto da porta ou botão da interface | Botão esquerdo |
-| Trocar caçador | 1, 2 ou 3 na cena, ou seletor Caçador | Seletor na interface |
+| Trocar caçador | 1, 2 ou 3 na cena, O para retratos ou seletor Caçador | Seletor na interface |
 | Socorrer | R perto do caçador caído ou botão Socorrer | Botão na interface |
 | Mirar e disparar no treino | Botão direito ou Z para mirar, clique esquerdo ou Espaço para disparar com mira | Gatilho esquerdo / direito |
 | Recarregar ou trocar arma no treino | T para recarregar, 4 ou 5 para escolher a arma | Botão superior / botão de ombro esquerdo |

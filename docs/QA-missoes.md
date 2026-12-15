@@ -20,9 +20,9 @@ Os documentos só podem ser lidos na sala correta e a até 1,62 m. Use **E**, **
 
 ### Formação
 
-- **Partir solo**, **Partir em dupla** e **Partir em trio** aplicam a sugestão do capítulo e marcam a rota. **Marcar no GPS** conserva a equipe atual. Sem nova ordem, o jogo começa com os três.
-- Com o carro parado, todos fora dos interiores e sem confronto ou caçador caído, abra **Equipe**. Para escolher um parceiro específico, selecione o nome antes de clicar em **Dupla**. Quem estiver na reserva espera no lugar ou fica no carro. O resgate e a troca automática ficam a cargo dos integrantes em missão.
-- **Trio** chama os dois companheiros. A mais de 44 m, o retorno da reserva a pé procura terreno livre e carregado atrás do jogador. Se faltar espaço, tente novamente em local aberto. A formação e a rota são da sessão. A campanha salva capítulos, pistas e recompensas.
+- **Partir solo**, **Partir em dupla** e **Partir em trio** aplicam a formação do capítulo e marcam a rota. **Marcar no GPS** conserva a equipe atual. A campanha começa com Jim e Sam.
+- **O** apresenta as duas frentes. Para separar ou trocar de grupo, leve todos para fora de interiores e do sedã, sem confronto ou caçador caído. O resgate e a troca automática ficam a cargo dos integrantes em missão.
+- **Trio** chama os dois companheiros. Se faltar espaço, tente novamente em local aberto. A formação e a rota são da sessão. A campanha salva capítulos, pistas e recompensas. Confira o [guia de Sinal de retorno](QA-equipes.md).
 - O HUD mostra retrato, nome, PV e atividade. A barra fica âmbar a partir de 60 PV e vermelha a partir de 30 PV, com indicação numérica e estado de incapacitação.
 
 ### Estrada

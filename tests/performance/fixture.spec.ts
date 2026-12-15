@@ -32,6 +32,10 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     await expect(page.getByRole('status')).toHaveText(blackwood ? 'Blackwood pronta.' : mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')
     await expect.poll(async () => Number(await page.locator('#metrics').getAttribute('data-calls'))).toBeGreaterThan(0)
     await page.bringToFront()
+    if (mode === 'CP03' || regional) {
+      await page.locator('#team-menu summary').click()
+      await page.getByRole('button', { name:'Trio', exact:true }).click()
+    }
     if (mode === 'CP02' || mode === 'CP03' || regional) await boardHunter(page, 'jim', 'driver')
     if (mode === 'CP03' || regional) {
       await expect(page.locator('#vehicle-occupancy')).toContainText('Dianteiro · Sam', { timeout: 11_000 })

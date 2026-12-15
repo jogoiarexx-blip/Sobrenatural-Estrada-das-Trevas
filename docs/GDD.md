@@ -83,7 +83,11 @@ Em [O negativo da colina](QA-foto-iris.md), a fita da mina leva Bob a desconfiar
 
 O caso opcional **A última transmissão** começa perto de Mara Voss em Blackwood. Uma gravação da Rádio Aurora abre a conversa com Helena Leal. Preservar a intimidade da família aumenta a reputação local. Enviar uma cópia para investigação aumenta a relação com a Ordem dos Caçadores. Cada opção concede até oito pontos, limitada ao teto de 100 e disponível uma vez por campanha. O capítulo, o contrato e o saldo permanecem independentes. As falas são textuais e a gravação fica disponível para leitura no diário.
 
-Na V2, a temporada mantém sete capítulos. As missões paralelas O hóspede sem nome e A rota das lanternas têm objetivos próprios em interiores e não ocupam os contratos. O boletim da missão Ruído na Estrada também pode ser lido na recepção. O jogador escolhe se parte sozinho, em dupla ou com os três caçadores. A composição sugerida é opcional. Os demais aguardam na reserva e podem voltar em segurança fora de confrontos.
+Na V2, a temporada mantém sete capítulos. As missões paralelas O hóspede sem nome e A rota das lanternas têm objetivos próprios em interiores e não ocupam os contratos. O boletim da missão Ruído na Estrada também pode ser lido na recepção. Jim e Sam começam juntos e conduzem os capítulos 1, 2, 4 e 6. Bob trabalha sozinho nos capítulos 3 e 5. Os três precisam se apresentar juntos para o encontro final de A Última Trilha. O diário identifica a formação de cada capítulo. Os contratos independentes continuam disponíveis para qualquer grupo.
+
+Ao trocar de frente, o jogador retoma a posição do outro grupo. A equipe fora de cena conserva a saúde e deixa de ocupar o espaço jogável. Os personagens compartilham o diário e um sedã. Jim protege o parceiro no primeiro impacto de cada caçada quando está perto. Sam indica a direção de vestígios nos locais de caça. Os moradores oferecem informações e podem marcar a próxima parada no GPS.
+
+Em [Sinal de retorno](QA-equipes.md), Jim e Sam gravam o chamado de um telefone sem linha. Bob decifra a sequência em outro ponto. A conclusão requer os três presentes e libera a identificação da voz da mina no capítulo 5, também disponível pela galeria. Bob volta à investigação solo após o reencontro. É possível concluir o caso lendo as transcrições. As pistas da missão permanecem no perfil e as posições dos grupos valem durante a sessão.
 
 ## 7. Mundo semiaberto
 

@@ -39,7 +39,7 @@ test(benchmark ? 'Raven Falls • amostra no arquivo' : 'Raven Falls • da esta
   }
   await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 20000 })
   await page.locator('#team-menu summary').click()
-  await page.getByRole('button', { name: 'Solo', exact: true }).click()
+  await page.getByRole('button', { name: 'Aguardar', exact: true }).click()
   if (!benchmark) {
     await key('N')
     await page.getByText('Seguir o trem no GPS').click()

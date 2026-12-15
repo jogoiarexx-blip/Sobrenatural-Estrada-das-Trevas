@@ -1,62 +1,160 @@
+import { effects, layers } from '../audio/effects'
+import type { Cue } from '../audio/effects'
 import { preferences } from './preferences'
 
 export function createInterfaceSound(signal: AbortSignal) {
+  const options = { signal }
   let audio: AudioContext | undefined
+  let master: GainNode
+  let noise: AudioBuffer
+  let engine: OscillatorNode | undefined
+  let rumble: GainNode
+  let ambient: GainNode | undefined
+  let rain: AudioBufferSourceNode | undefined
   let voices = 0
-  function play(start = 250, end = 150, duration = .09, wave: OscillatorType = 'sine', level = .09) {
-    if (voices >= 4) return
-    if (!preferences.volume || typeof AudioContext !== 'function') return
-    audio ??= new AudioContext()
-    if (audio.state === 'suspended') void audio.resume().catch(() => undefined)
-    const now = audio.currentTime
-    const note = audio.createOscillator()
-    const gain = audio.createGain()
-    note.type = wave
-    note.frequency.setValueAtTime(start, now)
-    note.frequency.exponentialRampToValueAtTime(end, now + duration * .65)
-    gain.gain.setValueAtTime(level * preferences.volume / 100, now)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-    note.connect(gain).connect(audio.destination)
-    note.start(now)
-    note.stop(now + duration)
-    voices++
-    note.onended = () => { voices--; note.disconnect(); gain.disconnect() }
-  }
+  let timer = 0
   let alternate = false
-  document.addEventListener('footstep', event => {
-    const { surface, quiet } = (event as CustomEvent<{ surface: string; quiet: boolean }>).detail
+  const last = new Map<Cue,number>()
+  const suspended = () => document.hidden || document.querySelector('#pause-dialog[open], #settings-dialog[open]') !== null
+  function unlock() {
+    if (!preferences.volume || typeof AudioContext !== 'function' || signal.aborted) return
+    try {
+      if (!audio) {
+        const ctx = new AudioContext()
+        master = ctx.createGain()
+        master.gain.value = preferences.volume / 100
+        master.connect(ctx.destination)
+        noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
+        const data = noise.getChannelData(0)
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+        audio = ctx
+      }
+      if (audio.state === 'suspended') void audio.resume().catch(() => undefined)
+    } catch { /* Audio is optional on restricted browsers. */ }
+  }
+  document.addEventListener('pointerdown', unlock, { ...options, capture:true })
+  document.addEventListener('keydown', unlock, { ...options, capture:true })
+  function play(name: Cue, pan=0, volume=1, rate=1) {
+    if (!preferences.volume || document.hidden || !Object.hasOwn(effects,name)) return
+    const ctx = audio
+    if (!ctx || ctx.state === 'closed') return
+    const now = ctx.currentTime
+    const parts = layers(name)
+    if (voices + parts.length > 20 || now - (last.get(name) ?? -1) < .055) return
+    last.set(name,now)
+    const output = ctx.createStereoPanner()
+    output.pan.value = Math.max(-1,Math.min(1,pan))
+    output.connect(master)
+    let remaining = parts.length
+    for (const [wave,from,to,duration,level,delay=0,attack=.006] of parts) {
+      const time = now + delay
+      const env = ctx.createGain()
+      env.gain.setValueAtTime(.0001,time)
+      env.gain.linearRampToValueAtTime(Math.max(.0001,level*volume),time+attack)
+      env.gain.exponentialRampToValueAtTime(.0001,time+duration)
+      env.connect(output)
+      let source: AudioScheduledSourceNode
+      let filter: BiquadFilterNode | undefined
+      if (wave === 'grain') {
+        const grain = ctx.createBufferSource()
+        grain.buffer = noise
+        filter = ctx.createBiquadFilter()
+        filter.type = 'bandpass'
+        filter.frequency.setValueAtTime(from*rate,time)
+        filter.frequency.exponentialRampToValueAtTime(to*rate,time+duration)
+        grain.connect(filter).connect(env)
+        source = grain
+      } else {
+        const note = ctx.createOscillator()
+        note.type = wave
+        note.frequency.setValueAtTime(from*rate,time)
+        note.frequency.exponentialRampToValueAtTime(to*rate,time+duration*.72)
+        note.connect(env)
+        source = note
+      }
+      voices++
+      source.onended = () => {
+        voices--
+        source.disconnect()
+        filter?.disconnect()
+        env.disconnect()
+        if (--remaining === 0) output.disconnect()
+      }
+      source.start(time)
+      source.stop(time+duration+.01)
+    }
+  }
+
+  function silence() {
+    window.clearTimeout(timer)
+    if (engine) { engine.stop(); engine.disconnect(); rumble.disconnect(); engine = undefined }
+    if (rain) { rain.stop(); rain.disconnect(); ambient?.disconnect(); rain = ambient = undefined }
+    if (audio) master.gain.setTargetAtTime(suspended() ? 0 : preferences.volume/100,audio.currentTime,.015)
+  }
+  // Two continuous beds, independent of frame rate. A watchdog stops a stalled scene.
+  document.addEventListener('soundscape', e => {
+    const ctx = audio
+    if (!ctx || !preferences.volume || suspended()) return
+    const {speed, weather} = (e as CustomEvent<{speed?:number; weather?:string}>).detail
+    if (speed !== undefined && !engine) {
+      engine = ctx.createOscillator()
+      const harmonics = new Float32Array([0,.74,.28,.12,.19,.06,.033])
+      engine.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(harmonics.length),harmonics))
+      rumble = ctx.createGain()
+      rumble.gain.value = .001
+      engine.connect(rumble).connect(master)
+      engine.start()
+    }
+    if (engine) {
+      if (speed === undefined) { engine.stop(); engine.disconnect(); rumble.disconnect(); engine = undefined }
+      else {
+        engine.frequency.setTargetAtTime(39+Math.abs(speed)*4.1,ctx.currentTime,.075)
+        rumble.gain.setTargetAtTime(.065+Math.abs(speed)*.003,ctx.currentTime,.08)
+      }
+    }
+    const wet = weather === 'storm' || weather === 'rain'
+    if (wet && !rain) {
+      rain = ctx.createBufferSource()
+      rain.buffer = noise
+      rain.loop = true
+      ambient = ctx.createGain()
+      ambient.gain.value = 0
+      rain.connect(ambient).connect(master)
+      rain.start()
+    }
+    if (ambient) ambient.gain.setTargetAtTime(!wet ? 0 : weather === 'storm' ? .038 : .019,ctx.currentTime,.24)
+    if (rain && !wet && ambient && ambient.gain.value < .0001) {
+      rain.stop(); rain.disconnect(); ambient.disconnect(); rain = ambient = undefined
+    }
+    window.clearTimeout(timer)
+    if (rain || engine) timer = window.setTimeout(silence,750)
+  }, options)
+  document.addEventListener('sound-effect', e => {
+    const {name,pan,volume,rate} = (e as CustomEvent).detail
+    play(name,pan,volume,rate)
+  }, options)
+  document.addEventListener('field-cue', e => play((e as CustomEvent).detail), options)
+  document.addEventListener('footstep', e => {
+    const {surface,quiet} = (e as CustomEvent).detail
     alternate = !alternate
-    const pitch = surface === 'floor' ? 174 : surface === 'road' ? 125 : 83
-    play(pitch + (alternate ? 9 : 0), 42, surface === 'floor' ? .14 : .085, 'triangle', quiet ? .011 : .041)
-  }, { signal })
-  document.addEventListener('engine-speed', event => {
-    const speed = (event as CustomEvent<number>).detail
-    const pitch = 43 + Math.min(96, speed * 3.3)
-    play(pitch, pitch * .96, .26, 'triangle', .029)
-  }, { signal })
-  document.addEventListener('field-cue', event => {
-    const cue = (event as CustomEvent<string>).detail
-    if (cue === 'Grave' || cue === 'Médio' || cue === 'Agudo') {
-      const hz = cue === 'Grave' ? 294 : cue === 'Médio' ? 370 : 554
-      play(hz, hz, .66, 'sine', .13)
-    }
-    if (cue === 'shutter') {
-      play(1250, 110, .064, 'triangle', .19)
-      play(430, 64, .12, 'square', .036)
-    }
-    if (cue === 'rail') play(167, 51, .14, 'triangle', .18)
-    if (cue === 'water') {
-      play(620, 1280, .15, 'sine', .035)
-      play(440, 990, .32, 'sine', .024)
-    }
-    if (cue === 'switch') play(780, 145, .04, 'triangle')
-    if (cue === 'door') play(158, 54, .34, 'triangle')
-    if (cue === 'record') play(480, 860, .18)
-    if (cue === 'emf') play(1120, 670, .24, 'triangle')
-  }, { signal })
+    play(surface,alternate ? -.09 : .09,quiet ? .21 : .68,alternate ? .96 : 1.04)
+  },options)
   document.addEventListener('click', event => {
-    if (event.target instanceof Element && event.target.closest('.bell-keys, #place-action, #investigate-action, #room-light, #drawer-action, #tap-action')) return
-    if (event.isTrusted && event.target instanceof Element && event.target.closest('button, summary, #launcher a')) play()
-  }, { signal })
-  signal.addEventListener('abort', () => { if (audio) void audio.close().catch(() => undefined) }, { once: true })
+    if (!event.isTrusted || !(event.target instanceof Element)) return
+    if (event.target.closest('#driving-interactions,.bell-keys,#vehicle-action,#investigate-action,#team-menu button')) return
+    if (event.target.closest('button,summary,#launcher a')) play('click')
+  },options)
+  const mute = () => { silence(); if (audio && document.hidden) void audio.suspend().catch(()=>undefined) }
+  document.addEventListener('visibilitychange',()=>{ mute(); if (audio && !document.hidden) unlock() },options)
+  document.addEventListener('volume-change',silence,options)
+  window.addEventListener('blur',silence,options)
+  const observer = new MutationObserver(mute)
+  for (const dialog of document.querySelectorAll('#pause-dialog,#settings-dialog,#launcher')) {
+    observer.observe(dialog,{attributes:true,attributeFilter:['hidden','open']})
+  }
+  signal.addEventListener('abort', () => {
+    observer.disconnect()
+    silence()
+    if (audio) void audio.close().catch(() => undefined)
+  }, { once: true })
 }

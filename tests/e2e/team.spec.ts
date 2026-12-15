@@ -28,6 +28,8 @@ async function walk(page: Page, field: 'x' | 'z', target: number) {
 test('ordens coletivas e individuais mudam o acompanhamento', async ({ page }) => {
   await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
+  await page.locator('#team-menu summary').click()
+  await page.getByRole('button', { name: 'Trio', exact: true }).click()
   await order(page, 'Aguardar')
   const metrics = page.locator('#metrics')
   await expect(page.getByLabel('Estado da equipe')).toContainText('Sam · 100 PV · Aguardar')
@@ -47,6 +49,8 @@ test('embarque e desembarque automáticos mantêm assentos exclusivos e levam a 
   test.setTimeout(54_000)
   await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
+  await page.locator('#team-menu summary').click()
+  await page.getByRole('button', { name: 'Trio', exact: true }).click()
   await boardHunter(page, 'jim', 'driver')
   const panel = page.locator('#vehicle-occupancy')
   await expect(panel).toContainText('Dianteiro · Sam', { timeout: 11_000 })
@@ -115,6 +119,8 @@ test('socorro manual e alternância conservam os 35 PV na mesma posição', asyn
 test('um companheiro disponível socorre o incapacitado autonomamente', async ({ page }) => {
   await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
+  await page.locator('#team-menu summary').click()
+  await page.getByRole('button', { name: 'Trio', exact: true }).click()
   await page.locator('#team-menu summary').click()
   await page.getByLabel('Ordem para').selectOption('sam')
   await page.getByRole('button', { name: 'Treino de resgate' }).click()
