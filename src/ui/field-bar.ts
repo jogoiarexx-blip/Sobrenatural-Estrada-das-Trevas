@@ -29,6 +29,7 @@ export function fieldBar() {
     update()
     // Dynamic labels (season and training) replace the button text during play.
     const host = document.createElement('span')
+    if (key) host.dataset.key = key
     host.append(button, icon)
     bar.append(host)
     new MutationObserver(update).observe(button,{childList:true})

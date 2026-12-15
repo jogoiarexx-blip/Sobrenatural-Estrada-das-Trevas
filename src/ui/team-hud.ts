@@ -16,6 +16,11 @@ export function createTeamHud(exploration: Exploration, signal: AbortSignal, ord
     const row = document.createElement('li')
     const label = document.createElement('span')
     label.className = 'roster-label'
+    const name = document.createElement('strong')
+    name.textContent = hunters[id].name
+    const health = document.createElement('b')
+    const role = document.createElement('span')
+    label.append(name, ' · ', health, ' · ', role)
     const meter = document.createElement('meter')
     meter.max = 100
     meter.setAttribute('aria-label', `Vida de ${hunters[id].name}`)
@@ -26,7 +31,7 @@ export function createTeamHud(exploration: Exploration, signal: AbortSignal, ord
     portrait.setAttribute('aria-hidden', 'true')
     row.append(portrait, label, meter)
     roster.querySelector('ul')!.append(row)
-    return [id, { row, label, meter }]
+    return [id, { row, role, health, meter }]
   }))
   const formations = panel.querySelectorAll<HTMLButtonElement>('[data-size]')
   const hint = document.querySelector<HTMLElement>('#formation-hint')!
@@ -61,10 +66,11 @@ export function createTeamHud(exploration: Exploration, signal: AbortSignal, ord
         const selected = String(Number(button.dataset.size) === hunterIds.length - reserve.size)
         if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected)
       }
-      for (const [id, { row, label, meter }] of rows) {
+      for (const [id, { row, role, health, meter }] of rows) {
         const hp = exploration.states[id].hp
-        const text = `${hunters[id].name} · ${hp} PV · ${id === exploration.activeId ? 'Ativo' : activity(id)}`
-        if (label.textContent !== text) label.textContent = text
+        const text = id === exploration.activeId ? 'Ativo' : activity(id)
+        if (role.textContent !== text) role.textContent = text
+        if (health.textContent !== hp + ' PV') health.textContent = hp + ' PV'
         if (meter.value !== hp) {
           meter.value = hp
           meter.setAttribute('aria-valuetext', hp + ' de 100 PV' + (hp <= 0 ? ', incapacitado' : hp <= 30 ? ', vida crítica' : ''))

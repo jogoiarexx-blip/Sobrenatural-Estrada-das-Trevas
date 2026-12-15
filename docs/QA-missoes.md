@@ -29,7 +29,7 @@ Os documentos só podem ser lidos na sala correta e a até 1,62 m. Use **E**, **
 
 O mapa regional e o minimapa usam norte para cima, no sentido de Z negativo. A seta do jogador acompanha a câmera a pé e a frente do veículo ao dirigir. O ponto fora do círculo mantém o ângulo até o próximo trecho. Dentro de imóveis, a origem do trajeto usa a porta de acesso.
 
-Em **M**, selecione **Posto Pinheiro**. Com o carro parado no pátio, use **E** ou **Abastecer e reparar**. **L** continua disponível e **F** permite sair. Um tanque cheio percorre 1.800 m no mapa. O serviço completo custa $45. A opção fracionada mostra o valor cobrado antes de confirmar, até $11,25 por 450 m. Abaixo de 20% aparece o aviso de reserva. O socorro gratuito continua disponível para tanque vazio.
+Em **M**, selecione **Posto Pinheiro**. Com o carro parado no pátio, use **E** ou **Abastecer e reparar**. **L** continua disponível e **F** permite sair. Um tanque cheio percorre 2.250 m no mapa. O serviço completo custa $45. A opção fracionada mostra o valor cobrado antes de confirmar, até $11,25 por 562,5 m. Abaixo de 20% aparece o aviso de reserva. O socorro gratuito continua disponível para tanque vazio.
 
 No interior do Motel Alvorada ou da Pousada do Lago, abra **Hospedagem**. Pagar $45 avança o relógio até 06h30 e restaura 100 PV para quem estiver hospedado. É possível dormir com a vida cheia. O botão fica indisponível até fechar o painel para evitar compra repetida. Aguardar é gratuito e só altera o relógio. Descansar imediatamente continua disponível para feridos.
 

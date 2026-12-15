@@ -647,10 +647,10 @@ export function createExplorationMode(
         carBlocked(pose) || (!!world && !world.stream.isReady(pose.z, 2.6)), services?.speedFactor,
         campaign && seat === 'driver' && motion.right ? steeringFactor(campaign.state.progression, id) : 1,
       world?.environment.grip)
-      if (services) {
-        const metres = x === car.pose.x && z === car.pose.z ? 0 : Math.hypot(car.pose.x - x, car.pose.z - z)
-        services.track(metres, impact, elapsed)
-      }
+      const metres = Math.hypot(car.pose.x - x, car.pose.z - z)
+      const driving = seat === 'driver'
+      carView.drive(metres * Math.sign(car.speed), driving ? motion.right : 0, driving && motion.forward * car.speed < 0)
+      services?.track(metres, impact, elapsed)
       const driver = car.occupant('driver')
       if (!room) regional?.gps.update(seat ? car.pose : exploration.hunter.position, elapsed)
       if (driver) {
@@ -713,8 +713,8 @@ export function createExplorationMode(
         const forward = -sine * dx - cosine * dz
         talk = MathUtils.smoothstep(forward, -.1, .68) * (1 - MathUtils.smoothstep(Math.hypot(dx, dz), 2.5, 6))
       }
-      const distance = seat ? 8.4 : MathUtils.lerp(reducedMotion.matches ? 6.3 : 5.8, 2.35, talk)
-      camera.position.set(x + Math.sin(yaw) * distance, seat ? 4.1 : 2.85, z + Math.cos(yaw) * distance)
+      const distance = seat ? 7.25 : MathUtils.lerp(reducedMotion.matches ? 6.3 : 5.8, 2.35, talk)
+      camera.position.set(x + Math.sin(yaw) * distance, seat ? 3.25 : 2.85, z + Math.cos(yaw) * distance)
       if (room) {
         const bounds = room.ground.bounds
         camera.position.set(
@@ -739,7 +739,7 @@ export function createExplorationMode(
       } else {
         camera.position.x += cosine * talk * 3.12
         camera.position.z -= sine * talk * 3.12
-        camera.lookAt(x - sine * talk, seat ? 1.38 : 1.63 - talk * .37, z - cosine * talk)
+        camera.lookAt(x - sine * talk, seat ? 1.5 : 1.63 - talk * .37, z - cosine * talk)
       }
       if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
       inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
@@ -773,7 +773,7 @@ export function createExplorationMode(
       combat?.render(now)
       if (now - lastSnapshot >= 100) {
         hud.interact.hidden = !!room || !!access?.loading || !!combat?.engaged()
-        hud.update(car, route, seat, !room && car.withinReach(position), !canPlay(), regional?.gps, services?.fuel)
+        hud.update(car, route, seat, !room && car.withinReach(position), !canPlay(), regional?.gps, services?.fuel, services?.condition)
         const contract = campaign?.state.phase === 'accepted' ? campaign.offer.site : undefined
         const next = regional?.gps.destination ? regional.gps.next
           : contract ? { ...contract.start, name: contract.title, radius: 6 } : route.next

@@ -1,6 +1,6 @@
 import { hunterIds } from '../characters/exploration'
 import type { Exploration, HunterId } from '../characters/exploration'
-import { applyMarket, conditionMax, fuelCapacity, fuelQuote, goodIds, goods, servicePrices } from '../economy/market'
+import { applyMarket, conditionMax, fuelCapacity, fuelCost, fuelPercent, fuelQuote, onReserve, rangeMetres, goodIds, goods, servicePrices } from '../economy/market'
 import type { Economy, MarketAction } from '../economy/market'
 import type { TrainingCar } from '../vehicles/training-car'
 import { allLandmarks, cityAt, cityNames } from '../world/region/places'
@@ -109,7 +109,8 @@ export function createServiceMode(
 
   const pads = [posto, ravenWorkshop, railGarage]
   const activeRoom = () => world.room(party.activeId)
-  const fuel = () => Math.max(0, campaign.state.economy.fuel - Math.floor(distance))
+  const pending = () => fuelCost(Math.floor(distance))
+  const fuel = () => Math.max(0, campaign.state.economy.fuel - pending())
   const condition = () => Math.max(0, campaign.state.economy.condition - Math.floor(wear))
   const inCarReach = () => !activeRoom() && (car.seatOf(party.activeId) || car.withinReach(party.hunter.position))
   function servicePad() {
@@ -159,7 +160,7 @@ export function createServiceMode(
     const adjacent = !!inCarReach()
     const economy = { ...campaign.state.economy, fuel: fuel(), condition: condition() }
     wallet.textContent = `Carteira · ${dollars(campaign.state.wallet)}`
-    const vehicle = `Combustível ${percent(economy.fuel, fuelCapacity)}% · Condição ${percent(economy.condition, conditionMax)}%`
+    const vehicle = `Combustível ${fuelPercent(economy.fuel)}% · Condição ${percent(economy.condition, conditionMax)}%`
     const inShop = !!room && shops.includes(room)
     const inShelter = !!room && shelters.includes(room)
     const garageSite = atGarage()
@@ -170,8 +171,8 @@ export function createServiceMode(
     garageTitle.textContent = garageSite?.id === 'posto' ? 'Abastecimento e Oficina Pinheiro' : garageSite?.name ?? ''
     const quote = fuelQuote(economy.fuel)
     tank.value = economy.fuel
-    range.textContent = `Autonomia de ${Math.floor(economy.fuel / 1000)} m · Capacidade de ${fuelCapacity / 1000} m`
-    partial.textContent = quote.amount ? `Adicionar +${Math.ceil(quote.amount / 1000)} m · ${dollars(quote.cost)}` : 'Tanque cheio'
+    range.textContent = `Autonomia de ${Math.floor(rangeMetres(economy.fuel))} m · Capacidade de ${rangeMetres(fuelCapacity)} m`
+    partial.textContent = quote.amount ? `Adicionar +${Math.floor(rangeMetres(economy.fuel + quote.amount)) - Math.floor(rangeMetres(economy.fuel))} m · ${dollars(quote.cost)}` : 'Tanque cheio'
     garage.hidden = !garageSite
     night.hidden = description.hidden = room !== 'motel' && room !== 'pousada'
     motel.hidden = !inShelter
@@ -239,7 +240,7 @@ export function createServiceMode(
         party.hunter.hp = Math.min(100, party.hunter.hp + points)
       }
       status.textContent = command.kind === 'overnight' ? '06h30 · Amanheceu. Hóspedes recuperados, 100 PV.'
-        : command.kind === 'topup' || command.kind === 'fuel' ? `Abastecido · ${Math.floor(fuel() / 1000)} m de autonomia.`
+        : command.kind === 'topup' || command.kind === 'fuel' ? `Abastecido · ${Math.floor(rangeMetres(fuel()))} m de autonomia.`
         : command.kind === 'aid' ? 'Combustível de emergência entregue. A viagem pode continuar.' : 'Operação concluída.'
     } finally {
       applying = false
@@ -259,11 +260,13 @@ export function createServiceMode(
     if (writing) return writing
     const travelled = Math.floor(distance)
     const damage = Math.floor(wear)
-    if (!travelled && !damage) return Promise.resolve(true)
+    const spent = fuelCost(travelled)
+    if (!spent && !damage) return Promise.resolve(true)
     if (!campaign.ready || campaign.busy || signal.aborted) return Promise.resolve(false)
     writing = campaign.execute({ type: 'market', action: { kind: 'road', distance: travelled, wear: damage } }).then(result => {
       if (result !== 'failed') {
-        distance = Math.max(0, distance - travelled)
+        // Carry sub-unit distance into the next transaction, even when a write is pending.
+        distance = Math.max(0, distance - rangeMetres(spent) * 1000)
         wear = Math.max(0, wear - damage)
       }
       return result !== 'failed'
@@ -305,6 +308,7 @@ export function createServiceMode(
     flush,
     canWorkshop: () => activeRoom() === 'posto' && servicePad()?.id === 'posto',
     get fuel() { return fuel() },
+    get condition() { return condition() },
     get speedFactor() { return Math.min(1, 0.55 + condition() / 15000) },
     track(metres: number, impact: number, elapsed: number) {
       if (metres || impact) {
@@ -313,7 +317,7 @@ export function createServiceMode(
       }
       flushTimer = car.stopped && !wasStopped ? 0 : Math.max(0, flushTimer - elapsed)
       wasStopped = car.stopped
-      if ((distance >= 1 || wear >= 1) && flushTimer <= 0) {
+      if (flushTimer <= 0 && (pending() || wear >= 1)) {
         flushTimer = car.stopped ? 0.4 : 4
         void flush()
       }
@@ -326,8 +330,8 @@ export function createServiceMode(
       local.hidden = !service || open.disabled || dialog.open
       if (service && local.textContent !== service) local.textContent = service
       drive.hidden = false
-      const gauge = `Combustível ${percent(fuel(), fuelCapacity)}% · Condição ${percent(condition(), conditionMax)}%${fuel() === 0 ? ' · Peça socorro em Serviços' : ''}`
-      const readout = gauge + (fuel() > 0 ? ` · ${Math.floor(fuel() / 1000)} m${fuel() < fuelCapacity * .2 ? ' · Reserva! M → Posto' : ''}` : '')
+      const gauge = `Combustível ${fuelPercent(fuel())}% · Condição ${percent(condition(), conditionMax)}%${fuel() === 0 ? ' · Peça socorro em Serviços' : ''}`
+      const readout = gauge + (fuel() > 0 ? ` · ${Math.floor(rangeMetres(fuel()))} m${onReserve(fuel()) ? ' · Reserva! M → Posto' : ''}` : '')
       if (drive.textContent !== readout) drive.textContent = readout
       const exact = String(fuel())
       if (metrics.dataset.fuel !== exact) metrics.dataset.fuel = exact

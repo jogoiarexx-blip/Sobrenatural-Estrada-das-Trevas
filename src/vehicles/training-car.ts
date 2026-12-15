@@ -14,7 +14,7 @@ export type SeatId = keyof typeof seats
 export const seatOrder: readonly SeatId[] = ['driver', 'front', 'rearLeft', 'rearRight']
 
 const reach = 1.65
-const stoppedSpeed = 0.35
+export const stoppedSpeed = 0.35
 const motion = { forward: 15, reverse: 4.8, accelerate: 6.2, brake: 13, coast: 5.4 } as const
 const clampInput = (value: number) => Math.max(-1, Math.min(1, Number.isFinite(value) ? value : 0))
 

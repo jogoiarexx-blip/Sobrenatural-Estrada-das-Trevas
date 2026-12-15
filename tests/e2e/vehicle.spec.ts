@@ -49,6 +49,22 @@ test('dirige, atualiza o GPS, exige parada para sair e volta à câmera a pé', 
   expect(Number(await metrics.getAttribute('data-z'))).toBeLessThan(-60)
 })
 
+test('o painel indica a ré e volta ao zero ao estacionar', async ({ page }) => {
+  await page.goto('./?modo=treino')
+  await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')
+  await boardHunter(page, 'jim', 'driver')
+  await expect(page.locator('#speed-ticks text')).toHaveCount(13)
+  await page.keyboard.down('KeyS')
+  try {
+    await expect(page.locator('#gear')).toHaveText('R')
+    await expect(page.locator('#vehicle-speed')).toHaveText(/^[1-9]\d* km\/h$/)
+  } finally {
+    await page.keyboard.up('KeyS')
+  }
+  await expect(page.locator('#vehicle-speed')).toHaveText('0 km/h')
+  await expect(page.locator('#gear')).toHaveText('P')
+})
+
 test('esterça o carro e usa a câmera veicular com o controle da câmera', async ({ page }) => {
   await page.goto('./?modo=treino')
   await expect(page.getByRole('status')).toHaveText('Área de treino pronta.')

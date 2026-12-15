@@ -2,6 +2,9 @@
 
 ## V2.0 em desenvolvimento
 
+- [Sedã e painel de estrada](docs/QA-seda.md) com carroceria preta de quatro portas, quatro faróis, cromados, rodas animadas e luzes de freio. O velocímetro horizontal reúne ponteiro, leitura digital e marcha. A equipe, o minimapa e os atalhos ganharam uma apresentação mais compacta.
+- Redução de 20% no consumo por metro. A autonomia passa de 1.800 para 2.250 m. O tanque, os preços, o desgaste e as quantidades salvas permanecem iguais.
+
 - Corrigido o contraste das anotações em papel claro no diário de Raven Falls e do Foto Íris.
 - [O negativo da colina](docs/QA-foto-iris.md) abre o estúdio Foto Íris em Silent Creek. Uma câmera de fole revela imagens ocultas em três cenas. O álbum permite virar as chapas, e uma das imagens é uma pista falsa.
 - A fita de Raven Falls muda o relato de Bob. As fotos válidas podem substituir os vestígios do pátio em **Vozes Emprestadas**. O livro à direita do altar permite escolher o destino das chapas. A resposta de Inês, a reputação e o epílogo refletem a escolha.

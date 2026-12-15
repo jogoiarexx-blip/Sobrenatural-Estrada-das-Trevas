@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { conditionMax, fuelCapacity, roadsideFuel } from '../../src/economy/market'
+import { conditionMax, fuelCapacity, fuelCost, fuelQuote, rangeMetres, roadsideFuel } from '../../src/economy/market'
 import type { MarketAction } from '../../src/economy/market'
 import { applyCampaign, decodeCampaign, encodeCampaign, newCampaign } from '../../src/missions/campaign'
 import type { Campaign } from '../../src/missions/campaign'
@@ -35,7 +35,7 @@ test('saldo zero e tanque seco nunca encerram a campanha', () => {
   expect(state.wallet).toBe(0)
   expect(trade(state, { kind: 'buy', good: 'ration' })).toBe(state)
   expect(trade(state, { kind: 'rest' })).toBe(state)
-  state = trade(state, { kind: 'road', distance: fuelCapacity, wear: conditionMax })
+  state = trade(state, { kind: 'road', distance: 2_250_000, wear: conditionMax })
   expect(trade(state, { kind: 'fuel' })).toBe(state)
   expect(trade(state, { kind: 'repair' })).toBe(state)
   expect(state.economy.fuel).toBe(0)
@@ -91,4 +91,21 @@ test('a oficina usa desgaste de impacto físico, sem penalizar uma fronteira ain
   let impact = 0
   for (let i = 0; i < 100; i += 1) impact = Math.max(impact, car.step('jim', 1, 0, 1 / 30, () => false))
   expect(impact).toBeGreaterThan(2.5)
+})
+
+test('o sedã gasta 20% menos por percurso, preserva preços, tanque e desgaste', () => {
+  let state = newCampaign(67)
+  expect(rangeMetres(state.economy.fuel)).toBe(2250)
+  expect(rangeMetres(roadsideFuel)).toBe(375)
+  expect(fuelCost(0)).toBe(0)
+  for (const distance of [250, 1000, 33_000, 150_000, 1_800_000]) {
+    expect(fuelCost(distance)).toBe(distance * .8)
+  }
+  state = trade(state, { kind: 'road', distance: 1_800_000, wear: 216 })
+  expect(state.economy.condition).toBe(conditionMax - 216)
+  expect(state.economy.fuel).toBe(360_000)
+  expect(rangeMetres(state.economy.fuel)).toBe(450)
+  expect(fuelQuote(state.economy.fuel)).toEqual({ amount: 450_000, cost: 1125 })
+  const loaded = decodeCampaign(encodeCampaign(state))!
+  expect(trade(loaded, { kind: 'road', distance: 450_000, wear: 0 }).economy.fuel).toBe(0)
 })
