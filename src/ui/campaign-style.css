@@ -610,7 +610,7 @@
 }
 #train-content {line-height:1.5;margin-block:1rem}
 #train-content small,.train-card small {color:#eac486;letter-spacing:.12em}
-#train-content blockquote,.train-card blockquote {
+#train-content blockquote,#season-content .train-card blockquote {
   margin:.9rem 0;background:#f0dfbd;color:#311f16;padding:1rem 1.2rem;
   border-inline:4px dotted #8c714c;font:1.06rem/1.5 Georgia,serif;
 }

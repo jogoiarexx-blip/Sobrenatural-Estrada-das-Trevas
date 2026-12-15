@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- Corrigido o contraste das anotações em papel claro no diário de Raven Falls e do Foto Íris.
 - [O negativo da colina](docs/QA-foto-iris.md) abre o estúdio Foto Íris em Silent Creek. Uma câmera de fole revela imagens ocultas em três cenas. O álbum permite virar as chapas, e uma das imagens é uma pista falsa.
 - A fita de Raven Falls muda o relato de Bob. As fotos válidas podem substituir os vestígios do pátio em **Vozes Emprestadas**. O livro à direita do altar permite escolher o destino das chapas. A resposta de Inês, a reputação e o epílogo refletem a escolha.
 

@@ -36,6 +36,8 @@ O teste do Foto Íris carrega uma campanha determinística no capítulo 6 com a 
 
 Na validação local, a verificação de tipos, o lint, os 148 testes unitários e de integração e a build de produção passaram. O script de integridade verificou os 29 arquivos da build por SHA-256 em servidor local sob o subcaminho do Pages. O módulo de cena minificado passou de 858,58 para 873,80 kB e de 252,24 para 258,38 kB com gzip. O Vite mantém o alerta de módulo acima de 500 kB.
 
+Em execuções locais de Chromium, passaram os 12 cenários selecionados de câmera, temporada, carregamento, Foto Íris e carrilhão de Silent Creek. Também passaram a entrega alternativa a Inês e o teste de contraste do relato de Bob. O último verifica no navegador se a cor aplicada ao texto sobre papel claro alcança pelo menos 4,5 para 1. As verificações foram feitas ao longo da implementação. A suíte completa do repositório roda no GitHub Actions.
+
 ## Recursos e limites da medição
 
 A comparação usa a base [ba9464d](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/commit/ba9464d). A planta do Foto Íris tem 602 bytes. A ativação das imagens altera a contagem visível de instâncias e mantém os dois lotes de cenário. Os testes verificam o descarte de recursos locais sem liberar o atlas e a geometria compartilhados.

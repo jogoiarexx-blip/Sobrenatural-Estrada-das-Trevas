@@ -4,6 +4,32 @@ import { seedCampaign } from '../fixtures/campaign-save'
 import { boardHunter } from '../fixtures/driver'
 import { walkTo } from '../fixtures/walk'
 
+test('Foto Íris • o relato da mina permanece legível sobre o papel do diário', async ({ page }) => {
+  await seedCampaign(page, { ...newCampaign(1050), gallery: 'resolved' })
+  await page.goto('./?jogar=1')
+  await page.locator('#season-open').click()
+  await page.locator('#side-tab').click()
+  const note = page.locator('.iris-card blockquote')
+  await expect(note).toContainText('Na fita da mina')
+  const contrast = await note.evaluate(el => {
+    const { color, backgroundColor } = getComputedStyle(el)
+    function luminance(rgb: string) {
+      return rgb.match(/\d+/g)!.slice(0, 3).reduce((total, channel, i) => {
+        const c = Number(channel) / 255
+        const linear = c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4
+        return total + linear * [.2126, .7152, .0722][i]!
+      }, 0)
+    }
+    const a = luminance(color), b = luminance(backgroundColor)
+    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+  })
+  expect(contrast).toBeGreaterThanOrEqual(4.5)
+  if (process.env.QA_IRIS) {
+    await note.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: process.env.QA_IRIS + '/relato.png' })
+  }
+})
+
 test('Foto Íris • foco, pista falsa, livro da igreja e continuidade do capítulo 6', async ({ page }) => {
   test.setTimeout(430_000)
   const veil = process.env.QA_IRIS_DELIVERY === 'veil'
