@@ -6,7 +6,13 @@ export const goods = {
 
 export type Good = keyof typeof goods
 export const goodIds = Object.keys(goods) as Good[]
+// The saved tank and pump prices stay in fuel units. Road transactions use millimetres.
 export const fuelCapacity = 1_800_000
+const unitsPerMetre = 800
+export const fuelCost = (millimetres: number) => Math.floor(safeUnits(millimetres) * unitsPerMetre / 1000)
+export const rangeMetres = (fuel: number) => fuel / unitsPerMetre
+export const fuelPercent = (fuel: number) => fuel > 0 ? Math.max(1, Math.floor(100 * fuel / fuelCapacity)) : 0
+export const onReserve = (fuel: number) => fuel < fuelCapacity * .2
 export const roadsideFuel = 300_000
 export const conditionMax = 10_000
 export const servicePrices = { fuel: 4500, repair: 6500, rest: 4500 } as const
@@ -77,10 +83,10 @@ export function applyMarket(economy: Economy, wallet: number, action: MarketActi
     case 'aid':
       return fuel === 0 ? { ...economy, fuel: roadsideFuel } : economy
     case 'road': {
-      const distance = Math.min(fuelCapacity, safeUnits(action.distance))
+      const used = Math.min(fuelCapacity, fuelCost(action.distance))
       const wear = Math.min(conditionMax, safeUnits(action.wear))
-      if ((!distance || fuel === 0) && (!wear || condition === 0)) return economy
-      return { ...economy, fuel: Math.max(0, fuel - distance), condition: Math.max(0, condition - wear) }
+      if ((!used || fuel === 0) && (!wear || condition === 0)) return economy
+      return { ...economy, fuel: Math.max(0, fuel - used), condition: Math.max(0, condition - wear) }
     }
   }
 }

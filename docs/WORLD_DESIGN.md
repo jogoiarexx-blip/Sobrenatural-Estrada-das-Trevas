@@ -7,7 +7,7 @@ Escopo: dez cidades fictícias. Layouts e dimensões são propostas. Priorizar t
 | Cidade | Distritos/locais-chave | Ameaça típica | Tamanho jogável inicial proposto |
 |---|---|---|---|
 | Blackwood | centro, motel, posto, floresta, cabana, delegacia | Wendigo/fantasma | 0,8×0,8 km + bosque |
-| Silent Creek | fazendas, igreja, cemitério, casas, bar | fantasma/lobisomem | 0,7×0,7 km + rural |
+| Silent Creek | fazendas, igreja, cemitério, casas, bar, Foto Íris | fantasma/lobisomem | 0,7×0,7 km + rural |
 | Raven Falls | mineração, vila, ponte, túneis, oficina | vampiro/revenant | 0,8×0,7 km + mina |
 | Ashfield | praça, templo, hospital | demônio | expansão |
 | Hollow Lake | lago, marina, chalés | espectro/entidade aquática | expansão |

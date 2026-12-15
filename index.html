@@ -78,7 +78,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera e S freia ou dá ré. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -89,11 +89,15 @@
             <div class="compass"><span aria-hidden="true">↑ N</span><span id="compass-heading" title="Direção atual"></span></div>
             <div id="mini-map" role="img" aria-label="Posição e rota no minimapa">
               <div id="mini-places"></div><div id="mini-roads"></div><div id="mini-route"></div><div id="mini-marker"></div>
+              <svg aria-hidden="true" viewBox="0 0 128 128">
+                <circle cx="64" cy="64" r="61" fill="none" stroke="#f2d6a9" opacity=".58" stroke-width="5" pathLength="360" stroke-dasharray="1 14"/>
+              </svg>
               <span id="mini-player" aria-hidden="true">▲</span>
             </div>
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="iris-action" type="button" aria-haspopup="dialog" hidden>Usar câmera</button>
             <button id="train-action" type="button" aria-haspopup="dialog" hidden>Examinar bilhete</button>
             <button id="moon-action" type="button" aria-haspopup="dialog" hidden>Examinar caderno</button>
             <button id="broadcast-action" type="button" aria-haspopup="dialog" hidden>Sintonizar rádio</button>
@@ -105,11 +109,28 @@
             <button id="room-light" type="button" hidden>Apagar luz</button>
           </div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
-            <strong id="vehicle-speed">0 km/h</strong>
-            <span id="route-arrow" aria-hidden="true">↑</span>
-            <span id="route-text"></span>
-            <p id="vehicle-condition" hidden></p>
-            <label id="drive-fuel-label" hidden>Combustível <meter id="drive-fuel" min="0" max="100" value="100"></meter></label>
+            <div id="drive-direction"><span id="route-arrow" aria-hidden="true">↑</span><span id="route-text"></span></div>
+            <div class="dash-bezel">
+              <div class="dash-face">
+                <svg id="speed-scale" viewBox="0 0 420 100" aria-hidden="true">
+                  <path d="M23 86 Q210 -19 397 86" fill="none" stroke="#93c3b2" opacity=".24"/>
+                  <g id="speed-ticks"></g>
+                  <g id="speed-needle"><path fill="#581e14" d="M207 79L210 38L215 79Z"/><path fill="#ff6845" d="M206 78L209 37H211L214 78Z"/><path d="M210 38V76" stroke="#ffbea2" stroke-width="1.3"/></g>
+                  <path d="M27 97Q210 62 393 97" fill="none" stroke="#8a8e7b" stroke-width="1.5"/>
+                  <text x="210" y="95" class="dash-series">V8  ·  67</text>
+                </svg>
+                <div class="dash-line">
+                  <label id="drive-fuel-label" hidden>
+                    <span><span class="gauge-title">Gasolina</span> <b id="fuel-pct"></b></span>
+                    <meter aria-label="Combustível" id="drive-fuel" min="0" max="100" value="100"></meter>
+                  </label>
+                  <div class="speed-window"><b id="gear" aria-label="Marcha">P</b><strong id="vehicle-speed">0 km/h</strong></div>
+                  <div id="drive-range"><span id="drive-metres"></span><span id="drive-health"></span></div>
+                </div>
+              </div>
+            </div>
+            <p id="drive-warning" aria-live="polite" hidden></p>
+            <p id="vehicle-condition" aria-hidden="true" hidden></p>
             <p id="vehicle-occupancy"></p>
           </div>
           <p id="vehicle-status" aria-live="polite" hidden></p>
@@ -258,6 +279,25 @@
           </nav>
           <div id="season-content" aria-live="polite"></div>
         </dialog>
+        <dialog id="iris-lens" aria-labelledby="iris-title">
+          <header><div><small>FOTO ÍRIS &nbsp; / &nbsp; <span id="iris-count"></span></small>
+            <h2 id="iris-title">O negativo da colina</h2></div>
+            <button type="button" id="iris-exit">Sair do visor</button></header>
+          <div class="iris-frame" aria-hidden="true"></div>
+          <div id="iris-console">
+            <div id="iris-strip" role="group" aria-label="Enquadramento"></div>
+            <div class="iris-controls">
+              <label for="iris-focus">Foco ↔ <span id="iris-distance"></span></label>
+              <input id="iris-focus" type="range" min="2" max="9" step="0.5" value="3" autofocus>
+              <button id="iris-shutter" type="button" aria-keyshortcuts="E">Fotografar</button>
+            </div>
+            <p id="iris-status" role="status"></p>
+          </div>
+        </dialog>
+        <dialog id="iris-book" class="shell-dialog" aria-labelledby="iris-book-title">
+          <header><h2 id="iris-book-title">Livro da paróquia</h2><button type="button" id="iris-close">Fechar</button></header>
+          <div id="iris-records"></div><p id="iris-result" role="status"></p>
+        </dialog>
         <dialog id="train-dialog" class="shell-dialog" aria-labelledby="train-title">
           <header><h2 id="train-title">O trem das 2h17</h2><button id="train-close" type="button">Fechar</button></header>
           <div id="train-content"></div>
@@ -334,6 +374,7 @@
           <p>Em Serviços, use ração ou kit médico para recuperar vida. No motel e na pousada, a diária cura os presentes até 100 PV e avança o relógio para 06h30. Aguardar muda o horário de graça.</p>
         </details>
         <details name="guide"><summary>05 &nbsp; Câmera e mira</summary>
+          <p>No Foto Íris, use <kbd>E</kbd> atrás do tripé. Escolha uma cena com 1, 2 ou 3 e ajuste o foco com as setas ou a roda do mouse. Pressione <kbd>E</kbd> para fotografar e <kbd>Esc</kbd> para sair.</p>
           <p>Arraste o mouse ou mova o analógico direito. A pé, segure o botão direito ou <kbd>Z</kbd> e mova o mouse para mirar em qualquer direção. Solte para liberar o cursor. Use <kbd>Home</kbd> para nivelar a visão.</p>
           <p>Vírgula e ponto giram a câmera. <kbd>Page Up</kbd> e <kbd>Page Down</kbd> inclinam a visão. Em Configurações, você pode inverter cada eixo separadamente.</p>
         </details>

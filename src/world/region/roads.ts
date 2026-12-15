@@ -51,6 +51,8 @@ export const roadNodes = {
   blackwood: { x: lane, z: towns.blackwood.z, name: cityNames.blackwood },
   cabana: { x: lane, z: -507.7, name: 'Cabana da Trilha' },
   junction: { x: lane, z: -550, name: 'Entroncamento de Blackwood' },
+  irisIn: access(-885.5, 'Travessa do Estúdio'),
+  iris: { x: -19, z: -885.5, name: 'Foto Íris' },
   farmIn: access(-852, 'Entrada da fazenda'),
   farm: { x: 21, z: -852, name: 'Fazenda Holloway' },
   'silent-creek': { x: lane, z: towns['silent-creek'].z, name: cityNames['silent-creek'] },
@@ -76,7 +78,7 @@ export const roadNodes = {
 
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
-  'north', 'maraIn', 'bunker', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farmIn', 'silent-creek',
+  'north', 'maraIn', 'bunker', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farmIn', 'irisIn', 'silent-creek',
   'churchIn', 'cemeteryIn', 'lakeOut', 'bridge', 'refuge', 'raven-falls', 'railIn', 'mineIn', 'galleryIn', 'railOut', 'end',
 ]
 const dirtLinks = [
@@ -91,7 +93,7 @@ const sideLinks = [
 ] as const
 const parkingLinks = [
   ['stationIn','station'], ['mineIn','mine'], ['galleryIn','gallery'],
-  ['farmIn','farm'], ['silent-creek','bar'], ['churchIn','church'], ['cemeteryIn','cemetery'],
+  ['irisIn','iris'], ['farmIn','farm'], ['silent-creek','bar'], ['churchIn','church'], ['cemeteryIn','cemetery'],
   ['maraIn','mara'], ['cedarsOut','radio'], ['blackwood','posto'], ['motelIn','motel'],
   ['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem'],
 ] as const
@@ -115,7 +117,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 })
 
 export const destinations = [
-  'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'bar', 'church', 'cemetery', 'pousada',
+  'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'iris', 'bar', 'church', 'cemetery', 'pousada',
   'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]

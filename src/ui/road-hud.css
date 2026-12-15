@@ -1,0 +1,144 @@
+/* Use sharp trim instead of repainting blurred shadows as the readouts change. */
+#drive-hud,.campaign-ui #drive-hud {
+  box-sizing:border-box; background:none; border:0; padding:0; color:#fff2ce;
+  width:min(24rem,32vw); max-width:none; min-width:0; font-size:clamp(.76rem,1vw,.89rem);
+  right:1.35rem; left:auto; bottom:1.25rem; font-variant-numeric:tabular-nums;
+}
+#drive-direction {
+  display:flex; gap:.5rem; align-items:center; justify-content:center;
+  background:linear-gradient(90deg,#0d191be0,#081416f5); padding:.42em .58em; border-radius:5px;
+  margin-bottom:.4em; line-height:1.32; color:#e3f4e8; border:1px solid #b3e6d137;
+}
+#route-arrow:not([hidden]) {color:#7df3ce; font-size:1.45em; line-height:1; margin:0; font-weight:bold}
+#drive-hud .dash-bezel {
+  padding:3px; border-radius:1rem 1rem .55rem .55rem;
+  border:2px solid #121a1a; outline:1px solid #f3dfb677;
+  background:linear-gradient(#b6b2a6,#544f46 8%,#c3bfb3 10%,#565851 42%,#434540 89%,#d2c8af 96%,#787568);
+}
+.dash-face {
+  overflow:hidden; border-radius:.72rem .72rem .36rem .36rem;
+  background:radial-gradient(ellipse at 50% 8%,#24423e,#0c1c20 58%,#071316 81%);
+  border:1px solid #0a1011; border-top:2px solid #030809;
+}
+#speed-scale {display:block; width:100%; overflow:hidden; background:linear-gradient(165deg,#b2dad315 33%,transparent 34%)}
+#speed-scale text {font:bold 20px 'Arial Narrow',system-ui,sans-serif;fill:#f8f0d0; text-anchor:middle}
+#speed-scale .dash-series {font:italic bold 15px Georgia,serif;fill:#a1ddd1;letter-spacing:2px}
+#speed-needle {transform-origin:210px 405px; transform:rotate(-28deg); transition:transform .1s linear}
+@media(prefers-reduced-motion:reduce){#speed-needle{transition:none}}
+.dash-line {
+  display:grid;grid-template-columns:1fr auto 1fr;gap:.75em; align-items:center;
+  padding:.5em .75em;background:#091414; border-top:1px solid #857965;line-height:1.3
+}
+.speed-window {display:flex;align-items:center;gap:.45em;grid-column:2;grid-row:1}
+#gear {
+  display:grid;place-items:center;background:#16352f;color:#a7f0ce;
+  border:1px solid #558070; border-radius:3px; width:1.35em;height:1.55em
+}
+#gear[data-gear=R] {background:#702617;color:#ffddaa;border-color:#ff8656}
+#drive-hud #vehicle-speed,.campaign-ui #drive-hud #vehicle-speed {
+  font:700 1.36em/1.35 ui-monospace,monospace;color:#fff4ce;white-space:nowrap;
+  padding:.08em .3em;min-width:6ch;text-align:center;border-radius:3px;
+  background:#060c0b;outline:1px solid #d4c79569
+}
+#drive-hud #drive-fuel-label {display:grid;gap:.2em;font-size:.93em;min-width:0}
+#drive-fuel-label > span {display:flex;justify-content:space-between;gap:.25em}
+#drive-fuel {width:100%;height:.86em}
+#drive-hud #drive-fuel::-webkit-meter-optimum-value {background:#89e5c9}
+#drive-range {display:grid;text-align:right;gap:.08em}
+#drive-metres {font-weight:700;color:#a3ebcf;white-space:nowrap}
+#drive-health {white-space:nowrap;color:#bfcac5;font-size:.92em}
+#drive-hud[data-reserve] :is(#fuel-pct,#drive-metres) {color:#ffb07c}
+#drive-hud[data-reserve] #drive-fuel::-webkit-meter-optimum-value {background:#ff9863}
+#drive-warning {margin:.24em 0 0;text-align:center;padding:.38em;background:#4a1b12ed;color:#ffe1c3;font-weight:700}
+#vehicle-condition,.campaign-ui #vehicle-occupancy,.campaign-ui .playfield:has(#drive-hud:not([hidden])) #mini-target {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;white-space:nowrap
+}
+body:not(.campaign-ui) #drive-hud {width:min(19rem,48%);right:.5rem;bottom:.5rem}
+body:not(.campaign-ui) #vehicle-occupancy {background:#101a1d;padding:.35rem .5rem}
+body:not(.campaign-ui) .dash-line {display:flex;justify-content:center}
+
+/* Shared field HUD */
+.campaign-ui #team-hud {
+  border:1px solid #bac5b53d; border-radius:8px; padding:.3rem .64rem;
+  background:linear-gradient(104deg,#081619f5,#101b1ce3);
+}
+.campaign-ui #team-hud li {position:relative;margin:.35rem 0; column-gap:.62rem;grid-template-columns:2.15rem minmax(0,1fr)}
+.campaign-ui #team-hud li+li {border-top:1px solid #b6cec122;padding-top:.37rem}
+#team-hud [data-active=true]::before {content:'';position:absolute;left:-.65rem;bottom:7%;height:82%;background:var(--accent);width:3px}
+#team-hud .roster-label {display:flex;align-items:baseline;gap:5px;font-size:0;min-width:0}
+#team-hud .roster-label strong {font-size:.88rem;letter-spacing:.02em}
+#team-hud .roster-label b {font-size:.73rem;font-weight:600;color:var(--life);white-space:nowrap;margin-left:auto;order:3}
+#team-hud .roster-label span {font-size:.69rem;line-height:1.15;opacity:.9;overflow-wrap:anywhere}
+#team-hud li[data-reserve=true] {--life:#85958e}
+#team-hud .portrait {border-radius:50%}
+.campaign-ui #team-hud meter {height:.61rem}
+#team-message:empty {display:none}
+.campaign-ui #chapter-card {border-radius:0 .42rem .42rem 0;background:linear-gradient(105deg,#0c1517ec,#111e20bf)}
+.campaign-ui #chapter-card summary {color:#fdd8a0;line-height:1.24}
+.campaign-ui #chapter-card #chapter-goal {color:#f3f2e7}
+.campaign-ui #navigation-hud {display:grid;gap:.36rem}
+.campaign-ui #mini-map {
+  background:repeating-linear-gradient(0deg,#b0efcf0b 0 1px,transparent 1px 21px),repeating-linear-gradient(90deg,#b0efcf0b 0 1px,transparent 1px 21px),#0b2022e8;
+  outline:2px solid #ac9b7f;box-shadow:none
+}
+#mini-map svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Isolate the small moving regions from the static instrument face while driving. */
+#drive-hud:not([hidden]) :is(.dash-face,#drive-direction,.dash-line),
+.campaign-ui .playfield:has(#drive-hud:not([hidden])) :is(#mini-map,#team-hud) {will-change:transform}
+#mini-map #mini-route i {height:3px;background:#ffca77}
+.campaign-ui #mini-target {background:#091415de;color:#fae5be}
+.campaign-ui .compass {color:#fff5de;text-shadow:0 1px 3px #030708,0 0 5px #030708}
+.campaign-ui #field-bar {background:linear-gradient(180deg,#132021ee,#0c1719ed);border-color:#f4daaa4d}
+@media(min-width:1001px) {
+  #field-bar span[data-key]::after {
+    content:attr(data-key);position:absolute;bottom:2px;pointer-events:none;
+    color:#edcf98;font:600 10px/1 monospace
+  }
+  .campaign-ui #field-bar button {height:42px}
+  #field-bar span[data-key] svg {top:5px}
+}
+@media(max-width:1000px) {
+  .campaign-ui #drive-hud {bottom:3.58rem;right:.6rem;width:36vw;font-size:.74rem}
+  .campaign-ui #team-hud {box-sizing:border-box;width:clamp(12rem,28vw,14rem)}
+  .campaign-ui #team-hud .roster-label strong {font-size:.79rem}
+  #drive-hud .gauge-title {display:none}
+  #drive-hud .dash-line {gap:.4em;padding:.42em .5em}
+  .campaign-ui #drive-hud #vehicle-speed {font-size:1.18em}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #driving-interactions {inset:auto 37% 3.75rem 30%}
+}
+@media(max-height:560px),(max-width:600px) {
+  .campaign-ui #navigation-hud {transform:scale(.73);transform-origin:top right}
+  .campaign-ui #team-hud li {grid-template-columns:minmax(0,1fr);row-gap:0;margin:.21rem 0}
+  .campaign-ui #team-hud li+li {padding-top:.22rem}
+  .campaign-ui #team-hud .portrait {display:none}
+  #drive-direction {padding:.26em .36em}
+}
+@media(max-height:410px) and (min-width:601px) {
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #navigation-hud {transform:scale(.56)}
+  .campaign-ui #drive-hud {font-size:.68rem}
+}
+@media(max-width:600px) {
+  .campaign-ui #team-hud {width:min(47vw,12rem);padding:.23rem .4rem}
+  #team-hud .roster-label span {font-size:.62rem}
+  .campaign-ui #drive-hud {width:min(69vw,18rem);font-size:.7rem}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #party-stack {inset:8.5rem auto auto .6rem}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #driving-interactions {inset:auto auto 3.6rem .5rem;width:24vw}
+  .campaign-ui #drive-hud #vehicle-speed {font-size:1.06em}
+  .campaign-ui #drive-hud .dash-line {gap:.22em}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #chapter-card {top:4rem}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #chapter-card[open] ~ #party-stack {top:11.7rem}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #driving-interactions button[data-primary] {gap:.2rem}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #driving-interactions button[data-primary]::before {padding:.23rem .32rem}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #driving-interactions button {
+    font-size:.7rem;padding:.34rem .25rem;white-space:normal;max-width:100%
+  }
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #vehicle-status {top:4rem;max-width:48vw;font-size:.75rem}
+  #team-hud .roster-label {gap:2px}
+}
+@media(max-height:425px) and (min-width:601px) {
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #navigation-hud {top:2.75rem}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #driving-interactions {bottom:3.5rem}
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #driving-interactions button {min-height:30px;padding:.18rem .46rem;font-size:.75rem}
+  .campaign-ui #drive-hud[data-reserve] #drive-direction {position:absolute;bottom:100%;right:0;max-width:100%}
+  .campaign-ui .playfield:has(#drive-hud[data-reserve]:not([hidden])) #navigation-hud {right:38%}
+}

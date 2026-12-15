@@ -122,6 +122,15 @@ test('Silent Creek e Raven Falls • dois lotes por sala, descarte local e prese
       }
     }
     expect(bytes).toBeLessThan(256 * 1024)
+    if (place.id === 'igreja') expect(bytes).toBeLessThanOrEqual(11020 * 1.1)
+    if (place.id === 'iris') {
+      const lights = view.root.children.find(child => child instanceof InstancedMesh) as InstancedMesh
+      const count = lights.count
+      view.setRunning(true)
+      expect(lights.count).toBeGreaterThan(count)
+      view.setRunning(false)
+      expect(lights.count).toBe(count)
+    }
     view.dispose()
     expect(released).toHaveBeenCalledTimes(4)
   }

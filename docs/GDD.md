@@ -79,6 +79,8 @@ O caso opcional [O trem das 2h17](QA-raven-falls.md) liga a Estação da Serra a
 
 Em **A voz sob os trilhos**, o jogador explora a Galeria do Eco. O vagonete e o painel registram pistas em qualquer ordem. Na mesa de escuta, três fitas reproduzem sinais com transcrições equivalentes. A técnica Nara Reis trabalha de dia e o vigia Ivo Dias à noite. O livro de plantão permite continuar sem esperar por eles. A identificação da gravação vale pelo segundo vestígio do capítulo 5. As duas investigações são opcionais e o caminho original pelo pátio continua disponível.
 
+Em [O negativo da colina](QA-foto-iris.md), a fita da mina leva Bob a desconfiar do sino de Silent Creek. O estúdio Foto Íris também pode ser descoberto pela estrada. As chapas da janela e do campanário identificam, respectivamente, o sacristão e a origem da voz no capítulo 6, **Vozes Emprestadas**. Podem ser combinadas com vestígios do pátio, em qualquer ordem. A proteção do hospedeiro permanece no pátio. A entrega na igreja é opcional e independe do destino do mapa dos selos. Confiar as chapas à paróquia ou à Sociedade do Véu rende até quatro pontos de reputação regional ou de facção, uma única vez e até o teto de 100. Inês e o epílogo recordam essa decisão.
+
 O caso opcional **A última transmissão** começa perto de Mara Voss em Blackwood. Uma gravação da Rádio Aurora abre a conversa com Helena Leal. Preservar a intimidade da família aumenta a reputação local. Enviar uma cópia para investigação aumenta a relação com a Ordem dos Caçadores. Cada opção concede até oito pontos, limitada ao teto de 100 e disponível uma vez por campanha. O capítulo, o contrato e o saldo permanecem independentes. As falas são textuais e a gravação fica disponível para leitura no diário.
 
 Na V2, a temporada mantém sete capítulos. As missões paralelas O hóspede sem nome e A rota das lanternas têm objetivos próprios em interiores e não ocupam os contratos. O boletim da missão Ruído na Estrada também pode ser lido na recepção. O jogador escolhe se parte sozinho, em dupla ou com os três caçadores. A composição sugerida é opcional. Os demais aguardam na reserva e podem voltar em segurança fora de confrontos.
@@ -128,6 +130,8 @@ Missões descobertas por jornais, rádio, computadores, mensagens, testemunhas e
 O jogador deverá identificar criaturas através de evidências. Ferramentas: detector EMF, lanterna, câmera, gravador, termômetro, computador portátil, diário, kit de análise e detector sobrenatural.
 
 Pistas como pegadas, marcas de garras, alterações de temperatura, símbolos, gravações, objetos amaldiçoados e depoimentos serão registradas em um quadro de investigação. Pistas falsas, testemunhas pouco confiáveis e criaturas disfarçadas poderão dificultar a identificação. Não será obrigatório coletar todas as pistas, mas uma investigação incompleta aumentará o risco.
+
+No Foto Íris, o jogador alterna entre três enquadramentos fixos e ajusta a distância de foco. A imagem latente e uma indicação por escrito confirmam o ponto de nitidez. O retrato do manequim explica um falso indício. O álbum conserva cada descoberta e permite ver o negativo invertido. Este primeiro uso da câmera fica restrito ao tripé do estúdio.
 
 ## 12. Bestiário
 
@@ -208,7 +212,9 @@ Uma criatura comum que inicialmente demora dois minutos para ser derrotada poder
 
 ## 19. Economia
 
-No protótipo V2, a autonomia do tanque cheio é de 1.800 m no mapa. O serviço completo mantém o preço fixo de $45. A opção fracionada adiciona até um quarto do tanque e cobra pela fração efetiva. A diária de $45 no motel ou na pousada restaura a vida de quem estiver no interior e avança até as próximas 06h30. A espera gratuita e o descanso imediato permanecem disponíveis.
+Na V2 o carro da equipe é um sedã preto de quatro portas, inspirado no desenho dos sedãs americanos de 1967. A câmera acompanha o carro por trás. O painel horizontal tem escala de 0 a 120 km/h, ponteiro, leitura digital, marcha, combustível, condição mecânica e autonomia. As instruções do GPS aparecem acima do instrumento.
+
+Na escala do mapa, um tanque cheio rende 2.250 m. O sedã gasta 800 unidades por metro, 20% menos que as 1.000 anteriores. A capacidade e o desgaste mecânico permanecem iguais. Abaixo de 20% surge um aviso de reserva. Com o tanque vazio, **L** dá acesso ao socorro gratuito junto ao carro parado. O serviço completo mantém o preço fixo de $45. A opção fracionada adiciona até um quarto do tanque e cobra pela fração efetiva. A diária de $45 no motel ou na pousada restaura a vida de quem estiver no interior e avança até as próximas 06h30. A espera gratuita e o descanso imediato permanecem disponíveis.
 
 Moeda fictícia baseada no dólar. O grupo começará com $500, um carro e equipamentos básicos. Fontes de renda: contratos de caçada, investigações, resgates, venda de artefatos, trabalhos para outros caçadores, missões secundárias, atividades em estabelecimentos e operações da organização de caçadores.
 

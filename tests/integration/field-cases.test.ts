@@ -73,9 +73,10 @@ it('abastece por fração sem ultrapassar a capacidade ou gastar além da cartei
   expect(fuelQuote(0)).toEqual({ amount: fuelCapacity / 4, cost: 1125 })
   const used = applyCampaign(state, { type: 'market', action: { kind: 'road', distance: 180000, wear: 0 } })
   const filled = applyCampaign(used, command)
-  expect(filled.wallet).toBe(49550)
+  expect(used.economy.fuel).toBe(fuelCapacity - 144_000)
+  expect(filled.wallet).toBe(49640)
   expect(filled.economy.fuel).toBe(fuelCapacity)
   expect(decodeCampaign(encodeCampaign(filled))).toEqual(filled)
-  const poor = { ...used, wallet: 449 }
+  const poor = { ...used, wallet: 359 }
   expect(applyCampaign(poor, command)).toBe(poor)
 })

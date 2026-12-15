@@ -19,15 +19,19 @@ Base [e43ecfa](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Treva
 |13 Em desenvolvimento|Lanterna direcional e inclinação do carro em curva|core/exploration-mode.ts · e756dc9, 6e7d2e9|vehicle e visual-shell. Falta prova visual do feixe em cada clima|SpotLight sem sombra quando acesa. Suspensão, impactos, equipamentos adicionais e animações pendentes|
 |14 Em validação|Reconstruir setor após descarte na mesma coordenada e reduzir escritas no HUD|world/sector-stream.ts, world/blackwood/interior-access.ts, tests/integration/stream.test.ts · 85097aa, 68e7b7a|Teste de descarte passou. Ver métrica na auditoria|p95 acima da meta no software. Medir GPU, LRU, memória em travessia longa e custo de KTX2/Meshopt antes de adotar|
 |15 Em validação|Cobrir atalhos, luz, procedência, navegadores e evidência visual|tests/e2e, tests/integration, playwright.config.ts, docs/visual · 6418dfa, 6cc1e23, 85483a0, d0cc4df|[Execução do PR](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks). [Comparativo](AUDITORIA_V2.md)|Sem carga adicional no jogo. Faltam ensaios de hardware e saves legados de usuários|
-|16 Bloqueado|Integração condicional aos critérios da V2|.github/workflows/ci-pages.yml, README.md, CHANGELOG.md, ROADMAP_V2.md · d0cc4df e commit de documentação no PR #5|PR em rascunho. Verificar no Pages após futura aprovação|Pendentes conteúdo, desempenho e homologação. Publicação da V2 não autorizada pelos critérios atuais|
+|16 Base integrada|Raven Falls e revisões anteriores|.github/workflows/ci-pages.yml, README.md, CHANGELOG.md, ROADMAP_V2.md|PR #5 integrado à main em ba9464d|Cada expansão posterior requer validação própria. Continua pendente o teste de desempenho no hardware alvo.|
+
+## QA03, QA05, QA08, QA11 e QA12 · Foto Íris
+
+[O negativo da colina](docs/QA-foto-iris.md) conecta a investigação da mina ao capítulo 6. O novo interior em Silent Creek inclui foco manual, descoberta de uma pista falsa, álbum reversível e decisão na igreja. A relação com Inês muda conforme a entrega. Ashfield aparece como pista para uma expansão futura.
 
 ## QA02, QA03, QA04, QA05, QA06, QA08, QA09 e QA12 · Raven Falls
 
-[O trem das 2h17](docs/QA-raven-falls.md) conecta dois interiores com horários de atendimento, investigação de fichas e uma pista alternativa para o capítulo 5. A câmera usa os dois eixos, com retorno ao horizonte e teste da posição dos ecos na tela. Os três caçadores receberam joelhos articulados. Em **A voz sob os trilhos**, o jogador pode identificar o outro vestígio na Galeria do Eco. Nara e Ivo se revezam na mesa. A captura relativa do mouse permite giro contínuo a pé. O tronco acompanha a inclinação e a passada muda ao recuar e dar passos laterais. A medição local cobre um ponto do arquivo. QA14 e QA15 continuam em validação. QA16 depende da homologação da V2.
+[O trem das 2h17](docs/QA-raven-falls.md) conecta dois interiores com horários de atendimento, investigação de fichas e uma pista alternativa para o capítulo 5. A câmera usa os dois eixos, com retorno ao horizonte e teste da posição dos ecos na tela. Os três caçadores receberam joelhos articulados. Em **A voz sob os trilhos**, o jogador pode identificar o outro vestígio na Galeria do Eco. Nara e Ivo se revezam na mesa. A captura relativa do mouse permite giro contínuo a pé. O tronco acompanha a inclinação e a passada muda ao recuar e dar passos laterais. A medição local cobre um ponto do arquivo. QA14 e QA15 continuam em validação. O PR #5 integrou essa etapa à base.
 
 ## QA02, QA03, QA05, QA06, QA08, QA11 e QA12 · Silent Creek
 
-[O nome no sino](docs/QA-silent-creek.md) amplia o capítulo 4 com uma testemunha, pistas nos interiores e uma alternativa de resolução confirmada no altar. O GPS acompanha os vestígios originais. A comparação no bar cobre apenas um interior. Continuam pendentes a medição na GTX 1050 e a homologação da V2 em QA16.
+[O nome no sino](docs/QA-silent-creek.md) amplia o capítulo 4 com uma testemunha, pistas nos interiores e uma alternativa de resolução confirmada no altar. O GPS acompanha os vestígios originais. A comparação no bar cobre apenas um interior. A medição na GTX 1050 continua pendente.
 
 ## QA02, QA03, QA04, QA05, QA06, QA08 e QA12 · Rua do Centro
 
@@ -35,7 +39,7 @@ Base [e43ecfa](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Treva
 
 ## QA02, QA03, QA06, QA08, QA12 e QA13 · Missões e viagem
 
-[Guia e evidências](docs/QA-missoes.md) sobre as missões independentes, o boletim dentro da recepção, o guia de campo, a escolha da formação, a vida da equipe e o GPS. O posto tem abastecimento fracionado. Motel e pousada aceitam diária mesmo com a equipe saudável. A sessão continua usando a mesma campanha e o mesmo conjunto de setores. QA14 a QA16 continuam em validação ou bloqueados conforme a matriz.
+[Guia e evidências](docs/QA-missoes.md) sobre as missões independentes, o boletim dentro da recepção, o guia de campo, a escolha da formação, a vida da equipe e o GPS. O posto tem abastecimento fracionado. Motel e pousada aceitam diária mesmo com a equipe saudável. A sessão continua usando a mesma campanha e o mesmo conjunto de setores. QA14 e QA15 continuam em validação.
 
 ## QA03, QA05, QA08 e QA12 · Cabana da Trilha
 
