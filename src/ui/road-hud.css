@@ -1,4 +1,4 @@
-/* Long sweep cluster. Keep navigation outside the dial glass. */
+/* Use sharp trim instead of repainting blurred shadows as the readouts change. */
 #drive-hud,.campaign-ui #drive-hud {
   box-sizing:border-box; background:none; border:0; padding:0; color:#fff2ce;
   width:min(24rem,32vw); max-width:none; min-width:0; font-size:clamp(.76rem,1vw,.89rem);
@@ -12,13 +12,13 @@
 #route-arrow:not([hidden]) {color:#7df3ce; font-size:1.45em; line-height:1; margin:0; font-weight:bold}
 #drive-hud .dash-bezel {
   padding:3px; border-radius:1rem 1rem .55rem .55rem;
-  border:2px solid #121a1a; box-shadow:0 3px 14px #01050460,0 -1px #f3dfb688;
+  border:2px solid #121a1a; outline:1px solid #f3dfb677;
   background:linear-gradient(#b6b2a6,#544f46 8%,#c3bfb3 10%,#565851 42%,#434540 89%,#d2c8af 96%,#787568);
 }
 .dash-face {
   overflow:hidden; border-radius:.72rem .72rem .36rem .36rem;
   background:radial-gradient(ellipse at 50% 8%,#24423e,#0c1c20 58%,#071316 81%);
-  border:1px solid #0a1011; box-shadow:inset 0 3px 9px #030809;
+  border:1px solid #0a1011; border-top:2px solid #030809;
 }
 #speed-scale {display:block; width:100%; overflow:hidden; background:linear-gradient(165deg,#b2dad315 33%,transparent 34%)}
 #speed-scale text {font:bold 20px 'Arial Narrow',system-ui,sans-serif;fill:#f8f0d0; text-anchor:middle}
@@ -38,7 +38,7 @@
 #drive-hud #vehicle-speed,.campaign-ui #drive-hud #vehicle-speed {
   font:700 1.36em/1.35 ui-monospace,monospace;color:#fff4ce;white-space:nowrap;
   padding:.08em .3em;min-width:6ch;text-align:center;border-radius:3px;
-  background:#060c0b;box-shadow:inset 0 0 0 1px #d4c79569
+  background:#060c0b;outline:1px solid #d4c79569
 }
 #drive-hud #drive-fuel-label {display:grid;gap:.2em;font-size:.93em;min-width:0}
 #drive-fuel-label > span {display:flex;justify-content:space-between;gap:.25em}
@@ -60,7 +60,7 @@ body:not(.campaign-ui) .dash-line {display:flex;justify-content:center}
 /* Shared field HUD */
 .campaign-ui #team-hud {
   border:1px solid #bac5b53d; border-radius:8px; padding:.3rem .64rem;
-  background:linear-gradient(104deg,#081619f5,#101b1ce3); box-shadow:0 4px 14px #0002;
+  background:linear-gradient(104deg,#081619f5,#101b1ce3);
 }
 .campaign-ui #team-hud li {position:relative;margin:.35rem 0; column-gap:.62rem;grid-template-columns:2.15rem minmax(0,1fr)}
 .campaign-ui #team-hud li+li {border-top:1px solid #b6cec122;padding-top:.37rem}
@@ -79,9 +79,12 @@ body:not(.campaign-ui) .dash-line {display:flex;justify-content:center}
 .campaign-ui #navigation-hud {display:grid;gap:.36rem}
 .campaign-ui #mini-map {
   background:repeating-linear-gradient(0deg,#b0efcf0b 0 1px,transparent 1px 21px),repeating-linear-gradient(90deg,#b0efcf0b 0 1px,transparent 1px 21px),#0b2022e8;
-  outline:2px solid #ac9b7f; box-shadow:0 0 0 5px #081413ad,inset 0 0 20px #030809
+  outline:2px solid #ac9b7f;box-shadow:none
 }
-#mini-map::after {content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#f2d6a993 0 1deg,transparent 1deg 15deg);mask:radial-gradient(transparent 65%,black 66%)}
+#mini-map svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Isolate the small moving regions from the static instrument face while driving. */
+#drive-hud:not([hidden]) :is(.dash-face,#drive-direction,.dash-line),
+.campaign-ui .playfield:has(#drive-hud:not([hidden])) :is(#mini-map,#team-hud) {will-change:transform}
 #mini-map #mini-route i {height:3px;background:#ffca77}
 .campaign-ui #mini-target {background:#091415de;color:#fae5be}
 .campaign-ui .compass {color:#fff5de;text-shadow:0 1px 3px #030708,0 0 5px #030708}

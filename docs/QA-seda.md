@@ -45,3 +45,16 @@ Chromium 158, SwiftShader por CPU em AMD EPYC 9V74, perfil baixo, janela 1280 ×
 | Sedã e painel | 30 | 83,3 ms | 100 ms | 64 | 25.852 |
 
 As amostras curtas apontaram variação nos quadros lentos, com as duas versões acima da meta no renderizador por software. A medição inicial não intercala as versões nem fixa a semente das campanhas. A comparação controlada e os resultados da integração ficam registrados no [PR 6](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/6). O teste no hardware alvo GTX 1050 permanece pendente.
+
+### Comparação controlada e correção do painel
+
+Repeti o trajeto com a semente 1050, a mesma configuração de vídeo e os mesmos comandos. Após marcar o primeiro destino do diário e aguardar 2,2 s, o carro acelera até z = −12 m. A amostra segue até z = −285 m. A ordem das versões foi A, B, B, A, A, B. Os números abaixo são medianas de três passagens. A coluna de 1% usa o inverso da duração média do centésimo mais lento dos quadros. O heap foi medido após a coleta de lixo pelo DevTools.
+
+| Comparação | p50 | p95 | p99 | 1% em FPS | Heap JS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A · Foto Íris antes do ajuste | 33,3 ms | 50,1 ms | 66,7 ms | 13,8 | 9,27 MB |
+| B · Primeiro painel (eac4f73) | 33,3 ms | 83,4 ms | 100 ms | 9,7 | 9,47 MB |
+| A · Foto Íris repetido | 33,3 ms | 50,1 ms | 66,7 ms | 13,1 | 9,26 MB |
+| B · Painel com contornos | 16,7 ms | 50,0 ms | 66,7 ms | 14,5 | 9,48 MB |
+
+A investigação separou carroceria, rodas, mostrador e elementos de interface. A retirada das sombras desfocadas reduziu o custo de repintura. O painel final usa contornos, regiões separadas para as leituras que mudam e uma escala circular em SVG no minimapa. O carro mantém os mesmos detalhes. No segundo par, nenhuma das seis passagens teve quadro acima de 100 ms. O p95 voltou ao patamar inicial. O heap retido aumentou cerca de 2,4%. A mediana não é uma garantia de taxa de quadros, em especial com renderização por CPU. Estas amostras curtas não substituem os ensaios de 120 s por rota.
