@@ -1,6 +1,7 @@
 import { Scene, Texture } from 'three'
 import { expect, it, vi } from 'vitest'
 import manifest from '../../public/assets/world/blackwood/region.json'
+import iris from '../../public/assets/world/silent-creek/iris-interior.json'
 import bar from '../../public/assets/world/silent-creek/bar-interior.json'
 import igreja from '../../public/assets/world/silent-creek/igreja-interior.json'
 import fazenda from '../../public/assets/world/silent-creek/fazenda-interior.json'
@@ -103,8 +104,8 @@ it('atravessa cidades repetidamente com três assentos, sem lacunas e com descar
   expect(scene.children).toHaveLength(0)
 })
 
-it('dá acesso às oito plantas com espaço para a equipe e saída acessível', () => {
-  const plants = [bar, igreja, fazenda, oficina, arquivo, refugio, estacao, galeria]
+it('dá acesso às nove plantas com espaço para a equipe e saída acessível', () => {
+  const plants = [iris, bar, igreja, fazenda, oficina, arquivo, refugio, estacao, galeria]
   for (const [index, place] of regionalPlaces.entries()) {
     const interior = parseInterior(plants[index], place)
     for (const { door, spawn, threshold } of interior.doorways) {

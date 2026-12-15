@@ -30,6 +30,7 @@ import type { SceneResources } from '../world/scene-resources'
 import type { SectorStream } from '../world/sector-stream'
 import { createInteriorCaseMode } from './interior-case-mode'
 import { createBroadcastMode } from './broadcast-mode'
+import { createIrisMode } from './iris-mode'
 import { createTrainMode } from './train-mode'
 import { createMoonMode } from './moon-mode'
 import { onShift } from '../missions/moon'
@@ -252,6 +253,12 @@ export function createExplorationMode(
     ...interiorWorld, report: season.report,
   })
   const localMinute = () => Math.max(world?.environment.minute ?? 0, campaign?.state.world?.minute ?? 0)
+  const iris = season && campaign && access && createIrisMode(campaign, signal, camera, {
+    ...interiorWorld,
+    expose: on => access.expose(on),
+    follow: season.followNegatives,
+    focus() { resetClock?.(); canvas.focus({ preventScroll: true }) },
+  })
   const updateTrain = season && campaign && createTrainMode(campaign, signal, {
     ...interiorWorld,
     minute: localMinute,
@@ -352,7 +359,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -736,7 +743,8 @@ export function createExplorationMode(
       }
       if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
       inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
-      flashlight.visible = lightOn && !seat
+      const framing = !!iris?.frame()
+      flashlight.visible = lightOn && !seat && !framing
       if (flashlight.visible) {
         const originX = x + (room ? interiorOffsetX : 0)
         flashlight.position.set(originX + Math.cos(yaw) * .24, 1.47, z - Math.sin(yaw) * .24)
@@ -748,7 +756,7 @@ export function createExplorationMode(
       for (const [id, hunter] of hunters.views) {
         const tooClose = !seat && Math.hypot(hunter.root.position.x - camera.position.x,
           hunter.root.position.z - camera.position.z) < .84
-        hunter.root.visible = !tooClose && !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
+        hunter.root.visible = !framing && !tooClose && !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
           Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
         if (hunter.root.visible && !car.seatOf(id) && !room && !roomParty?.inside(id)) {
           shadow(hunter.root.position.x, hunter.root.position.z, 0, 1.48, 1.13)
@@ -791,6 +799,7 @@ export function createExplorationMode(
         updateBroadcast?.()
         updateMoon?.()
         updateTrain?.()
+        iris?.update()
         network?.update()
         property?.update()
         environment?.update(metrics)

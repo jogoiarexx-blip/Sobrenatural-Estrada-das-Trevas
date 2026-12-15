@@ -2,6 +2,9 @@
 
 ## V2.0 em desenvolvimento
 
+- [O negativo da colina](docs/QA-foto-iris.md) abre o estúdio Foto Íris em Silent Creek. Uma câmera de fole revela imagens ocultas em três cenas. O álbum permite virar as chapas, e uma das imagens é uma pista falsa.
+- A fita de Raven Falls muda o relato de Bob. As fotos válidas podem substituir os vestígios do pátio em **Vozes Emprestadas**. O livro à direita do altar permite escolher o destino das chapas. A resposta de Inês, a reputação e o epílogo refletem a escolha.
+
 - [A voz sob os trilhos](docs/QA-raven-falls.md) abre a Galeria do Eco em Raven Falls. As marcas do vagonete e os sinais do painel permitem identificar uma gravação para o capítulo 5. O jogo salva cada descoberta. Nara Reis e Ivo Dias se revezam na mesa de escuta e fazem rondas em horários diferentes.
 - A mira a pé acompanha os dois eixos além da borda da tela quando o navegador permite a captura do mouse. Soltar o último comando ou trocar de janela libera o cursor. Jim, Sam e Bob acompanham a inclinação com o tronco e os braços e ajustam os passos ao recuar ou andar de lado.
 

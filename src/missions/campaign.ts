@@ -1,3 +1,5 @@
+import { applyNegatives, validNegatives } from './negatives'
+import type { NegativeAction, Negatives } from './negatives'
 import { applyGallery, validGallery } from './gallery'
 import type { GalleryStage, GalleryAction } from './gallery'
 import { applyTrain, validTrain } from './last-train'
@@ -33,6 +35,7 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  negatives?: Negatives
   gallery?: GalleryStage
   train?: TrainStage
   broadcast?: Broadcast
@@ -55,6 +58,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | NegativeAction
   | GalleryAction
   | TrainAction
   | BroadcastAction
@@ -84,18 +88,27 @@ export function newCampaign(seed: number): Campaign {
 
 export const earnedBunker = (state: Campaign) => state.contractTotal > 0 || state.fixedPaid.length > 0
 
-// Each investigation can replace one clue, even when solved before chapter 5.
-function checkMine(state: Campaign): Campaign {
+// Optional investigations can be completed before the corresponding chapter.
+function linkEvidence(state: Campaign): Campaign {
   const s = state.season
+  if (s?.step === 6 && state.negatives) {
+    const mask = state.negatives.mask
+    const clues = s.clues | (mask & 1) | ((mask & 4) >> 1)
+    return clues === s.clues ? state : { ...state, season: { ...s, clues } }
+  }
   if (s?.step !== 5) return state
   const clues = s.clues | (state.train === 'closed' ? 1 : 0) | (state.gallery === 'resolved' ? 2 : 0)
   return clues === s.clues ? state : { ...state, season: { ...s, clues } }
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'negatives') {
+    const next = applyNegatives(state, action)
+    return next === state ? state : linkEvidence(next)
+  }
   if (action.type === 'train' || action.type === 'gallery') {
     const next = action.type === 'train' ? applyTrain(state, action) : applyGallery(state, action)
-    return next === state ? state : checkMine(next)
+    return next === state ? state : linkEvidence(next)
   }
   if (action.type === 'broadcast') return applyBroadcast(state, action)
   if (action.type === 'read') return readEvidence(state, action)
@@ -114,7 +127,7 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
   }
   if (action.type === 'story') {
     const next = advance(state, action.action)
-    return next === state ? state : checkMine(next)
+    return next === state ? state : linkEvidence(next)
   }
   if (action.type === 'network') {
     const world = state.world ?? { minute: startMinute, roadside: 0 }
@@ -266,13 +279,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(negatives ? { negatives, negativesHash: checksum([integrityHash, negatives]) } : {}),
     ...(gallery ? { gallery, galleryHash: checksum([integrityHash, gallery]) } : {}),
     ...(train ? { train, trainHash: checksum([integrityHash, train]) } : {}),
     ...(broadcast ? { broadcast, broadcastHash: checksum([integrityHash, broadcast]) } : {}),
@@ -310,6 +324,10 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.negatives !== undefined || raw.negativesHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validNegatives(raw.negatives) || raw.negativesHash !== checksum([integrity, raw.negatives])) return
+    state.negatives = raw.negatives
   }
   if (raw.gallery !== undefined || raw.galleryHash !== undefined) {
     if (raw.schemaVersion !== 3 || !validGallery(raw.gallery) || raw.galleryHash !== checksum([integrity, raw.gallery])) return

@@ -92,6 +92,7 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       light.textContent = lit ? 'Apagar luz' : 'Acender luz'
       document.dispatchEvent(new CustomEvent('field-cue', { detail: 'switch' }))
     },
+    expose(on: boolean) { if (room?.id === 'iris') view?.setRunning(on) },
     get room() { return room },
     get entrance() { return entrance },
     get loading() { return loading },

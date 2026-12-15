@@ -511,6 +511,23 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
             return
           }
           roofs.push({ at: [x, 2.55, z + 0.9], scale: [place.id === 'garagem' ? 4 : maxX - minX + 0.5, 0.2, 2.7] })
+          if (place.id === 'iris') {
+            for (let i = -8; i <= 8; i++) {
+              details.push({ at: [x + i * .69, 2.49, z + 2.21], scale: [.69, .37, .25],
+                color: i % 2 ? 0xb5493b : 0xf0dbc2 })
+            }
+            for (const side of [-1, 1]) {
+              const dx = x + side * 3.35
+              details.push({ at: [dx, 1.28, z + .2], scale: [2.6, 1.86, .23], color: 0x322732 })
+              for (let i = -1; i <= 1; i++) {
+                const cx = dx + i * .744
+                lights.push({ at: [cx, 1.33, z + .34], scale: [.64, .94, .052], color: 0xffd1a3 })
+                details.push({ at: [cx, 1.39, z + .39], scale: [.54, .72, .04], color: 0x30404b })
+                details.push({ at: [cx, 1.47, z + .43], scale: [.2, .22, .04], color: 0xe8ae89 })
+                details.push({ at: [cx, 1.16, z + .43], scale: [.36, .25, .04], color: 0x9c5056 })
+              }
+            }
+          }
           if (place.id === 'mercado') {
             for (let i = 0; i < 16; i++) {
               details.push({ at: [minX + i + .5, 2.55, z + 2.29], scale: [1, .32, .12],

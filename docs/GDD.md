@@ -79,6 +79,8 @@ O caso opcional [O trem das 2h17](QA-raven-falls.md) liga a Estação da Serra a
 
 Em **A voz sob os trilhos**, o jogador explora a Galeria do Eco. O vagonete e o painel registram pistas em qualquer ordem. Na mesa de escuta, três fitas reproduzem sinais com transcrições equivalentes. A técnica Nara Reis trabalha de dia e o vigia Ivo Dias à noite. O livro de plantão permite continuar sem esperar por eles. A identificação da gravação vale pelo segundo vestígio do capítulo 5. As duas investigações são opcionais e o caminho original pelo pátio continua disponível.
 
+Em [O negativo da colina](QA-foto-iris.md), a fita da mina leva Bob a desconfiar do sino de Silent Creek. O estúdio Foto Íris também pode ser descoberto pela estrada. As chapas da janela e do campanário identificam, respectivamente, o sacristão e a origem da voz no capítulo 6, **Vozes Emprestadas**. Podem ser combinadas com vestígios do pátio, em qualquer ordem. A proteção do hospedeiro permanece no pátio. A entrega na igreja é opcional e independe do destino do mapa dos selos. Confiar as chapas à paróquia ou à Sociedade do Véu rende até quatro pontos de reputação regional ou de facção, uma única vez e até o teto de 100. Inês e o epílogo recordam essa decisão.
+
 O caso opcional **A última transmissão** começa perto de Mara Voss em Blackwood. Uma gravação da Rádio Aurora abre a conversa com Helena Leal. Preservar a intimidade da família aumenta a reputação local. Enviar uma cópia para investigação aumenta a relação com a Ordem dos Caçadores. Cada opção concede até oito pontos, limitada ao teto de 100 e disponível uma vez por campanha. O capítulo, o contrato e o saldo permanecem independentes. As falas são textuais e a gravação fica disponível para leitura no diário.
 
 Na V2, a temporada mantém sete capítulos. As missões paralelas O hóspede sem nome e A rota das lanternas têm objetivos próprios em interiores e não ocupam os contratos. O boletim da missão Ruído na Estrada também pode ser lido na recepção. O jogador escolhe se parte sozinho, em dupla ou com os três caçadores. A composição sugerida é opcional. Os demais aguardam na reserva e podem voltar em segurança fora de confrontos.
@@ -128,6 +130,8 @@ Missões descobertas por jornais, rádio, computadores, mensagens, testemunhas e
 O jogador deverá identificar criaturas através de evidências. Ferramentas: detector EMF, lanterna, câmera, gravador, termômetro, computador portátil, diário, kit de análise e detector sobrenatural.
 
 Pistas como pegadas, marcas de garras, alterações de temperatura, símbolos, gravações, objetos amaldiçoados e depoimentos serão registradas em um quadro de investigação. Pistas falsas, testemunhas pouco confiáveis e criaturas disfarçadas poderão dificultar a identificação. Não será obrigatório coletar todas as pistas, mas uma investigação incompleta aumentará o risco.
+
+No Foto Íris, o jogador alterna entre três enquadramentos fixos e ajusta a distância de foco. A imagem latente e uma indicação por escrito confirmam o ponto de nitidez. O retrato do manequim explica um falso indício. O álbum conserva cada descoberta e permite ver o negativo invertido. Este primeiro uso da câmera fica restrito ao tripé do estúdio.
 
 ## 12. Bestiário
 

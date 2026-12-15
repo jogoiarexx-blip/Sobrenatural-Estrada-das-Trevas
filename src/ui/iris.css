@@ -1,0 +1,72 @@
+/* The viewfinder uses the same rendered scene and never duplicates its canvas. */
+.iris-open .playfield > :not(#viewport), .iris-open #game-interface > .controls,
+.iris-open .playfield::after { visibility:hidden }
+.iris-open #viewport canvas { filter:sepia(.17) saturate(.78) blur(var(--iris-miss,0px)) }
+.campaign-ui #iris-lens {
+  position:fixed; inset:0; margin:0; width:100%; height:100dvh; max-width:none; max-height:none;
+  padding:0; border:0; background:radial-gradient(ellipse,transparent 30%,#0e1317b0 78%,#030708f0);
+  font-size:clamp(.82rem,1.55vw,1rem); box-shadow:none; box-sizing:border-box;
+}
+#iris-lens::backdrop {background:transparent}
+#iris-lens header {
+  display:flex; justify-content:space-between; align-items:center; padding:.85rem 3.3vw;
+  background:linear-gradient(#070d0ef7,#070d0e00); border:0;
+}
+#iris-lens h2 {margin:.1rem 0; font-size:clamp(1.1rem,3vw,1.85rem)}
+#iris-lens small,#iris-distance {color:#efc994; font:600 .84em monospace; letter-spacing:.11em}
+.iris-frame {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(58vw,50vh); height:min(42vw,38vh); box-sizing:border-box; color:#ffdaa3;
+  --corner:linear-gradient(currentColor,currentColor);
+  background:var(--corner) left top,var(--corner) left top,var(--corner) right top,var(--corner) right top,
+    var(--corner) left bottom,var(--corner) left bottom,var(--corner) right bottom,var(--corner) right bottom;
+  background-size:1.8rem 2px,2px 1.8rem; background-repeat:no-repeat;
+}
+.iris-frame::after {content:""; position:absolute; inset:calc(50% - .35rem); border:1px solid currentColor; border-radius:50%}
+#iris-lens[data-sharp=true] .iris-frame {color:#acfae5}
+#iris-console {
+  position:absolute; inset:auto 0 0; margin:auto; width:min(40rem,95vw); box-sizing:border-box;
+  padding:.85em 1em; background:linear-gradient(110deg,#0a1c20f7,#11191cf7);
+  border:1px solid #a88963; border-bottom:none; border-radius:.44rem .44rem 0 0;
+}
+#iris-strip,.iris-controls {display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:.5em}
+#iris-strip button,#iris-shutter {font-size:inherit; padding:.38em;min-height:2em}
+#iris-strip button[aria-pressed=true], #iris-shutter:enabled {
+  color:#1c1a16;background:#efc994;border-color:#e2bf8c;
+}
+.iris-controls {grid-template-columns:auto 1fr auto; margin-top:.65em}
+#iris-focus {min-width:0;width:100%;margin:0;cursor:ew-resize}
+#iris-status {min-height:2.7em;line-height:1.35;margin:.55em 0 0;color:#f0eddf}
+#iris-records button {display:block; width:100%; margin:.6rem 0}
+#iris-result:empty {display:none}
+#iris-result {color:#ffd49a}
+#iris-action:not([hidden]) ~ #place-action:disabled {display:none}
+@media (min-width:601px) and (max-width:1000px) {
+  #driving-interactions:has(#iris-action:not([hidden])) {left:17rem;right:clamp(1rem,100% - 33rem,17rem)}
+}
+@media (max-height:555px) {
+  #iris-console {padding:.45em .7em;width:min(92vw,48rem);font-size:.84rem}
+  #iris-status {min-height:1.35em;margin-top:.28em}
+  #iris-lens header {padding-block:.44rem}
+  .iris-controls {margin-top:.3em}
+  .iris-frame {height:30vh}
+}
+@media (max-width:480px) {
+  #iris-strip button {font-size:.86em}
+  #iris-lens header small {letter-spacing:.04em}
+  #iris-console {padding:.6em}
+}
+.iris-card summary {cursor:pointer;color:#efd6b0}
+.iris-card figure {
+  display:flex;gap:1rem;align-items:center;margin:.7rem 0;padding:.7rem;
+  background:#091316b0;border:1px solid #796346;border-radius:.25rem
+}
+.iris-card img {
+  box-sizing:border-box;width:clamp(6rem,19vw,9rem);aspect-ratio:1;
+  border:.36rem solid #e3d8bd;border-bottom-width:1.1rem;filter:sepia(.32)
+}
+.iris-card .iris-flipped img {transform:scaleX(-1);filter:invert(1) sepia(.22)}
+.iris-card strong {color:#f2cc91}
+@media(max-width:460px) {
+  .iris-card figure {align-items:flex-start;flex-direction:column;gap:.45rem}
+}

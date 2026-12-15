@@ -86,6 +86,14 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
       const { faction, region, report } = contacts[contact]
       paragraph(local, `${factions[faction].name} · ${regions[region]}`)
       paragraph(local, report)
+      if (contact === 'ines' && state.negatives) {
+        const { custody } = state.negatives
+        const line = custody === 'veil' ? 'Ampliei a segunda torre. No relógio, duas e dezessete. A mesma hora da estação de Raven Falls.'
+          : custody === 'parish' ? 'O arquivo ficou fechado, como Elias pediu. Ontem ele me telefonou. Reconheci a voz dele.'
+          : state.negatives.mask & 1 ? 'Vire a chapa do vidro no álbum. A letra do sacristão é inconfundível.'
+          : 'Falta a janela do Foto Íris. Elias escrevia no vidro com a ponta do dedo.'
+        paragraph(local, 'Inês — ' + line)
+      }
       if (!relations.trusted[contact]) {
         paragraph(local, `Compartilhar aproxima a facção (+10) e desagrada ${factions[factions[faction].rival].name} (−5). Proteger a fonte dá mais confiança local (+9).`)
         button(local, 'Compartilhar o relato', true, { type: 'network', action: { kind: 'trust', contact, stance: 'share' } })

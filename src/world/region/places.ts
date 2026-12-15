@@ -17,6 +17,7 @@ function place(id: LandmarkId, name: string, city: CityId, x: number, z: number,
 }
 
 export const silentCreekPlaces = [
+  place('iris', 'Foto Íris', 'silent-creek', -19, -897, 12, 11, 3.8, 0x9a6151),
   place('bar', 'Bar do Riacho', 'silent-creek', 17, -933, 15, 10, 3.9, 0x9c7253),
   place('igreja', 'Igreja da Colina', 'silent-creek', -17, -976, 13, 17, 6.2, 0xa39b80),
   place('fazenda', 'Fazenda Holloway', 'silent-creek', 21, -864, 18, 13, 4.6, 0x885349),
@@ -65,7 +66,6 @@ export const extensionBuildings = [
   ...regionalPlaces,
   { bounds: rectangle(20, -975, 13, 9), height: 3.8, color: 0x746d59 },
   { bounds: rectangle(41, -941, 13, 10), height: 4, color: 0x6d7980 },
-  { bounds: rectangle(-19, -897, 12, 11), height: 3.8, color: 0x997850 },
   { bounds: rectangle(-19, -1416, 15, 13), height: 5.4, color: 0x706664 },
   ...districtPlaces,
   // Short blocks with setbacks along the eastern streets.

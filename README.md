@@ -9,16 +9,17 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 - Use **N** para consultar a história principal ou acompanhar um dos casos paralelos. As pastas douradas nos interiores podem ser examinadas com **E**, **X** ou clique.
 - Em **N → Missões paralelas → O trem das 2h17**, escolha **Seguir o trem no GPS**. Procure Lia na Estação da Serra e Bento no Arquivo da Mina. Mesmo fora do plantão, as anotações ficam nos balcões. [Guia de Raven Falls e capturas](docs/QA-raven-falls.md).
 - Em **N → Missões paralelas → A voz sob os trilhos**, marque a **Galeria do Eco** no GPS. Entre com **G**, use **E** junto ao vagonete e ao painel e compare as fitas no fundo da sala. A descoberta conta em **Sangue na Mina**, mesmo se você investigar antes do capítulo 5.
+- Em **N → Missões paralelas → [O negativo da colina](docs/QA-foto-iris.md)**, siga até o Foto Íris, em Silent Creek. Entre com **G**, aproxime-se do tripé pelo tapete e use **E**. Escolha o enquadramento com **1, 2 ou 3**, ajuste o foco com **← →** ou a roda do mouse e fotografe com **E**. No álbum, vire as chapas para conferir a assinatura. A investigação também aparece na história principal do capítulo 6.
 - Para mirar a pé ao ar livre, segure o **botão direito** ou **Z** e mova o mouse. Solte para liberar o cursor. Se o navegador bloquear a captura, arraste o mouse. O analógico direito também controla os dois eixos. **Page Up** e **Page Down** inclinam a câmera, **Home** volta ao horizonte. Cada eixo pode ser invertido nas configurações.
 - No capítulo 4, abra **N → História principal → O nome no sino → Seguir a investigação no GPS**. Procure o caderno na Fazenda Holloway. Use **G** nas portas e **E** nas pistas. [Guia e capturas de Silent Creek](docs/QA-silent-creek.md).
 - Em [A última transmissão](docs/QA-radio.md), procure Mara Voss no acostamento oeste. Pressione **V** e escolha **Investigar a transmissão**. Use **G** nas portas e **E** para interagir com a mesa da Rádio Aurora e conversar com Helena na Casa Leal.
 - Abra **Equipe** ao ar livre, fora de confronto e com o veículo parado. Escolha Solo, Dupla ou Trio. Para formar uma dupla específica, selecione antes o nome do parceiro.
 - **M** abre o GPS com o norte para cima. No Posto Pinheiro, estacione e pressione **E** para escolher o abastecimento. Use **F** para sair do carro. No motel, use **G** para entrar e abra **Hospedagem** ou **L** para pagar a diária e acordar às 06h30.
-- O **Guia de campo** no menu inicial reúne controles e dicas. As alterações estão no [PR #5](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5).
+- O **Guia de campo** no menu inicial reúne controles e dicas. A expansão anterior de Raven Falls foi integrada pelo [PR #5](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5).
 
 ## V2.0 em desenvolvimento
 
-Acompanhe o [roteiro QA01–16](ROADMAP_V2.md), a [auditoria com capturas](AUDITORIA_V2.md) e os [testes do PR](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks).
+Acompanhe o [roteiro QA01–16](ROADMAP_V2.md), a [auditoria com capturas](AUDITORIA_V2.md) e os [testes da base de Raven Falls](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks).
 
 Na campanha, **Y** abre a roda de equipamentos quando o caçador está a pé e fora de combate. Selecione inspeção, EMF, lanterna ou inventário. Segure **K** para reduzir a altura e andar devagar. Use vírgula e ponto para girar a câmera ou arraste o mouse. Na área de treino, Q e E também giram. O perfil Ultra é opcional.
 

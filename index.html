@@ -94,6 +94,7 @@
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="iris-action" type="button" aria-haspopup="dialog" hidden>Usar câmera</button>
             <button id="train-action" type="button" aria-haspopup="dialog" hidden>Examinar bilhete</button>
             <button id="moon-action" type="button" aria-haspopup="dialog" hidden>Examinar caderno</button>
             <button id="broadcast-action" type="button" aria-haspopup="dialog" hidden>Sintonizar rádio</button>
@@ -258,6 +259,25 @@
           </nav>
           <div id="season-content" aria-live="polite"></div>
         </dialog>
+        <dialog id="iris-lens" aria-labelledby="iris-title">
+          <header><div><small>FOTO ÍRIS &nbsp; / &nbsp; <span id="iris-count"></span></small>
+            <h2 id="iris-title">O negativo da colina</h2></div>
+            <button type="button" id="iris-exit">Sair do visor</button></header>
+          <div class="iris-frame" aria-hidden="true"></div>
+          <div id="iris-console">
+            <div id="iris-strip" role="group" aria-label="Enquadramento"></div>
+            <div class="iris-controls">
+              <label for="iris-focus">Foco ↔ <span id="iris-distance"></span></label>
+              <input id="iris-focus" type="range" min="2" max="9" step="0.5" value="3" autofocus>
+              <button id="iris-shutter" type="button" aria-keyshortcuts="E">Fotografar</button>
+            </div>
+            <p id="iris-status" role="status"></p>
+          </div>
+        </dialog>
+        <dialog id="iris-book" class="shell-dialog" aria-labelledby="iris-book-title">
+          <header><h2 id="iris-book-title">Livro da paróquia</h2><button type="button" id="iris-close">Fechar</button></header>
+          <div id="iris-records"></div><p id="iris-result" role="status"></p>
+        </dialog>
         <dialog id="train-dialog" class="shell-dialog" aria-labelledby="train-title">
           <header><h2 id="train-title">O trem das 2h17</h2><button id="train-close" type="button">Fechar</button></header>
           <div id="train-content"></div>
@@ -334,6 +354,7 @@
           <p>Em Serviços, use ração ou kit médico para recuperar vida. No motel e na pousada, a diária cura os presentes até 100 PV e avança o relógio para 06h30. Aguardar muda o horário de graça.</p>
         </details>
         <details name="guide"><summary>05 &nbsp; Câmera e mira</summary>
+          <p>No Foto Íris, use <kbd>E</kbd> atrás do tripé. Escolha uma cena com 1, 2 ou 3 e ajuste o foco com as setas ou a roda do mouse. Pressione <kbd>E</kbd> para fotografar e <kbd>Esc</kbd> para sair.</p>
           <p>Arraste o mouse ou mova o analógico direito. A pé, segure o botão direito ou <kbd>Z</kbd> e mova o mouse para mirar em qualquer direção. Solte para liberar o cursor. Use <kbd>Home</kbd> para nivelar a visão.</p>
           <p>Vírgula e ponto giram a câmera. <kbd>Page Up</kbd> e <kbd>Page Down</kbd> inclinam a visão. Em Configurações, você pode inverter cada eixo separadamente.</p>
         </details>

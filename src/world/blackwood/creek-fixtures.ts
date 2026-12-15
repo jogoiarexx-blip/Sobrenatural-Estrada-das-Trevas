@@ -7,11 +7,13 @@ export function furnishCreek(room: LandmarkId, solids: Piece[], lights: Piece[])
   const wood = 0x945635, dark = 0x442824, brass = 0xe1ab55, ivory = 0xffe7bd
   const add = (x: number, y: number, z: number, w: number, h: number, d: number, tint: number, batch = solids) =>
     batch.push({ x, y, z, w, h, d, tint })
-  function book(x: number, y: number, z: number) {
+  function book(x: number, y: number, z: number, entries = 4) {
     add(x, y + .021, z, .69, .04, .42, 0x862f23)
     for (const side of [-1, 1]) {
       add(x + side * .16, y + .058, z, .302, .04, .39, ivory, lights)
-      for (let i = 0; i < 4; i++) add(x + side * .16, y + .084, z - .11 + i * .06, i === 3 ? .12 : .21, .006, .013, wood)
+      for (let i = 0; i < entries; i++) {
+        add(x + side * .16, y + .084, z - .11 + i * (.24 / entries), i === entries - 1 ? .12 : .21, .006, .013, wood)
+      }
     }
     add(x + .24, y + .09, z + .08, .04, .01, .29, 0xab302a)
   }
@@ -78,6 +80,10 @@ export function furnishCreek(room: LandmarkId, solids: Piece[], lights: Piece[])
     for (const z of [0, 2.8]) lamp(3.7, .8, z)
   }
   if (room === 'igreja') {
+    add(3.45, 1.06, -6.35, 1.39, .095, .75, wood)
+    add(3.45, 1.12, -6.3, 1.06, .055, .6, brass, lights)
+    book(3.45, 1.15, -6.3, 3)
+    add(3.45, 1.68, -6.78, .25, .25, .07, brass, lights)
     add(0, .009, .4, 2.66, .018, 10.9, 0x782e32)
     for (const side of [-1, 1]) {
       add(side * 1.19, .024, .4, .056, .012, 10.9, brass)

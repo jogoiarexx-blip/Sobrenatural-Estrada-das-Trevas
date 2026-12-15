@@ -1,3 +1,4 @@
+import { furnishIris } from './iris-fixtures'
 import { furnishRaven } from './raven-fixtures'
 import { Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D } from 'three'
 import { roomTextureScale, surface as applySurface } from '../surface-atlas'
@@ -39,6 +40,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   for (const item of room.furniture) {
     if (item.kind) tap = furnish(item, pieces, lit, running) ?? tap
   }
+  if (room.id === 'iris') furnishIris(pieces, lit, running)
   furnishCreek(room.id, pieces, lit)
   furnishRaven(room.id, pieces, lit)
   if (cabin) {
@@ -155,7 +157,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   }
   const transform = new Object3D()
   const tint = new Color()
-  // Keep water and the mirror writing at the end of the existing light batch.
+  // The mirror, water or latent images only occupy the tail of the light batch.
   const lights = batch([...lit, ...running], lamps)
   lights.count = lit.length
   // Small rooms keep the shared box. Pack only dense, immutable interiors.

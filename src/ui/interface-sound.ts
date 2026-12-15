@@ -40,6 +40,10 @@ export function createInterfaceSound(signal: AbortSignal) {
       const hz = cue === 'Grave' ? 294 : cue === 'Médio' ? 370 : 554
       play(hz, hz, .66, 'sine', .13)
     }
+    if (cue === 'shutter') {
+      play(1250, 110, .064, 'triangle', .19)
+      play(430, 64, .12, 'square', .036)
+    }
     if (cue === 'rail') play(167, 51, .14, 'triangle', .18)
     if (cue === 'water') {
       play(620, 1280, .15, 'sine', .035)
