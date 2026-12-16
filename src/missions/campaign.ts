@@ -1,3 +1,5 @@
+import { applyWatch, validWatch } from './watchlight'
+import type { WatchAction, WatchStage } from './watchlight'
 import { applyRescue, validCargo, validRescue } from './road-rescue'
 import type { Cargo, Rescue, RescueAction } from './road-rescue'
 import { applyPassage } from './passenger'
@@ -41,6 +43,7 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  watch?: WatchStage
   cargo?: Cargo
   rescue?: Rescue
   passenger?: Passage
@@ -68,6 +71,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | WatchAction
   | RescueAction
   | PassageAction
   | SignalAction
@@ -115,6 +119,7 @@ function linkEvidence(state: Campaign): Campaign {
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'watch') return applyWatch(state,action)
   if (action.type === 'cargo' || action.type === 'rescue') return applyRescue(state,action)
   if (action.type === 'passenger') return applyPassage(state,action)
   if (action.type === 'signal') {
@@ -298,13 +303,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(watch ? { watch, watchHash: checksum([integrityHash, watch]) } : {}),
     ...(cargo ? { cargo, cargoHash: checksum([integrityHash, cargo]) } : {}),
     ...(rescue ? { rescue, rescueHash: checksum([integrityHash, rescue]) } : {}),
     ...(passenger ? { passenger, passengerHash: checksum([integrityHash, passenger]) } : {}),
@@ -347,6 +353,11 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.watch !== undefined || raw.watchHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validWatch(raw.watch,!!state.estate?.bunker) ||
+        raw.watchHash !== checksum([integrity,raw.watch])) return
+    state.watch = raw.watch
   }
   if (raw.cargo !== undefined || raw.cargoHash !== undefined) {
     if (raw.schemaVersion !== 3 || !validCargo(raw.cargo) || raw.cargoHash !== checksum([integrity, raw.cargo])) return

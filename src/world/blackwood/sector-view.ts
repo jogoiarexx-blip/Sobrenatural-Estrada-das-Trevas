@@ -1,3 +1,5 @@
+import { watchPost } from '../region/watch-view'
+import { mast } from '../../missions/watchlight'
 import {
   CanvasTexture, Color, Group, LOD, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   Object3D, PlaneGeometry, SRGBColorSpace,
@@ -81,7 +83,9 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
   const scratch = new Object3D()
   const tint = new Color()
 
+  let watchTint=0xffe38e
   return {
+    setWatchLight(color:number) { watchTint=color },
     build(definition: SectorDef): SectorVisual {
       const center = definition.row * size
       const root = new Group()
@@ -340,6 +344,14 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         lights.push({ at: [x, 9.12, z], scale: [.28, .33, .28], color: 0xff3820 })
         lights.push({ at: [x + .56, .86, z], scale: [.04, .2, .54], color: 0x8affec })
       }
+      let lampIndex=-1
+      if (regional && mast.z>=center-size/2 && mast.z<center+size/2) {
+        const parts=watchPost(center)
+        const lens=parts.pop()!
+        lens.color=watchTint
+        lampIndex=lights.push(lens)-1
+        body.push(...parts)
+      }
       // Keep long road markings separate. Small trim beyond the current block
       // can be hidden without removing building shells, lamps or navigation.
       const trim = new Map<number, Part[]>()
@@ -357,7 +369,8 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       batch(near, resources.box, roof, [...roofs, ...posts])
       batch(near, resources.box, glass, windows)
       batch(near, resources.box, darkGlass, doors)
-      batch(near, resources.box, glow, lights)
+      const lamps=batch(near, resources.box, glow, lights)
+      let lastTint=watchTint
       batch(near, resources.box, resources.stripe, markings)
       const trees = treesByRow.get(definition.row) ?? []
       batch(near, resources.box, resources.bark, trees.map(tree => ({
@@ -411,6 +424,11 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           middle.visible = !lod.close
           if (lod.close) for (const block of blocks) {
             if (Number.isFinite(block.z)) block.mesh.visible = Math.abs(viewerZ - block.z) < (block.mesh.visible ? 82 : 74)
+          }
+          if (lampIndex>=0 && lamps && watchTint!==lastTint) {
+            lamps.setColorAt(lampIndex,tint.setHex(watchTint))
+            lamps.instanceColor!.needsUpdate=true
+            lastTint=watchTint
           }
           pools.visible = resources.pool.opacity > .005
         },

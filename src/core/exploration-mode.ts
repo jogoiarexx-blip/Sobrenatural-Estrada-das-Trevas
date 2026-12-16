@@ -1,3 +1,4 @@
+import { createWatchMode } from './watch-mode'
 import { createRescueMode } from './road-rescue-mode'
 import { createPassengerMode } from './passenger-mode'
 import { cue } from '../audio/effects'
@@ -66,7 +67,7 @@ export function createExplorationMode(
   metrics: HTMLElement,
   signal: AbortSignal,
   canPlay: () => boolean,
-  world?: { ground: GroundLayout; stream: SectorStream; environment: EnvironmentCycle },
+  world?: { ground: GroundLayout; stream: SectorStream; environment: EnvironmentCycle; setWatchLight(color:number):void },
   resetClock?: () => void,
 ): SceneMode {
   const exploration = new Exploration()
@@ -253,6 +254,7 @@ export function createExplorationMode(
     usable: () => canPlay() && !combat?.engaged() && !access?.loading && exploration.hunter.hp > 0,
     point: () => roomParty?.inside(exploration.activeId) || car.seatOf(exploration.activeId) ? undefined : exploration.hunter.position,
     route: destination => regional?.choose(destination, false),
+    minute: () => localMinute(), weather: () => world?.environment.weather??'clear',
     form: size => team?.form(size),
     crew: () => team!.crew,
     canForm: () => !!team?.canSeparate(),
@@ -332,6 +334,11 @@ export function createExplorationMode(
     ready: readyStreet, outside: () => !interiorWorld.room(), focus,
     follow: season.followPassenger, flush: () => services?.flush() ?? Promise.resolve(true),
   })
+  const watch = world && campaign && season && createWatchMode(scene,resources,campaign,{
+    position:interiorWorld.position, room:interiorWorld.room, ready:readyStreet,
+    usable:()=>!car.seatOf(exploration.activeId) && interiorWorld.usable(), actor:()=>exploration.activeId,
+    focus, setLight:world.setWatchLight, terminal:season.openWatch, follow:season.followWatch, flush:()=>services?.flush() ?? Promise.resolve(true),
+  },signal)
   const rescue = world && campaign && season && createRescueMode(scene,carView.seated,resources,car,campaign,{
     position:interiorWorld.position, ready:readyStreet, outside:()=>!interiorWorld.room(),
     usable:()=>!car.seatOf(exploration.activeId) && !interiorWorld.room() && interiorWorld.usable(),
@@ -400,7 +407,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action', 'neighbor-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -408,6 +415,7 @@ export function createExplorationMode(
     // A swap and an interaction can arrive between consecutive HUD snapshots.
     signals?.update(metrics)
     ride?.update(metrics)
+    watch?.update(metrics)
     rescue?.update(metrics)
     const next = canPlay() ? actions.find(button => !button.disabled && !button.closest('[hidden]')) : undefined
     if (next !== primary) {
@@ -833,6 +841,7 @@ export function createExplorationMode(
       }
       if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
       inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
+      watch?.frame(z,world!.environment.elapsed,reducedMotion.matches)
       const framing = !!iris?.frame() || !!rescue?.frame(camera,z,reducedMotion.matches,world!.environment.elapsed)
       flashlight.visible = lightOn && !seat && !framing
       if (flashlight.visible) {

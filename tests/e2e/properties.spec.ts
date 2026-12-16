@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { applyCampaign, newCampaign } from '../../src/missions/campaign'
 import { seedCampaign } from '../fixtures/campaign-save'
-import { walkTo } from '../fixtures/walk'
+import { approachBunker } from '../fixtures/bunker'
 
 test('libera o bunker, armazena e amplia o depósito, e recupera a reserva da propriedade', async ({ page }) => {
   test.setTimeout(60_000)
@@ -13,8 +13,7 @@ test('libera o bunker, armazena e amplia o depósito, e recupera a reserva da pr
   await page.goto('./?jogar=1')
   await expect(page.locator('#metrics')).toHaveAttribute('data-ready', 'true')
   await page.locator('#viewport canvas').focus()
-  await walkTo(page, 'z', -40.7, true)
-  await walkTo(page, 'x', -20, true)
+  await approachBunker(page)
   await page.keyboard.press('KeyG')
   const dialog = page.getByRole('dialog', { name: 'Propriedades da equipe' })
   await expect(dialog).toBeVisible()
@@ -90,8 +89,7 @@ test('instala a bancada e a enfermaria do bunker e usa ambas com a equipe presen
   await page.getByRole('button', { name: 'Treino de resgate' }).click()
   await expect(metrics).toHaveAttribute('data-sam-hp', '35', { timeout: 11_000 })
   await page.locator('#viewport canvas').focus()
-  await walkTo(page, 'z', -40.7, true)
-  await walkTo(page, 'x', -20, true)
+  await approachBunker(page)
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'bunker')
   await expect(metrics).toHaveAttribute('data-sam-area', 'bunker', { timeout: 8000 })

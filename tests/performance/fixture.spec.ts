@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
 import { reachPlazaHunt } from '../fixtures/hunt-route'
+import { approachBunker } from '../fixtures/bunker'
 import { walkTo } from '../fixtures/walk'
 import { seedCampaign } from '../fixtures/campaign-save'
 import { applyCampaign, newCampaign } from '../../src/missions/campaign'
@@ -60,8 +61,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     }
     if (mode === 'CP13') {
       await page.locator('#viewport canvas').focus()
-      await walkTo(page, 'z', -40.7, true)
-      await walkTo(page, 'x', -20, true)
+      await approachBunker(page)
       await page.keyboard.press('KeyG')
       await expect(page.locator('#metrics')).toHaveAttribute('data-room', 'bunker')
     }

@@ -1,3 +1,4 @@
+import { furnishBunker } from './bunker-fixtures'
 import { furnishIris } from './iris-fixtures'
 import { furnishRaven } from './raven-fixtures'
 import { Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D } from 'three'
@@ -40,6 +41,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   for (const item of room.furniture) {
     if (item.kind) tap = furnish(item, pieces, lit, running) ?? tap
   }
+  if (room.id === 'bunker') furnishBunker(pieces, lit)
   if (room.id === 'iris') furnishIris(pieces, lit, running)
   furnishCreek(room.id, pieces, lit)
   furnishRaven(room.id, pieces, lit)

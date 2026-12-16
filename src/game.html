@@ -100,6 +100,7 @@
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
             <button id="trunk-open" type="button" hidden aria-haspopup="dialog" aria-keyshortcuts="T"><kbd>T</kbd> Porta-malas</button>
+            <button id="watch-action" type="button" hidden aria-haspopup="dialog">Examinar a luz do poste</button>
             <button id="rescue-action" type="button" hidden aria-haspopup="dialog">Falar com Vera</button>
             <button id="passenger-action" type="button" hidden>Atender chamada</button>
             <button id="signal-action" type="button" hidden>Usar telefone</button>
@@ -263,6 +264,25 @@
             <button value="close" aria-label="Fechar">×</button>
           </form>
         </dialog>
+        <dialog id="watch-dialog" aria-labelledby="watch-title">
+          <header>
+            <div><small>BLACKWOOD &nbsp; / &nbsp; A ÚLTIMA ENTREGA</small><h2 id="watch-title"></h2></div>
+            <button id="watch-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p></p>
+          <section hidden>
+            <svg viewBox="0 0 480 130" aria-hidden="true">
+              <path d="M0 65H480 M240 0V130" stroke="#689287" stroke-opacity=".5"/>
+              <polyline id="watch-reference" fill="none" stroke="#ffce85" stroke-width="3" stroke-dasharray="5 5"/>
+              <polyline id="watch-trace" fill="none" stroke="#73f6c0" stroke-width="3"/>
+            </svg>
+            <div id="watch-values" aria-live="polite"></div>
+            <label>Pulsos<input id="watch-pulses" type="range" min="1" max="6" step="1"></label>
+            <label>Ganho<input id="watch-height" type="range" min="1" max="5" step="1"></label>
+          </section>
+          <div role="status"></div>
+          <button type="button" id="watch-confirm"></button>
+        </dialog>
         <dialog id="rescue-dialog" aria-labelledby="rescue-heading">
           <header>
             <div><small></small><h2 id="rescue-heading">Porta-malas</h2></div>
@@ -407,6 +427,7 @@
         <details name="guide"><summary>03 &nbsp; Viagem e combustível</summary>
           <p>Escolha um destino no GPS com <kbd>M</kbd>. O norte fica no topo. Use <kbd>F</kbd> para entrar ou sair do carro. No pátio do Posto Pinheiro, estacione e pressione <kbd>E</kbd> para abastecer.</p>
           <p>A pé, use <kbd>T</kbd> junto ao sedã parado para guardar e retirar suprimentos. Leve a maleta para iniciar Ecos no acostamento. Examine as pulseiras com <kbd>E</kbd> e confira as pistas em <kbd>N</kbd> → Missões paralelas.</p>
+          <p>Em N → Missões paralelas, siga A última entrega. Use E no poste a oeste da rodovia. O bunker é liberado após um contrato ou caçada. Use G na entrada, busque a bobina e calibre o farol na mesa central.</p>
           <p>Sem combustível, abra os serviços com <kbd>L</kbd> perto do carro parado e solicite socorro.</p>
         </details>
         <details name="guide"><summary>04 &nbsp; Saúde e hospedagem</summary>

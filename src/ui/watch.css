@@ -1,0 +1,22 @@
+.campaign-ui #watch-dialog {
+  width:min(32rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto;
+  box-sizing:border-box;border:1px solid #b89462;border-radius:.64rem;padding:clamp(.84rem,3vw,1.5rem);
+  color:#f1ebdd;background:linear-gradient(145deg,#203535,#0f1c1d 65%)
+}
+#watch-dialog header h2 {margin:.14em 0 0}
+#watch-dialog small {font:700 .7rem ui-monospace,monospace;letter-spacing:.15em;color:#edbb76}
+#watch-dialog p {line-height:1.5}
+#watch-dialog section {border-radius:.48rem;padding:.72rem;background:#091616;border:1px solid #375651}
+#watch-dialog svg {
+  display:block;width:100%;background:linear-gradient(90deg,#6bcdb31a 1px,transparent 1px) 0 0/5% 100%,
+  linear-gradient(#6bcdb31a 1px,transparent 1px) 0 0/100% 10%,#0e241f;border-radius:.3rem
+}
+#watch-dialog #watch-values {font:bold .9rem ui-monospace,monospace;text-align:center;color:#ffce85;margin:.85rem 0}
+#watch-dialog section.aligned {border-color:#73f6c0}
+#watch-dialog .aligned #watch-values {color:#73f6c0}
+#watch-dialog label {display:flex;gap:.7rem;align-items:center;min-height:2.6rem}
+#watch-dialog input[type=range] {flex:1;width:0;min-width:0;cursor:pointer;accent-color:#72e7ba}
+#watch-dialog [role=status] {margin:.8rem 0;color:#a4e2cf;font-size:.93em}
+#watch-dialog #watch-confirm {width:100%;font-weight:700;color:#ffd994;background:#493823;border:1px solid #be9659}
+#season-content .watch-card {border-left:3px solid #86e3bd}
+#season-content .watch-card button {margin:.35rem .5rem .1rem 0}
