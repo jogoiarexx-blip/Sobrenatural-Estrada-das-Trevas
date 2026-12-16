@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171b20">
     <title>Sobrenatural: Estradas das Trevas</title>
-    <script type="module" crossorigin src="./assets/index-DEPq1xn_.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BgFHU7n7.css">
+    <script type="module" crossorigin src="./assets/index-DDZldfyM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bwzx0iMc.css">
   </head>
   <body>
     <main>
@@ -27,8 +27,29 @@
           </nav>
         </div>
         <aside id="last-run" aria-label="Último salvamento"></aside>
+        <section id="tour" aria-label="Modo Viagem" hidden>
+          <header>
+            <div><small>RODOVIA 17 &nbsp; / &nbsp; <span id="tour-km"></span></small><strong id="tour-place"></strong></div>
+            <button type="button" id="tour-close"><kbd>Esc</kbd> Voltar ao menu</button>
+          </header>
+          <div id="tour-tools" role="group" aria-label="Direção de fotografia">
+            <div id="tour-lens">
+              <button type="button" aria-label="Câmera anterior" id="tour-prev">‹</button>
+              <span id="tour-shot"></span>
+              <button type="button" aria-label="Próxima câmera" id="tour-next">›</button>
+            </div>
+            <button type="button" id="tour-auto" aria-pressed="true">Auto</button>
+            <button type="button" id="tour-hold" aria-pressed="false">Pausar</button>
+            <button type="button" id="tour-photo" title="Salvar imagem sem interface (F)">
+              <svg width="18" height="16" aria-hidden="true" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="11" r="4"/></svg>
+              Salvar foto
+            </button>
+          </div>
+          <span id="tour-hint" role="status"></span>
+        </section>
         <footer id="road-footer">
           <button type="button" id="launcher-guide" aria-haspopup="dialog"><kbd>G</kbd> Guia de campo</button>
+          <button type="button" id="tour-open" disabled><kbd>V</kbd> Modo Viagem</button>
           <div id="road-radio">
             <button id="road-sound" type="button" aria-label="Ativar som" aria-pressed="false">▶</button>
             <div><small>ROTA 17 &nbsp; / &nbsp; 98,3 FM</small><strong id="road-track">Ativar som</strong></div>
