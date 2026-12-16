@@ -236,9 +236,7 @@ export function createHunterViews(atlas?: Texture) {
     return {
       root,
       mixer,
-      setSeated(seated: boolean) {
-        for (const leg of legs) leg.visible = !seated
-      },
+      palette: {coat, shirt, pants, skin},
       animate(speed: number, dt: number, pose?: CombatPose, lowered = false, pitch = 0, side = 0, advance = 1) {
         // Undo the previous procedural layer before the mixer caches any bind pose.
         spine.position.y += crouch * .26

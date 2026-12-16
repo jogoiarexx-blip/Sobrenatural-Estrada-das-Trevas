@@ -80,7 +80,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera, S freia ou dá ré e C troca de estação. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera, S freia ou dá ré e C troca de estação. Use Y para alternar a câmera da cabine. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -117,6 +117,7 @@
             <button id="room-light" type="button" hidden>Apagar luz</button>
           </div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
+            <button id="cabin-view" type="button" aria-keyshortcuts="Y" aria-pressed="false">Y · Ver cabine</button>
             <button id="car-radio" type="button" aria-keyshortcuts="C" hidden>
               <span class="fm-dial" aria-hidden="true"></span>
               <span class="fm-program"><b>OFF</b><span>Rádio desligado</span></span>
@@ -427,7 +428,7 @@
           <p>Alterne os integrantes ativos com <kbd>1</kbd> a <kbd>3</kbd>. Se alguém cair, aproxime-se e use <kbd>R</kbd>.</p>
         </details>
         <details name="guide"><summary>03 &nbsp; Viagem e combustível</summary>
-          <p>Escolha um destino no GPS com <kbd>M</kbd>. O norte fica no topo. Use <kbd>F</kbd> para entrar ou sair do carro. No pátio do Posto Pinheiro, estacione e pressione <kbd>E</kbd> para abastecer.</p>
+          <p>Escolha um destino no GPS com <kbd>M</kbd>. O norte fica no topo. Use <kbd>F</kbd> para entrar ou sair do carro. Dentro dele, <kbd>Y</kbd> alterna a cabine e a câmera externa. Arraste para olhar ao redor e use Home para recentralizar. No pátio do Posto Pinheiro, estacione e pressione <kbd>E</kbd> para abastecer.</p>
           <p>A pé, use <kbd>T</kbd> junto ao sedã parado para guardar e retirar suprimentos. Leve a maleta para iniciar Ecos no acostamento. Examine as pulseiras com <kbd>E</kbd> e confira as pistas em <kbd>N</kbd> → Missões paralelas.</p>
           <p>Em N → Missões paralelas, siga A última entrega. Use E no poste a oeste da rodovia. O bunker é liberado após um contrato ou caçada. Use G na entrada, busque a bobina e calibre o farol na mesa central.</p>
           <p>Sem combustível, abra os serviços com <kbd>L</kbd> perto do carro parado e solicite socorro.</p>

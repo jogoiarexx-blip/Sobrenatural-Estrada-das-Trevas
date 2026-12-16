@@ -1,3 +1,5 @@
+import { places } from '../vehicles/cabin'
+import type { SeatId } from '../vehicles/training-car'
 import { ending } from '../missions/pact'
 import { InstancedMesh, Color, MeshBasicMaterial, Object3D } from 'three'
 import type { Scene } from 'three'
@@ -12,6 +14,7 @@ import { cityAt, cityNames } from '../world/region/places'
 import { weatherLabels, formatClock } from '../world/environment/cycle'
 import type { EnvironmentCycle } from '../world/environment/cycle'
 
+const passengerOrder = ['rearRight','rearLeft','front','driver'] as const
 const labels = {
   waiting:'Atender Lídia', aboard:'Dar carona a Lídia', air:'Transmitir pela Aurora', home:'Chamar só a irmã',
 }
@@ -21,6 +24,7 @@ function apparition(scene:Scene, back:Object3D, assets:SceneResources) {
   const shape = new InstancedMesh(assets.box,material,24)
   const pivot = new Object3D()
   const tint = new Color()
+  let occupied: SeatId | undefined
   let pose:'waiting'|'aboard'|undefined
   function box(x:number,y:number,z:number,w:number,h:number,d:number,color:number,roll=0) {
     pivot.position.set(x,y,z)
@@ -32,16 +36,18 @@ function apparition(scene:Scene, back:Object3D, assets:SceneResources) {
   }
   shape.visible=false
   return {
-    show(next:typeof pose) {
-      if (pose===next) return
+    show(next:typeof pose, seat:SeatId) {
+      if (pose===next && occupied===seat) return
+      occupied=seat
       pose=next
       shape.visible=!!next
       if (!next) { shape.removeFromParent(); return }
       const sitting = next==='aboard'
+      material.depthWrite=sitting
       const sea=0x72b2b6, cream=0xffebc3, hair=0x263843
       shape.count=0
-      box(0,1.19,0,.42,.49,.25,sea)
-      box(0,.89,0,.49,.25,.3,0x528a95)
+      box(0,sitting?1.245:1.19,0,.42,sitting ? .41 : .49,.25,sea)
+      box(0,sitting ? .971 : .89,0,.49,sitting ? .214 : .25,.275,0x528a95)
       box(0,1.55,0,.28,.31,.26,cream)
       box(0,1.72,0,.32,.1,.3,hair)
       box(0,1.52,-.12,.34,.36,.1,hair)
@@ -50,13 +56,20 @@ function apparition(scene:Scene, back:Object3D, assets:SceneResources) {
       for (const side of [-1,1]) {
         box(.08*side,1.56,.135,.046,.024,.02,hair)
         box(.15*side,1.55,0,.042,.32,.25,hair)
-        const wave = side<0 && !sitting
+        if (sitting) {
+          box(.285*side,1.191,.04,.115,.397,.18,sea,side*.12)
+          box(.279*side,1.048,.178,.109,.126,.279,sea)
+          box(.257*side,1.046,.358,.106,.1,.129,cream)
+          box(.15*side,.92,.182,.204,.165,.484,0x354e56)
+          box(.15*side,.748,.411,.155,.3,.16,0x354e56)
+          box(.15*side,.574,.495,.19,.138,.286,hair)
+          continue
+        }
+        const wave = side<0
         box(.285*side,wave?1.48:1.15,0,.11,.5,.18,sea,wave ? .46 : .12*side)
         box((wave ? .42 : .31)*side,wave?1.74:.87,0,.106,.13,.14,cream)
-        if (!sitting) {
-          box(.13*side,.43,0,.145,.74,.155,0x354e56)
-          box(.13*side,.085,.04,.17,.15,.25,hair)
-        }
+        box(.13*side,.43,0,.145,.74,.155,0x354e56)
+        box(.13*side,.085,.04,.17,.15,.25,hair)
       }
       if (!sitting) {
         box(0,.69,0,.56,.28,.36,0x4d828a)
@@ -64,7 +77,9 @@ function apparition(scene:Scene, back:Object3D, assets:SceneResources) {
         box(.39,.58,0,.21,.36,.55,0xd73a24)
         box(.39,.58,.08,.22,.365,.035,0xfbb456)
       }
-      shape.position.set(sitting ? .44 : 8.7, sitting ? -.46 : .08, sitting ? .58 : waiting.z)
+      const place = places[seat]
+      shape.scale.setScalar(sitting ? .79 : 1)
+      shape.position.set(sitting ? place.x : 8.7, sitting ? place.eye-1.55*.79 : .08, sitting ? place.z : waiting.z)
       shape.rotation.y=sitting?Math.PI:-.95
       shape.instanceMatrix.needsUpdate=true
       shape.instanceColor!.needsUpdate=true
@@ -164,6 +179,7 @@ export function createPassengerMode(scene:Scene, back:Object3D, resources:SceneR
   signal.addEventListener('abort',()=>{ passenger.dispose(); player.hidden=button.hidden=dial.hidden=true; document.dispatchEvent(new CustomEvent('radio-change',{detail:false})) },{once:true})
   return {
     tune, skip,
+    get station() { return station },
     get rock() {return station===2},
     update(metrics:HTMLElement) {
       dial.hidden=!field.seated()
@@ -173,7 +189,10 @@ export function createPassengerMode(scene:Scene, back:Object3D, resources:SceneR
       button.hidden=!next
       if (next && button.textContent!==labels[next]) button.textContent=labels[next]
       const approach=stage==='waiting' && field.outside() && field.ready(waiting.z) && Math.abs(car.pose.z-waiting.z)<80
-      passenger.show(approach?'waiting':stage==='aboard' && field.outside() ? 'aboard' : undefined)
+      const free = passengerOrder.find(id=>!car.occupant(id))
+      const aboard = stage==='aboard' && field.outside() && free
+      passenger.show(approach?'waiting':aboard?'aboard':undefined,free ?? 'rearRight')
+      metrics.dataset.passengerSeat=aboard || 'none'
       metrics.dataset.passenger=stage??'none'
       if (!dial.hidden && station===1 && cycle.minute-lastBulletin>=36) bulletin()
       if (!field.driver() || (stage!=='waiting' && stage!=='aboard')) return
