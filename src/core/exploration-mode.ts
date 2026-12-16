@@ -571,6 +571,9 @@ export function createExplorationMode(
     } else if (event.code === 'KeyC' && ride && car.seatOf(exploration.activeId)) {
       event.preventDefault()
       ride.tune()
+    } else if (ride?.rock && (event.key === '[' || event.key === ']') && car.seatOf(exploration.activeId)) {
+      event.preventDefault()
+      ride.skip(event.key === '[' ? -1 : 1)
     } else if (event.code === 'KeyO' && openPicker) {
       event.preventDefault()
       openPicker()
