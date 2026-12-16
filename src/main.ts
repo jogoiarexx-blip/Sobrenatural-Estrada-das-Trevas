@@ -4,6 +4,7 @@ import './ui/campaign-style.css'
 import './ui/iris.css'
 import './ui/road-hud.css'
 import './ui/crews.css'
+import './ui/rescue.css'
 import { createShell } from './ui/shell'
 
 const lifecycle = new AbortController()

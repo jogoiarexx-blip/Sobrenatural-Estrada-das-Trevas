@@ -1,3 +1,4 @@
+import { createRescueMode } from './road-rescue-mode'
 import { createPassengerMode } from './passenger-mode'
 import { cue } from '../audio/effects'
 import { transmit } from '../ui/dispatch'
@@ -331,6 +332,11 @@ export function createExplorationMode(
     ready: readyStreet, outside: () => !interiorWorld.room(), focus,
     follow: season.followPassenger, flush: () => services?.flush() ?? Promise.resolve(true),
   })
+  const rescue = world && campaign && season && createRescueMode(scene,carView.seated,resources,car,campaign,{
+    position:interiorWorld.position, ready:readyStreet, outside:()=>!interiorWorld.room(),
+    usable:()=>!car.seatOf(exploration.activeId) && !interiorWorld.room() && interiorWorld.usable(),
+    follow:season.followRescue, focus, flush:()=>services?.flush() ?? Promise.resolve(true),
+  },signal)
   let lastChapter: number | undefined
   const cameraYaw = new Map<HunterId, number>()
   for (const hunter of hunters.views.values()) scene.add(hunter.root)
@@ -394,7 +400,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action', 'neighbor-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -402,6 +408,7 @@ export function createExplorationMode(
     // A swap and an interaction can arrive between consecutive HUD snapshots.
     signals?.update(metrics)
     ride?.update(metrics)
+    rescue?.update(metrics)
     const next = canPlay() ? actions.find(button => !button.disabled && !button.closest('[hidden]')) : undefined
     if (next !== primary) {
       primary?.removeAttribute('data-primary')
@@ -568,6 +575,9 @@ export function createExplorationMode(
       if (bag) bag.disabled = !campaign?.ready
       input.reset()
       wheel.showModal()
+    } else if (event.code === 'KeyT' && rescue && !combat?.engaged()) {
+      event.preventDefault()
+      rescue.open()
     } else if (event.code === 'KeyC' && ride && car.seatOf(exploration.activeId)) {
       event.preventDefault()
       ride.tune()
@@ -823,7 +833,7 @@ export function createExplorationMode(
       }
       if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
       inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
-      const framing = !!iris?.frame()
+      const framing = !!iris?.frame() || !!rescue?.frame(camera,z,reducedMotion.matches,world!.environment.elapsed)
       flashlight.visible = lightOn && !seat && !framing
       if (flashlight.visible) {
         const originX = x + (room ? interiorOffsetX : 0)

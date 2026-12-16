@@ -1,0 +1,37 @@
+#trunk-open kbd {color:#ffe6b4;padding:.13em .4em;border:1px solid #cfaf7a88;margin-right:.2em}
+.campaign-ui #rescue-dialog {
+  width:min(29rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 2rem);padding:1.25rem;box-sizing:border-box;
+  color:#e9e3d4;overflow:auto;background:linear-gradient(145deg,#213433,#0f191a 66%);
+  font-size:clamp(.83rem,1.1vw,.96rem);border-radius:.65rem
+}
+#rescue-dialog header h2 {margin:.12em 0 0}
+#rescue-dialog small {letter-spacing:.16em;font:bold .69rem ui-monospace,monospace;color:#e4b47b}
+#rescue-dialog button {font-size:.92em;border-radius:.32rem}
+#rescue-body p {margin:.72em 0}
+#rescue-body button:not(:disabled) {border-color:#e3b37077;color:#f2ca8f}
+#rescue-body .cargo-item {display:flex;align-items:center;gap:.42rem;padding:.58rem 0;border-bottom:1px solid #9fbaad30}
+.cargo-item div {flex:1}
+.cargo-item span {display:block;color:#9dd3c4;font-size:.87em;font-variant-numeric:tabular-nums}
+.cargo-meter {display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:.25rem}
+.cargo-meter i {background:#49605d;height:.4rem;border-radius:.11rem}
+.cargo-meter i.filled {background:#efb573}
+#rescue-body .kit-note {
+  position:relative;border:1px solid #907c58;background:linear-gradient(110deg,#3c3325aa,#1c211f);
+  border-left:.24rem solid #edb46b;padding:.86rem 1rem;margin-top:1rem;border-radius:.25rem
+}
+.kit-note h3 {font:1.38rem Georgia,serif;margin:.18rem 0}
+#rescue-body .kit-note button,#rescue-body>button {width:100%;background:#423423;font-weight:600}
+#rescue-dialog [role=status] {color:#94decb;margin:.7rem 0 0}
+#rescue-dialog [role=status]:empty {display:none}
+.kit-note .wax-id {display:block;letter-spacing:.32em;color:#ffe7b9;font:700 2rem ui-monospace,monospace}
+.bracelet {font-variant-numeric:tabular-nums;background:#101918;padding:.46rem .7rem;margin-top:.42rem;border-left:3px solid #efb573}
+.bracelet+.bracelet {border-color:#72c8ed}
+#season-content .rescue-card {border-left:3px solid #80cbb5}
+@media(min-aspect-ratio:4/3) and (min-width:840px) {
+  .campaign-ui #rescue-dialog[data-mode=trunk] {margin-right:3vw;width:min(31rem,44vw)}
+  #rescue-dialog[data-mode=trunk]::backdrop {background:linear-gradient(90deg,#080f1114,#080f1124 42%,#020a0bce 86%)}
+}
+@media(max-width:480px) {
+  .campaign-ui #rescue-dialog {padding:.85rem}
+  #rescue-dialog .cargo-item button {padding:.28rem .4rem}
+}

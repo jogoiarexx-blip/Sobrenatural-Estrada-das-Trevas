@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171b20">
     <title>Sobrenatural: Estradas das Trevas</title>
-    <script type="module" crossorigin src="./assets/index-DR8bwVNN.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CoVbHCXc.css">
+    <script type="module" crossorigin src="./assets/index-BNfGQfj0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-6Kt1wIZG.css">
   </head>
   <body>
     <main>
@@ -101,6 +101,8 @@
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="trunk-open" type="button" hidden aria-haspopup="dialog" aria-keyshortcuts="T"><kbd>T</kbd> Porta-malas</button>
+            <button id="rescue-action" type="button" hidden aria-haspopup="dialog">Falar com Vera</button>
             <button id="passenger-action" type="button" hidden>Atender chamada</button>
             <button id="signal-action" type="button" hidden>Usar telefone</button>
             <button id="neighbor-action" type="button" hidden>Conversar</button>
@@ -263,6 +265,14 @@
             <button value="close" aria-label="Fechar">×</button>
           </form>
         </dialog>
+        <dialog id="rescue-dialog" aria-labelledby="rescue-heading">
+          <header>
+            <div><small></small><h2 id="rescue-heading">Porta-malas</h2></div>
+            <button type="button" autofocus>Fechar</button>
+          </header>
+          <div id="rescue-body"></div>
+          <p role="status" aria-live="polite"></p>
+        </dialog>
         <dialog id="services-dialog" aria-labelledby="services-title">
           <header>
             <h2 id="services-title">Serviços de Blackwood</h2>
@@ -398,6 +408,7 @@
         </details>
         <details name="guide"><summary>03 &nbsp; Viagem e combustível</summary>
           <p>Escolha um destino no GPS com <kbd>M</kbd>. O norte fica no topo. Use <kbd>F</kbd> para entrar ou sair do carro. No pátio do Posto Pinheiro, estacione e pressione <kbd>E</kbd> para abastecer.</p>
+          <p>A pé, use <kbd>T</kbd> junto ao sedã parado para guardar e retirar suprimentos. Leve a maleta para iniciar Ecos no acostamento. Examine as pulseiras com <kbd>E</kbd> e confira as pistas em <kbd>N</kbd> → Missões paralelas.</p>
           <p>Sem combustível, abra os serviços com <kbd>L</kbd> perto do carro parado e solicite socorro.</p>
         </details>
         <details name="guide"><summary>04 &nbsp; Saúde e hospedagem</summary>

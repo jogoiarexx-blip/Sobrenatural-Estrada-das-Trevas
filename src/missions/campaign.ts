@@ -1,3 +1,5 @@
+import { applyRescue, validCargo, validRescue } from './road-rescue'
+import type { Cargo, Rescue, RescueAction } from './road-rescue'
 import { applyPassage } from './passenger'
 import type { Passage, PassageAction } from './passenger'
 import { applySignal } from './crews'
@@ -39,6 +41,8 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  cargo?: Cargo
+  rescue?: Rescue
   passenger?: Passage
   signalStage?: number
   negatives?: Negatives
@@ -64,6 +68,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | RescueAction
   | PassageAction
   | SignalAction
   | NegativeAction
@@ -110,6 +115,7 @@ function linkEvidence(state: Campaign): Campaign {
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'cargo' || action.type === 'rescue') return applyRescue(state,action)
   if (action.type === 'passenger') return applyPassage(state,action)
   if (action.type === 'signal') {
     const next = applySignal(state, action)
@@ -292,13 +298,15 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(cargo ? { cargo, cargoHash: checksum([integrityHash, cargo]) } : {}),
+    ...(rescue ? { rescue, rescueHash: checksum([integrityHash, rescue]) } : {}),
     ...(passenger ? { passenger, passengerHash: checksum([integrityHash, passenger]) } : {}),
     ...(signalStage ? { signalStage, signalHash: checksum([integrityHash, signalStage]) } : {}),
     ...(negatives ? { negatives, negativesHash: checksum([integrityHash, negatives]) } : {}),
@@ -339,6 +347,14 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.cargo !== undefined || raw.cargoHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validCargo(raw.cargo) || raw.cargoHash !== checksum([integrity, raw.cargo])) return
+    state.cargo = raw.cargo
+  }
+  if (raw.rescue !== undefined || raw.rescueHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validRescue(raw.rescue) || raw.rescueHash !== checksum([integrity, raw.rescue])) return
+    state.rescue = raw.rescue
   }
   if (raw.passenger !== undefined || raw.passengerHash !== undefined) {
     const stage = raw.passenger
