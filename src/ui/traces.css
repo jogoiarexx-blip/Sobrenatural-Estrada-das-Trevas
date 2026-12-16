@@ -1,0 +1,16 @@
+#hunt-tell:not(:empty), #investigation-journal .field-note {
+  padding:.45rem .55rem; margin:.4rem 0; line-height:1.37;
+  color:#b8f0de; background:#182f2c; border-inline-start:3px solid #71cdb8
+}
+#hunt-tell[data-mode=danger]:not(:empty) {color:#ffe1ad;background:#462923;border-color:#ffa269;font-weight:650}
+:is(#investigation-journal,#season-content) .trace-record {
+  margin:.6rem 0;display:grid;gap:.4rem;line-height:1.42
+}
+:is(#investigation-journal,#season-content) .trace-record p {
+  padding:.55rem .7rem;background:#1b2b2d;border-left:2px solid #c3a375;margin:0
+}
+.trace-record strong {display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:#f4c880}
+.campaign-ui #hunt-hud {max-height:calc(100dvh - 12rem); overflow:auto;scrollbar-width:thin}
+@media(max-width:660px) {
+  .campaign-ui #hunt-hud {font-size:.76rem;max-width:64%;top:6rem}
+}

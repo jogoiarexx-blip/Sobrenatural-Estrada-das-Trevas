@@ -6,6 +6,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
+- Em [Rastros e instintos](docs/QA-rastros.md), use **B** junto aos símbolos da caçada. Consulte **Diário → Caçadas** ou **Contratos** para rever os vestígios e a conclusão. Em **Bestiário**, selecione **Ouvir sinal** para reconhecer cada espécie. As pistas do Quarto 12 continuam usando **I** e as ferramentas de investigação.
 - Aproxime-se do [sedã preto de quatro portas](docs/QA-seda.md) e pressione **F**. Use **W** para acelerar e **S** para frear ou dar ré. O ponteiro e o visor mostram a velocidade em km/h. **P**, **D** e **R** indicam parada, avanço e ré. O tanque agora rende **2.250 m** na escala do mapa. O aviso de reserva aparece abaixo de 20%.
 - Em **N → Missões paralelas → [O pacto das cartas](docs/QA-pacto.md)**, siga o GPS até Mara. A pé, abra a rede com **V**, decida o destino do relato e escolha **Investigar com Mara Voss**. Inês e Otto também aceitam o caso pessoalmente ou pela rede após o recrutamento. Use **E** nos malotes oeste e leste. Confira os efeitos sobre cada cidade antes de entregar a carta.
 - Em **N → Missões paralelas → [A última entrega](docs/QA-farol.md)**, marque o Poste da Vigília. Use **E** junto à luz âmbar no acostamento oeste. Após concluir um contrato ou caçada, libere o bunker com **G** na entrada. Pegue a bobina no armário e monte o farol na mesa central. A central de escuta passa a localizar suprimentos no fim do caso.

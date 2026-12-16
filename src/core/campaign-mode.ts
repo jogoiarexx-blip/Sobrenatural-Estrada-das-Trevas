@@ -1,8 +1,8 @@
 import { cue, receiptSound } from '../audio/effects'
-import { bestiary } from '../investigation/case-file'
+import { updateBoard, contractSummary } from '../ui/trace-board'
 import { applyCampaign, newCampaign } from '../missions/campaign'
 import type { Campaign, CampaignAction } from '../missions/campaign'
-import { generateContract, hasProof } from '../missions/director'
+import { generateContract } from '../missions/director'
 import { openCampaignStore } from '../save/campaign-store'
 
 const money = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -33,10 +33,8 @@ export function createCampaignMode(signal: AbortSignal) {
     wallet.textContent = `Carteira da equipe · ${dollars(state.wallet)}`
     contract.textContent = ready ? `${offer.site.title} · ${dollars(offer.payout)}` : ''
     destination.textContent = ready ? offer.site.location : ''
-    progress.textContent = !ready ? '' : state.phase === 'settled' ? 'Concluído. Recompensa registrada.'
-      : state.phase === 'offered' ? `Rumor de Blackwood. Ameaça relatada: ${bestiary[offer.anchor].name}.`
-        : hasProof(state.evidence) ? 'Identificado. Siga ao marcador de início e use a contramedida da espécie.'
-          : 'Aceito. Registre dois indícios independentes no local. O evento no acostamento pode substituir o segundo.'
+    progress.textContent = ready ? contractSummary(state, offer) : ''
+    if (ready && !busy) updateBoard(state, offer)
     storage.textContent = message
     action.textContent = state.phase === 'settled' ? 'Buscar próximo contrato' : 'Aceitar contrato'
     action.hidden = state.phase === 'accepted'

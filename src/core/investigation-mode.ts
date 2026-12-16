@@ -1,3 +1,6 @@
+import { createTraceView } from '../hunts/trace-view'
+import { traces } from '../hunts/traces'
+import type { Trace } from '../hunts/traces'
 import { Mesh, MeshBasicMaterial, RingGeometry } from 'three'
 import type { Scene } from 'three'
 import { clues, toolNames } from '../investigation/case-file'
@@ -21,6 +24,10 @@ interface FieldContext {
 export function createInvestigationMode(
   scene: Scene, signal: AbortSignal, context: () => FieldContext, reset: () => void, onClue?: (index: number) => void,
 ) {
+  const icons = createTraceView(scene)
+  const symbols: Record<typeof clues[number]['id'], Trace> = {
+    'bilhete-trilha':'note', 'motel-emf':'pulse', 'motel-chave':'key', 'posto-termico':'frost', 'cabana-duplicata':'ledger',
+  }
   const marker = new RingGeometry(0.16, 0.26, 16).rotateX(-Math.PI / 2)
   const paper = new MeshBasicMaterial({ color: 0xffcf89 })
   const emf = new MeshBasicMaterial({ color: 0x8be1e2 })
@@ -119,7 +126,7 @@ export function createInvestigationMode(
     if (!clue || !clearPath(point, clue.point, ground)) return
     if (clue.tool === tool) {
       change(record(journal, clue.id))
-      document.dispatchEvent(new CustomEvent('field-cue', { detail: tool === 'emf' ? 'emf' : 'record' }))
+      document.dispatchEvent(new CustomEvent('field-cue', { detail: tool === 'emf' ? 'emf' : traces[symbols[clue.id]].sound }))
       onClue?.(clues.findIndex(candidate => candidate.id === clue.id))
       notice = `Pista registrada: ${clue.name}`
       noticeUntil = performance.now() + 2600
@@ -135,9 +142,12 @@ export function createInvestigationMode(
     get diagnosis() { return journal.confirmed },
     inspect,
     render(point: Point, area: Area, onFoot: boolean) {
-      for (const { clue, mesh } of markers) {
-        mesh.visible = ready && onFoot && area === clue.area && !journal.collected.includes(clue.id) &&
-          Math.hypot(point.x - clue.point.x, point.z - clue.point.z) <= 18
+      for (const [index,{ clue, mesh }] of markers.entries()) {
+        const gap = ready && onFoot && area === clue.area && !journal.collected.includes(clue.id)
+          ? Math.hypot(point.x - clue.point.x, point.z - clue.point.z) : Infinity
+        mesh.visible = gap <= 18
+        if (mesh.visible) icons.show(index, symbols[clue.id], mesh.position.x, gap < 1.6 ? 2.5 : .87, mesh.position.z)
+        else icons.hide(index)
       }
     },
     update(now: number, metrics: HTMLElement) {
@@ -163,6 +173,7 @@ export function createInvestigationMode(
       const connection = store
       void saving.then(() => connection?.close())
       for (const { mesh } of markers) mesh.removeFromParent()
+      icons.dispose()
       marker.dispose()
       paper.dispose()
       emf.dispose()

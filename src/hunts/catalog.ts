@@ -1,7 +1,9 @@
+import type { Trace } from './traces'
 import type { SpeciesId } from '../investigation/case-file'
 import type { Point } from '../world/training-ground'
 
 export interface Sign {
+  kind: Trace
   at: Point
   text: string
 }
@@ -32,8 +34,8 @@ export const huntSites: readonly HuntSite[] = [
     start: { x: -17, z: -237 }, device: { x: -22, z: -241 },
     spawns: [{ x: -19, z: -244 }, { x: -25, z: -238 }], color: 0xac526a,
     signs: [
-      { at: { x: -13, z: -235 }, text: 'Marcas de mordida em duas presas abandonadas.' },
-      { at: { x: -15.5, z: -240 }, text: 'Registro noturno confirma o retorno dos dois ao ninho.' },
+      { at: { x: -13, z: -235 }, kind: 'bite', text: 'Duas perfurações em cada gola. Há dois pares de pegadas saindo do abrigo.' },
+      { at: { x: -15.5, z: -240 }, kind: 'ledger', text: 'Os horários se alternam. Quando um volta ferido, o outro assume a ronda.' },
     ],
   },
   {
@@ -41,8 +43,8 @@ export const huntSites: readonly HuntSite[] = [
     start: { x: 12, z: -311 }, device: { x: 15, z: -313 },
     spawns: [{ x: 11, z: -320 }], color: 0x967850,
     signs: [
-      { at: { x: 9, z: -307.5 }, text: 'Pegadas humanas mudam para marcas de quatro patas.' },
-      { at: { x: 10, z: -314 }, text: 'Testemunho de transformação durante a patrulha noturna.' },
+      { at: { x: 9, z: -307.5 }, kind: 'tracks', text: 'Passos humanos se tornam pegadas de quatro patas. A trilha segue reta até uma árvore.' },
+      { at: { x: 10, z: -314 }, kind: 'voice', text: '“Ele se curvou, os ombros estalaram. Pulei de lado e ele passou direto.”' },
     ],
   },
   {
@@ -50,8 +52,8 @@ export const huntSites: readonly HuntSite[] = [
     start: { x: 19, z: -269 }, device: { x: 20, z: -271 },
     spawns: [{ x: 22.7, z: -271.2 }], color: 0x986aad,
     signs: [
-      { at: { x: 15, z: -265 }, text: 'O símbolo do piso foi quebrado de dentro para fora.' },
-      { at: { x: 16, z: -270 }, text: 'A testemunha reconhece a voz alterada do hospedeiro.' },
+      { at: { x: 15, z: -265 }, kind: 'seal', text: 'O selo se partiu por dentro. Há círculos queimados nas pedras ao redor.' },
+      { at: { x: 16, z: -270 }, kind: 'voice', text: 'Duas vozes saem da mesma garganta. A segunda termina a frase quando a marca se fecha.' },
     ],
   },
   {
@@ -59,8 +61,8 @@ export const huntSites: readonly HuntSite[] = [
     start: { x: 13, z: -498 }, device: { x: 16, z: -496 }, victim: { x: 19, z: -503 },
     spawns: [{ x: 10, z: -491 }], color: 0x87917b,
     signs: [
-      { at: { x: 9, z: -495 }, text: 'Garras altas no tronco que margeia a clareira.' },
-      { at: { x: 15, z: -502 }, text: 'A mesma voz de socorro ecoa de dois rumos com a mesma pausa.' },
+      { at: { x: 9, z: -495 }, kind: 'bark', text: 'Três sulcos acima da cabeça. Há outros iguais no lado oposto da clareira.' },
+      { at: { x: 15, z: -502 }, kind: 'voice', text: '“Aqui… me ajude.” A frase volta do outro lado, com a mesma tosse e a mesma pausa.' },
     ],
   },
 ]

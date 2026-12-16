@@ -1,20 +1,24 @@
 import type { WeaponId } from '../combat/arsenal'
 import { firstBarrier } from '../combat/targeting'
 import type { Target } from '../combat/targeting'
-import { moveOnGround } from '../world/training-ground'
+import { isGroundFree, moveOnGround } from '../world/training-ground'
 import type { GroundLayout, Point } from '../world/training-ground'
 import { rectangle } from '../world/blackwood/layout'
 import { distance } from './catalog'
 import type { HuntSite } from './catalog'
 
-type Behavior = 'watch' | 'warning' | 'recover' | 'retreat' | 'hidden'
+type Behavior = 'rush' | 'echo' | 'watch' | 'warning' | 'recover' | 'retreat' | 'hidden'
 export interface Creature extends Target {
   readonly spawn: Point
+  readonly aim: Point
+  cooldown: number
   readonly maxHp: number
   behavior: Behavior
   time: number
 }
 export type Strike = WeaponId | 'melee'
+export const curseRadius = 1.9
+export const rushRadius = 1.25
 const reach = 2.35
 const baseHp = { fantasma: 76, vampiro: 240, lobisomem: 320, demonio: 100, wendigo: 380 }
 
@@ -29,6 +33,9 @@ export class HuntEncounter {
   channel = 0
   elapsed = 0
   message = ''
+  private pursuer = 0
+  private flank = 1
+  private nextPhase = 3.8
   private perception = 0
   private memory = 5
   private readonly contact: Point
@@ -38,7 +45,7 @@ export class HuntEncounter {
     this.ground = { bounds, obstacles: world.obstacles.filter(box =>
       box.maxX >= bounds.minX && box.minX <= bounds.maxX && box.maxZ >= bounds.minZ && box.minZ <= bounds.maxZ) }
     const hp = site.boss ? 640 : baseHp[site.species]
-    this.targets = site.spawns.map(spawn => ({ ...spawn, spawn, hp, maxHp: hp, radius: 0.72, behavior: 'watch', time: 0 }))
+    this.targets = site.spawns.map(spawn => ({ ...spawn, spawn, aim: { ...spawn }, cooldown: 0, hp, maxHp: hp, radius: 0.72, behavior: 'watch', time: 0 }))
     this.contact = { ...site.start }
   }
 
@@ -49,6 +56,36 @@ export class HuntEncounter {
 
   visibleTargets() {
     return this.targets.filter(target => target.behavior !== 'hidden')
+  }
+
+  guarding(target: Creature) {
+    return this.site.species === 'vampiro' && !this.prepared && target !== this.targets[this.pursuer] &&
+      this.targets[this.pursuer]!.hp > 0 && target.behavior === 'watch'
+  }
+
+  get alert() {
+    const first = this.targets[0]!
+    if (this.phase !== 'active') return ''
+    switch (this.site.species) {
+      case 'fantasma':
+        if (this.containment > 0) return ''
+        if (first.behavior === 'hidden') return 'Geada • A aparição vai voltar no círculo azul.'
+        return first.behavior === 'warning' ? 'Frio súbito • Afaste-se da aparição.' : ''
+      case 'demonio':
+        return first.behavior === 'warning' ? 'Maldição • Saia do círculo violeta.' : ''
+      case 'vampiro':
+        if (this.targets.some(t => t.hp > 0 && t.behavior === 'warning')) return 'Bote • Abra distância.'
+        if (!this.prepared && this.targets.some(t => t.behavior === 'retreat')) return 'Revezamento • Um recua para o ninho.'
+        return this.prepared ? '' : 'Um vigia o ninho. O outro está à solta.'
+      case 'lobisomem':
+        if (first.behavior === 'rush' || (first.behavior === 'warning' && this.transformed)) return 'Investida • Saia da faixa âmbar.'
+        if (!this.transformed) return 'O corpo se curva. A transformação se aproxima.'
+        return first.behavior === 'recover' ? 'A criatura perdeu o equilíbrio.' : ''
+      case 'wendigo':
+        if (first.behavior === 'echo') return 'Voz imitada • “Aqui… me ajude.” Observe o outro lado.'
+        if (first.behavior === 'warning') return 'Emboscada • Afaste-se antes do salto.'
+        return first.behavior === 'retreat' ? 'Recuou para a mata.' : ''
+    }
   }
 
   get objective(): string {
@@ -108,6 +145,9 @@ export class HuntEncounter {
       case 'lobisomem': this.prepared = true; this.message = 'Prata fictícia equipada na escopeta da equipe.'; break
       case 'demonio':
         if (this.prepared) {
+          const host = this.targets[0]!
+          host.behavior = 'watch'
+          host.time = 0
           this.channel = 2.6 * rite
           this.message = 'Banimento em curso.'
         } else {
@@ -118,6 +158,8 @@ export class HuntEncounter {
       case 'wendigo':
         if (this.rescued) {
           this.containment = 13
+          const creature = this.targets[0]!
+          if (creature.behavior === 'echo') creature.behavior = 'watch'
           this.message = 'Luz ígnea ativa. A criatura está exposta.'
         } else {
           this.rescued = true
@@ -132,15 +174,14 @@ export class HuntEncounter {
     let strength = 1
     switch (this.site.species) {
       case 'fantasma':
-        target.behavior = 'hidden'
-        target.time = 1.1
+        if (this.containment > 0) return false
+        this.fade(target)
         this.message = 'Disparos só dispersam a manifestação temporariamente.'
         return false
       case 'vampiro':
         if (!this.prepared) {
           target.hp = Math.max(12, target.hp - amount * 0.5)
-          target.behavior = 'retreat'
-          target.time = 1.8
+          this.relay(target)
           return true
         }
         strength = strike === 'scatter' ? 1.4 : 0.52
@@ -192,6 +233,41 @@ export class HuntEncounter {
     return gap < 0.001 || firstBarrier(origin, { x: (point.x - origin.x) / gap, z: (point.z - origin.z) / gap }, this.ground.obstacles, gap) >= gap
   }
 
+  private relay(target: Creature) {
+    target.behavior = 'retreat'
+    target.time = 2.8
+    const other = this.targets.findIndex(t => t !== target && t.hp > 0)
+    if (other >= 0) this.pursuer = other
+  }
+
+  private fade(target: Creature) {
+    this.flank *= -1
+    const { x, z } = this.site.device
+    const marker = { x: x + this.flank * 2.4, z: z + 2 }
+    Object.assign(target.aim, isGroundFree(marker, target.radius, this.ground) ? marker : target.spawn)
+    target.behavior = 'hidden'
+    target.time = 1.25
+    this.nextPhase = this.elapsed + 6
+  }
+
+  private rush(target: Creature, point: Point, dt: number, damage: (amount: number) => void,
+    blocked?: (point: Point) => boolean) {
+    const gap = distance(target, target.aim)
+    const step = Math.min(gap, dt * 12)
+    const x = target.x, z = target.z
+    if (gap > .001) moveOnGround(target, {
+      x: (target.aim.x-x) * step/gap, z: (target.aim.z-z) * step/gap,
+    }, target.radius, blocked, this.ground)
+    const contact = distance(target, point)
+    const struck = contact <= rushRadius && this.clear(target, point, contact)
+    if (struck) damage(Math.round(22 * (this.site.threat ?? 1)))
+    // A charge ends at the first obstruction. Do not slide along walls or turn after the player.
+    if (struck || gap <= step + .001 || Math.hypot(target.x-x,target.z-z) < step - .0001 || target.time <= 0) {
+      target.behavior = 'recover'
+      target.time = struck ? 1 : 1.65
+    }
+  }
+
   step(dt: number, point: Point, damage: (amount: number) => void, blocked?: (point: Point) => boolean,
     visibility = 1, night = false, crouched = false, noise = 0) {
     if (this.phase !== 'active') return
@@ -199,7 +275,10 @@ export class HuntEncounter {
     this.containment = Math.max(0, this.containment - dt)
     const species = this.site.species
     const nocturnal = night && (species === 'vampiro' || species === 'wendigo')
-    if (species === 'lobisomem' && this.elapsed >= 4) this.transformed = true
+    if (species === 'lobisomem' && !this.transformed && this.elapsed >= 4) {
+      this.transformed = true
+      this.targets[0]!.behavior = 'watch'
+    }
     if (this.channel > 0) {
       if (distance(point, this.site.device) > reach) {
         this.channel = 0
@@ -230,58 +309,92 @@ export class HuntEncounter {
     for (const [index, target] of this.targets.entries()) {
       if (target.hp <= 0) continue
       target.time = Math.max(0, target.time - dt)
+      target.cooldown = Math.max(0, target.cooldown - dt)
       const gap = distance(target, point)
-      if (target.behavior === 'warning') {
-        if (target.time > 0) continue
-        target.behavior = species === 'wendigo' ? 'retreat' : 'recover'
-        target.time = species === 'wendigo' ? 1.5 : 0.8
-        const attackReach = species === 'demonio' ? 5.2 : species === 'fantasma' ? 3.8 : 2.65
-        if (gap <= attackReach && this.clear(target, point, gap)) {
-          const base = species === 'lobisomem' && this.transformed ? 22 : 15
-          damage(Math.round(base * (this.site.threat ?? 1)))
-        }
+      if ((species === 'fantasma' && this.containment > 0) || (species === 'demonio' && this.channel > 0)) continue
+      if (target.behavior === 'rush') {
+        this.rush(target, point, dt, damage, blocked)
         continue
       }
-      if (target.behavior === 'hidden' || target.behavior === 'recover') {
+      if (target.behavior === 'warning') {
+        if (target.time > 0) continue
+        if (this.transformed) {
+          target.behavior = 'rush'
+          target.time = 1
+          continue
+        }
+        if (species === 'vampiro' && !this.prepared) this.relay(target)
+        else {
+          target.behavior = species === 'wendigo' ? 'retreat' : 'recover'
+          target.time = species === 'wendigo' ? 1.5 : species === 'demonio' ? 1.7 : .8
+        }
+        const inside = species === 'demonio' ? distance(point, target.aim) <= curseRadius :
+          gap <= (species === 'fantasma' ? 3.8 : 2.65)
+        if (inside && this.clear(target, point, gap)) damage(Math.round(15 * (this.site.threat ?? 1)))
+        continue
+      }
+      if (target.behavior === 'hidden') {
+        if (target.time > 0) continue
+        if (!blocked?.(target.aim)) {
+          target.x = target.aim.x
+          target.z = target.aim.z
+        }
+        target.behavior = 'watch'
+        continue
+      }
+      if (target.behavior === 'recover') {
         if (target.time > 0) continue
         target.behavior = 'watch'
       }
       if (species === 'vampiro' && !this.prepared && distance(target, this.site.device) < 4) {
         target.hp = Math.min(target.maxHp, target.hp + 48 * dt)
       }
-      if (species === 'fantasma' && this.containment > 0 || species === 'demonio' && this.channel > 0) continue
-      if (species === 'fantasma' && Math.floor(this.elapsed) % 7 === 5) {
-        target.behavior = 'hidden'
-        target.time = 1.2
+      if (species === 'fantasma' && this.elapsed >= this.nextPhase) {
+        this.fade(target)
         continue
       }
-      if (target.behavior === 'retreat' && target.time <= 0) target.behavior = 'watch'
+      if ((target.behavior === 'retreat' || target.behavior === 'echo') && target.time <= 0) target.behavior = 'watch'
+      const guard = this.guarding(target)
       if (target.behavior === 'watch') {
-        const warningRange = species === 'demonio' ? 4.5 : species === 'fantasma' ? 3.1 : species === 'wendigo' ? 2.3 : 1.75
+        const warningRange = this.transformed ? 8.5 : species === 'demonio' ? 7 : species === 'fantasma' ? 3.1 :
+          species === 'wendigo' ? 2.3 : 1.75
         if (gap <= warningRange && this.clear(target, point, gap)) {
           target.behavior = 'warning'
-          target.time = species === 'wendigo' ? 0.75 : 0.65
+          target.time = this.transformed ? .92 : species === 'demonio' ? 1.35 : species === 'wendigo' ? .75 : .65
+          target.aim.x = point.x
+          target.aim.z = point.z
           continue
+        }
+        if (species === 'wendigo' && !this.containment && !target.cooldown && this.memory > 0 && gap > 4) {
+          this.flank *= -1
+          target.behavior = 'echo'
+          target.time = 1.15
+          target.cooldown = this.site.boss ? 3.8 : 5.4
+          target.aim.x = this.contact.x + this.flank * 4.5
+          target.aim.z = this.contact.z
         }
       }
       if (species === 'demonio') continue
       let destination = this.memory > 0 ? this.contact : target.spawn
       if (species === 'fantasma') {
         const anchor = this.site.device
-        destination = {
-          x: anchor.x + Math.sin(this.elapsed * 0.8) * 3,
-          z: anchor.z + 3 + Math.cos(this.elapsed * 0.8) * 2,
-        }
+        destination = { x: anchor.x + Math.sin(this.elapsed * .8) * 3, z: anchor.z + 3 + Math.cos(this.elapsed * .8) * 2 }
       } else if (target.behavior === 'retreat') {
         destination = species === 'vampiro' ? this.site.device : target.spawn
+      } else if (target.behavior === 'echo') {
+        destination = target.aim
+      } else if (guard && distance(destination, this.site.device) > 4) {
+        destination = this.site.device
       }
-      const flank = this.memory > 0 && species === 'vampiro' && target.behavior === 'watch' && gap > 5 ? (index === 0 ? -1 : 1) * 2.6 : 0
+      const flank = this.memory > 0 && species === 'vampiro' && !guard && target.behavior === 'watch' && gap > 5 ?
+        (index === 0 ? -1 : 1) * 2.6 : 0
       const x = destination.x + flank - target.x
       const z = destination.z - target.z
       const length = Math.hypot(x, z)
-      if (length < 0.1) continue
-      const speed = species === 'lobisomem' ? this.transformed ? 4.1 : 1.8 : species === 'wendigo' ? 4.45 : species === 'fantasma' ? 1.6 : 3.2
-      const step = Math.min(length, dt * speed * (nocturnal && target.behavior === 'watch' ? 1.06 : 1))
+      if (length < .1) continue
+      const speed = species === 'lobisomem' ? this.transformed ? 4.1 : 1.8 : species === 'wendigo' ? 4.45 :
+        species === 'fantasma' ? 1.6 : 3.2
+      const step = Math.min(length, dt * speed * (nocturnal && (target.behavior === 'watch' || target.behavior === 'echo') ? 1.06 : 1))
       moveOnGround(target, { x: x / length * step, z: z / length * step }, target.radius, blocked, this.ground)
     }
   }

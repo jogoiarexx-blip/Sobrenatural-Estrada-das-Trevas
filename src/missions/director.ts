@@ -1,3 +1,4 @@
+import { fieldNotes } from '../hunts/traces'
 import { seededRandom } from '../data/random'
 import { huntSites } from '../hunts/catalog'
 import type { HuntSite, Sign } from '../hunts/catalog'
@@ -11,15 +12,15 @@ const alternatives = {
   wendigo: { x: 8, z: -501 },
 }
 const ghostSigns: readonly [Sign, Sign] = [
-  { at: { x: 15, z: -117 }, text: 'A gravação do pátio capta uma manifestação fria e recorrente.' },
-  { at: { x: 25, z: -115 }, text: 'A anotação da recepção liga o fenômeno à chave do quarto.' },
+  { at: { x: 15, z: -117 }, kind: 'frost', text: 'A geada se desfaz e reaparece em outro ponto. O ar continua quente.' },
+  { at: { x: 25, z: -115 }, kind: 'key', text: 'A chave do quarto 12 está coberta pelo mesmo gelo do pátio.' },
 ]
 
 export const fixedPayout = { fantasma: 35000, vampiro: 65000, lobisomem: 85000, demonio: 140000, wendigo: 100000 }
 const events = [
-  { title: 'Chamado no rádio', action: 'Verificar rádio', detail: 'Uma mensagem gravada corrobora o segundo indício.' },
-  { title: 'Bagagem no acostamento', action: 'Examinar bagagem', detail: 'Entre os pertences há um registro que corrobora o segundo indício.' },
-  { title: 'Relato na rodovia', action: 'Ler relato', detail: 'Um caçador deixou uma anotação que confirma o segundo indício.' },
+  { kind: 'radio', title: 'Chamado no rádio', action: 'Verificar rádio', detail: 'Uma mensagem gravada corrobora o segundo indício.' },
+  { kind: 'bag', title: 'Bagagem no acostamento', action: 'Examinar bagagem', detail: 'Entre os pertences há um registro que corrobora o segundo indício.' },
+  { kind: 'note', title: 'Relato na rodovia', action: 'Ler relato', detail: 'Um caçador deixou uma anotação que confirma o segundo indício.' },
 ] as const
 
 export interface Contract {
@@ -50,7 +51,7 @@ export function generateContract(seed: number, sequence: number): Contract {
       ...source,
       title: `Contrato ${sequence} · ${source.title}`,
       threat: risk / 100,
-      signs: [...clues, { at: alternatives[source.species], text: `${event.detail} ${second.text}` }],
+      signs: [...clues, { at: alternatives[source.species], kind: event.kind, text: fieldNotes[source.species].alternate }],
     },
     event,
   }
