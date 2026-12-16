@@ -124,15 +124,16 @@ export function createContactView(scene: Scene, resources: SceneResources) {
 
   return {
     update(outdoor: Point | undefined, away: ContactId | undefined, ready: (z: number) => boolean,
-      inside: { id: keyof typeof residents; point: Point } | undefined, running: boolean) {
+      inside: { id: keyof typeof residents; point: Point } | undefined, running: boolean, guest?: { id: ContactId; point: Point }) {
       const point = inside?.point ?? outdoor
-      const id = inside?.id ?? (outdoor && nearestContact(outdoor, 32))
+      const id = guest?.id ?? inside?.id ?? (outdoor && nearestContact(outdoor, 32))
       const actor = id && (id === 'mara' || id === 'ines' || id === 'otto' ? contacts[id] : residents[id])
-      if (!point || !id || !actor || id === away || (!inside && !ready(actor.point.z))) {
+      const position = guest?.point ?? actor?.point
+      if (!point || !id || !actor || !position || id === away || (!inside && !ready(position.z))) {
         root.visible = false
         return
       }
-      const { point: position, tint } = actor
+      const { tint } = actor
       const distance = Math.hypot(point.x - position.x, point.z - position.z)
       const close = distance < 12
       const greeting = distance < 3.4

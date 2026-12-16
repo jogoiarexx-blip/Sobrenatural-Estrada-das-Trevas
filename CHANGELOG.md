@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- [O pacto das cartas](docs/QA-pacto.md) coloca Mara, Inês ou Otto em campo. O jogador cruza carimbo e lacre, escolhe entre três destinos para a carta e pode recrutar quem ajudou. A confiança da cidade, as relações entre facções, as chances de operações e o boletim local da Aurora refletem a escolha.
+
 - [A última entrega](docs/QA-farol.md) adiciona a mesa de rádio do bunker, montagem de um farol com duas peças e uma trilha de pegadas luminosas. A central de escuta cruza horário e reservas já recolhidas para marcar combustível ou kit médico no GPS.
 
 - [Ecos no acostamento](docs/QA-resgate.md) traz Vera Lins à Curva dos Pinheiros. A identificação da caçadora muda a confiança de Blackwood e o boletim da Aurora. A tecla T abre o porta-malas compartilhado do sedã com 12 espaços e uma maleta de missão.

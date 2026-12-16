@@ -1,3 +1,6 @@
+import { atBox, ending, fieldAlly, pactTitle, partnerSpot } from '../missions/pact'
+import { createPactView } from '../world/region/pact-view'
+import { drawPact } from '../ui/pact-panel'
 import { transmit } from '../ui/dispatch'
 import { broadcastSteps, broadcastTitle } from '../missions/broadcast'
 import type { Worker } from '../world/region/roster'
@@ -18,6 +21,7 @@ interface NetworkWorld {
   usable(): boolean
   position(): Point | undefined
   followBroadcast(): void
+  followPact(): void
   host(): { id: 'helena' | 'celia' | Worker; point: Point } | undefined
   outdoorView(): Point | undefined
   minute(): number
@@ -36,6 +40,9 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
   const content = document.querySelector<HTMLElement>('#network-content')!
   const status = document.querySelector<HTMLElement>('#network-status')!
   const view = createContactView(scene, resources)
+  let props: ReturnType<typeof createPactView> | undefined
+  let guest: ReturnType<typeof createContactView> | undefined
+  let retry = false
   let contact: ContactId | undefined
   let busy = false
   let rendered: typeof campaign.state | undefined
@@ -48,7 +55,11 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
   function nearby() {
     const point = world.position()
     const id = point && nearestContact(point, 2.8)
-    return id && id !== awayContact() && world.ready(contacts[id].point.z) ? id : undefined
+    return id && id !== fieldAlly(campaign.state.pact) && id !== awayContact() && world.ready(contacts[id].point.z) ? id : undefined
+  }
+
+  function nearBox() {
+    return atBox(campaign.state.pact, world.position()) && world.ready(partnerSpot.z)
   }
 
   function paragraph(parent: HTMLElement, label: string) {
@@ -82,11 +93,21 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
     rendered = state
     content.replaceChildren()
     close.disabled = busy
-    if (contact && contact !== awayContact()) {
+    const partner = fieldAlly(state.pact)
+    if (contact && contact !== awayContact() && contact !== partner) {
       const local = section(contacts[contact].name)
       const { faction, region, report } = contacts[contact]
       paragraph(local, `${factions[faction].name} · ${regions[region]}`)
       paragraph(local, report)
+      const outcome = ending(state.pact)
+      if (outcome?.contact === contact) {
+        const thanks = {
+          mara: 'Fui pela trilha que você publicou. Na volta, tinha duas crianças segurando minha mão.',
+          ines: 'Queimei a tira com os nomes. Pela primeira vez em anos, dormiram com as janelas abertas.',
+          otto: 'Minha irmã leu o último nome. Quando o sino parou, deu para ouvir os pássaros.',
+        }
+        paragraph(local, thanks[contact])
+      }
       if (contact === 'ines' && state.negatives) {
         const { custody } = state.negatives
         const line = custody === 'veil' ? 'Ampliei a segunda torre. No relógio, duas e dezessete. A mesma hora da estação de Raven Falls.'
@@ -102,7 +123,7 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
       } else {
         paragraph(local, relations.trusted[contact] === 'protect' ? 'A identidade da fonte ficou em sigilo.' : 'O relato foi entregue à facção.')
         if (!relations.recruits.includes(contact)) {
-          const eligible = earnedBunker(state)
+          const eligible = earnedBunker(state) || (!!outcome && state.pact?.ally === contact)
           if (!eligible) paragraph(local, 'Conclua um caso para recrutar este contato.')
           else if ((relations.factions[faction] ?? 0) < 0) paragraph(local, 'Recupere a confiança da facção para recrutar este contato.')
           button(local, `Recrutar ${contacts[contact].name}`, canRecruit(relations, contact, eligible),
@@ -110,7 +131,8 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
         }
       }
     }
-    if (contact === 'mara' && contact !== awayContact()) {
+    drawPact(section(pactTitle), state, world.position(), contact, button, retry)
+    if (contact === 'mara' && contact !== awayContact() && contact !== partner) {
       const task = section(broadcastTitle)
       task.className = 'broadcast-card'
       const point = world.position()
@@ -168,7 +190,8 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
       for (const id of relations.recruits) {
         const task = contacts[id]
         paragraph(operations, `${task.name} · ${dollars(task.price)} · ${chanceFor(relations, id)}% · até ${task.units} × ${goods[task.good].name}`)
-        button(operations, `Enviar para ${task.task.toLowerCase()}`, state.wallet >= task.price && minute >= relations.cooldown,
+        if (id === partner) paragraph(operations, 'Em campo no caso ' + pactTitle + '.')
+        button(operations, `Enviar para ${task.task.toLowerCase()}`, id !== partner && state.wallet >= task.price && minute >= relations.cooldown,
           { type: 'network', action: { kind: 'deploy', contact: id, minute } })
       }
     }
@@ -188,23 +211,38 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
     render()
     try {
       const result = await campaign.execute(action)
+      if (!signal.aborted && action.type === 'pact') {
+        retry = result === 'ignored' && action.kind === 'compare'
+        if (result === 'applied') {
+          contact = undefined
+          world.followPact()
+        }
+      }
       if (!signal.aborted && action.type === 'broadcast' && result === 'applied') world.followBroadcast()
       if (!signal.aborted) status.textContent = result === 'applied' ? 'Gravado no save da campanha.'
-        : result === 'ignored' ? 'A ação ficou indisponível. Confira a missão, o estoque ou o saldo.' : 'Falha ao gravar. Tente novamente.'
+        : action.type === 'pact' && retry ? 'Confira as duas pistas e tente outra vez.' : result === 'ignored' ? 'A ação ficou indisponível. Confira a missão, o estoque ou o saldo.' : 'Falha ao gravar. Tente novamente.'
     } finally {
       busy = false
-      if (!signal.aborted) render()
+      if (!signal.aborted) {
+        render()
+        if (action.type === 'pact') {
+          dialog.scrollTop = 0
+          content.querySelector<HTMLButtonElement>('.pact-card button:enabled')?.focus({preventScroll:true})
+        }
+      }
     }
   }
 
   function show(useContact = false) {
     if (dialog.open || !campaign.ready || !world.usable()) return
     contact = useContact ? nearby() : undefined
-    if (useContact && !contact) return
+    if (useContact && !contact && !nearBox()) return
+    retry = false
     world.focus()
     status.textContent = ''
     render()
     dialog.showModal()
+    dialog.scrollTop = 0
     if (contact) transmit(contacts[contact].name,contacts[contact].report)
   }
 
@@ -223,15 +261,36 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
   return {
     open() { show(!!nearby()) },
     speaker(point: Point) {
+      const partner = fieldAlly(campaign.state.pact)
+      if (partner && Math.hypot(point.x-partnerSpot.x, point.z-partnerSpot.z) <= 6) return partnerSpot
       const id = nearestContact(point, 6)
+      if (id === partner) return
       return id && id !== awayContact() ? contacts[id].point : undefined
     },
     update() {
-      view.update(world.outdoorView(), awayContact(), world.ready, world.host(), world.usable())
+      const outdoor = world.outdoorView()
+      const pact = campaign.state.pact
+      const partner = fieldAlly(pact)
+      const moved = partner && outdoor && nearestContact(outdoor, 32) === partner
+      view.update(moved ? undefined : outdoor, awayContact(), world.ready, world.host(), world.usable())
+      if (partner && outdoor && Math.abs(outdoor.z - partnerSpot.z) < 36 &&
+          Math.abs(outdoor.x) < 36 && world.ready(partnerSpot.z)) {
+        props ??= createPactView(scene, resources)
+        props.update(pact?.step !== 'assigned')
+        guest ??= createContactView(scene, resources)
+        guest.update(outdoor, undefined, world.ready, undefined, world.usable(), { id:partner, point:partnerSpot })
+      } else if (props) {
+        props.dispose()
+        props = undefined
+        guest?.dispose()
+        guest = undefined
+      }
       const local = nearby()
-      interact.hidden = !local
-      if (local) {
-        const label = `Conversar com ${contacts[local].name}`
+      const post = nearBox()
+      interact.hidden = !local && !post
+      if (local || post) {
+        const label = local ? `Conversar com ${contacts[local].name}` :
+          pact?.step === 'assigned' ? 'Examinar malote oeste' : 'Conferir cartas com ' + contacts[partner!].name
         if (interact.textContent !== label) interact.textContent = label
       }
       const disabled = !dialog.open && (!campaign.ready || !world.usable())
@@ -240,6 +299,8 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
       if (dialog.open && !busy && rendered !== campaign.state) render()
     },
     dispose() {
+      props?.dispose()
+      guest?.dispose()
       view.dispose()
       dialog.close()
       open.hidden = true

@@ -1,3 +1,5 @@
+import { applyPact, ending, fieldAlly, validPact } from './pact'
+import type { Pact, PactAction } from './pact'
 import { applyWatch, validWatch } from './watchlight'
 import type { WatchAction, WatchStage } from './watchlight'
 import { applyRescue, validCargo, validRescue } from './road-rescue'
@@ -43,6 +45,7 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  pact?: Pact
   watch?: WatchStage
   cargo?: Cargo
   rescue?: Rescue
@@ -71,6 +74,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | PactAction
   | WatchAction
   | RescueAction
   | PassageAction
@@ -119,6 +123,7 @@ function linkEvidence(state: Campaign): Campaign {
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'pact') return applyPact(state, action)
   if (action.type === 'watch') return applyWatch(state,action)
   if (action.type === 'cargo' || action.type === 'rescue') return applyRescue(state,action)
   if (action.type === 'passenger') return applyPassage(state,action)
@@ -155,8 +160,10 @@ export function applyCampaign(state: Campaign, action: CampaignAction): Campaign
   }
   if (action.type === 'network') {
     const world = state.world ?? { minute: startMinute, roadside: 0 }
+    if (action.action.kind === 'deploy' && fieldAlly(state.pact) === action.action.contact) return state
+    const partner = action.action.kind === 'recruit' && !!ending(state.pact) && state.pact?.ally === action.action.contact
     const result = applyNetwork(state.relations ?? emptyRelations, state.economy, state.wallet, state.seed,
-      earnedBunker(state), world.minute, action.action)
+      earnedBunker(state) || partner, world.minute, action.action)
     if (!result) return state
     const { relations, economy, minute } = result
     return { ...state, relations, economy,
@@ -303,13 +310,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { pact, watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(pact ? { pact, pactHash: checksum([integrityHash, pact]) } : {}),
     ...(watch ? { watch, watchHash: checksum([integrityHash, watch]) } : {}),
     ...(cargo ? { cargo, cargoHash: checksum([integrityHash, cargo]) } : {}),
     ...(rescue ? { rescue, rescueHash: checksum([integrityHash, rescue]) } : {}),
@@ -413,6 +421,10 @@ export function decodeCampaign(raw: unknown) {
     if (raw.schemaVersion !== 3 || !relations || raw.relationsHash !== checksum([integrity, relations]) ||
         (relations.patron && (state.phase !== 'accepted' || relations.patron !== sponsorFor(state.seed, state.index)))) return
     state.relations = relations
+  }
+  if (raw.pact !== undefined || raw.pactHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validPact(raw.pact, state.relations) || raw.pactHash !== checksum([integrity, raw.pact])) return
+    state.pact = raw.pact
   }
   return state
 }

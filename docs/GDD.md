@@ -314,6 +314,12 @@ Ordem dos Caçadores, Sociedade do Véu, Culto do Último Selo, Conselho das Bru
 
 Na progressão avançada, será possível recrutar outros caçadores e funcionários e enviar equipes para investigar cidades, coletar informações e resolver contratos. Operações terão custos, riscos e recompensas. O jogador poderá participar pessoalmente de operações importantes.
 
+### V2 · O pacto das cartas
+
+Em [O pacto das cartas](QA-pacto.md), um contato de confiança examina o lacre no malote leste enquanto a equipe procura o carimbo a oeste. A combinação das pistas identifica a única carta autêntica. O parceiro fica reservado para o caso até a entrega. A equipe pode convidá-lo para a rede depois, desde que tenha relação não negativa com a facção dele. Jim e Sam continuam juntos e Bob pode retomar o caso sozinho.
+
+A carta pode revelar uma passagem em Blackwood, proteger as testemunhas em Silent Creek ou identificar os mineiros de Raven Falls. A cidade e a facção escolhidas recebem até 12 pontos cada. A rival perde até seis. A rede exibe as variações e a probabilidade da próxima operação antes da confirmação. A Aurora intercala a notícia com os demais boletins locais. O desfecho é permanente nessa campanha e independente dos contratos patrocinados.
+
 ## 29. Eventos aleatórios
 
 Carona fantasma, veículo abandonado, rádio possuído, criatura atravessando a estrada, posto misterioso, caçador ferido, acidente inexplicável, desaparecimento de moradores, estrada sobrenatural, perseguição noturna, ataque durante hospedagem e tempestade sobrenatural. Nem todo evento será necessariamente relacionado a monstros.

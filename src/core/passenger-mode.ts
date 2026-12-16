@@ -1,3 +1,4 @@
+import { ending } from '../missions/pact'
 import { InstancedMesh, Color, MeshBasicMaterial, Object3D } from 'three'
 import type { Scene } from 'three'
 import { cue } from '../audio/effects'
@@ -88,13 +89,17 @@ export function createPassengerMode(scene:Scene, back:Object3D, resources:SceneR
   let busy = false
   let station:Station = 0
   let lastBulletin = -1
+  let pactHeard = false
   let lastHint = ''
   function bulletin() {
     const city = cityAt(car.pose.z)
     const region = city ? cityNames[city] : 'Rodovia 17'
     const stage = campaign.state.passenger
     const rescue = city==='blackwood' && campaign.state.rescue
-    const news = rescue==='saved' ? 'Vera Lins voltou para casa. A patrulha agradece o resgate na Curva dos Pinheiros.' :
+    const pact = ending(campaign.state.pact)
+    const feature = pact && pact.city === city && !pactHeard
+    pactHeard = !!feature
+    const news = feature ? pact.news : rescue==='saved' ? 'Vera Lins voltou para casa. A patrulha agradece o resgate na Curva dos Pinheiros.' :
       rescue==='delayed' ? 'Vera foi resgatada, mas a central ainda recebe ligações dela da Curva dos Pinheiros.' :
       rescue ? 'Duas pessoas pedem socorro na Curva dos Pinheiros. As duas se identificaram como Vera Lins.' :
       stage==='air' ? 'Novas testemunhas procuram a família de Lídia.' :
