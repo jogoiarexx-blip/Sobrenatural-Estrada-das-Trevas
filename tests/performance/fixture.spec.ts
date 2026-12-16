@@ -42,6 +42,11 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       await expect(page.locator('#vehicle-occupancy')).toContainText('Dianteiro · Sam', { timeout: 11_000 })
       await expect(page.locator('#vehicle-occupancy')).toContainText('Traseiro esquerdo · Bob')
     }
+    if (mode==='CP03' && process.env.QA_CABIN_VIEW==='1') {
+      await page.locator('canvas').focus()
+      await page.keyboard.press('KeyY')
+      await expect(page.locator('#metrics')).toHaveAttribute('data-cabin','driver')
+    }
     if (mode === 'CP07') {
       await reachPlazaHunt(page)
       await walkTo(page, 'x', 17)

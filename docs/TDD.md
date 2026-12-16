@@ -1,6 +1,16 @@
 # TDD — Arquitetura técnica
 
-Estado: especificação proposta, sem implementação. Base: [GDD](GDD.md). Referências: [PERFORMANCE](PERFORMANCE.md), [ASSETS](ASSETS.md), [TESTING](TESTING.md).
+Este documento reúne a arquitetura proposta e as decisões implementadas por checkpoint. Base: [GDD](GDD.md). Referências: [PERFORMANCE](PERFORMANCE.md), [ASSETS](ASSETS.md), [TESTING](TESTING.md).
+
+## V2 · Abertura e transição
+
+A camada de apresentação em `src/ui/shell.ts` inicializa o arquivo de campanha em modo de leitura. O módulo dinâmico `src/road/sequence.ts` usa uma cena independente, a geometria compartilhada do sedã, as poses de `createRiders`, o horizonte e a chuva do jogo. O mundo aberto só é importado ao iniciar a partida. A interface permanece bloqueada até a campanha ser lida e o primeiro quadro ser enviado ao renderizador. A trilha e os efeitos contínuos usam o mesmo reprodutor e o mesmo contexto de áudio da campanha. Ao sair, o módulo cancela o quadro e os temporizadores da viagem, encerra os efeitos, solta os recursos exclusivos e remove o canvas.
+
+O cenário usa 11 trechos de 48 m. Posição, tangente e rampa derivam da distância na pista. As extremidades compartilham amostras da mesma função. Uma fila circular reaproveita as malhas, com instâncias para árvores, postes, montanhas, construções e lâmpadas. O asfalto usa uma textura local, luzes calculadas no material e reflexos aproximados. O plano do retrovisor inverte a vista interna para trás. A sombra de contato troca de resolução conforme o perfil. Não há captura de vídeo ou segunda câmera renderizada por quadro.
+
+`src/save/road-snapshot.ts` grava um complemento opcional em `localStorage` por perfil e semente. A cada dez segundos de simulação, ao sair ou ocultar a aba, atualiza a duração e tenta registrar uma posição externa segura. Valida grupo, assentos, vida, coordenadas, limites e colisões antes da restauração. A leitura da campanha em IndexedDB preserva o esquema 3 e as cópias de recuperação. O registro complementar pode ser ignorado se estiver corrompido ou indisponível. A entrada técnica direta mantém o ponto inicial de Blackwood para testes e links anteriores.
+
+No jogo, o plano de corte da câmera é atualizado depois da posição e da atmosfera. Os lotes estáticos elegíveis mantêm as matrizes e cores originais para recompor as instâncias em ordem quando a câmera gira. O teste usa o volume de cada instância, incluindo objetos parcialmente visíveis. Lâmpadas mutáveis e lotes transparentes ficam fora dessa compactação. Trânsito e pedestres continuam simulados. A filtragem modifica apenas o desenho.
 
 ## Stack e limites
 

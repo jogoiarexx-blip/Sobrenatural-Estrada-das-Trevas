@@ -1,3 +1,4 @@
+import { roadSnapshot } from '../save/road-snapshot'
 import { createRiders } from '../vehicles/riders'
 import { cabinCamera } from '../vehicles/cabin'
 import { fuelCapacity } from '../economy/market'
@@ -72,6 +73,7 @@ export function createExplorationMode(
   canPlay: () => boolean,
   world?: { ground: GroundLayout; stream: SectorStream; environment: EnvironmentCycle; setWatchLight(color:number):void },
   resetClock?: () => void,
+  resumeTravel=false,
 ): SceneMode {
   const exploration = new Exploration()
   const wheel = world ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : null
@@ -671,8 +673,22 @@ export function createExplorationMode(
     }
   }, listeners)
 
+  let streetX=0,streetZ=0,indoors=false
+  let journey:ReturnType<typeof roadSnapshot>|undefined
+  const loaded = campaign?.loaded.then(()=>{
+    if(signal.aborted || !team || !campaign || !world) return
+    journey=roadSnapshot(campaign.state.seed,exploration,car,world.ground,()=>team.crew,
+      ()=>!access?.loading && !combat?.engaged() && hunterIds.every(id=>!roomParty?.inside(id)),signal)
+    if(resumeTravel && journey.restore(team.restoreCrew)){
+      selector.value=exploration.activeId
+      syncSeats()
+    }
+  })
   return {
+    loaded,
+    drawStreet(frustum){street?.draw(streetX,streetZ,indoors,frustum)},
     step(elapsed) {
+      journey?.tick(elapsed)
       const motion = input.read()
       pitch = verticalLook(pitch, motion, elapsed)
       const interactNow = motion.interact && !interactHeld
@@ -829,7 +845,9 @@ export function createExplorationMode(
       carView.interior.instruments.update(insideCar,car.speed,(services?.fuel ?? fuelCapacity)/fuelCapacity,ride?.station ?? 0)
       const x = seat ? px : MathUtils.lerp(previous.x, position.x, alpha)
       const z = seat ? pz : MathUtils.lerp(previous.z, position.z, alpha)
-      street?.draw(x, z, !!room)
+      streetX=x
+      streetZ=z
+      indoors=!!room
       const yaw = seat ? heading + carLook : exploration.yaw
       // Open a sightline over the shoulder when approaching someone head on.
       const speaker = !room && !seat && !combat?.aiming && network?.speaker(position)

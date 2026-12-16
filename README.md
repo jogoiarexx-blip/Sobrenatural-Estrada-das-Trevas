@@ -6,6 +6,8 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
+- [Abra o menu da Rodovia 17](https://jogoiarexx-blip.github.io/Sobrenatural-Estrada-das-Trevas/). Use as setas e **Enter**, toque ou controle. **G** abre o guia. A [viagem em 3D](docs/QA-abertura.md) acompanha a temporada. Em **Configurações**, escolha 24, 30 ou 60 FPS para a abertura ou ative o menu estático.
+- **Continuar história** retoma a sessão ou o último ponto externo salvo para o perfil. **Carregar campanha** permite trocar de perfil. O link com `?jogar=1` mantém a entrada direta em Blackwood.
 - Em [Rastros e instintos](docs/QA-rastros.md), use **B** junto aos símbolos da caçada. Consulte **Diário → Caçadas** ou **Contratos** para rever os vestígios e a conclusão. Em **Bestiário**, selecione **Ouvir sinal** para reconhecer cada espécie. As pistas do Quarto 12 continuam usando **I** e as ferramentas de investigação.
 - Aproxime-se do [sedã preto de quatro portas](docs/QA-seda.md) e pressione **F**. Use **W** para acelerar e **S** para frear ou dar ré. O ponteiro e o visor mostram a velocidade em km/h. **P**, **D** e **R** indicam parada, avanço e ré. O tanque agora rende **2.250 m** na escala do mapa. O aviso de reserva aparece abaixo de 20%.
 - Dentro do carro, pressione **Y** ou clique em **Ver cabine**. Arraste o mouse para olhar ao redor e pressione **Home** para recentralizar. A [câmera interna](docs/QA-cabine.md) acompanha o assento do caçador selecionado.
@@ -39,7 +41,7 @@ Na Cabana da Trilha, aproxime-se da frente da cômoda. Use **E** para abrir a ga
 
 No Motel Alvorada, siga à esquerda da recepção até a pia. **E**, **X** ou o botão da torneira revela um número no espelho e orienta a busca pela chave. Use o mesmo comando nas cozinhas da cabana e da Fazenda Holloway. Na clareira e na mina, aproxime-se do sobrevivente até aparecer **Resgatar vítima**. [Capturas, comandos e limites da revisão](docs/QA05-06.md).
 
-**CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar** ou **Novo jogo**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
+**CP16.5 • Apresentação da campanha** integra o menu do RV01 com os bairros, a temporada e o trânsito. Use **Continuar história** ou **Nova campanha**. O título do capítulo recolhe a missão. **Esc** abre a pausa e os controles. [Captura e testes](docs/CP16-imersao.md)
 
 **CP16.4 • Trânsito** adiciona colisões na rodovia, filas e verificação da porta de saída. [Como testar](docs/CP16-transito.md)
 

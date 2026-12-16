@@ -1,5 +1,5 @@
 import {
-  Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer,
+  Frustum, Matrix4, Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three'
 import type { createShell } from '../ui/shell'
 import type { Texture } from 'three'
@@ -79,10 +79,12 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const views = region ? createBlackwoodViews(resources, region.treesByRow, true) : undefined
   const stream = new SectorStream(scene, manifests.sectors, resources, views?.build)
   const clock = new FixedClock()
+  const frustum = new Frustum(),projection = new Matrix4()
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = ui.technical && reducedMotion.matches
   let contextLost = false
   let active = false
+  let frozen=false
   let frame = 0
   let lastTime: number | undefined
   let nextMetrics = 0
@@ -112,7 +114,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       scene, camera, resources, canvas, ui.hunter, ui.metrics, signal,
       canPlay,
       region && environment && views ? { ground: region.ground, stream, environment, setWatchLight:views.setWatchLight } : undefined,
-      resetClock,
+      resetClock,ui.shell?.resumeTravel,
     )
   if (ui.technical) {
     canvas.setAttribute('aria-label', 'Cena técnica 3D de uma estrada cercada por árvores')
@@ -125,8 +127,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     ui.hunter.disabled = false
   }
   ui.viewport.replaceChildren(canvas)
-  ui.status.textContent = ready
-  ui.pause.disabled = false
+
 
   let qualityId: Quality = 'low'
   let riding = false
@@ -136,6 +137,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   let stableWindows = 0
 
   function resize() {
+    frozen=false
     const { clientWidth: width, clientHeight: height } = ui.viewport
     if (width === 0 || height === 0) return
     const requested = ui.quality.value as Quality
@@ -160,6 +162,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   }
 
   function resetClock() {
+    frozen=false
     lastTime = undefined
     mode.reset()
     clock.reset()
@@ -182,6 +185,12 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
 
   function render(now: number) {
     if (!active) return
+    // A paused title overlay has no live 3D interaction. Keep the last frame until a resize or resume.
+    if (ui.shell?.paused && frozen) {
+      frame=requestAnimationFrame(render)
+      return
+    }
+    frozen=!!ui.shell?.paused
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
     const canMove = canPlay()
@@ -206,7 +215,12 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       if (qualityId === 'low') resize()
     }
     if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0)
-    stream.update(z, canMove ? direction : 0, routeZ, fog.far)
+    if(ui.blackwood) {
+      camera.updateMatrixWorld()
+      frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+      mode.drawStreet?.(frustum)
+    }
+    stream.update(z, canMove ? direction : 0, routeZ, fog.far,ui.blackwood ? frustum : undefined)
     renderer.render(scene, camera)
     if (now >= nextMetrics) {
       const { calls, triangles } = renderer.info.render
@@ -280,7 +294,16 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     renderer.dispose()
     renderer.forceContextLoss()
   }, { once: true })
+  await mode.loaded
+  if(signal.aborted) return
   updatePauseButton()
   resize()
   syncLoop()
+  // Submit the first streamed frame before handing the controller to the player.
+  if (active && ui.blackwood) {
+    cancelAnimationFrame(frame)
+    render(performance.now())
+  }
+  ui.status.textContent = ready
+  ui.pause.disabled = false
 }

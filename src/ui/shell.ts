@@ -1,3 +1,5 @@
+import { navigation } from '../road/controller'
+import { roadPlayer } from '../road/player'
 import { activeProfile, listProfiles, newProfile, selectProfile } from '../save/profile'
 import { createDispatch } from './dispatch'
 import { createInterfaceSound } from './interface-sound'
@@ -5,7 +7,7 @@ import { preferences, savePreferences } from './preferences'
 
 const element = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!
 
-export function createShell(quality: HTMLSelectElement, signal: AbortSignal, begin: () => void, direct: boolean) {
+export function createShell(quality: HTMLSelectElement, signal: AbortSignal, begin: () => Promise<void>, direct: boolean) {
   const launcher = element('launcher')
   const game = element('game-interface')
   const pause = element<HTMLDialogElement>('pause-dialog')
@@ -25,6 +27,9 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   const reduced = element<HTMLInputElement>('settings-motion')
   const fullscreenStatus = element('fullscreen-status')
   let playing = false
+  let transitioning=false
+  let resumeTravel=false
+  let archive:Awaited<ReturnType<typeof import('../road/archive').archive>>|undefined
   let started = false
   let onModeChange: (() => void) | undefined
   const listeners = { signal }
@@ -41,17 +46,39 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     history.replaceState(null, '', url)
   }
 
-  function launch() {
-    if (playing) return
-    playing = true
+  async function launch(immediate=false,restore=false) {
+    if (playing || transitioning) return
+    transitioning=true
+    resumeTravel=restore
     rememberEntry(true)
-    launcher.hidden = true
-    game.hidden = false
-    if (started) { onModeChange?.(); focusGame() }
-    else {
-      started = true
-      begin()
-    }
+    launcher.inert=true
+    if(!immediate) launcher.classList.add('depart')
+    game.inert=true
+    game.hidden=false
+    playing=true
+    const transition=immediate?Promise.resolve():movie.leave()
+    if(started) onModeChange?.()
+    const ready=started?Promise.resolve():begin()
+    started=true
+    await transition
+    movie.stop()
+    launcher.hidden=true
+    await ready
+    transitioning=false
+    game.inert=false
+    onModeChange?.()
+    focusGame()
+  }
+
+  async function changeProfile(restore:boolean){
+    transitioning=true
+    launcher.inert=true
+    launcher.classList.add('depart')
+    await movie.leave()
+    movie.stop()
+    rememberEntry(true)
+    if(restore) history.replaceState({resumeTravel:true},'',location.href)
+    location.reload()
   }
 
   function choose(id: string) {
@@ -60,8 +87,8 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
       return
     }
     if (!selectProfile(id)) return
-    if (started) { rememberEntry(true); location.reload() }
-    else launch()
+    if (started) void changeProfile(true)
+    else void launch(false,true)
   }
 
   function show(dialog: HTMLDialogElement) {
@@ -72,10 +99,10 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
 
   fresh.addEventListener('click', () => {
     newProfile()
-    if (started) { rememberEntry(true); location.reload() }
-    else launch()
+    if (started) void changeProfile(false)
+    else void launch()
   }, listeners)
-  continueButton.addEventListener('click', launch, listeners)
+  continueButton.addEventListener('click', () => void launch(false,true), listeners)
   const dates = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
   load.addEventListener('click', () => {
     list.replaceChildren(new Option('Campanha original (Blackwood)', ''))
@@ -94,7 +121,10 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     rememberEntry(false)
     game.hidden = true
     pause.close()
+    launcher.classList.remove('depart')
+    launcher.inert=false
     launcher.hidden = false
+    void refreshTitle()
     onModeChange?.()
     update()
     continueButton.focus()
@@ -148,20 +178,79 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   document.addEventListener('fullscreenchange', () => {
     element('settings-fullscreen').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Ativar tela cheia'
   }, listeners)
-  createInterfaceSound(signal)
+  const movie=roadPlayer(signal,createInterfaceSound(signal))
   createDispatch(signal)
-  update()
-  void globalThis.indexedDB?.databases?.().then(databases => {
-    if (signal.aborted || started) return
-    const existing = databases.some(db => db.name === 'sobrenatural-campanha' || db.name === `sobrenatural-campanha:${activeProfile()}`)
-    continueButton.disabled = !existing && listProfiles().length === 0
-    load.disabled = continueButton.disabled
-  }).catch(() => { if (!signal.aborted) continueButton.disabled = false })
-  if (direct) launch()
-  else fresh.focus({ preventScroll: true })
+  navigation(launcher,signal)
+  const book=element<HTMLDialogElement>('road-book')
+  const pages=element('book-pages')
+  const fps=element<HTMLSelectElement>('menu-fps')
+  const fixed=element<HTMLInputElement>('static-road')
+  fps.value=String(preferences.menuFps)
+  fixed.checked=preferences.staticRoad
+  const redraw=()=>{
+    preferences.menuFps=Number(fps.value)
+    preferences.staticRoad=fixed.checked
+    savePreferences()
+    movie.restart()
+  }
+  for(const option of [fps,fixed,reduced,settingsQuality]) option.addEventListener('change',redraw,listeners)
+  book.querySelector('button')!.addEventListener('click',()=>book.close(),listeners)
+  function readBook(beasts:boolean){
+    element('book-title').textContent=beasts?'Bestiário':'Diário do caçador'
+    if(archive) archive.book(beasts)
+    else pages.textContent='Lendo os registros…'
+    show(book)
+  }
+  bind('title-journal',()=>readBook(false))
+  bind('title-beasts',()=>readBook(true))
+  bind('title-extras',()=>{
+    element('book-title').textContent='Extras'
+    pages.replaceChildren()
+    for(const [text,run] of [
+      ['Guia de campo',()=>show(guide)],
+      ['Próxima faixa da Rota 17',()=>element('road-skip').click()],
+      ['Área de treino',()=>location.assign('?modo=treino')],
+      ['Cena técnica',()=>location.assign('?modo=cp00')],
+    ] as const){
+      const button=document.createElement('button')
+      button.textContent=text
+      button.onclick=()=>{book.close();run()}
+      pages.append(button)
+    }
+    show(book)
+  })
+  let generation=0
+  async function refreshTitle(){
+    const ticket=++generation
+    update()
+    archive=undefined
+    try {
+      const data=await (await import('../road/archive')).archive()
+      if(playing || ticket!==generation || signal.aborted) return
+      archive=data
+      data.show()
+      if(book.open && element('book-title').textContent!=='Extras') data.book(element('book-title').textContent==='Bestiário')
+      continueButton.disabled=!started && !data.exists
+      load.disabled=continueButton.disabled && !listProfiles().length
+      if(!continueButton.disabled && document.activeElement===fresh) continueButton.focus()
+    } catch {
+      element('last-run').textContent='Não foi possível consultar o salvamento local.'
+      continueButton.disabled=load.disabled=false
+    }
+    if(!playing && ticket===generation && !signal.aborted) void movie.open(archive?.chapter??1)
+  }
+  if(direct) {
+    const resume=history.state?.resumeTravel===true
+    if(resume) history.replaceState(null,'',location.href)
+    void launch(true,resume)
+  } else {
+    fresh.focus({preventScroll:true})
+    void refreshTitle()
+  }
   return {
-    togglePause() { if (pause.open) pause.close(); else if (playing) show(pause) },
-    canPlay() { return playing && !pause.open && !settings.open },
+    get resumeTravel(){return resumeTravel},
+    togglePause() { if(transitioning) return; if (pause.open) pause.close(); else if (playing) show(pause) },
+    canPlay() { return playing && !transitioning && !pause.open && !settings.open },
     get visible() { return playing },
     get paused() { return pause.open },
     onPauseChange(callback: () => void) {

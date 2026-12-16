@@ -1,5 +1,5 @@
-import { Color, DynamicDrawUsage, InstancedMesh, MeshLambertMaterial, Object3D } from 'three'
-import type { Scene } from 'three'
+import { Sphere,Color, DynamicDrawUsage, InstancedMesh, MeshLambertMaterial, Object3D } from 'three'
+import type { Frustum,Scene } from 'three'
 import type { SceneResources } from '../scene-resources'
 import { surface } from '../surface-atlas'
 import { staff } from './roster'
@@ -42,26 +42,33 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
     }
     if (close) panel(0,.49,2.12,1.84,.13,.08,0x878682)
   }
+  const bounds=new Sphere()
   const counts = { residents: 0, traffic: 0, parked: 0 }
   return { ...life, counts,
-    draw(x: number, z: number, inside: boolean) {
+    draw(x: number, z: number, inside: boolean, frustum:Frustum) {
+      function seen(px:number,pz:number,radius:number) {
+        bounds.center.set(px,1,pz)
+        bounds.radius=radius
+        return frustum.intersectsSphere(bounds)
+      }
       batch.count = counts.residents = counts.traffic = counts.parked = 0
       batch.visible = false
       if (inside) return
       for (const p of parked) {
         const distance = Math.hypot(x-p.x,z-p.z)
         if (distance > 82 || !ready(p.z)) continue
-        sedan(p.x,p.z,p.color,true,distance < 36)
+        if(seen(p.x,p.z,2.6)) sedan(p.x,p.z,p.color,true,distance < 36)
         counts.parked++
       }
       for (const c of life.traffic) {
         if (!c.visible) continue
-        sedan(c.x,c.z,c.color,false,Math.abs(c.z-z) < 36,c.braking)
+        if(seen(c.x,c.z,2.6)) sedan(c.x,c.z,c.color,false,Math.abs(c.z-z) < 36,c.braking)
         counts.traffic++
       }
       for (const p of life.residents) {
         if (!p.visible) continue
         counts.residents++
+        if(!seen(p.x,p.z,1.36)) continue
         const near = Math.hypot(x-p.x,z-p.z) < 32
         const worker = p.worker && staff[p.worker]
         const skin = worker?.skin ?? (p.late ? 0xab7251 : 0xe2ae86)
@@ -91,8 +98,11 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
       }
       if (batch.count) {
         batch.visible = true
-        batch.instanceMatrix.needsUpdate = true
-        batch.instanceColor!.needsUpdate = true
+        for(const attribute of [batch.instanceMatrix,batch.instanceColor!]) {
+          attribute.clearUpdateRanges()
+          attribute.addUpdateRange(0,batch.count*attribute.itemSize)
+          attribute.needsUpdate=true
+        }
       }
     },
     dispose() { scene.remove(batch); batch.dispose(); paint.dispose() },

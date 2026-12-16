@@ -5,25 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171b20">
     <title>Sobrenatural: Estradas das Trevas</title>
-    <script type="module" crossorigin src="./assets/index-BhIVGSJ8.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CKlZN4tD.css">
+    <script type="module" crossorigin src="./assets/index-DEPq1xn_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BgFHU7n7.css">
   </head>
   <body>
     <main>
       <section id="launcher" aria-labelledby="launcher-title" hidden>
+        <div id="road-screen" aria-hidden="true"></div>
         <div class="launcher-content">
-          <div class="season-stamp"><span>17</span> BLACKWOOD &nbsp; / &nbsp; TEMPORADA 01</div>
+          <div class="season-stamp"><span>17</span> RODOVIA 17 <i></i> TEMPORADA 01</div>
           <h1 id="launcher-title">Sobrenatural<span>Estradas das Trevas</span></h1>
           <nav aria-label="Menu inicial">
-            <button id="continue-game" type="button" disabled>Continuar</button>
-            <button id="new-game" type="button">Novo jogo</button>
+            <button id="continue-game" type="button" disabled>Continuar história</button>
+            <button id="new-game" type="button">Nova campanha</button>
             <button id="load-game" type="button" disabled>Carregar campanha</button>
-            <button id="launcher-guide" type="button" aria-haspopup="dialog">Guia de campo</button>
+            <button id="title-journal" type="button">Diário do caçador</button>
+            <button id="title-beasts" type="button">Bestiário</button>
             <button id="launcher-settings" type="button">Configurações</button>
+            <button id="title-extras" type="button">Extras</button>
             <button id="launcher-credits" type="button">Créditos</button>
           </nav>
         </div>
+        <aside id="last-run" aria-label="Último salvamento"></aside>
+        <footer id="road-footer">
+          <button type="button" id="launcher-guide" aria-haspopup="dialog"><kbd>G</kbd> Guia de campo</button>
+          <div id="road-radio">
+            <button id="road-sound" type="button" aria-label="Ativar som" aria-pressed="false">▶</button>
+            <div><small>ROTA 17 &nbsp; / &nbsp; 98,3 FM</small><strong id="road-track">Ativar som</strong></div>
+            <button id="road-skip" aria-label="Próxima faixa" type="button">▶▏</button>
+          </div>
+        </footer>
       </section>
+      <dialog id="road-book" class="shell-dialog" aria-labelledby="book-title">
+        <header><h2 id="book-title"></h2><button data-close type="button" autofocus>Fechar</button></header>
+        <div id="book-pages"></div>
+      </dialog>
       <h1 id="technical-heading">Sobrenatural: Estradas das Trevas</h1>
       <section id="game-interface" aria-label="Jogo">
         <div class="controls">
@@ -457,6 +473,9 @@
           <legend>Vídeo</legend>
           <label for="settings-quality">Perfil gráfico</label>
           <select id="settings-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Ultra</option></select>
+          <label for="menu-fps">Quadros por segundo no menu</label>
+          <select id="menu-fps"><option>24</option><option>30</option><option>60</option></select>
+          <label><input id="static-road" type="checkbox"> Menu estático</label>
           <button type="button" id="settings-fullscreen">Ativar tela cheia</button>
           <p id="fullscreen-status" aria-live="polite"></p>
           <label><input id="settings-motion" type="checkbox"> Reduzir movimento da interface</label>

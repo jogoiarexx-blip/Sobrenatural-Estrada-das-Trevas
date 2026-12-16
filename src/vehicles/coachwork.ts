@@ -165,6 +165,18 @@ export function buildSedan() {
     }
     lamps.bar(s*.714,.458,-2.252,.181,.051,.06,0xffb543)
   }
+  // Two-tone grille surround, amber side markers, door mirror faces and wing guards.
+  for (const side of [-1,1]) {
+    shell.bar(.901*side,1.056,-.684,.119,.074,.019,chrome)
+    shell.bar(.901*side,1.056,-.671,.102,.056,.01,0x617683)
+    shell.bar(.466*side,.546,-2.277,.055,.207,.059,chrome)
+    shell.bar(.472*side,.546,-2.309,.042,.134,.002,ink)
+    shell.bar(.509*side,.742,-2.256,.014,.305,.017,chrome)
+    lamps.bar(.91*side,.762,-1.93,.014,.029,.151,0xffab54)
+    for (const y of [.566,.899]) shell.bar(.454*side,y,-2.252,.913,.015,.016,light)
+  }
+  shell.bar(0,.74,-2.269,.154,.038,.022,0xb64735)
+  shell.bar(0,.74,-2.282,.028,.059,.006,light)
   // Inset tail panel, fluted red glass and three independent lenses per side.
   shell.bar(0,.652,2.186,1.775,.5,.06,black)
   shell.bar(0,.757,2.219,1.805,.226,.042,chrome)
@@ -208,6 +220,7 @@ export function buildWheel() {
     const point = (r:number,t:number):Point=>[.114,r*Math.cos(i*1.257+t),r*Math.sin(i*1.257+t)]
     wheel.face(point(.056,-.38),point(.205,-.14),point(.205,.14),point(.056,.38),chrome)
   }
+  wheel.strip(ring(.118,.295),ring(.118,.285),0xafa999)
   wheel.strip(ring(.116,.085,10),ring(.147,.065,10),light)
   wheel.strip(ring(.147,.065,10),ring(.147,0,10),nickel)
   return wheel.build()

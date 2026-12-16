@@ -13,6 +13,10 @@ export function createInterfaceSound(signal: AbortSignal) {
   let rumble: GainNode
   let ambient: GainNode | undefined
   let rain: AudioBufferSourceNode | undefined
+  let air:AudioBufferSourceNode|undefined
+  let wind:GainNode|undefined
+  let exterior:BiquadFilterNode|undefined
+  let gear=0
   let voices = 0
   let timer = 0
   let alternate = false
@@ -94,6 +98,12 @@ export function createInterfaceSound(signal: AbortSignal) {
   document.addEventListener('radio-change',e=>tune((e as CustomEvent<boolean>).detail),options)
   function silence() {
     radio.pause()
+    air?.stop()
+    air?.disconnect()
+    wind?.disconnect()
+    exterior?.disconnect()
+    air=wind=exterior=undefined
+    gear=0
     window.clearTimeout(timer)
     if (engine) { engine.stop(); engine.disconnect(); rumble.disconnect(); engine = undefined }
     if (rain) { rain.stop(); rain.disconnect(); ambient?.disconnect(); rain = ambient = undefined }
@@ -166,4 +176,34 @@ export function createInterfaceSound(signal: AbortSignal) {
     silence()
     if (audio) void audio.close().catch(() => undefined)
   }, { once: true })
+
+  return {
+    start:unlock,stop:silence,
+    mix(speed:number,wet:number,inside:boolean){
+      const ctx=audio
+      if(!ctx || suspended() || !preferences.volume || ctx.state!=='running') return
+      const next=speed>19?4:speed>14?3:2
+      if(gear && next!==gear) play('switch',0,.48)
+      gear=next
+      document.dispatchEvent(new CustomEvent('soundscape',{detail:{
+        speed:speed*2.5/gear,weather:wet>.6?'storm':wet>.09?'rain':'clear',rock:true,
+      }}))
+      if(!air){
+        air=ctx.createBufferSource()
+        air.buffer=noise
+        air.loop=true
+        wind=ctx.createGain()
+        wind.gain.value=0
+        exterior=ctx.createBiquadFilter()
+        exterior.type='lowpass'
+        air.connect(exterior).connect(wind).connect(master)
+        air.start()
+      }
+      exterior!.frequency.setTargetAtTime(inside?450:950+speed*67,ctx.currentTime,.14)
+      wind!.gain.setTargetAtTime((inside ? .008:.024)*speed/17,ctx.currentTime,.18)
+      if(ambient) ambient.gain.setTargetAtTime(wet*(inside ? .012:.046),ctx.currentTime,.2)
+      if(engine) rumble.gain.setTargetAtTime((inside ? .135:.082)*speed/17,ctx.currentTime,.13)
+      radio.level(inside ? .68:.48)
+    },
+  }
 }

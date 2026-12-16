@@ -8,6 +8,7 @@ import './ui/rescue.css'
 import './ui/watch.css'
 import './ui/pact.css'
 import './ui/traces.css'
+import './road/title.css'
 import { createShell } from './ui/shell'
 
 const lifecycle = new AbortController()
@@ -48,11 +49,11 @@ let shell: ReturnType<typeof createShell> | undefined
 
 function launchScene() {
   game.dataset.loading = 'true'
-  void import('./core/start-scene')
+  return import('./core/start-scene')
     .then(async ({ startScene }) => {
       await startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical, blackwood, shell }, lifecycle.signal)
       status.classList.add('scene-ready')
-      viewport.querySelector('canvas')?.focus({ preventScroll: true })
+      if (!shell) viewport.querySelector('canvas')?.focus({ preventScroll: true })
     })
     .catch((error: unknown) => {
       if (lifecycle.signal.aborted) return

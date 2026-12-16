@@ -85,7 +85,7 @@ export function createCampaignMode(signal: AbortSignal) {
     void dispatch({ type: state.phase === 'settled' ? 'next' : 'accept', id: offer.id })
   }, { signal })
 
-  void (async () => {
+  const loaded=(async () => {
     try {
       const connection = await openCampaignStore(initial)
       if (signal.aborted) { connection.close(); return }
@@ -105,6 +105,7 @@ export function createCampaignMode(signal: AbortSignal) {
   render()
 
   return {
+    loaded,
     get state() { return state },
     get offer() { return offer },
     get ready() { return ready },

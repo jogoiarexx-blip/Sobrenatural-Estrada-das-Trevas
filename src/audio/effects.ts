@@ -8,6 +8,8 @@ const tone = (a:number,b:number,t:number,v:number,delay=0):Layer => ['sine',a,b,
 const tick = (hz:number,d=0):Layer => ['triangle',hz,hz*.35,.065,.10,d]
 const radio = (a:number,b:number):Layer[] => [grain(1800,620,.16,.13),tone(a,a,.12,.077,.03),tone(b,b,.20,.068,.14)]
 export const effects = {
+  nightBird:[tone(534,420,.29,.049),tone(409,359,.53,.043,.42)],
+  thunder:[grain(170,44,1.89,.55),tone(62,27,1.77,.11)],
   click:[tick(375)],
   floor:[tone(172,72,.17,.12),grain(1350,390,.19,.14),tick(265,.055)],
   earth:[grain(480,160,.22,.37),grain(4750,900,.25,.12,.046),tone(82,44,.11,.07)],

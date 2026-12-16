@@ -376,6 +376,14 @@ Sinuca, competições de tiro fictícias, corridas clandestinas dentro do jogo, 
 
 ## 36. HUD e interface
 
+### V2 · [Abertura da Rodovia 17](QA-abertura.md)
+
+Jim dirige o sedã preto e Sam segue ao lado. A partir do episódio 3, alguns planos acompanham Bob em seu próprio sedã vinho com bagageiro. Os planos duram de 10 a 20 segundos. A viagem começa entre pinheiros ao entardecer. O jogador pode consultar a campanha, o diário e o bestiário durante a abertura. Cena, clima, aparições e rádio da viagem não consomem combustível nem alteram o tempo da história.
+
+A fazenda e o cemitério entram na sequência a partir do episódio 4. Raven Falls, a fundição e os arredores da mina aparecem a partir do episódio 5. Espécies ainda não identificadas ficam fora do bestiário do menu. A configuração de movimento reduzido fixa o plano.
+
+Ao voltar ao menu, a campanha fica suspensa. Continuar a mesma sessão preserva a posição em memória. Em nova sessão, Continuar história e Carregar campanha leem o último ponto válido ao ar livre do perfil, com o veículo parado. Salvar durante um combate ou em um interior preserva o ponto externo anterior. O estado de missões, as pistas e a economia usam os registros normais da campanha.
+
 Minimapa, GPS, velocímetro, objetivos recolhíveis, vida dos três protagonistas, resistência, munição, dinheiro, detector sobrenatural, menu radial de equipamentos, seleção de personagem, diário, quadro de investigação, bestiário, inventário, árvore de habilidades, mapa regional e gerenciamento de propriedades. Interface profissional, discreta e adaptada à atmosfera de terror.
 
 ## 37. Controles e acessibilidade

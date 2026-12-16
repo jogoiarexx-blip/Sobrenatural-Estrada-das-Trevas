@@ -314,7 +314,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
   }
 
   return {
-    rescue,
+    rescue, restoreCrew:setCrew,
     form,
     get crew() { return crew },
     canSeparate,
