@@ -44,12 +44,14 @@
             <summary>Equipe</summary>
             <div>
               <strong>Formação da missão</strong>
+              <button type="button" id="switch-crew">Trocar de personagem · O</button>
+              <button type="button" id="fetch-car" hidden>Trazer sedã ao acostamento</button>
               <div class="formations" role="group" aria-label="Formação">
-                <button type="button" data-size="1">Solo</button>
+                <button type="button" data-size="1">Bob solo</button>
                 <button type="button" data-size="2">Dupla</button>
                 <button type="button" data-size="3">Trio</button>
               </div>
-              <p id="formation-hint">Para dupla, escolha o parceiro abaixo. Quem ficar na reserva aguarda no local ou no carro.</p>
+              <p id="formation-hint">1 Jim · 2 Sam · 3 Bob. A dupla permanece junta. Troque de grupo a pé, em segurança.</p>
               <label>Ordem para <select id="team-target">
                 <option value="all">Todos os companheiros</option>
                 <option value="jim">Jim</option><option value="sam">Sam</option><option value="bob">Bob</option>
@@ -78,7 +80,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera e S freia ou dá ré. Na campanha, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera e S freia ou dá ré. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -97,6 +99,8 @@
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="signal-action" type="button" hidden>Usar telefone</button>
+            <button id="neighbor-action" type="button" hidden>Conversar</button>
             <button id="iris-action" type="button" aria-haspopup="dialog" hidden>Usar câmera</button>
             <button id="train-action" type="button" aria-haspopup="dialog" hidden>Examinar bilhete</button>
             <button id="moon-action" type="button" aria-haspopup="dialog" hidden>Examinar caderno</button>
@@ -134,6 +138,7 @@
             <p id="vehicle-occupancy"></p>
           </div>
           <p id="vehicle-status" aria-live="polite" hidden></p>
+          <aside id="radio-line" hidden aria-live="polite"><strong></strong><span></span></aside>
           <div id="party-stack">
             <aside id="investigation-field" aria-label="Investigar" hidden>
               <p id="evidence-reading" aria-live="polite"></p>
@@ -271,6 +276,14 @@
           <div id="gps-map-slot"></div>
           <p id="gps-status" aria-live="polite"></p>
         </dialog>
+        <dialog id="switch-dialog" aria-labelledby="switch-title">
+          <header><h2 id="switch-title">Escolha o caçador</h2><button type="button" data-return>Voltar</button></header>
+          <div id="crew-cards"></div><p id="crew-brief"></p>
+        </dialog>
+        <dialog id="line-dialog" aria-labelledby="line-title">
+          <header><h2 id="line-title"></h2><button type="button" data-return>Fechar</button></header>
+          <div id="line-content"></div><p id="line-result" aria-live="polite"></p>
+        </dialog>
         <dialog id="season-dialog" aria-labelledby="season-title">
           <header><h2 id="season-title">O despertar</h2><button id="season-close" type="button" autofocus>Fechar</button></header>
           <nav id="case-nav" aria-label="Missões">
@@ -363,7 +376,7 @@
           <p>Entre com <kbd>G</kbd> e examine as pastas douradas com <kbd>E</kbd>. O diário em <kbd>J</kbd> guarda pistas e contratos.</p>
         </details>
         <details name="guide"><summary>02 &nbsp; Escolher a equipe</summary>
-          <p>Na rua, com o carro parado, abra Equipe. Em Dupla, a lista de ordens escolhe o parceiro. Em Solo, os demais aguardam. Selecione Trio para reuni-los.</p>
+          <p>Jim e Sam viajam juntos. Bob atua sozinho. Use O para ver as duas frentes ou 1, 2 e 3 para trocar. Troque de grupo a pé e fora de perigo. Em Equipe, use Trio para o reencontro ou traga o sedã ao acostamento se estiver longe.</p>
           <p>Alterne os integrantes ativos com <kbd>1</kbd> a <kbd>3</kbd>. Se alguém cair, aproxime-se e use <kbd>R</kbd>.</p>
         </details>
         <details name="guide"><summary>03 &nbsp; Viagem e combustível</summary>
@@ -398,6 +411,8 @@
         </fieldset>
         <fieldset>
           <legend>Som</legend>
+          <label><input id="settings-voices" type="checkbox"> Ler falas por voz local em português</label>
+          <p id="voice-support">As falas também aparecem em texto.</p>
           <label class="range-setting">Volume geral <input id="settings-volume" type="range" min="0" max="100" step="5"><output aria-hidden="true"></output></label>
         </fieldset>
         <fieldset>

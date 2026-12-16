@@ -1,3 +1,4 @@
+import { cue, receiptSound } from '../audio/effects'
 import { bestiary } from '../investigation/case-file'
 import { applyCampaign, newCampaign } from '../missions/campaign'
 import type { Campaign, CampaignAction } from '../missions/campaign'
@@ -42,7 +43,7 @@ export function createCampaignMode(signal: AbortSignal) {
     action.disabled = !ready || busy || (state.phase === 'settled' && state.index >= 100_000)
   }
 
-  async function execute(command: CampaignAction): Promise<'applied' | 'ignored' | 'failed'> {
+  async function transact(command: CampaignAction): Promise<'applied' | 'ignored' | 'failed'> {
     if (!ready || busy || signal.aborted) return 'failed'
     busy = true
     message = store ? 'Salvando campanha…' : 'Armazenamento indisponível. Progresso nesta sessão.'
@@ -67,6 +68,15 @@ export function createCampaignMode(signal: AbortSignal) {
       busy = false
       if (!background || message.startsWith('Falha')) render()
     }
+  }
+
+  async function execute(command: CampaignAction) {
+    const result = await transact(command)
+    if (result === 'applied' && !signal.aborted) {
+      const sound = receiptSound(command)
+      if (sound) cue(sound)
+    }
+    return result
   }
 
   async function dispatch(command: CampaignAction) {

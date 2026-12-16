@@ -1,3 +1,6 @@
+import { crewName, storyCrew } from '../missions/crews'
+import type { Crew } from '../missions/crews'
+import { transmit } from '../ui/dispatch'
 import type { HunterId } from '../characters/exploration'
 import type { HuntActivity } from '../progression/progression'
 import type { Scene } from 'three'
@@ -14,7 +17,8 @@ import type { SceneResources } from '../world/scene-resources'
 import { dollars } from './campaign-mode'
 import type { createCampaignMode } from './campaign-mode'
 
-export function createHuntMode(scene: Scene, assets: SceneResources, ground: GroundLayout, campaign: ReturnType<typeof createCampaignMode>) {
+export function createHuntMode(scene: Scene, assets: SceneResources, ground: GroundLayout, campaign: ReturnType<typeof createCampaignMode>,
+  team:{ crew():Crew; assisting(id:HunterId):boolean }) {
   let view: ReturnType<typeof createHuntView> | undefined
   let showing = false
   const panel = document.querySelector<HTMLElement>('#hunt-hud')!
@@ -55,6 +59,17 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
     return huntSites.find(candidate => (!reserved || candidate.species !== anchor) && distance(point, candidate.start) <= 10)
   }
 
+  function crewBlock(site:HuntSite) {
+    const chapter = scenes[campaign.state.season?.step ?? 0]
+    const scene = scenes[storyStep(site)] ?? (!isGenerated(site) && chapter?.fixed === site.species ? chapter : undefined)
+    if (!scene) return ''
+    const required = storyCrew(scene.chapter)
+    if (team.crew() !== required) return 'Este encontro exige '+crewName[required]+'. Abra N para trocar.'
+    if (required === 'trio' && [team.assisting('jim'),team.assisting('sam'),team.assisting('bob')].filter(Boolean).length < 2)
+      return 'Reúna os parceiros no marcador com Equipe → Reagrupar.'
+    return ''
+  }
+  let lastHint = ''
   function prompt(point: Point, ghostReady: boolean, site = near(point)) {
     if (encounter) {
       const name = encounter.action(point)
@@ -66,7 +81,7 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
     const bits = seen(site)
     const sign = site.signs?.findIndex((item, i) => item && !(bits & (1 << i)) && distance(point, item.at) <= 2.25 && clearPath(point, item.at, ground))
     if (sign !== undefined && sign >= 0) return { name: sign === 2 ? campaign.offer.event.action : 'Registrar vestígio', site, sign }
-    if (unlock(site, ghostReady) && distance(point, site.start) <= 3) return { name: 'Iniciar caçada', site }
+    if (unlock(site, ghostReady) && !crewBlock(site) && distance(point, site.start) <= 3) return { name: 'Iniciar caçada', site }
   }
 
   function say(message: string) {
@@ -145,12 +160,23 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
         const mask = seen(site)
         const dynamic = isGenerated(site)
         const count = (mask & 1) + Number(!!(mask & (dynamic ? 6 : 2)))
+        const clue = !encounter && !completed(site) && team.assisting('sam') && !unlock(site,ghostReady) ?
+          site.signs?.find((entry,i) => entry && !(mask & (1<<i)) && distance(point,entry.at) < 11) : undefined
+        if (clue) {
+          const key = site.title+':'+mask
+          if (key !== lastHint) {
+            lastHint = key
+            const dz = clue.at.z-point.z, dx = clue.at.x-point.x
+            const direction = Math.abs(dx) > Math.abs(dz) ? dx>0?'leste':'oeste' : dz>0?'sul':'norte'
+            transmit('Sam','Tem um vestígio a '+Math.ceil(distance(point,clue.at))+' m ao '+direction+'. Use B para registrar.')
+          }
+        } else if (!team.assisting('sam')) lastHint = ''
         const objective = encounter?.objective ?? (!campaign.ready ? 'Carregando a campanha…'
           : pending ? 'Registrando a resolução da caçada.'
             : completed(site) ? 'Caçada concluída. Recompensa registrada.'
               : !dynamic && site.species === 'fantasma' && !ghostReady ? 'Confirme o diagnóstico de O Quarto 12 no diário.'
                 : site.signs && !unlock(site, ghostReady) ? `Vestígios corroborantes · ${count}/2. Procure os marcadores.`
-                  : 'Vá ao ponto de encontro indicado pelo marcador e inicie a caçada.')
+                  : crewBlock(site) || 'Vá ao ponto de encontro indicado pelo marcador e inicie a caçada.')
         const channel = encounter?.channel ? ` · Banimento ${encounter.channel.toFixed(1)} s` : ''
         const time = encounter?.containment ? ` · Janela ${encounter.containment.toFixed(1)} s` : ''
         const life = encounter?.site.boss ? ` · ${Math.ceil(100 * encounter.targets[0]!.hp / encounter.targets[0]!.maxHp)}%` : ''

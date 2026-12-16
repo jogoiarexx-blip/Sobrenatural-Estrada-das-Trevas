@@ -2,6 +2,10 @@
 
 ## V2.0 em desenvolvimento
 
+- [Sinal de retorno e troca de grupo](docs/QA-equipes.md) dão a Jim e Sam uma rota em dupla e a Bob dois capítulos solo. A tecla O abre a seleção com retratos. O trio se reúne no novo caso e no último capítulo.
+- Moradores indicam locais no GPS. Sam avisa sobre vestígios e Jim protege o parceiro em caçadas. Quando o sedã está longe, é possível chamá-lo vazio até o acostamento.
+- Novos sons para superfícies, motor, clima, interações, pistas, serviços e criaturas. As falas de viagem e investigação têm texto e leitura opcional por voz local em português.
+
 - [Sedã e painel de estrada](docs/QA-seda.md) com carroceria preta de quatro portas, quatro faróis, cromados, rodas animadas e luzes de freio. O velocímetro horizontal reúne ponteiro, leitura digital e marcha. A equipe, o minimapa e os atalhos ganharam uma apresentação mais compacta.
 - Redução de 20% no consumo por metro. A autonomia passa de 1.800 para 2.250 m. O tanque, os preços, o desgaste e as quantidades salvas permanecem iguais.
 

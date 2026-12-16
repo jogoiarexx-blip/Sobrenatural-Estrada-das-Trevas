@@ -10,6 +10,9 @@ import { createHuntMode } from './hunt-mode'
 import type { Strike } from '../hunts/encounter'
 import { facing, targetAhead } from '../combat/targeting'
 import type { CombatPose } from '../combat/combat-clips'
+import { cue } from '../audio/effects'
+import { transmit } from '../ui/dispatch'
+import type { Crew } from '../missions/crews'
 import { hunterIds } from '../characters/exploration'
 import type { Exploration, HunterId } from '../characters/exploration'
 import { createCombatHud } from '../ui/combat-hud'
@@ -23,6 +26,8 @@ interface CombatWorld {
   ground: GroundLayout
   environment: { readonly visibility: number; readonly period: string }
   usable(): boolean
+  crew():Crew
+  assisting(id:HunterId):boolean
   canHandoff(id: HunterId): boolean
   handoff(id: HunterId): void
   inView(figure: Point & { radius: number }): boolean
@@ -32,7 +37,8 @@ interface CombatWorld {
 
 export function createCombatMode(scene: Scene, assets: SceneResources, exploration: Exploration, world: CombatWorld, signal: AbortSignal, campaign: ReturnType<typeof createCampaignMode>) {
   const arena = new Encounter(world.ground)
-  const hunts = createHuntMode(scene, assets, world.ground, campaign)
+  const hunts = createHuntMode(scene, assets, world.ground, campaign, world)
+  let protectedOnce = false
   const inventory = new Arsenal()
   const maneuvers = new Maneuvers()
   const sprites = createPracticeView(scene, assets)
@@ -93,6 +99,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     }
     if (hunts.interact(exploration.hunter.position, world.ghostReady(), id, loadouts.get(id)?.rite)) {
       resetEncounter()
+      protectedOnce = false
+      if (hunts.encounter) cue(hunts.encounter.site.species)
       ui.announce('')
     }
     world.focus()
@@ -158,6 +166,12 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       return
     }
     if (exploration.states[id].hp <= 0) return
+    if (hunts.encounter && !protectedOnce && world.assisting('jim')) {
+      protectedOnce = true
+      amount = Math.ceil(amount / 2)
+      transmit('Jim','Eu te cubro! Primeiro impacto reduzido à metade.')
+    }
+    cue('hurt')
     exploration.damage(id, amount)
     ui.announce(hunts.encounter ? 'A criatura acertou o caçador.' : 'O eco acertou o caçador.')
   }
@@ -196,6 +210,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
           z: (motion.right * forward.x + motion.forward * forward.z) / magnitude,
         } : forward
         if (maneuvers.dodge(id, direction, hunts.encounter ? loadouts.get(id)?.dodgeCost : undefined)) {
+          cue('dodge')
           inventory.interrupt(id)
           aiming = false
         }
@@ -226,10 +241,11 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
           }
           if (motion.reload && !prior.reload) {
             const trained = hunts.encounter && inventory.state(id).equipped === 'pulse'
-            inventory.beginReload(id, trained ? loadouts.get(id)?.reload : undefined)
+            if (inventory.beginReload(id, trained ? loadouts.get(id)?.reload : undefined)) cue('reload')
           }
           if (motion.melee && !prior.melee && maneuvers.melee(id)) {
             inventory.interrupt(id)
+            cue('swing')
             pendingMelee = { id, delay: 0.19 }
           } else if (motion.fire && aiming) {
             const kit = inventory.state(id)
@@ -237,6 +253,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
             const result = inventory.fire(id)
             if (result === 'empty' && !prior.fire) ui.announce('Carregador vazio. Use T para recarregar.')
             if (result === 'fired') {
+              cue(kit.equipped)
               shot = 0.17
               attack(kit.equipped, weapon.damage, weapon.reach, weapon.assist)
             }

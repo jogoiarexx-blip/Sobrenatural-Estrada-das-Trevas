@@ -11,17 +11,17 @@ export const parked = districtPlaces.flatMap(({ lot }, i) => [3.5, 9.5].map((off
   x: lot.minX + 3, z: lot.minZ + offset, color: paints[i * 2 + j]!,
 })))
 
-const walks = [...districtPlaces.map(p => ({ x: p.doors[0]!.outside.x + 2, z: p.bounds.maxZ + 1.6 })),
-  { x: 21, z: -123 }, { x: -36, z: -253 }]
+const walks = [...districtPlaces.map(p => ({ stop:p.id, x: p.doors[0]!.outside.x + 2, z: p.bounds.maxZ + 1.6 })),
+  { stop:'motel', x: 21, z: -123 }, { stop:'posto', x: -36, z: -253 }]
 
 export function createStreetLife() {
-  const residents = walks.flatMap(({x,z}, i) => [0,1].map(j => ({
-    x: x + j * 6, z: z + j * 2, start: x, phase: j * 6, direction: 1,
+  const residents = walks.flatMap(({x,z,stop}, i) => [0,1].map(j => ({
+    stop, x: x + j * 6, z: z + j * 2, start: x, phase: j * 6, direction: 1,
     worker: undefined as Worker | undefined, stride: 0, color: paints[(i + j * 3) % paints.length]!, late: !j, visible: false,
   })))
   for (const worker of workerIds) {
     const { walkX: x, walkZ: z, tint: color } = staff[worker]
-    residents.push({ x, z, start: x, phase: 0, direction: 1, stride: 0, worker, color, late: true, visible: false })
+    residents.push({ stop:staff[worker].room, x, z, start: x, phase: 0, direction: 1, stride: 0, worker, color, late: true, visible: false })
   }
   // The seam lies beyond both playable ends of the road.
   const traffic = Array.from({length: 9}, (_, i) => ({

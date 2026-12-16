@@ -1,4 +1,5 @@
 import { activeProfile, listProfiles, newProfile, selectProfile } from '../save/profile'
+import { createDispatch } from './dispatch'
 import { createInterfaceSound } from './interface-sound'
 import { preferences, savePreferences } from './preferences'
 
@@ -122,10 +123,18 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     input.nextElementSibling!.textContent = `${input.value}%`
     input.addEventListener('input', () => {
       preferences[kind] = Number(input.value)
+      if (kind === 'volume') document.dispatchEvent(new Event('volume-change'))
       input.nextElementSibling!.textContent = `${input.value}%`
       savePreferences()
     }, listeners)
   }
+  const voices = element<HTMLInputElement>('settings-voices')
+  voices.checked = preferences.voices
+  voices.addEventListener('change', () => {
+    preferences.voices = voices.checked
+    savePreferences()
+    document.dispatchEvent(new Event('volume-change'))
+  }, listeners)
   setRange(volume, 'volume')
   setRange(sensitivity, 'sensitivity')
   invertY.addEventListener('change', () => { preferences.invertY = invertY.checked; savePreferences() }, listeners)
@@ -140,6 +149,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     element('settings-fullscreen').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Ativar tela cheia'
   }, listeners)
   createInterfaceSound(signal)
+  createDispatch(signal)
   update()
   void globalThis.indexedDB?.databases?.().then(databases => {
     if (signal.aborted || started) return

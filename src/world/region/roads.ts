@@ -1,3 +1,4 @@
+import { receivers } from '../../missions/crews'
 import type { Waypoint } from '../../vehicles/training-route'
 import { rectangle } from '../blackwood/layout'
 import type { Point } from '../training-ground'
@@ -22,6 +23,9 @@ function parking(id: keyof typeof districtNames) {
 const corner = (z: number, name: string) => ({ x: 46, z, name })
 const access = (z: number, name: string) => ({ x: lane, z, name })
 export const roadNodes = {
+  // Vehicles stop on the shoulder. The last few metres to the pole are on foot.
+  east: { ...receivers.east, x:5.25 },
+  west: { ...receivers.west, x:-5.25 },
   maraIn: access(-8, 'Acostamento oeste'),
   mara: { x: -7.5, z: -8, name: 'Mara Voss' },
   radio: { x: -33, z: -201, name: 'Rádio Aurora' },
@@ -94,7 +98,7 @@ const sideLinks = [
 const parkingLinks = [
   ['stationIn','station'], ['mineIn','mine'], ['galleryIn','gallery'],
   ['irisIn','iris'], ['farmIn','farm'], ['silent-creek','bar'], ['churchIn','church'], ['cemeteryIn','cemetery'],
-  ['maraIn','mara'], ['cedarsOut','radio'], ['blackwood','posto'], ['motelIn','motel'],
+  ['maraIn','east'], ['mara','west'], ['maraIn','mara'], ['cedarsOut','radio'], ['blackwood','posto'], ['motelIn','motel'],
   ['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem'],
 ] as const
 export const districtRoads = sideLinks.map(([from, to]) => {
@@ -118,7 +122,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 
 export const destinations = [
   'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'iris', 'bar', 'church', 'cemetery', 'pousada',
-  'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem',
+  'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem', 'east', 'west',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]
 export const isDestination = (id: string): id is Destination => destinations.some(item => item === id)

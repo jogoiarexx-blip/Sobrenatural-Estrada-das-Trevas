@@ -67,7 +67,7 @@ test('Foto Íris • foco, pista falsa, livro da igreja e continuidade do capít
   }
   await expect(metrics).toHaveAttribute('data-ready', 'true', { timeout: 20000 })
   await page.locator('#team-menu summary').click()
-  await page.getByRole('button', { name: 'Solo', exact: true }).click()
+  await page.getByRole('button', { name: 'Aguardar', exact: true }).click()
   await press('KeyN')
   await expect(journal).toContainText('Na fita da mina')
   await journal.getByText('Seguir para o Foto Íris no GPS').click()

@@ -46,6 +46,8 @@ test('conecta as três cidades, abre os interiores sob demanda e persiste visita
       if (node.dataset.ready === 'false') node.dataset.gaps = String(Number(node.dataset.gaps) + 1)
     }).observe(node, { attributes: true, attributeFilter: ['data-ready'] })
   })
+  await page.locator('#team-menu summary').click()
+  await page.getByRole('button', { name: 'Trio', exact: true }).click()
   await boardHunter(page, 'jim', 'driver')
   await expect(page.locator('#vehicle-occupancy')).toContainText('Traseiro esquerdo · Bob', { timeout: 12_000 })
   await destination(page, 'Silent Creek')
