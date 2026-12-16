@@ -1,5 +1,6 @@
 import { test,expect } from '@playwright/test'
 import { seedCampaign } from '../fixtures/campaign-save'
+import { approachBunker } from '../fixtures/bunker'
 import { walkTo } from '../fixtures/walk'
 import { applyCampaign,newCampaign } from '../../src/missions/campaign'
 
@@ -40,8 +41,7 @@ test('A última entrega • lente, acesso ao bunker, calibração, pegadas e cen
   await walkTo(page,'z',-60)
   await action('Retirar lente','Lente âmbar recuperada')
   await expect(metrics).toHaveAttribute('data-gps','bunker')
-  await walkTo(page,'z',-40.7,true)
-  await walkTo(page,'x',-20)
+  await approachBunker(page)
   await key('KeyG')
   const property=page.locator('#property-dialog')
   await property.getByText('Desbloquear pelo primeiro caso').click()
@@ -108,8 +108,7 @@ test('Central no bunker • sinal noturno, estoque já recolhido e rota para o k
   const metrics=page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-watch','delivered',{timeout:20000})
   await page.locator('#viewport canvas').focus()
-  await walkTo(page,'z',-40.7,true)
-  await walkTo(page,'x',-20,true)
+  await approachBunker(page)
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room','bunker')
   await walkTo(page,'x',0)
