@@ -47,3 +47,7 @@ Cada execução apresentou um quadro acima de 100 ms. Os picos chegaram a 166,6 
 Em uma cópia separada, o verificador rejeitou uma entrada que apontava para TypeScript e um pacote antigo extra. A preparação recuperou a saída correta. O build limpo da cópia replicou os 29 arquivos. A listagem dos quatro grupos Playwright soma 66 testes distintos, sem omissões ou duplicatas.
 
 O primeiro teste remoto de trânsito manteve o carro freando após a travessia de Sam. Na reprodução com 240 ms entre a troca e a abertura das ordens, Jim aguardava em x = −2,09, dentro da faixa centrada em −2,45. O teste passou a posicionar a dupla a leste antes de dar a ordem e confere que o carro permanece na cena quando volta a avançar. Foram cinco execuções locais aprovadas e mais uma com o mesmo atraso, com Jim em x = 0,71. A lógica de trânsito do jogo permanece igual.
+
+## Correção após o primeiro merge
+
+Na repetição da suíte na main, o teste de saída da captura do mouse falhou mantendo a mira após a liberação do cursor. O teste novo de captura curta reproduziu a falha no build 218e1e5. A entrada agora reconhece a captura mesmo quando o aviso chega após a saída e ignora a repetição de Z. A recusa de captura mantém os controles alternativos. O comando `npx playwright test camera-axes.spec.ts --repeat-each=3` passou nas 12 execuções locais após o ajuste. A suíte completa passa a ter 67 testes de navegador. O pacote de cena desta correção tem 907,26 kB e 271,96 kB com gzip.
