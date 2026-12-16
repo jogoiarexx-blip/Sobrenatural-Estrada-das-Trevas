@@ -45,3 +45,5 @@ O envio direto à main pode publicar antes do fim dos testes. Preserve o fluxo p
 Cada execução apresentou um quadro acima de 100 ms. Os picos chegaram a 166,6 ms antes e 166,7 ms depois. A terceira viagem com FM registrou p95 de 49,9 ms. As medianas de p95 e p99 ainda excedem as metas de 33,3 e 50 ms. O resultado não garante fluidez em hardware físico.
 
 Em uma cópia separada, o verificador rejeitou uma entrada que apontava para TypeScript e um pacote antigo extra. A preparação recuperou a saída correta. O build limpo da cópia replicou os 29 arquivos. A listagem dos quatro grupos Playwright soma 66 testes distintos, sem omissões ou duplicatas.
+
+O primeiro teste remoto de trânsito manteve o carro freando após a travessia de Sam. Na reprodução com 240 ms entre a troca e a abertura das ordens, Jim aguardava em x = −2,09, dentro da faixa centrada em −2,45. O teste passou a posicionar a dupla a leste antes de dar a ordem e confere que o carro permanece na cena quando volta a avançar. Foram cinco execuções locais aprovadas e mais uma com o mesmo atraso, com Jim em x = 0,71. A lógica de trânsito do jogo permanece igual.
