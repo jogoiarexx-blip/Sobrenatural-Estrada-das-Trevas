@@ -226,7 +226,9 @@ Uma criatura comum que inicialmente demora dois minutos para ser derrotada poder
 
 ## 19. Economia
 
-Na V2 o carro da equipe é um sedã preto de quatro portas, inspirado no desenho dos sedãs americanos de 1967. A câmera acompanha o carro por trás. O painel horizontal tem escala de 0 a 120 km/h, ponteiro, leitura digital, marcha, combustível, condição mecânica e autonomia. As instruções do GPS aparecem acima do instrumento.
+Na V2 o carro da equipe é um sedã preto de quatro portas, inspirado no desenho dos sedãs americanos de 1967. A câmera inicial acompanha o carro por trás. O painel horizontal tem escala de 0 a 120 km/h, ponteiro, leitura digital, marcha, combustível, condição mecânica e autonomia. As instruções do GPS aparecem acima do instrumento.
+
+A [cabine](QA-cabine.md) tem quatro lugares. **Y** alterna entre a vista externa e a do assento atual. É possível olhar para os lados, inclinar a vista e voltar ao centro com **Home**. Ao trocar de caçador com o veículo parado, a câmera acompanha o novo ocupante. Ao sair, volta à exploração a pé. Quem dirige move as mãos com o volante. Os passageiros apoiam os braços sobre as pernas. O painel interno mostra velocidade, combustível e sintonia do rádio.
 
 Na escala do mapa, um tanque cheio rende 2.250 m. O sedã gasta 800 unidades por metro, 20% menos que as 1.000 anteriores. A capacidade e o desgaste mecânico permanecem iguais. Abaixo de 20% surge um aviso de reserva. Com o tanque vazio, **L** dá acesso ao socorro gratuito junto ao carro parado. O serviço completo mantém o preço fixo de $45. A opção fracionada adiciona até um quarto do tanque e cobra pela fração efetiva. A diária de $45 no motel ou na pousada restaura a vida de quem estiver no interior e avança até as próximas 06h30. A espera gratuita e o descanso imediato permanecem disponíveis.
 

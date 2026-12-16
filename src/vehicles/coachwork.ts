@@ -5,11 +5,19 @@ const ink = 0x0c1015, black = 0x141c24, blue = 0x22303c
 const chrome = 0xcdd3d4, nickel = 0x828c95, light = 0xe9e8df
 
 // Build contiguous indexed batches once, with hard creases at folded edges.
-class Panels {
+export class Panels {
   private positions: number[] = []
   private colors: number[] = []
   private indices: number[] = []
   private tint = new Color()
+
+  triangle(a: Point, b: Point, c: Point, paint: number) {
+    const i = this.positions.length / 3
+    this.tint.setHex(paint)
+    this.positions.push(...a, ...b, ...c)
+    for (let k = 0; k < 3; k++) this.colors.push(this.tint.r, this.tint.g, this.tint.b)
+    this.indices.push(i, i + 1, i + 2)
+  }
 
   face(a: Point, b: Point, c: Point, d: Point, paint: number) {
     const i = this.positions.length / 3
@@ -53,7 +61,7 @@ export function buildSedan() {
   const shell = new Panels(), glass = new Panels(), lamps = new Panels(), rear = new Panels()
   // Width, shoulder and deck follow the waistline between the front and rear overhangs.
   const arch = .391
-  const stations = [-2.21, -2.09, -.96, -.52, 0, .59, .895, 1.85, 2.12, 2.205]
+  const stations = [-2.21, -2.09, -1.104, -.96, -.52, 0, .59, .895, 1.384, 1.85, 2.12, 2.205]
   for (const axle of axles) for (let i = 0; i <= 12; i++) stations.push(axle + arch * Math.cos(Math.PI * i / 12))
   stations.sort((a,b) => a-b)
   const profiles = stations.map(z => {
@@ -70,11 +78,15 @@ export function buildSedan() {
     let lip: Point[] | undefined
     for (const {w, y, z, edge} of profiles) {
       const profile: Point[] = [
-        [0,y-.017,z], [side*.52,y-.024,z], [side*.64,y-.005,z], [side*(w-.089),y,z],
+        [0,y-.017,z], [side*.52,y-.024,z], [side*.64,y-.005,z], [side*.78,y,z], [side*(w-.089),y,z],
         [side*(w-.036),y-.019,z], [side*w,y-.082,z], [side*(w+.004),y-.126,z],
         [side*(w-.008),.815,z], [side*(w-.038),edge,z], [side*.705,edge,z],
       ]
-      if (previous) shell.strip(previous, profile, black)
+      if (previous) {
+        // Continue the door shoulders through the cabin, but stop the deck at the glass.
+        const first = previous[0]![2] >= -1.104 && z <= 1.384 ? 3 : 0
+        shell.strip(previous.slice(first), profile.slice(first), black)
+      }
       previous = profile
       const nextLip: Point[] = [[side*(w-.033), edge,z], [side*(w-.031),edge+.019,z]]
       if (lip && Math.abs(lip[0]![1] - edge) < .16) shell.strip(lip, nextLip, nickel)
@@ -100,7 +112,9 @@ export function buildSedan() {
     shell.bar(side*.908,1.05,-.733,.122,.081,.078,nickel)
     shell.bar(side*.908,1.05,-.686,.106,.068,.013,blue)
   }
-  shell.bar(0,.443,0,1.45,.265,4.372,ink)
+  shell.bar(0,.314,0,1.58,.036,4.372,ink)
+  shell.bar(0,.627,-1.113,1.58,.61,.036,ink)
+  shell.bar(0,.627,1.364,1.58,.61,.036,ink)
 
   // Low hardtop with curved glass, broad swept sail panels and thin rain gutters.
   const roof = [
@@ -136,8 +150,7 @@ export function buildSedan() {
       shell.face([.81*s,.949,z],[.692*s,h,z],[.692*s,h,z+.021],[.81*s,.949,z+.021],nickel)
     }
   }
-  shell.bar(0,.939,-.86,1.47,.084,.266,ink)
-  for (const z of [-.285,.806]) shell.bar(0,.946,z,1.406,.325,.134,0x382e27)
+
   // Front fascia. Four round recessed headlights and the horizontal grille.
   shell.bar(0,.671,-2.191,1.77,.475,.065,ink)
   for (let i=0;i<7;i++) shell.bar(0,.603+i*.044,-2.239,1.003,.018,.035,i%2?nickel:chrome)

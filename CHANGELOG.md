@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- A [cabine do sedã](docs/QA-cabine.md) ganha quatro lugares, volante, instrumentos e câmera interna com **Y**. Posturas próprias para dirigir e viajar corrigem personagens atravessando a carroceria e os vidros. Lídia ocupa um lugar livre durante a carona.
 - [Rastros e instintos](docs/QA-rastros.md) diferencia 13 tipos de vestígio. O diário cruza o rastro principal com outra fonte. As cinco espécies têm avisos próprios, com retorno do fantasma na geada, revezamento dos vampiros, investida do lobisomem, círculo do demônio e imitação do Wendigo.
 
 - [O pacto das cartas](docs/QA-pacto.md) coloca Mara, Inês ou Otto em campo. O jogador cruza carimbo e lacre, escolhe entre três destinos para a carta e pode recrutar quem ajudou. A confiança da cidade, as relações entre facções, as chances de operações e o boletim local da Aurora refletem a escolha.

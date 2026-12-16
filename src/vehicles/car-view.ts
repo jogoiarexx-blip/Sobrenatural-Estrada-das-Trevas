@@ -1,3 +1,4 @@
+import { createCabin } from './cabin'
 import {
   CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, MeshPhongMaterial, InstancedMesh, LOD, Mesh, MeshBasicMaterial,
   MeshLambertMaterial, Object3D, RingGeometry,
@@ -30,7 +31,7 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
     `)
   }
   const glass = new MeshPhongMaterial({ side: DoubleSide, vertexColors: true, transparent: true,
-    opacity: .43, depthWrite: false, forceSinglePass: true, specular: 0x8dadbf })
+    opacity: .38, depthWrite: false, forceSinglePass: true, specular: 0x8dadbf })
   const opaqueGlass = new MeshLambertMaterial({ color: 0x405361 })
   const lights = new MeshBasicMaterial({ side: DoubleSide, vertexColors: true })
   const brakes = new MeshBasicMaterial({ side: DoubleSide, vertexColors: true })
@@ -43,6 +44,8 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
   const chassis: Part = [[0, 0.64, 0], [1.82, 0.58, 4.37]]
   const cabin: Part = [[0, 1.15, 0.18], [1.51, 0.53, 1.94]]
   const near = new Group()
+  const interior = createCabin()
+  near.add(interior.root)
   const medium = new Group()
   const far = new Group()
   const wheels = new InstancedMesh(wheelGeometry, alloys, 4)
@@ -54,6 +57,7 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
   function drive(metres: number, steer: number, braking: boolean) {
     brakes.color.setScalar(braking ? 1.75 : .68)
     if (!metres && steer === lastSteer) return
+    interior.turn(steer)
     lastSteer = steer
     angle = (angle - metres / tyreRadius) % (2 * Math.PI)
     let i = 0
@@ -89,10 +93,12 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
   root.addLevel(far, 60, 0.12)
   return {
     root,
-    seated,
+    seated, interior,
+    inside(active:boolean) { glass.opacity = active ? .085 : .38 },
     drive,
     dispose() {
       root.removeFromParent()
+      interior.dispose()
       for (const mesh of batches) mesh.dispose()
       for (const panel of Object.values(panels)) panel.dispose()
       wheelGeometry.dispose()

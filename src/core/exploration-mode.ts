@@ -1,3 +1,6 @@
+import { createRiders } from '../vehicles/riders'
+import { cabinCamera } from '../vehicles/cabin'
+import { fuelCapacity } from '../economy/market'
 import { createWatchMode } from './watch-mode'
 import { createRescueMode } from './road-rescue-mode'
 import { createPassengerMode } from './passenger-mode'
@@ -120,6 +123,11 @@ export function createExplorationMode(
     return false
   }
   const carView = createCarView(resources.box, resources.surfaces)
+  const riders = createRiders(carView.seated,hunters.views)
+  const outsideProjection = {fov:camera.fov,near:camera.near}
+  const cabinButton = document.querySelector<HTMLButtonElement>('#cabin-view')!
+  const drivingHud = document.querySelector<HTMLElement>('#drive-hud')!
+  let insideCar = false
   const shadows = new InstancedMesh(resources.ground, resources.shadow, 7)
   shadows.frustumCulled = false
   shadows.renderOrder = 2
@@ -381,18 +389,28 @@ export function createExplorationMode(
     }
   }
 
+  function setCabin(value:boolean) {
+    if (value === insideCar) return
+    insideCar = value
+    carLook = pitch = 0
+    camera.near = value ? .035 : outsideProjection.near
+    camera.fov = value ? 77 : outsideProjection.fov
+    camera.updateProjectionMatrix()
+    carView.inside(value)
+    drivingHud.toggleAttribute('data-inside',value)
+    cabinButton.setAttribute('aria-pressed',String(value))
+    cabinButton.textContent = value ? 'Y · Câmera externa' : 'Y · Ver cabine'
+    lastSnapshot = -Infinity
+  }
+
+  function toggleCabin() {
+    if (!canPlay() || !car.seatOf(exploration.activeId)) return
+    setCabin(!insideCar)
+    canvas.focus({preventScroll:true})
+  }
+
   function syncSeats() {
-    for (const [id, view] of hunters.views) {
-      const seat = car.seatOf(id)
-      view.setSeated(!!seat)
-      const parent = seat ? carView.seated : scene
-      if (view.root.parent !== parent) parent.add(view.root)
-      if (seat) {
-        view.animate(0, 1)
-        view.root.position.set(seats[seat].x, 1.23 - 1.68 * view.root.scale.y, seats[seat].z)
-        view.root.rotation.y = Math.PI
-      }
-    }
+    if (!car.seatOf(exploration.activeId)) setCabin(false)
     lastSnapshot = -Infinity
   }
 
@@ -452,7 +470,7 @@ export function createExplorationMode(
         hud.message('Aproxime-se do carro para entrar.')
         return
       }
-      carLook = 0
+      carLook = pitch = 0
       exploration.suspend()
       team?.boarding(seat === 'driver')
       cue(seat === 'driver' ? 'ignition' : 'carDoor')
@@ -504,6 +522,7 @@ export function createExplorationMode(
     hunters.views.get(previous)?.animate(0, 1)
     cameraYaw.set(previous, exploration.yaw)
     exploration.select(id)
+    if (!car.seatOf(id)) setCabin(false)
     if (team) exploration.yaw = cameraYaw.get(id) ?? 0
     selector.value = id
     team?.switching(previous, id)
@@ -564,6 +583,7 @@ export function createExplorationMode(
   }, listeners)
   hud.interact.addEventListener('click', interact, listeners)
   access?.action.addEventListener('click', () => void useDoor(), listeners)
+  cabinButton.addEventListener('click',toggleCabin,listeners)
   hud.swap.addEventListener('click', () => {
     if (!canPlay() || !car.takeWheel(exploration.activeId)) return
     team?.boarding(true)
@@ -575,7 +595,10 @@ export function createExplorationMode(
   }, listeners)
   canvas.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return
-    if (event.code === 'KeyY' && wheel && canPlay() && !access?.loading && !combat?.engaged() && !car.seatOf(exploration.activeId)) {
+    if (event.code === 'KeyY' && car.seatOf(exploration.activeId)) {
+      event.preventDefault()
+      toggleCabin()
+    } else if (event.code === 'KeyY' && wheel && canPlay() && !access?.loading && !combat?.engaged() && !car.seatOf(exploration.activeId)) {
       event.preventDefault()
       const tool = document.querySelector<HTMLSelectElement>('#investigation-tool')!.value
       for (const item of wheel.querySelectorAll<HTMLButtonElement>('button:not([value=close])')) {
@@ -674,7 +697,9 @@ export function createExplorationMode(
       const walkBlocked = (point: Point) => distanceToCar(car.pose, point) < hunterRadius ||
         (!!world && !world.stream.isReady(point.z, hunterRadius))
       if (seat) {
-        carLook = (carLook + motion.turn * elapsed * 1.9 + motion.look) % (Math.PI * 2)
+        const next = carLook + motion.turn * elapsed * 1.9 + motion.look
+        carLook = insideCar ? motion.center ? 0 : MathUtils.clamp(next,-1.58,1.58) : next % (Math.PI * 2)
+        if (insideCar) pitch = MathUtils.clamp(pitch,-.64,.55)
       } else {
         if (dodge) {
           exploration.move(id, dodge, elapsed, walkBlocked, ground)
@@ -799,6 +824,9 @@ export function createExplorationMode(
       const roll = MathUtils.clamp(yawStep * car.speed * .14, -.045, .045)
       carView.root.rotation.z = reducedMotion.matches ? 0 : roll
       const seat = car.seatOf(exploration.activeId)
+      if (!seat && insideCar) setCabin(false)
+      riders.update(car,carView.interior.steering,insideCar ? exploration.activeId : undefined)
+      carView.interior.instruments.update(insideCar,car.speed,(services?.fuel ?? fuelCapacity)/fuelCapacity,ride?.station ?? 0)
       const x = seat ? px : MathUtils.lerp(previous.x, position.x, alpha)
       const z = seat ? pz : MathUtils.lerp(previous.z, position.z, alpha)
       street?.draw(x, z, !!room)
@@ -840,8 +868,11 @@ export function createExplorationMode(
         camera.position.z -= sine * talk * 3.12
         camera.lookAt(x - sine * talk, seat ? 1.5 : 1.63 - talk * .37, z - cosine * talk)
       }
-      if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
-      inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
+      if (seat && insideCar) cabinCamera(camera,carView.root,seat,carLook,pitch)
+      else {
+        if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
+        inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
+      }
       watch?.frame(z,world!.environment.elapsed,reducedMotion.matches)
       const framing = !!iris?.frame() || !!rescue?.frame(camera,z,reducedMotion.matches,world!.environment.elapsed)
       flashlight.visible = lightOn && !seat && !framing
@@ -856,7 +887,7 @@ export function createExplorationMode(
       for (const [id, hunter] of hunters.views) {
         const tooClose = !seat && Math.hypot(hunter.root.position.x - camera.position.x,
           hunter.root.position.z - camera.position.z) < .84
-        hunter.root.visible = !team?.isReserve(id) && !framing && !tooClose && !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
+        hunter.root.visible = !car.seatOf(id) && !team?.isReserve(id) && !framing && !tooClose && !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
           Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
         if (hunter.root.visible && !car.seatOf(id) && !room && !roomParty?.inside(id)) {
           shadow(hunter.root.position.x, hunter.root.position.z, 0, 1.48, 1.13)
@@ -928,6 +959,8 @@ export function createExplorationMode(
         metrics.dataset.yaw = yaw.toFixed(2)
         metrics.dataset.pitch = pitch.toFixed(3)
         metrics.dataset.seat = seat ?? 'foot'
+        metrics.dataset.cabin = insideCar ? seat : 'outside'
+        metrics.dataset.riders = riders.seats.filter(r=>r.root.visible).map(r=>r.id).join(',')
         metrics.dataset.carX = car.pose.x.toFixed(2)
         metrics.dataset.carZ = car.pose.z.toFixed(2)
         metrics.dataset.carYaw = car.pose.yaw.toFixed(2)
@@ -966,6 +999,8 @@ export function createExplorationMode(
       services?.dispose()
       progression?.dispose()
       campaign?.dispose()
+      setCabin(false)
+      riders.dispose()
       hunters.dispose()
       shadows.removeFromParent()
       shadows.dispose()
