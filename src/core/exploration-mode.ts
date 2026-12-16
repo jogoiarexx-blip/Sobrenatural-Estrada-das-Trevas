@@ -392,6 +392,8 @@ export function createExplorationMode(
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
   function refreshAction() {
+    // A swap and an interaction can arrive between consecutive HUD snapshots.
+    signals?.update(metrics)
     const next = canPlay() ? actions.find(button => !button.disabled && !button.closest('[hidden]')) : undefined
     if (next !== primary) {
       primary?.removeAttribute('data-primary')
@@ -868,7 +870,6 @@ export function createExplorationMode(
         updateTrain?.()
         iris?.update()
         network?.update()
-        signals?.update(metrics)
         property?.update()
         environment?.update(metrics)
         if (street) {

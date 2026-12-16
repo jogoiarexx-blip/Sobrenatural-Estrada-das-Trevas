@@ -59,11 +59,19 @@ test('dupla grava, Bob sintoniza e o trio se separa depois de salvar a prova', a
   await expect(metrics).toHaveAttribute('data-crew','bob')
   await expect(metrics).toHaveAttribute('data-x','-6.30')
   await press('Digit1')
+  await expect(metrics).toHaveAttribute('data-crew','partners')
   await expect(metrics).toHaveAttribute('data-x',x!)
-  await press('Digit3')
-  await expect(page.locator('#signal-action')).toContainText('Sintonizar')
+  await expect(page.locator('#signal-action')).toBeHidden()
+  // Trigger both commands in one frame, before the next periodic HUD update.
+  await page.locator('canvas').evaluate(canvas=>{
+    for (const code of ['Digit3','KeyE']) {
+      canvas.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true,cancelable:true}))
+      canvas.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))
+    }
+  })
+  await expect(page.locator('#line-dialog')).toBeVisible()
+  await expect(panel).toContainText('Médio · Agudo · Grave')
   await photo('west')
-  await press('KeyE')
   await panel.getByText('Médio · Agudo · Grave').click()
   await expect(page.locator('#line-result')).toContainText('Só chiado')
   await photo('decode')
