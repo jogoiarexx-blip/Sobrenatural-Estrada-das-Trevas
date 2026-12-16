@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171b20">
+    <title>Sobrenatural: Estradas das Trevas</title>
+  </head>
+  <body>
+    <main>
+      <section id="launcher" aria-labelledby="launcher-title" hidden>
+        <div class="launcher-content">
+          <div class="season-stamp"><span>17</span> BLACKWOOD &nbsp; / &nbsp; TEMPORADA 01</div>
+          <h1 id="launcher-title">Sobrenatural<span>Estradas das Trevas</span></h1>
+          <nav aria-label="Menu inicial">
+            <button id="continue-game" type="button" disabled>Continuar</button>
+            <button id="new-game" type="button">Novo jogo</button>
+            <button id="load-game" type="button" disabled>Carregar campanha</button>
+            <button id="launcher-guide" type="button" aria-haspopup="dialog">Guia de campo</button>
+            <button id="launcher-settings" type="button">Configurações</button>
+            <button id="launcher-credits" type="button">Créditos</button>
+          </nav>
+        </div>
+      </section>
+      <h1 id="technical-heading">Sobrenatural: Estradas das Trevas</h1>
+      <section id="game-interface" aria-label="Jogo">
+        <div class="controls">
+          <span class="game-brand" aria-hidden="true">Estradas das Trevas</span>
+          <label>Caçador <select id="hunter" disabled>
+            <option value="jim">Jim</option>
+            <option value="sam">Sam</option>
+            <option value="bob">Bob</option>
+          </select></label>
+          <label>Qualidade <select id="quality">
+            <option value="low">Baixa</option>
+            <option value="medium">Média</option>
+            <option value="high">Alta</option><option value="ultra">Ultra</option>
+          </select></label>
+          <button id="vehicle-action" type="button" disabled hidden>Entrar no carro</button>
+          <button id="driver-action" type="button" hidden>Assumir direção</button>
+          <button id="place-action" type="button" hidden>Entrar no local</button>
+          <button id="team-rescue" type="button" hidden>Socorrer</button>
+          <details id="team-menu" hidden>
+            <summary>Equipe</summary>
+            <div>
+              <strong>Formação da missão</strong>
+              <button type="button" id="switch-crew">Trocar de personagem · O</button>
+              <button type="button" id="fetch-car" hidden>Trazer sedã ao acostamento</button>
+              <div class="formations" role="group" aria-label="Formação">
+                <button type="button" data-size="1">Bob solo</button>
+                <button type="button" data-size="2">Dupla</button>
+                <button type="button" data-size="3">Trio</button>
+              </div>
+              <p id="formation-hint">1 Jim · 2 Sam · 3 Bob. A dupla permanece junta. Troque de grupo a pé, em segurança.</p>
+              <label>Ordem para <select id="team-target">
+                <option value="all">Todos os companheiros</option>
+                <option value="jim">Jim</option><option value="sam">Sam</option><option value="bob">Bob</option>
+              </select></label>
+              <button type="button" data-order="follow">Seguir</button>
+              <button type="button" data-order="hold">Aguardar</button>
+              <button type="button" data-order="regroup">Reagrupar</button>
+              <button type="button" data-order="vehicle">Embarcar</button>
+              <button id="team-drill" type="button">Treino de resgate</button>
+            </div>
+          </details>
+          <button id="combat-action" type="button" hidden>Treino de combate</button>
+          <button id="journal-open" type="button" aria-haspopup="dialog" hidden>Diário e bestiário</button>
+          <button id="inventory-open" type="button" aria-haspopup="dialog" hidden>Inventário</button>
+          <button id="services-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="L" hidden>Serviços</button>
+          <button id="season-open" disabled type="button" aria-haspopup="dialog" aria-keyshortcuts="N" hidden>Temporada</button>
+          <button id="network-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Rede de caçadores</button>
+          <button id="contact-action" type="button" aria-haspopup="dialog" aria-keyshortcuts="V" hidden>Conversar</button>
+          <button id="property-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="U" hidden>Propriedades</button>
+          <button id="progression-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Evolução</button>
+          <button id="gps-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="M" hidden>GPS regional</button>
+          <span id="gps-region" hidden></span>
+          <span id="environment-readout" aria-label="Horário e clima" hidden></span>
+          <button id="road-event-action" type="button" aria-keyshortcuts="H" hidden>Evento de estrada</button>
+          <button id="pause" type="button" aria-pressed="false" disabled>Pausar jogo</button>
+          <a id="world-link" href="?modo=treino">Área de treino</a>
+          <a id="mode-link" href="?modo=cp00">Cena técnica</a>
+        </div>
+        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera, S freia ou dá ré e C troca de estação. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <div class="playfield">
+          <div id="viewport"></div>
+          <details id="chapter-card" hidden open>
+            <summary><span id="chapter-title"></span></summary>
+            <button type="button" id="chapter-goal"></button>
+          </details>
+          <aside id="navigation-hud" aria-label="Orientação" hidden>
+            <div class="compass"><span aria-hidden="true">↑ N</span><span id="compass-heading" title="Direção atual"></span></div>
+            <div id="mini-map" role="img" aria-label="Posição e rota no minimapa">
+              <div id="mini-places"></div><div id="mini-roads"></div><div id="mini-route"></div><div id="mini-marker"></div>
+              <svg aria-hidden="true" viewBox="0 0 128 128">
+                <circle cx="64" cy="64" r="61" fill="none" stroke="#f2d6a9" opacity=".58" stroke-width="5" pathLength="360" stroke-dasharray="1 14"/>
+              </svg>
+              <span id="mini-player" aria-hidden="true">▲</span>
+            </div>
+            <p id="mini-target"></p>
+          </aside>
+          <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="passenger-action" type="button" hidden>Atender chamada</button>
+            <button id="signal-action" type="button" hidden>Usar telefone</button>
+            <button id="neighbor-action" type="button" hidden>Conversar</button>
+            <button id="iris-action" type="button" aria-haspopup="dialog" hidden>Usar câmera</button>
+            <button id="train-action" type="button" aria-haspopup="dialog" hidden>Examinar bilhete</button>
+            <button id="moon-action" type="button" aria-haspopup="dialog" hidden>Examinar caderno</button>
+            <button id="broadcast-action" type="button" aria-haspopup="dialog" hidden>Sintonizar rádio</button>
+            <button id="case-action" type="button" hidden>Examinar pista</button>
+            <button id="local-service" type="button" aria-haspopup="dialog" hidden>Serviços locais</button>
+            <button id="drawer-action" type="button" hidden>Abrir gaveta</button>
+            <button id="photo-action" type="button" aria-haspopup="dialog" hidden>Examinar fotografia</button>
+            <button id="tap-action" type="button" hidden>Abrir torneira</button>
+            <button id="room-light" type="button" hidden>Apagar luz</button>
+          </div>
+          <div id="drive-hud" hidden aria-label="Painel do carro">
+            <button id="car-radio" type="button" aria-keyshortcuts="C" hidden>
+              <span class="fm-dial" aria-hidden="true"></span>
+              <span class="fm-program"><b>OFF</b><span>Rádio desligado</span></span>
+              <kbd>C</kbd>
+            </button>
+            <div id="drive-direction"><span id="route-arrow" aria-hidden="true">↑</span><span id="route-text"></span></div>
+            <div class="dash-bezel">
+              <div class="dash-face">
+                <svg id="speed-scale" viewBox="0 0 420 100" aria-hidden="true">
+                  <path d="M23 86 Q210 -19 397 86" fill="none" stroke="#93c3b2" opacity=".24"/>
+                  <g id="speed-ticks"></g>
+                  <g id="speed-needle"><path fill="#581e14" d="M207 79L210 38L215 79Z"/><path fill="#ff6845" d="M206 78L209 37H211L214 78Z"/><path d="M210 38V76" stroke="#ffbea2" stroke-width="1.3"/></g>
+                  <path d="M27 97Q210 62 393 97" fill="none" stroke="#8a8e7b" stroke-width="1.5"/>
+                  <text x="210" y="95" class="dash-series">V8  ·  67</text>
+                </svg>
+                <div class="dash-line">
+                  <label id="drive-fuel-label" hidden>
+                    <span><span class="gauge-title">Gasolina</span> <b id="fuel-pct"></b></span>
+                    <meter aria-label="Combustível" id="drive-fuel" min="0" max="100" value="100"></meter>
+                  </label>
+                  <div class="speed-window"><b id="gear" aria-label="Marcha">P</b><strong id="vehicle-speed">0 km/h</strong></div>
+                  <div id="drive-range"><span id="drive-metres"></span><span id="drive-health"></span></div>
+                </div>
+              </div>
+            </div>
+            <p id="drive-warning" aria-live="polite" hidden></p>
+            <p id="vehicle-condition" aria-hidden="true" hidden></p>
+            <p id="vehicle-occupancy"></p>
+          </div>
+          <p id="vehicle-status" aria-live="polite" hidden></p>
+          <aside id="radio-line" hidden aria-live="polite"><strong></strong><span></span></aside>
+          <div id="party-stack">
+            <aside id="investigation-field" aria-label="Investigar" hidden>
+              <p id="evidence-reading" aria-live="polite"></p>
+              <label>Ferramenta <select id="investigation-tool">
+                <option value="inspect">Inspeção</option>
+                <option value="emf">Detector EMF</option>
+              </select></label>
+              <button id="investigate-action" type="button">Investigar (I)</button>
+            </aside>
+            <aside id="team-hud" aria-label="Estado da equipe" hidden>
+              <ul></ul>
+              <p id="team-message" aria-live="polite"></p>
+            </aside>
+          </div>
+          <span id="combat-reticle" hidden aria-hidden="true"></span>
+          <aside id="combat-hud" aria-label="Estado do combate" hidden>
+            <p id="combat-ammo"></p>
+            <p id="combat-stamina"></p>
+            <label id="energy-label" hidden>Fôlego <meter id="energy-meter" min="0" max="100" value="100"></meter></label>
+            <p id="combat-remaining"></p>
+            <p id="combat-message" aria-live="polite"></p>
+            <p class="combat-controls">Segure o botão direito ou Z e mova o mouse · Home centraliza · Clique ou Espaço com mira: disparo · T: recarga · 4/5: arma · C: golpe · Espaço sem mira: esquiva</p>
+          </aside>
+          <aside id="hunt-hud" aria-labelledby="hunt-title" hidden>
+            <strong id="hunt-title"></strong>
+            <p id="hunt-status"></p>
+            <p id="hunt-detail" aria-live="polite"></p>
+            <button id="hunt-action" type="button" aria-keyshortcuts="B" hidden></button>
+            <button id="hunt-stop" type="button" hidden>Abandonar caçada</button>
+          </aside>
+          <p id="place-status" aria-live="polite" hidden></p>
+        </div>
+        <dialog id="investigation-journal" aria-labelledby="journal-title">
+          <header>
+            <h2 id="journal-title">Diário de Blackwood</h2>
+            <button id="journal-close" type="button" autofocus>Fechar</button>
+          </header>
+          <nav aria-label="Seções do diário">
+            <button type="button" data-journal-tab="case" aria-pressed="true">Caso</button>
+            <button type="button" data-journal-tab="evidence" aria-pressed="false">Pistas</button>
+            <button type="button" data-journal-tab="hunts" aria-pressed="false">Caçadas</button>
+            <button type="button" data-journal-tab="contracts" aria-pressed="false">Contratos</button>
+            <button type="button" data-journal-tab="bestiary" aria-pressed="false">Bestiário</button>
+          </nav>
+          <section data-journal-panel="case" aria-labelledby="case-title">
+            <h3 id="case-title">O Quarto 12</h3>
+            <p id="case-opening"></p>
+            <p><label>Equipar ferramenta <select id="journal-tool">
+              <option value="inspect">Inspeção</option>
+              <option value="emf">Detector EMF</option>
+            </select></label></p>
+            <label>Hipótese <select id="hypothesis">
+              <option value="" disabled>Escolha uma hipótese</option>
+            </select></label>
+            <p id="case-analysis" aria-live="polite"></p>
+            <button id="confirm-diagnosis" type="button" disabled>Confirmar diagnóstico</button>
+          </section>
+          <section data-journal-panel="evidence" aria-labelledby="found-title" hidden>
+            <h3 id="found-title">Pistas registradas</h3>
+            <ul id="found-evidence"></ul>
+            <h3>Locais a investigar</h3>
+            <ul id="evidence-leads"></ul>
+          </section>
+          <section data-journal-panel="hunts" aria-labelledby="hunt-guide-title" hidden>
+            <h3 id="hunt-guide-title">Caçadas de Blackwood</h3>
+            <p>Use B perto dos marcadores para registrar vestígios, iniciar caçadas e ativar contramedidas.</p>
+            <ul id="hunt-guide"></ul>
+          </section>
+          <section data-journal-panel="contracts" aria-labelledby="campaign-title" hidden>
+            <h3 id="campaign-title">Contratos de Blackwood</h3>
+            <p id="campaign-wallet"></p>
+            <h4 id="campaign-contract"></h4>
+            <p id="campaign-location"></p>
+            <p id="campaign-progress"></p>
+            <button id="campaign-action" type="button" disabled>Aceitar contrato</button>
+            <p id="campaign-save" aria-live="polite"></p>
+          </section>
+          <section data-journal-panel="bestiary" aria-labelledby="bestiary-title" hidden>
+            <h3 id="bestiary-title">Bestiário de referência</h3>
+            <ul id="bestiary-entries"></ul>
+          </section>
+          <p id="journal-save" aria-live="polite"></p>
+        </dialog>
+        <p id="road-event-message" aria-live="polite" hidden></p>
+        <dialog id="cabin-photo" aria-labelledby="photo-title">
+          <form method="dialog">
+            <h2 id="photo-title">Fotografia da cabana</h2>
+            <figure>
+              <img src="/assets/ui/blackwood.webp" loading="lazy" alt="Estrada de Blackwood ao entardecer">
+              <figcaption>Blackwood · Rodovia 17</figcaption>
+            </figure>
+            <blockquote hidden>
+              A chave do 12 já foi devolvida. Se insistirem que ela ainda está no motel,
+              procure a segunda via do recibo no chão, perto da mesa da cabana.
+            </blockquote>
+            <footer>
+              <button type="button" id="flip-photo" autofocus>Ver verso</button>
+              <button>Guardar fotografia</button>
+            </footer>
+          </form>
+        </dialog>
+        <dialog id="equipment-wheel" aria-label="Equipamentos">
+          <form method="dialog">
+            <button value="inspect" autofocus>Inspeção</button>
+            <button value="emf">Detector EMF</button>
+            <button value="light" aria-pressed="false">Lanterna</button>
+            <button value="bag">Inventário</button>
+            <button value="close" aria-label="Fechar">×</button>
+          </form>
+        </dialog>
+        <dialog id="services-dialog" aria-labelledby="services-title">
+          <header>
+            <h2 id="services-title">Serviços de Blackwood</h2>
+            <button id="services-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p id="services-wallet"></p>
+          <p id="services-location"></p>
+          <p>Compre no mercado, posto, bar, oficina ou garagem. Para abastecer ou reparar, estacione no pátio do posto, oficina ou garagem. Descanse no motel, bar, pousada ou refúgio.</p>
+          <div id="services-garage" hidden></div>
+          <div id="services-motel" hidden></div>
+          <div id="services-aid" hidden></div>
+          <section aria-labelledby="inventory-heading">
+            <h3 id="inventory-heading" tabindex="-1">Inventário da equipe</h3>
+            <ul id="services-goods" aria-label="Suprimentos da equipe"></ul>
+          </section>
+          <p id="services-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="gps-dialog" aria-labelledby="gps-title">
+          <header>
+            <h2 id="gps-title">GPS regional</h2>
+            <button id="gps-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p><label for="gps-destination">Destino</label> <select id="gps-destination"><option value="">Percurso local de Blackwood</option></select></p>
+          <p><label><input type="checkbox" id="gps-rural"> Priorizar estradas de terra</label></p>
+          <div id="gps-map-slot"></div>
+          <p id="gps-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="switch-dialog" aria-labelledby="switch-title">
+          <header><h2 id="switch-title">Escolha o caçador</h2><button type="button" data-return>Voltar</button></header>
+          <div id="crew-cards"></div><p id="crew-brief"></p>
+        </dialog>
+        <dialog id="line-dialog" aria-labelledby="line-title">
+          <header><h2 id="line-title"></h2><button type="button" data-return>Fechar</button></header>
+          <div id="line-content"></div><p id="line-result" aria-live="polite"></p>
+        </dialog>
+        <dialog id="season-dialog" aria-labelledby="season-title">
+          <header><h2 id="season-title">O despertar</h2><button id="season-close" type="button" autofocus>Fechar</button></header>
+          <nav id="case-nav" aria-label="Missões">
+            <button id="story-tab" type="button">História principal</button>
+            <button id="side-tab" type="button">Missões paralelas</button>
+          </nav>
+          <div id="season-content" aria-live="polite"></div>
+        </dialog>
+        <dialog id="iris-lens" aria-labelledby="iris-title">
+          <header><div><small>FOTO ÍRIS &nbsp; / &nbsp; <span id="iris-count"></span></small>
+            <h2 id="iris-title">O negativo da colina</h2></div>
+            <button type="button" id="iris-exit">Sair do visor</button></header>
+          <div class="iris-frame" aria-hidden="true"></div>
+          <div id="iris-console">
+            <div id="iris-strip" role="group" aria-label="Enquadramento"></div>
+            <div class="iris-controls">
+              <label for="iris-focus">Foco ↔ <span id="iris-distance"></span></label>
+              <input id="iris-focus" type="range" min="2" max="9" step="0.5" value="3" autofocus>
+              <button id="iris-shutter" type="button" aria-keyshortcuts="E">Fotografar</button>
+            </div>
+            <p id="iris-status" role="status"></p>
+          </div>
+        </dialog>
+        <dialog id="iris-book" class="shell-dialog" aria-labelledby="iris-book-title">
+          <header><h2 id="iris-book-title">Livro da paróquia</h2><button type="button" id="iris-close">Fechar</button></header>
+          <div id="iris-records"></div><p id="iris-result" role="status"></p>
+        </dialog>
+        <dialog id="train-dialog" class="shell-dialog" aria-labelledby="train-title">
+          <header><h2 id="train-title">O trem das 2h17</h2><button id="train-close" type="button">Fechar</button></header>
+          <div id="train-content"></div>
+          <p id="train-status" role="status"></p>
+        </dialog>
+        <dialog id="moon-dialog" class="shell-dialog" aria-labelledby="moon-name">
+          <header><h2 id="moon-name"></h2><button id="moon-close" type="button">Fechar</button></header>
+          <div id="moon-content"></div>
+          <p id="moon-status" role="status"></p>
+        </dialog>
+        <dialog id="broadcast-dialog" class="shell-dialog" aria-labelledby="broadcast-name">
+          <header><h2 id="broadcast-name"></h2><button id="broadcast-close" type="button">Fechar</button></header>
+          <div id="broadcast-content"></div>
+          <p id="broadcast-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="network-dialog" aria-labelledby="network-title">
+          <header><h2 id="network-title">Rede de caçadores</h2><button id="network-close" type="button" autofocus>Fechar</button></header>
+          <div id="network-content"></div>
+          <p id="network-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="property-dialog" aria-labelledby="property-title">
+          <header>
+            <h2 id="property-title">Propriedades da equipe</h2>
+            <button id="property-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p><label for="property-selection">Local</label> <select id="property-selection"></select></p>
+          <p id="property-summary"></p>
+          <section id="property-controls" aria-label="Instalações e depósito"></section>
+          <p id="property-status" aria-live="polite"></p>
+        </dialog>
+        <dialog id="progression-dialog" aria-labelledby="progression-title">
+          <header>
+            <h2 id="progression-title">Evolução da equipe</h2>
+            <button id="progression-close" type="button" autofocus>Fechar</button>
+          </header>
+          <p><label>Ficha de <select id="progression-hunter"></select></label></p>
+          <p id="progression-summary"></p>
+          <details><summary>Habilidades</summary><ul id="progression-stats" class="progression-scores"></ul></details>
+          <details><summary>Domínio por espécie</summary><ul id="progression-mastery" class="progression-scores"></ul></details>
+          <details open><summary>Perks</summary><ul id="progression-perks"></ul></details>
+          <details>
+            <summary>Bancada e melhorias</summary>
+            <p>Fabrique suprimentos e calibre as armas no motel, no posto, na Garagem do Trilho ou na bancada montada no bunker. Melhore a aderência com o carro estacionado no pátio do posto.</p>
+            <p id="progression-resources"></p>
+            <section id="progression-workshop" aria-label="Receitas e melhorias"></section>
+          </details>
+          <p id="progression-status" aria-live="polite"></p>
+        </dialog>
+        <aside id="game-loading" aria-hidden="true">
+          <div class="loading-dot"></div><span>Carregando Blackwood</span>
+        </aside>
+        <p id="status" role="status">Carregando cena 3D…</p>
+        <p id="metrics" aria-hidden="true"></p>
+      </section>
+      <dialog id="field-guide" class="shell-dialog" aria-labelledby="guide-title">
+        <header><h2 id="guide-title">Guia de campo</h2><button data-close type="button" autofocus>Fechar</button></header>
+        <p>Rodovia 17 &nbsp; / &nbsp; Blackwood → Silent Creek → Raven Falls</p>
+        <details name="guide" open><summary>01 &nbsp; História e missões paralelas</summary>
+          <p>Abra as missões com <kbd>N</kbd>. O primeiro boletim fica na entrada do Motel Alvorada e há outra cópia no balcão. Escolha um caso paralelo para acompanhar sem perder o capítulo atual.</p>
+          <p>Para iniciar <em>A última transmissão</em>, converse com Mara usando <kbd>V</kbd> no acostamento oeste. Na Rádio Aurora, use <kbd>E</kbd> junto à mesa e ajuste a frequência com as setas.</p>
+          <p>Em Raven Falls, siga <em>O trem das 2h17</em> no GPS. Procure o guichê da Estação da Serra e compare os dados do bilhete com o fichário do Arquivo da Mina. Fora do turno, confira as anotações no balcão.</p>
+          <p>Na Galeria do Eco, compare o vagonete e o painel com as três fitas da mesa de escuta. Use <kbd>E</kbd> para investigar. Consulte os registros em <kbd>N</kbd> → Missões paralelas → A voz sob os trilhos.</p>
+          <p>Entre com <kbd>G</kbd> e examine as pastas douradas com <kbd>E</kbd>. O diário em <kbd>J</kbd> guarda pistas e contratos.</p>
+        </details>
+        <details name="guide"><summary>FM &nbsp; Rádio do sedã</summary>
+          <p>Use C ou clique no mostrador do rádio para alternar entre Aurora 91,7, Rota 17 em 98,3, Linha Morta 107,9 e desligado. Para iniciar A passageira da 17, pare o sedã, sintonize 107,9 e atenda com E. Acompanhe a carona em N → Missões paralelas.</p>
+        </details>
+        <details name="guide"><summary>02 &nbsp; Escolher a equipe</summary>
+          <p>Jim e Sam viajam juntos. Bob atua sozinho. Use O para ver as duas frentes ou 1, 2 e 3 para trocar. Troque de grupo a pé e fora de perigo. Em Equipe, use Trio para o reencontro ou traga o sedã ao acostamento se estiver longe.</p>
+          <p>Alterne os integrantes ativos com <kbd>1</kbd> a <kbd>3</kbd>. Se alguém cair, aproxime-se e use <kbd>R</kbd>.</p>
+        </details>
+        <details name="guide"><summary>03 &nbsp; Viagem e combustível</summary>
+          <p>Escolha um destino no GPS com <kbd>M</kbd>. O norte fica no topo. Use <kbd>F</kbd> para entrar ou sair do carro. No pátio do Posto Pinheiro, estacione e pressione <kbd>E</kbd> para abastecer.</p>
+          <p>Sem combustível, abra os serviços com <kbd>L</kbd> perto do carro parado e solicite socorro.</p>
+        </details>
+        <details name="guide"><summary>04 &nbsp; Saúde e hospedagem</summary>
+          <p>Em Serviços, use ração ou kit médico para recuperar vida. No motel e na pousada, a diária cura os presentes até 100 PV e avança o relógio para 06h30. Aguardar muda o horário de graça.</p>
+        </details>
+        <details name="guide"><summary>05 &nbsp; Câmera e mira</summary>
+          <p>No Foto Íris, use <kbd>E</kbd> atrás do tripé. Escolha uma cena com 1, 2 ou 3 e ajuste o foco com as setas ou a roda do mouse. Pressione <kbd>E</kbd> para fotografar e <kbd>Esc</kbd> para sair.</p>
+          <p>Arraste o mouse ou mova o analógico direito. A pé, segure o botão direito ou <kbd>Z</kbd> e mova o mouse para mirar em qualquer direção. Solte para liberar o cursor. Use <kbd>Home</kbd> para nivelar a visão.</p>
+          <p>Vírgula e ponto giram a câmera. <kbd>Page Up</kbd> e <kbd>Page Down</kbd> inclinam a visão. Em Configurações, você pode inverter cada eixo separadamente.</p>
+        </details>
+      </dialog>
+      <dialog id="pause-dialog" class="shell-dialog" aria-labelledby="pause-title">
+        <h2 id="pause-title">Jogo pausado</h2>
+        <button id="pause-resume" type="button" autofocus>Retomar jogo</button>
+        <button id="pause-settings" type="button">Configurações</button>
+        <details><summary>Controles e atalhos</summary><p id="pause-help"></p></details>
+        <button id="pause-title-menu" type="button">Voltar ao menu inicial</button>
+      </dialog>
+      <dialog id="settings-dialog" class="shell-dialog" aria-labelledby="settings-title">
+        <header><h2 id="settings-title">Configurações</h2><button data-close type="button" autofocus>Fechar</button></header>
+        <fieldset>
+          <legend>Vídeo</legend>
+          <label for="settings-quality">Perfil gráfico</label>
+          <select id="settings-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Ultra</option></select>
+          <button type="button" id="settings-fullscreen">Ativar tela cheia</button>
+          <p id="fullscreen-status" aria-live="polite"></p>
+          <label><input id="settings-motion" type="checkbox"> Reduzir movimento da interface</label>
+        </fieldset>
+        <fieldset>
+          <legend>Som</legend>
+          <label><input id="settings-voices" type="checkbox"> Ler falas por voz local em português</label>
+          <p id="voice-support">As falas também aparecem em texto.</p>
+          <label class="range-setting">Volume geral <input id="settings-volume" type="range" min="0" max="100" step="5"><output aria-hidden="true"></output></label>
+        </fieldset>
+        <fieldset>
+          <legend>Controles</legend>
+          <label class="range-setting">Sensibilidade da câmera <input id="settings-sensitivity" type="range" min="50" max="175" step="5"><output aria-hidden="true"></output></label>
+          <label><input id="settings-invert" type="checkbox"> Inverter rotação horizontal</label>
+          <label><input id="settings-invert-y" type="checkbox"> Inverter rotação vertical</label>
+          <p>WASD ou setas para mover e dirigir. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a câmera. Home volta ao horizonte. E ou X executa a ação destacada. F interage com o carro, G abre portas e B age em caçadas.</p>
+        </fieldset>
+      </dialog>
+      <dialog id="credits-dialog" class="shell-dialog" aria-labelledby="credits-title">
+        <header><h2 id="credits-title">Créditos</h2><button data-close type="button" autofocus>Fechar</button></header>
+        <p>Sobrenatural: Estradas das Trevas é um projeto original de investigação e terror rodoviário.</p>
+        <p>Captura de Blackwood e sons da interface produzidos no projeto. Motor 3D Three.js.</p>
+        <p><a href="./third-party-notices.txt">Licenças de terceiros</a></p>
+        <p><a href="?modo=treino">Área de treino</a> · <a href="?modo=cp00">Cena técnica</a></p>
+      </dialog>
+      <dialog id="load-dialog" class="shell-dialog" aria-labelledby="load-title">
+        <header><h2 id="load-title">Carregar campanha</h2><button data-close type="button" autofocus>Fechar</button></header>
+        <p><label for="profile-list">Campanha salva</label> <select id="profile-list"></select></p>
+        <button type="button" id="load-confirm">Carregar</button>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

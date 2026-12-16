@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "sectorSize": 128,
+  "sectors": [
+    {
+      "id": "cp00-south-6",
+      "row": -6,
+      "seed": 1044,
+      "neighbors": [
+        "cp00-south-5"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-south-5",
+      "row": -5,
+      "seed": 1045,
+      "neighbors": [
+        "cp00-south-6",
+        "cp00-south-4"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-south-4",
+      "row": -4,
+      "seed": 1046,
+      "neighbors": [
+        "cp00-south-5",
+        "cp00-south-3"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-south-3",
+      "row": -3,
+      "seed": 1047,
+      "neighbors": [
+        "cp00-south-4",
+        "cp00-south-2"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-south-2",
+      "row": -2,
+      "seed": 1048,
+      "neighbors": [
+        "cp00-south-3",
+        "cp00-south-1"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-south-1",
+      "row": -1,
+      "seed": 1049,
+      "neighbors": [
+        "cp00-south-2",
+        "cp00-north-0"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-north-0",
+      "row": 0,
+      "seed": 1050,
+      "neighbors": [
+        "cp00-south-1",
+        "cp00-north-1"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-north-1",
+      "row": 1,
+      "seed": 1051,
+      "neighbors": [
+        "cp00-north-0",
+        "cp00-north-2"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-north-2",
+      "row": 2,
+      "seed": 1052,
+      "neighbors": [
+        "cp00-north-1",
+        "cp00-north-3"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-north-3",
+      "row": 3,
+      "seed": 1053,
+      "neighbors": [
+        "cp00-north-2",
+        "cp00-north-4"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-north-4",
+      "row": 4,
+      "seed": 1054,
+      "neighbors": [
+        "cp00-north-3",
+        "cp00-north-5"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-north-5",
+      "row": 5,
+      "seed": 1055,
+      "neighbors": [
+        "cp00-north-4",
+        "cp00-north-6"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    },
+    {
+      "id": "cp00-north-6",
+      "row": 6,
+      "seed": 1056,
+      "neighbors": [
+        "cp00-north-5"
+      ],
+      "assetRefs": [
+        "ground-grain"
+      ]
+    }
+  ]
+}

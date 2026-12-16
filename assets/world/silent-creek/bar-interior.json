@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "bar",
+  "width": 13,
+  "depth": 10,
+  "height": 3.2,
+  "walls": 7362368,
+  "floor": 4931896,
+  "furniture": [
+    {
+      "x": 0,
+      "z": -3.75,
+      "width": 9,
+      "depth": 1.25,
+      "height": 1.1,
+      "color": 5191209
+    },
+    {
+      "x": 3.7,
+      "z": 0,
+      "width": 1.9,
+      "depth": 1.5,
+      "height": 0.8,
+      "color": 6572594
+    },
+    {
+      "x": 3.7,
+      "z": 2.8,
+      "width": 1.9,
+      "depth": 1.5,
+      "height": 0.8,
+      "color": 6572594
+    },
+    {
+      "x": -4.7,
+      "z": -1.5,
+      "width": 1.1,
+      "depth": 2.3,
+      "height": 0.8,
+      "color": 6770740
+    }
+  ]
+}

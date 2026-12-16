@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171b20">
     <title>Sobrenatural: Estradas das Trevas</title>
+    <script type="module" crossorigin src="./assets/index-CCn8RmyA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-ElvO56ys.css">
   </head>
   <body>
     <main>
@@ -80,7 +82,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera e S freia ou dá ré. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera, S freia ou dá ré e C troca de estação. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -99,6 +101,7 @@
             <p id="mini-target"></p>
           </aside>
           <div id="driving-interactions" aria-label="Interações próximas">
+            <button id="passenger-action" type="button" hidden>Atender chamada</button>
             <button id="signal-action" type="button" hidden>Usar telefone</button>
             <button id="neighbor-action" type="button" hidden>Conversar</button>
             <button id="iris-action" type="button" aria-haspopup="dialog" hidden>Usar câmera</button>
@@ -113,6 +116,11 @@
             <button id="room-light" type="button" hidden>Apagar luz</button>
           </div>
           <div id="drive-hud" hidden aria-label="Painel do carro">
+            <button id="car-radio" type="button" aria-keyshortcuts="C" hidden>
+              <span class="fm-dial" aria-hidden="true"></span>
+              <span class="fm-program"><b>OFF</b><span>Rádio desligado</span></span>
+              <kbd>C</kbd>
+            </button>
             <div id="drive-direction"><span id="route-arrow" aria-hidden="true">↑</span><span id="route-text"></span></div>
             <div class="dash-bezel">
               <div class="dash-face">
@@ -375,6 +383,9 @@
           <p>Na Galeria do Eco, compare o vagonete e o painel com as três fitas da mesa de escuta. Use <kbd>E</kbd> para investigar. Consulte os registros em <kbd>N</kbd> → Missões paralelas → A voz sob os trilhos.</p>
           <p>Entre com <kbd>G</kbd> e examine as pastas douradas com <kbd>E</kbd>. O diário em <kbd>J</kbd> guarda pistas e contratos.</p>
         </details>
+        <details name="guide"><summary>FM &nbsp; Rádio do sedã</summary>
+          <p>Use C ou clique no mostrador do rádio para alternar entre Aurora 91,7, Rota 17 em 98,3, Linha Morta 107,9 e desligado. Para iniciar A passageira da 17, pare o sedã, sintonize 107,9 e atenda com E. Acompanhe a carona em N → Missões paralelas.</p>
+        </details>
         <details name="guide"><summary>02 &nbsp; Escolher a equipe</summary>
           <p>Jim e Sam viajam juntos. Bob atua sozinho. Use O para ver as duas frentes ou 1, 2 e 3 para trocar. Troque de grupo a pé e fora de perigo. Em Equipe, use Trio para o reencontro ou traga o sedã ao acostamento se estiver longe.</p>
           <p>Alterne os integrantes ativos com <kbd>1</kbd> a <kbd>3</kbd>. Se alguém cair, aproxime-se e use <kbd>R</kbd>.</p>
@@ -436,6 +447,5 @@
         <button type="button" id="load-confirm">Carregar</button>
       </dialog>
     </main>
-    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

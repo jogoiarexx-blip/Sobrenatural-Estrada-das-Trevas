@@ -2,6 +2,9 @@
 
 ## V2.0 em desenvolvimento
 
+- [A passageira da 17](docs/QA-fm.md) adiciona uma carona sobrenatural com dois desfechos. O sedã recebe sintonia FM, boletins regionais e a faixa instrumental original *Faróis na neblina*.
+- O Pages publica o pacote compilado da raiz da main. O fluxo de validação verifica o conteúdo da branch e do site. Removida a segunda publicação que concorria com a automática.
+
 - [Sinal de retorno e troca de grupo](docs/QA-equipes.md) dão a Jim e Sam uma rota em dupla e a Bob dois capítulos solo. A tecla O abre a seleção com retratos. O trio se reúne no novo caso e no último capítulo.
 - Moradores indicam locais no GPS. Sam avisa sobre vestígios e Jim protege o parceiro em caçadas. Quando o sedã está longe, é possível chamá-lo vazio até o acostamento.
 - Novos sons para superfícies, motor, clima, interações, pistas, serviços e criaturas. As falas de viagem e investigação têm texto e leitura opcional por voz local em português.

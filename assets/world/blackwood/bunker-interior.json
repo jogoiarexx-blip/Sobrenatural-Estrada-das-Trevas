@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "bunker",
+  "width": 18,
+  "depth": 12,
+  "height": 3.25,
+  "walls": 6651300,
+  "floor": 4740451,
+  "furniture": [
+    { "x": -7.2, "z": -3.8, "width": 1.8, "depth": 3, "height": 1.95, "color": 4937545 },
+    { "x": -7.2, "z": 0.3, "width": 1.7, "depth": 2.4, "height": 1.4, "color": 6579564 },
+    { "x": 6.5, "z": -3.9, "width": 3.2, "depth": 1.5, "height": 1.1, "color": 6583663 },
+    { "x": 6.9, "z": 1.4, "width": 2.4, "depth": 2.5, "height": 0.65, "color": 7243154 },
+    { "x": 0, "z": -2.4, "width": 3.5, "depth": 1.7, "height": 0.85, "color": 5973861 }
+  ]
+}

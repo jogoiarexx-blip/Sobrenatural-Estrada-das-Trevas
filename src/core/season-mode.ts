@@ -1,3 +1,4 @@
+import { destination, firstCall, lastCall, goal as passengerGoal, passengerTitle } from '../missions/passenger'
 import { cue } from '../audio/effects'
 import { crewName, storyCrew, signalSteps, signalEnding, signalTitle, transcript as signalNote } from '../missions/crews'
 import type { Crew } from '../missions/crews'
@@ -29,8 +30,14 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   const story = document.querySelector<HTMLButtonElement>('#story-tab')!
   const side = document.querySelector<HTMLButtonElement>('#side-tab')!
   let parallel = false
-  let tracking: CaseId | 'signal' | 'broadcast' | 'moon' | 'train' | 'gallery' | 'negatives' | undefined
+  let tracking: CaseId | 'passenger' | 'signal' | 'broadcast' | 'moon' | 'train' | 'gallery' | 'negatives' | undefined
   let moonDestination: Destination | undefined
+  function followPassenger() {
+    const stop = destination(campaign.state.passenger)
+    tracking = stop ? 'passenger' : undefined
+    parallel = true
+    world.route(stop)
+  }
   function followSignal() {
     const step = signalSteps[campaign.state.signalStage ?? 0]
     tracking = step ? 'signal' : undefined
@@ -197,6 +204,23 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
           close()
         }
         entry.append(track)
+      }
+      const passenger = state.passenger
+      const ride = add('section','')
+      ride.className = 'passenger-card'
+      const status = !passenger ? 'DISPONÍVEL' : destination(passenger) ? 'EM ANDAMENTO' : 'CONCLUÍDA'
+      ride.append(add('small','RODOVIA 17   /   '+status),add('h3',passengerTitle),add('p',passengerGoal(passenger)))
+      if (passenger) ride.append(add('blockquote',firstCall))
+      if (passenger && passenger!=='waiting') ride.append(add('blockquote',lastCall))
+      if (destination(passenger)) {
+        const stop = tracking === 'passenger'
+        const mark = add('button',stop?'Parar de acompanhar':'Seguir a passageira no GPS')
+        mark.onclick = () => {
+          close()
+          if (stop) { tracking = undefined; world.route(undefined) }
+          else followPassenger()
+        }
+        ride.append(mark)
       }
       const signalPanel = add('section','')
       signalPanel.className = 'signal-card'
@@ -394,7 +418,7 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   dialog.querySelector('#season-close')!.addEventListener('click', close, { signal })
   dialog.addEventListener('cancel', event => { event.preventDefault(); close() }, { signal })
   signal.addEventListener('abort', () => { dialog.close(); launch.hidden = true; content.replaceChildren() }, { once: true })
-  return { open, report, followSignal, followBroadcast, followMoon, followTrain, followGallery, followNegatives, clearTracking() { tracking = undefined }, update() {
+  return { open, report, followPassenger, followSignal, followBroadcast, followMoon, followTrain, followGallery, followNegatives, clearTracking() { tracking = undefined }, update() {
     const stage = campaign.state.season ?? opening
     const scene = scenes[stage.step]
     const point = world.point()
@@ -403,11 +427,11 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
     const trail = tracking === 'moon' ? moonGoal(stage) : undefined
     if (tracking === 'moon' && trail?.destination !== moonDestination) followMoon()
-    const task = tracking === 'signal' ? signalSteps[campaign.state.signalStage ?? 0] : tracking === 'negatives' ? negativeGoal(campaign.state.negatives)
+    const task = tracking === 'passenger' ? {goal: passengerGoal(campaign.state.passenger)} : tracking === 'signal' ? signalSteps[campaign.state.signalStage ?? 0] : tracking === 'negatives' ? negativeGoal(campaign.state.negatives)
       : tracking === 'gallery' ? { goal: galleryGoals[campaign.state.gallery ?? 'offered'] }
       : tracking === 'train' ? trainSteps[campaign.state.train ?? 'offered'] : tracking === 'moon' ? trail : tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
       : tracking && evidenceFor(campaign.state, tracking)
-    const name = tracking === 'signal' ? signalTitle : tracking === 'negatives' ? negativeTitle : tracking === 'gallery' ? galleryTitle : tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
+    const name = tracking === 'passenger' ? passengerTitle : tracking === 'signal' ? signalTitle : tracking === 'negatives' ? negativeTitle : tracking === 'gallery' ? galleryTitle : tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
     const hint = task ? task.goal + ' · N' : scene && world.crew() !== storyCrew(scene.chapter) ? 'História com ' + crewName[storyCrew(scene.chapter)] + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name

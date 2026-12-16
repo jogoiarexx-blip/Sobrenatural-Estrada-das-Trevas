@@ -1,3 +1,5 @@
+import { applyPassage } from './passenger'
+import type { Passage, PassageAction } from './passenger'
 import { applySignal } from './crews'
 import type { SignalAction } from './crews'
 import { applyNegatives, validNegatives } from './negatives'
@@ -37,6 +39,7 @@ interface WorldProgress {
 }
 
 export interface Campaign {
+  passenger?: Passage
   signalStage?: number
   negatives?: Negatives
   gallery?: GalleryStage
@@ -61,6 +64,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | PassageAction
   | SignalAction
   | NegativeAction
   | GalleryAction
@@ -106,6 +110,7 @@ function linkEvidence(state: Campaign): Campaign {
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'passenger') return applyPassage(state,action)
   if (action.type === 'signal') {
     const next = applySignal(state, action)
     return next === state ? state : linkEvidence(next)
@@ -287,13 +292,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(passenger ? { passenger, passengerHash: checksum([integrityHash, passenger]) } : {}),
     ...(signalStage ? { signalStage, signalHash: checksum([integrityHash, signalStage]) } : {}),
     ...(negatives ? { negatives, negativesHash: checksum([integrityHash, negatives]) } : {}),
     ...(gallery ? { gallery, galleryHash: checksum([integrityHash, gallery]) } : {}),
@@ -333,6 +339,12 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.passenger !== undefined || raw.passengerHash !== undefined) {
+    const stage = raw.passenger
+    if (raw.schemaVersion !== 3 || (stage !== 'waiting' && stage !== 'aboard' && stage !== 'air' && stage !== 'home') ||
+      raw.passengerHash !== checksum([integrity,stage])) return
+    state.passenger = stage
   }
   if (raw.signalStage !== undefined || raw.signalHash !== undefined) {
     if (raw.schemaVersion !== 3 || !integer(raw.signalStage,1,3) || raw.signalHash !== checksum([integrity,raw.signalStage])) return

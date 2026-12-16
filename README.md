@@ -7,6 +7,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
 - Aproxime-se do [sedã preto de quatro portas](docs/QA-seda.md) e pressione **F**. Use **W** para acelerar e **S** para frear ou dar ré. O ponteiro e o visor mostram a velocidade em km/h. **P**, **D** e **R** indicam parada, avanço e ré. O tanque agora rende **2.250 m** na escala do mapa. O aviso de reserva aparece abaixo de 20%.
+- No sedã, **C** ou um clique no rádio muda a estação. Sintonize **107,9 FM**, pare o carro e pressione **E** para começar [A passageira da 17](docs/QA-fm.md). Siga o GPS até o Motel Alvorada e depois ao Posto Pinheiro. Confira a escolha em **N → Missões paralelas**.
 - Use **N** para consultar a história principal ou acompanhar um dos casos paralelos. As pastas douradas nos interiores podem ser examinadas com **E**, **X** ou clique.
 - Em **N → Missões paralelas → O trem das 2h17**, escolha **Seguir o trem no GPS**. Procure Lia na Estação da Serra e Bento no Arquivo da Mina. Mesmo fora do plantão, as anotações ficam nos balcões. [Guia de Raven Falls e capturas](docs/QA-raven-falls.md).
 - Em **N → Missões paralelas → A voz sob os trilhos**, marque a **Galeria do Eco** no GPS. Entre com **G**, use **E** junto ao vagonete e ao painel e compare as fitas no fundo da sala. A descoberta conta em **Sangue na Mina**, mesmo se você investigar antes do capítulo 5.
@@ -116,7 +117,7 @@ npm run test:e2e
 
 O [relatório de comparação e integração](docs/COMPARACAO-PAGES.md) registra as revisões, as capturas e a verificação dos arquivos servidos pelo Pages.
 
-O build usa URLs relativas e pode ser hospedado na raiz ou no subcaminho do repositório. Em **Settings → Pages**, selecione **GitHub Actions** como origem. O workflow valida pull requests e publica `dist/` a partir da `main` após os testes. O estado da execução e o endereço de publicação ficam no GitHub Actions.
+O Pages publica apenas a raiz da `main` por **Deploy from a branch**. O fluxo do projeto testa a versão e confere os arquivos, sem enviar um segundo deploy. Edite o HTML em `src/game.html`. Antes do PR, rode `npm run pages:prepare` e inclua as alterações geradas em `index.html`, `assets/`, `third-party-notices.txt` e `pages-integrity.json`, inclusive remoções. Veja a [verificação de publicação](docs/QA-fm.md).
 
 ## Documentos e fonte de verdade
 

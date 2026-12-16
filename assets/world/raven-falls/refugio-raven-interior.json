@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "refugio-raven",
+  "width": 13,
+  "depth": 10,
+  "height": 3.3,
+  "walls": 8418667,
+  "floor": 5525063,
+  "furniture": [
+    {
+      "x": 4.6,
+      "z": -3,
+      "width": 2.35,
+      "depth": 1.3,
+      "height": 0.75,
+      "color": 6187379
+    },
+    {
+      "x": 4.6,
+      "z": 0,
+      "width": 2.35,
+      "depth": 1.3,
+      "height": 0.75,
+      "color": 6187379
+    },
+    {
+      "x": 4.6,
+      "z": 3,
+      "width": 2.35,
+      "depth": 1.3,
+      "height": 0.75,
+      "color": 6187379
+    },
+    {
+      "x": -4.5,
+      "z": -2.3,
+      "width": 2.25,
+      "depth": 1.5,
+      "height": 0.9,
+      "color": 7231296
+    }
+  ]
+}

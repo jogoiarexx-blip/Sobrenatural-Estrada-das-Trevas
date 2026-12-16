@@ -122,7 +122,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 
 export const destinations = [
   'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'iris', 'bar', 'church', 'cemetery', 'pousada',
-  'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem', 'east', 'west',
+  'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem', 'east', 'west', 'motelIn',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]
 export const isDestination = (id: string): id is Destination => destinations.some(item => item === id)

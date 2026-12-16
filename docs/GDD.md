@@ -263,6 +263,10 @@ Funcionalidades: direção livre, combustível, danos, faróis, buzina, GPS, rá
 
 A habilidade de direção influenciará controle, estabilidade e recuperação de derrapagens.
 
+### V2 · A passageira da 17
+
+O [rádio do sedã](QA-fm.md) liga a direção aos eventos de estrada da seção 29 e ao áudio da seção 40. A Aurora (91,7) divulga notícias locais e a Rota 17 (98,3) toca rock instrumental original. Uma voz em 107,9 pede carona. Ao parar perto do Motel Alvorada, o motorista encontra Lídia com uma mala vermelha. No Posto Pinheiro, a transmissão pública mobiliza outras famílias e muda os boletins da Aurora. Se o motorista escolher o canal privado, só a irmã responde. O diário guarda uma única decisão por campanha. O encontro é opcional e depende da sintonia escolhida.
+
 ## 22. Melhorias dos veículos
 
 Motor, transmissão, freios, suspensão, pneus, tanque, resistência, faróis, porta-malas, proteção sobrenatural, pintura, rodas e interior. Cada veículo terá atributos de velocidade, aceleração, dirigibilidade, resistência e capacidade de armazenamento.
