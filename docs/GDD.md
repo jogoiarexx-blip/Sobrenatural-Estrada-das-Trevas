@@ -290,11 +290,17 @@ Propriedades poderão ser utilizadas como bases, depósitos e locais de descanso
 
 Base principal do grupo. Instalações: garagem, arsenal, biblioteca, laboratório, oficina, enfermaria, quartos, sala de treinamento, central de investigações, depósito de artefatos, quadro de troféus e central de comunicação. Cada instalação poderá receber melhorias.
 
+### V2 · Central de escuta
+
+O bunker recebe um armário de componentes, arquivos de fitas, um painel de recados e uma mesa de rádio. O caso [A última entrega](QA-farol.md) ativa a central. Ela consulta os sinais das reservas da estrada na mesa ou pelo diário. Se o combustível ou o kit já tiver sido retirado nessa campanha, o registro informa a coleta. O kit transmite só à noite.
+
 ## 25. Fabricação e inventário
 
 Coletar, comprar e reaproveitar recursos para fabricar equipamentos de investigação, armadilhas, itens de proteção, munições fictícias especiais, kits médicos, peças de veículos, artefatos e melhorias de equipamentos. Inventários individuais serão complementados pelo armazenamento compartilhado do veículo e das propriedades.
 
 Na V2, o porta-malas compartilha 12 unidades de carga entre a dupla e Bob. Guardar uma ração, kit médico ou conjunto de peças retira uma unidade da mochila. É preciso retirar o item antes de usá-lo ou vendê-lo. A maleta de Vera tem lugar próprio e continua disponível com a carga cheia.
+
+A montagem do farol de vigília combina uma lente âmbar da estrada com uma bobina guardada no bunker. A mesa de rádio possui um osciloscópio com ajuste de pulsos e ganho. Os dois controles aceitam teclado ou ponteiro e a referência também aparece em números. As peças são exclusivas do caso e a oficina comercial mantém seus projetos e preços.
 
 ## 26. Habitantes e reputação
 
@@ -315,6 +321,10 @@ Carona fantasma, veículo abandonado, rádio possuído, criatura atravessando a 
 ### V2 · Ecos no acostamento
 
 A chamada de uma caçadora ferida leva a equipe até a Curva dos Pinheiros, entre o bunker e o motel. Duas figuras idênticas pedem a mesma maleta. A impressão na cera e as pulseiras dos dois pontos de socorro formam uma prova de identidade. A campanha determina a numeração e o lado de Vera. A equipe pode retomar o caso pelo diário depois de trocar de grupo ou sair do jogo.
+
+### V2 · A última entrega
+
+Um poste apagado entre o bunker e a Curva dos Pinheiros continua emitindo uma luz âmbar. A equipe recupera a lente, monta um farol no bunker e volta ao acostamento. Sob a luz verde, as pegadas do carteiro revelam a mala com uma carta de amanhã e uma fita de coordenadas. O percurso varia com a campanha e pode ser retomado em outro grupo. Montar o farol e investigar a mala treinam as habilidades dos participantes ativos.
 
 ## 30. Ciclo de dia, noite e clima
 

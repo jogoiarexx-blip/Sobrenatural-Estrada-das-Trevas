@@ -17,14 +17,14 @@ function project(point: Point, a: Point, b: Point) {
 
 const nodes = Object.keys(roadNodes) as RoadNodeId[]
 const edgeLength = (road: Road) => distance(roadNodes[road.from], roadNodes[road.to])
-const waypoint = (id: RoadNodeId): Waypoint => ({ ...roadNodes[id], radius: id === 'east' || id === 'west' ? 2.4 : id === 'mara' ? 2.8 : 6 })
+const waypoint = (id: RoadNodeId): Waypoint => ({ ...roadNodes[id], radius: id === 'east' || id === 'west' ? 2.4 : id === 'watch' ? 3.6 : id === 'mara' ? 2.8 : 6 })
 
 export function planRoute(start: Point, goal: Destination, rural = false): Waypoint[] {
   const last = goal === 'east' || goal === 'west' ? { ...receivers[goal], radius:2.4 } : waypoint(goal)
   const remaining = distance(start, last)
   if (remaining <= last.radius) return []
-  // Mara is on the shoulder. Walk the last stretch without returning to the traffic lane.
-  if ((goal === 'mara' || goal === 'east' || goal === 'west') && remaining < 24) return [last]
+  // These stops are on the shoulder. Walk the last stretch without returning to the traffic lane.
+  if ((goal === 'watch' || goal === 'mara' || goal === 'east' || goal === 'west') && remaining < 24) return [last]
   const cost = (edge: Road) => edgeLength(edge) * (rural && !edge.dirt ? 4 : !rural && edge.dirt ? 1.4 : 1)
   const nearest = roads.map(edge => ({ edge, ...project(start, roadNodes[edge.from], roadNodes[edge.to]) }))
     .reduce((best, candidate) => candidate.gap < best.gap ? candidate : best)

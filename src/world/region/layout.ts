@@ -1,3 +1,4 @@
+import { mast } from '../../missions/watchlight'
 import { receivers } from '../../missions/crews'
 import { parked } from './street-life'
 import type { SectorDef } from '../../data/manifests'
@@ -37,7 +38,7 @@ function regionalTrees(definition: SectorDef): Tree[] {
 export function createRegionalLayout(sectors: readonly SectorDef[]) {
   const treesByRow = new Map(sectors.map(sector => [sector.row, sector.row >= -4 ? blackwoodTrees(sector) : regionalTrees(sector)]))
   // Exclude new asphalt and lots even in the legacy Blackwood tree generator.
-  const reserved = [...districtRoads, ...regionalLots, ...extensionBuildings.map(item => item.bounds)]
+  const reserved = [rectangle(-15,-68,16,20), ...districtRoads, ...regionalLots, ...extensionBuildings.map(item => item.bounds)]
   for (const [row, trees] of treesByRow) {
     if (row >= -4) treesByRow.set(row, trees.filter(({x,z}) => !reserved.some(box =>
       x + 2 > box.minX && x - 2 < box.maxX && z + 2 > box.minZ && z - 2 < box.maxZ)))
@@ -67,6 +68,7 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
     }
   }
   const obstacles = [
+    rectangle(mast.x,mast.z,.62,.62),
     ...Object.values(receivers).map(phone => rectangle(phone.x,phone.z,.67,.5)),
     ...parked.map(p => rectangle(p.x, p.z, 4.2, 1.82)),
     ...allBuildings.map(building => building.bounds),
