@@ -51,8 +51,6 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
     pendingLock = true
     try {
       canvas.requestPointerLock()?.then(() => {
-        // The promise can resolve before the queued pointerlockchange event.
-        if (locked()) hadLock = true
         if (signal.aborted && locked()) document.exitPointerLock()
         else release()
       }, () => { pendingLock = false })

@@ -127,8 +127,17 @@ test('captura curta • soltar o cursor antes do primeiro aviso cancela Z até o
   await page.keyboard.down('KeyZ')
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true)
   await expect(metrics).toHaveAttribute('data-aim', 'true')
-  await page.evaluate(() => document.exitPointerLock())
+  // Before the acquisition event, the browser can warp the pointer to the
+  // origin. This is not an intentional camera movement.
+  await page.evaluate(async () => {
+    document.pointerLockElement!.dispatchEvent(
+      new MouseEvent('mousemove', { movementX: -803, movementY: -240, bubbles: true }))
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    document.exitPointerLock()
+  })
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false)
+  await expect(metrics).toHaveAttribute('data-yaw', '0.00')
+  await expect(metrics).toHaveAttribute('data-pitch', '0.000')
   await page.keyboard.down('KeyZ') // auto-repeat from the same physical press
   await expect(metrics).toHaveAttribute('data-aim', 'false')
   await page.keyboard.up('KeyZ')
