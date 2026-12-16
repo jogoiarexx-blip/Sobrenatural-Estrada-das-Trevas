@@ -1,3 +1,5 @@
+import { cue } from '../audio/effects'
+import { fieldNotes } from '../hunts/traces'
 import { huntSites } from '../hunts/catalog'
 import { bestiary, caseFile, clues, evidenceNames, speciesIds, toolNames } from '../investigation/case-file'
 import type { Tool } from '../investigation/case-file'
@@ -52,11 +54,26 @@ export function createInvestigationHud(actions: Actions, signal: AbortSignal) {
   const entries = document.querySelector<HTMLElement>('#bestiary-entries')!
   entries.replaceChildren(...speciesIds.map(id => {
     const species = bestiary[id]
-    return entry(species.name, `${species.signs} ${species.response}`)
+    const row = entry(species.name, `${species.signs} ${species.response}`)
+    const instinct = document.createElement('p')
+    instinct.className = 'field-note'
+    instinct.textContent = fieldNotes[id].deduction
+    const listen = document.createElement('button')
+    listen.type = 'button'
+    listen.textContent = 'Ouvir sinal · ' + species.name
+    listen.addEventListener('click', () => cue(id,0,.65), {signal})
+    row.append(instinct, listen)
+    return row
   }))
   const guide = document.querySelector<HTMLElement>('#hunt-guide')!
-  guide.replaceChildren(...huntSites.map(site =>
-    entry(`${site.title} · ${bestiary[site.species].name}`, site.location)))
+  guide.replaceChildren(...huntSites.map(site => {
+    const row = entry(`${site.title} · ${bestiary[site.species].name}`, site.location)
+    const record = document.createElement('div')
+    record.dataset.traces = site.species
+    if (site.signs) row.append(record)
+    else row.append('Consulte as pistas do Quarto 12 na ficha do caso.')
+    return row
+  }))
   for (const id of speciesIds) hypothesis.add(new Option(bestiary[id].name, id))
   openButton.hidden = false
 

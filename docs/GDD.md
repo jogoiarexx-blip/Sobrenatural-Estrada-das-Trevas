@@ -137,6 +137,12 @@ Pistas como pegadas, marcas de garras, alterações de temperatura, símbolos, g
 
 No Foto Íris, o jogador alterna entre três enquadramentos fixos e ajusta a distância de foco. A imagem latente e uma indicação por escrito confirmam o ponto de nitidez. O retrato do manequim explica um falso indício. O álbum conserva cada descoberta e permite ver o negativo invertido. Este primeiro uso da câmera fica restrito ao tripé do estúdio.
 
+### V2 · Rastros e instintos
+
+Nas caçadas fixas, na temporada e nos contratos de Blackwood, o registro de campo mostra o nome e o símbolo da pista. Cada tipo de vestígio tem uma assinatura sonora e uma descrição escrita. A leitura das duas fontes permite antecipar um comportamento no encontro. A fonte alternativa dos contratos traz uma observação própria. Ela substitui a confirmação, mas o rastro principal continua necessário.
+
+O diário recompõe os registros da caçada, do contrato vigente e da etapa ativa a partir do progresso gravado. O Quarto 12 mantém sua investigação específica. O bestiário permite ouvir os sinais das cinco espécies implementadas.
+
 ## 12. Bestiário
 
 | Criatura | Mecânica principal |
@@ -167,6 +173,10 @@ Variantes comuns, raras, de elite, alfas e lendárias. Algumas criaturas serão 
 ## 13. Inteligência artificial dos monstros
 
 As criaturas poderão caçar habitantes, fugir, esconder-se, defender territórios, regenerar, preparar emboscadas, disfarçar-se, migrar entre regiões, reagir ao horário, reconhecer equipamentos perigosos, perseguir veículos e interferir nas investigações. Cada espécie possuirá comportamento próprio, evitando inimigos genéricos que apenas correm em direção ao jogador.
+
+### V2 · Comportamentos em campo
+
+O fantasma reaparece perto da chave e deixa uma marca de gelo antes de voltar. Os vampiros se revezam na perseguição e na guarda do ninho. O lobisomem transformado anuncia a trajetória da corrida e perde o equilíbrio se errar. A maldição do demônio fica onde surgiu, mesmo que o caçador se mova. O Wendigo imita uma voz no lado oposto à aproximação e alterna a passagem pelos flancos. O [guia de campo](QA-rastros.md) detalha os sinais, o efeito da luz e as formas de interromper cada comportamento.
 
 ## 14. Combate e movimentação
 

@@ -1,3 +1,4 @@
+import { writeTraces } from '../ui/trace-board'
 import { pactGoal, pactTarget, pactTitle } from '../missions/pact'
 import { contacts } from '../network/relations'
 import { lastLetter, watchGoal, watchDestination, watchTitle } from '../missions/watchlight'
@@ -476,6 +477,7 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const position = world.point()
     const target = scene.at ?? scene.hunt?.start
     if (position && target) add('p', Math.round(distance(position, target)) + ' m até o local')
+    if (scene.hunt) writeTraces(content,scene.hunt,s.clues)
     if (scene.hunt) add('p', 'Vestígios • ' + ((s.clues & 1) + (s.clues >> 1)) + ' de 2')
     if (!done && (!scene.choices || scene.fixed)) {
       if (world.canForm()) {

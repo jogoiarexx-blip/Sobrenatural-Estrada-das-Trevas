@@ -32,6 +32,7 @@ export async function reachPlazaHunt(page: Page) {
   await walkTo(page, 'z', -265)
   await walkTo(page, 'x', 15, true)
   await expect(page.getByRole('button', { name: 'Registrar vestígio' })).toBeVisible()
+  if (process.env.QA_TRACKS) await page.screenshot({path:process.env.QA_TRACKS+'/seal.png'})
   await page.keyboard.press('KeyB')
   await expect(metrics).toHaveAttribute('data-hunt-evidence', '1')
   await walkTo(page, 'z', -270)

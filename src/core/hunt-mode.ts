@@ -1,3 +1,5 @@
+import { cue } from '../audio/effects'
+import { fieldNotes, remainingSigns, traces } from '../hunts/traces'
 import { crewName, storyCrew } from '../missions/crews'
 import type { Crew } from '../missions/crews'
 import { transmit } from '../ui/dispatch'
@@ -24,6 +26,7 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
   const panel = document.querySelector<HTMLElement>('#hunt-hud')!
   const title = document.querySelector<HTMLElement>('#hunt-title')!
   const status = document.querySelector<HTMLElement>('#hunt-status')!
+  const tell = document.querySelector<HTMLElement>('#hunt-tell')!
   const details = document.querySelector<HTMLElement>('#hunt-detail')!
   const action = document.querySelector<HTMLButtonElement>('#hunt-action')!
   const stop = document.querySelector<HTMLButtonElement>('#hunt-stop')!
@@ -80,7 +83,10 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
     if (completed(site)) return
     const bits = seen(site)
     const sign = site.signs?.findIndex((item, i) => item && !(bits & (1 << i)) && distance(point, item.at) <= 2.25 && clearPath(point, item.at, ground))
-    if (sign !== undefined && sign >= 0) return { name: sign === 2 ? campaign.offer.event.action : 'Registrar vestígio', site, sign }
+    if (sign !== undefined && sign >= 0) {
+      const name = sign === 2 ? campaign.offer.event.action : 'Registrar vestígio · ' + traces[site.signs![sign]!.kind].name
+      return { name, site, sign }
+    }
     if (unlock(site, ghostReady) && !crewBlock(site) && distance(point, site.start) <= 3) return { name: 'Iniciar caçada', site }
   }
 
@@ -126,8 +132,12 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
         const command: CampaignAction = step >= 0 ? { type: 'story', action: { kind: 'sign', step, sign } }
           : isGenerated(site)
           ? { type: 'evidence', id: campaign.offer.id, sign, actor } : { type: 'fixed-evidence', species: site.species, sign, actor }
-        void campaign.dispatch(command).then(saved => say(saved && (seen(site) & (1 << sign))
-          ? site.signs![sign]!.text : 'O vestígio ainda não foi salvo. Confira o contrato no diário.'))
+        void campaign.execute(command).then(saved => {
+          if (saved !== 'applied') return say('O vestígio ainda não foi salvo. Confira o contrato no diário.')
+          const trace = site.signs![sign]!
+          say(trace.text)
+          cue(traces[trace.kind].sound, 0, .45)
+        })
         return false
       }
       encounter = new HuntEncounter(candidate.site, ground)
@@ -155,27 +165,29 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       const site = nearby
       startVisible = !!site && !encounter && !pending && !completed(site) && unlock(site, ghostReady)
       panel.hidden = !site
+      if (!site && tell.textContent) tell.textContent = ''
       if (site) {
         const current = prompt(point, ghostReady, site)
         const mask = seen(site)
         const dynamic = isGenerated(site)
         const count = (mask & 1) + Number(!!(mask & (dynamic ? 6 : 2)))
-        const clue = !encounter && !completed(site) && team.assisting('sam') && !unlock(site,ghostReady) ?
-          site.signs?.find((entry,i) => entry && !(mask & (1<<i)) && distance(point,entry.at) < 11) : undefined
+        const investigating = !encounter && !completed(site) && !unlock(site, ghostReady)
+        const needed = investigating ? remainingSigns(site,mask) : []
+        const clue = team.assisting('sam') ? needed.find(entry => entry && distance(point,entry.at) < 11) : undefined
         if (clue) {
           const key = site.title+':'+mask
           if (key !== lastHint) {
             lastHint = key
             const dz = clue.at.z-point.z, dx = clue.at.x-point.x
             const direction = Math.abs(dx) > Math.abs(dz) ? dx>0?'leste':'oeste' : dz>0?'sul':'norte'
-            transmit('Sam','Tem um vestígio a '+Math.ceil(distance(point,clue.at))+' m ao '+direction+'. Use B para registrar.')
+            transmit('Sam',traces[clue.kind].name+' a '+Math.ceil(distance(point,clue.at))+' m ao '+direction+'. Use B para registrar.')
           }
         } else if (!team.assisting('sam')) lastHint = ''
         const objective = encounter?.objective ?? (!campaign.ready ? 'Carregando a campanha…'
           : pending ? 'Registrando a resolução da caçada.'
             : completed(site) ? 'Caçada concluída. Recompensa registrada.'
               : !dynamic && site.species === 'fantasma' && !ghostReady ? 'Confirme o diagnóstico de O Quarto 12 no diário.'
-                : site.signs && !unlock(site, ghostReady) ? `Vestígios corroborantes · ${count}/2. Procure os marcadores.`
+                : site.signs && investigating ? `Vestígios · ${count}/2 · ${mask & 1 ? 'Confirmação' : 'Rastro principal'} — ${traces[needed[0]!.kind].name}`
                   : crewBlock(site) || 'Vá ao ponto de encontro indicado pelo marcador e inicie a caçada.')
         const channel = encounter?.channel ? ` · Banimento ${encounter.channel.toFixed(1)} s` : ''
         const time = encounter?.containment ? ` · Janela ${encounter.containment.toFixed(1)} s` : ''
@@ -185,6 +197,17 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
           ? campaign.offer.event.title : site.title
         if (title.textContent !== heading) title.textContent = heading
         if (status.textContent !== display) status.textContent = display
+        const warning = encounter?.alert ?? (startVisible ? fieldNotes[site.species].deduction :
+          dynamic && !(mask & 6) && investigating ? 'Fonte alternativa · ' + campaign.offer.event.title : '')
+        if (tell.textContent !== warning) {
+          tell.textContent = warning
+          tell.dataset.mode = encounter ? 'danger' : 'note'
+          if (encounter && warning) {
+            const echo = encounter.targets[0]!.behavior === 'echo'
+            if (echo) transmit('Voz na mata','Aqui… me ajude.',false)
+            cue(site.species, echo ? Math.sign(point.x - encounter.targets[0]!.aim.x) * .8 : 0, .55)
+          }
+        }
         const feedback = encounter?.message || (now < noticeUntil ? notice : '')
         if (details.textContent !== feedback) details.textContent = feedback
         action.hidden = !current
@@ -192,6 +215,8 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
         stop.hidden = !encounter
       }
       const encounterId = encounter?.site.species ?? ''
+      const intent = encounter?.targets.map(t => encounter!.guarding(t) ? 'guard' : t.behavior).join(',') ?? ''
+      if (metrics.dataset.huntIntent !== intent) metrics.dataset.huntIntent = intent
       const evidence = String(site ? seen(site) : 0)
       const fixedDone = campaign.state.fixedPaid.join(',')
       const hp = encounter?.targets.map(actor => Math.ceil(actor.hp)).join(',') ?? ''

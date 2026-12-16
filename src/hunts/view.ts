@@ -1,5 +1,8 @@
+import { createTraceView } from './trace-view'
+import { curseRadius, rushRadius } from './encounter'
+import { preferences } from '../ui/preferences'
 import { survivorView } from './survivor-view'
-import { Color, InstancedMesh, Object3D, SphereGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three'
+import { RingGeometry, Color, InstancedMesh, Object3D, SphereGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three'
 import type { Scene } from 'three'
 import type { Point } from '../world/training-ground'
 import type { SceneResources } from '../world/scene-resources'
@@ -8,6 +11,11 @@ import { distance } from './catalog'
 import type { HuntSite } from './catalog'
 
 export function createHuntView(scene: Scene, assets: SceneResources) {
+  const traces = createTraceView(scene)
+  const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined
+  const zone = new Mesh(new RingGeometry(.91, 1, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial())
+  zone.visible = false
+  scene.add(zone)
   const hide = new MeshLambertMaterial({ color: 0xb6ab99 })
   const eye = new MeshBasicMaterial({ color: 0xd5edf0 })
   const alert = new MeshBasicMaterial({ color: 0xf1a558 })
@@ -54,6 +62,8 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     const features = model(mask)
     const horns = model(antlers)
     root.add(features, horns)
+    const cape = model([[0,.62,-.19,.8,.78,.24,0x421929], [0,.83,-.05,.94,.21,.48,0x692438]])
+    root.add(cape)
     const limbLeft = new Mesh(oval, hide)
     const limbRight = new Mesh(oval, hide)
     const limbs = [limbLeft, limbRight]
@@ -63,7 +73,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     root.add(body, head, ...limbs, signal)
     root.visible = false
     scene.add(root)
-    return { root, body, head, limbs, signal, features, horns }
+    return { root, body, head, limbs, signal, features, horns, cape }
   })
   const cues = [clue, clue, clue, station, station].map(material => {
     const cue = new Mesh(assets.box, material)
@@ -77,6 +87,16 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
   scene.add(captive.root)
   return {
     update(now: number, player: Point, site: HuntSite | undefined, seen: number, encounter: HuntEncounter | undefined) {
+      const still = preferences.reduced || reduce?.matches
+      const lead = encounter?.targets[0]
+      const frost = lead?.behavior === 'hidden' && encounter?.site.species === 'fantasma'
+      const hex = lead?.behavior === 'warning' && encounter?.site.species === 'demonio'
+      zone.visible = frost || hex
+      if (lead && zone.visible) {
+        zone.position.set(lead.aim.x, .094, lead.aim.z)
+        zone.scale.setScalar(frost ? .85 : curseRadius)
+        zone.material.color.setHex(frost ? 0x8fddff : 0xde82ff)
+      }
       for (const [index, figure] of figures.entries()) {
         const { root, body, head, limbs, signal } = figure
         const actor = encounter?.targets[index]
@@ -86,11 +106,18 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
         const beast = species === 'wendigo' || encounter.transformed
         const ghost = species === 'fantasma'
         const tall = encounter.site.boss ? 3.35 : species === 'wendigo' ? 2.6 : encounter.transformed ? 1.42 : 1.8
-        const float = ghost ? 0.54 + Math.sin(now / 260) * 0.12 : 0
+        const float = ghost ? .54 + (still ? 0 : Math.sin(now / 260) * .12) : 0
+        const charging = encounter.transformed && (actor.behavior === 'warning' || actor.behavior === 'rush')
+        const look = charging || actor.behavior === 'echo' ? actor.aim :
+          actor.behavior === 'retreat' ? species === 'vampiro' ? encounter.site.device : actor.spawn : player
+        const crouch = charging ? .64 : actor.behavior === 'echo' ? .77 : encounter.guarding(actor) ? .91 : 1
+        root.scale.y = crouch
         const close = distance(player, actor) < 14
+        figure.cape.visible = close && species === 'vampiro'
+        figure.cape.scale.y = tall
         hide.color.setHex(encounter.site.color)
         root.position.set(actor.x, 0, actor.z)
-        root.rotation.y = Math.atan2(player.x - actor.x, player.z - actor.z)
+        root.rotation.y = Math.atan2(look.x - actor.x, look.z - actor.z)
         const width = beast ? 1.42 : 1
         figure.features.visible = close && !ghost
         figure.horns.visible = close && (species === 'wendigo' || species === 'demonio')
@@ -111,11 +138,17 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
           head.scale.set(.34 * width, .37, .32)
         }
         head.material = actor.behavior === 'warning' ? alert : eye
-        signal.visible = actor.behavior === 'warning'
+        signal.visible = charging || (actor.behavior === 'warning' && !hex)
+        if (signal.visible) {
+          const extent = charging ? distance(actor,actor.aim) : 2.2
+          signal.scale.set(charging ? rushRadius*2 : 2.2, .025, extent)
+          signal.position.set(0, .09 / crouch, charging ? extent/2 : 0)
+        }
         for (const [side, limb] of limbs.entries()) {
           limb.visible = close && !ghost
           if (!limb.visible) continue
-          const lean = actor.behavior === 'warning' ? 0.85 : 0.12 * Math.sin(now / 125 + side * Math.PI)
+          const lean = actor.behavior === 'warning' ? species === 'demonio' ? -2.4 : -.95 :
+            actor.behavior === 'echo' ? -1.4 : still ? 0 : .3 * Math.sin(now / 125 + side * Math.PI)
           limb.position.set((side ? 1 : -1) * (beast ? 0.56 : 0.42), tall * 0.445, 0)
           limb.scale.set(beast ? .27 : .2, tall * .54, .25)
           limb.rotation.x = lean
@@ -129,6 +162,9 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
           ? index === 3 ? !encounter.rescued ? encounter.site.victim ?? encounter.site.device : encounter.site.device : undefined
           : index === 3 ? undefined : (seen & (1 << index)) === 0 ? site?.signs?.[index]?.at : undefined
         cue.visible = !!point && distance(player, point) < 13
+        const sign = index < 3 && site?.signs?.[index]
+        if (point && sign && cue.visible) traces.show(index, sign.kind, point.x, distance(player,point) < 1.6 ? 2.5 : .95, point.z)
+        else traces.hide(index)
         if (point && cue.visible) {
           const rescue = index === 3 && point === encounter?.site.victim
           cue.scale.x = cue.scale.z = rescue ? .26 : .44
@@ -146,7 +182,12 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
       if (point && cue.visible) cue.position.set(point.x, 0.08, point.z)
     },
     dispose() {
-      figures.forEach(({ root, features, horns }) => {
+      traces.dispose()
+      zone.removeFromParent()
+      zone.geometry.dispose()
+      zone.material.dispose()
+      figures.forEach(({ root, features, horns, cape }) => {
+        cape.dispose()
         root.removeFromParent()
         features.dispose()
         horns.dispose()
