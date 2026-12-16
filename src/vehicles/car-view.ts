@@ -93,8 +93,14 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
   root.addLevel(far, 60, 0.12)
   return {
     root,
-    seated, interior,
-    inside(active:boolean) { glass.opacity = active ? .085 : .38 },
+    seated, interior, enamel, brakes, lights,
+    inside(active:boolean) {
+      glass.opacity = active ? .085 : .38
+      // Fill the near opaque depth before shading the outside world in the cockpit.
+      interior.root.renderOrder = active ? -5 : 0
+      seated.renderOrder = active ? -4 : 0
+      near.renderOrder = active ? -3 : 0
+    },
     drive,
     dispose() {
       root.removeFromParent()

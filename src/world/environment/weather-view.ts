@@ -26,48 +26,7 @@ const palette = [
 const drops: Record<Quality, number> = { low: 96, medium: 180, high: 288, ultra: 384 }
 
 export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLight, ambient: HemisphereLight, resources: SceneResources) {
-  const geometry = new BufferGeometry()
-  const coordinates = new Float32Array(drops.ultra * 6)
-  const ends = new Float32Array(drops.ultra * 2)
-  const random = seededRandom(0x7712)
-  for (let i = 0; i < coordinates.length; i += 6) {
-    const x = random()
-    const y = random()
-    const z = random()
-    coordinates.set([x, y, z, x, y, z], i)
-    ends[i / 3 + 1] = 1
-  }
-  geometry.setAttribute('position', new BufferAttribute(coordinates, 3))
-  geometry.setAttribute('endpoint', new BufferAttribute(ends, 1))
-  const material = new ShaderMaterial({
-    transparent: true, depthWrite: false,
-    uniforms: { travel: { value: 0 }, strength: { value: 0 }, origin: { value: new Vector3() } },
-    vertexShader: `
-      attribute float endpoint;
-      uniform float travel;
-      uniform vec3 origin;
-      varying float fade;
-      void main() {
-        float fall = fract(position.y - travel);
-        vec3 local = vec3((fract(position.x + travel * 0.16) - 0.5) * 21.0,
-          fall * 9.0 - 2.3, (position.z - 0.5) * 21.0);
-        local.xy += vec2(0.07, 0.47) * endpoint;
-        fade = smoothstep(0.0, 0.09, fall) * smoothstep(1.0, 3.0, length(local))
-          * (1.0 - smoothstep(7.0, 13.0, length(local)));
-        gl_Position = projectionMatrix * viewMatrix * vec4(origin + local, 1.0);
-      }`,
-    fragmentShader: `
-      uniform float strength;
-      varying float fade;
-      void main() {
-        gl_FragColor = vec4(0.69, 0.78, 0.86, fade * strength * 0.34);
-      }`,
-  })
-  const rain = new LineSegments(geometry, material)
-  rain.frustumCulled = false
-  rain.visible = false
-  scene.add(rain)
-
+  const {rain,geometry,material}=createRain(scene)
   const background = scene.background as Color
   const sky = new Color()
   const horizon = createHorizon(sky)
@@ -156,4 +115,50 @@ function setFar(camera: PerspectiveCamera, distance: number) {
   if (camera.far === distance) return
   camera.far = distance
   camera.updateProjectionMatrix()
+}
+
+export function createRain(scene:Scene) {
+  const geometry = new BufferGeometry()
+  const coordinates = new Float32Array(drops.ultra * 6)
+  const ends = new Float32Array(drops.ultra * 2)
+  const random = seededRandom(0x7712)
+  for (let i = 0; i < coordinates.length; i += 6) {
+    const x = random()
+    const y = random()
+    const z = random()
+    coordinates.set([x, y, z, x, y, z], i)
+    ends[i / 3 + 1] = 1
+  }
+  geometry.setAttribute('position', new BufferAttribute(coordinates, 3))
+  geometry.setAttribute('endpoint', new BufferAttribute(ends, 1))
+  const material = new ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { travel: { value: 0 }, strength: { value: 0 }, origin: { value: new Vector3() } },
+    vertexShader: `
+      attribute float endpoint;
+      uniform float travel;
+      uniform vec3 origin;
+      varying float fade;
+      void main() {
+        float fall = fract(position.y - travel);
+        vec3 local = vec3((fract(position.x + travel * 0.16) - 0.5) * 21.0,
+          fall * 9.0 - 2.3, (position.z - 0.5) * 21.0);
+        local.xy += vec2(0.07, 0.47) * endpoint;
+        fade = smoothstep(0.0, 0.09, fall) * smoothstep(1.0, 3.0, length(local))
+          * (1.0 - smoothstep(7.0, 13.0, length(local)));
+        gl_Position = projectionMatrix * viewMatrix * vec4(origin + local, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float strength;
+      varying float fade;
+      void main() {
+        gl_FragColor = vec4(0.69, 0.78, 0.86, fade * strength * 0.34);
+      }`,
+  })
+  const rain = new LineSegments(geometry, material)
+  rain.frustumCulled = false
+  rain.visible = false
+  scene.add(rain)
+
+  return {rain,geometry,material}
 }

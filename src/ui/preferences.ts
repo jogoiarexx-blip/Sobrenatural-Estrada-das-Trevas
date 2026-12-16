@@ -1,11 +1,12 @@
 import type { Quality } from '../performance/budgets'
 
 const key = 'sobrenatural-preferencias'
-const defaults = { quality: 'low' as Quality, volume: 45, voices: false, sensitivity: 100, invert: false, invertY: false, reduced: false }
+const defaults = { quality: 'low' as Quality, staticRoad:false, menuFps:30, volume: 45, voices: false, sensitivity: 100, invert: false, invertY: false, reduced: false }
 function load() {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? '{}')
     return {
+      staticRoad:value.staticRoad===true,menuFps:value.menuFps===60 || value.menuFps===24?value.menuFps:30,
       quality: value.quality === 'medium' || value.quality === 'high' || value.quality === 'ultra' ? value.quality as Quality : defaults.quality,
       voices: value.voices === true,
       volume: typeof value.volume === 'number' && value.volume >= 0 && value.volume <= 100 ? value.volume : defaults.volume,

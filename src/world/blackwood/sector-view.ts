@@ -1,3 +1,4 @@
+import { instanceFilter } from '../../performance/instance-filter'
 import { watchPost } from '../region/watch-view'
 import { mast } from '../../missions/watchlight'
 import {
@@ -107,6 +108,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       root.add(near, far)
       far.visible = false
       const owned: InstancedMesh[] = []
+      const filters:{mesh:InstancedMesh; filter:ReturnType<typeof instanceFilter>}[]=[]
       const mainRoad = regional ? rectangle(0, (streets[0]!.maxZ + regionalPavement.minZ) / 2, 10, streets[0]!.maxZ - regionalPavement.minZ) : streets[0]!
       // The northern connection in Blackwood already exists in streets.
       const sideRoads = regional ? districtRoads.filter(box => !streets.slice(1).some(street =>
@@ -415,7 +417,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
 
       return {
         group: root,
-        updateDetail(distance, range = 430, viewerZ = center) {
+        updateDetail(distance, range = 430, viewerZ = center,frustum) {
           const lod = sectorDetail(distance, range, far.visible, close.visible)
           root.visible = lod.visible
           far.visible = lod.distant
@@ -431,6 +433,11 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
             lastTint=watchTint
           }
           pools.visible = resources.pool.opacity > .005
+          if (root.visible) for (const {mesh,filter} of filters) {
+            let parent=mesh.parent
+            while(parent && parent!==root && parent.visible) parent=parent.parent
+            if(mesh.visible && parent===root) filter(frustum)
+          }
         },
         dispose() {
           root.removeFromParent()
@@ -607,6 +614,9 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           if (item.color !== undefined) mesh.setColorAt(index, tint.setHex(item.color))
         })
         mesh.computeBoundingSphere()
+        if (parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
+          filters.push({mesh,filter:instanceFilter(mesh,center)})
+        }
         parent.add(mesh)
         owned.push(mesh)
         return mesh

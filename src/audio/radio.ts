@@ -15,6 +15,7 @@ export function createRadio(signal:AbortSignal) {
   const media = panel.querySelector('audio')!
   const artist = panel.querySelector('small')!
   const title = panel.querySelector('strong')!
+  let volume:GainNode|undefined
   let source:MediaElementAudioSourceNode | undefined
   let active = false
   let index = 0
@@ -86,16 +87,18 @@ export function createRadio(signal:AbortSignal) {
   display()
   return {
     pause,
+    level(value:number){volume?.gain.setTargetAtTime(value,volume.context.currentTime,.16)},
     get active() { return active },
     resume(ctx:AudioContext, master:GainNode, noise:AudioBuffer) {
       if (active) return
       if (!source) {
         source = ctx.createMediaElementSource(media)
-        const level = ctx.createGain()
+        const level = volume = ctx.createGain()
         level.gain.value = .58
         source.connect(level).connect(master)
         instrumental = () => playRoadMusic(ctx,master,noise)
       }
+      volume!.gain.value=.58
       active = true
       failures = 0
       start()

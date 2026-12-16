@@ -1,0 +1,107 @@
+.campaign-ui #launcher {
+  --gold:#e6bc7b;--left:clamp(2rem,6.3vw,8rem);--edge:clamp(1rem,4.6vh,3.5rem);
+  position:fixed;inset:0;overflow:auto;isolation:isolate;display:grid;
+  grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:1.1rem;
+  padding:var(--edge) var(--left) calc(var(--edge)*.78);
+  background:#080c10;justify-content:normal;
+}
+#road-screen,#launcher::after {
+  position:fixed;inset:0;z-index:-2;pointer-events:none;background:#0c1014;
+}
+#road-screen:not(:has(canvas)){background:url('/assets/ui/blackwood.webp') center/cover}
+#road-screen canvas {width:100%;height:100%;display:block}
+#road-screen[data-shot=retrovisor] canvas {transform:scaleX(-1);mask-image:radial-gradient(ellipse 72% 52% at 67% 49%,black 66%,transparent 69%)}
+#launcher::after {
+  content:'';z-index:-1;
+  background:linear-gradient(90deg,#05080bf7 0%,#080b10cb 19%,#070b113b 43%,transparent 73%),
+    linear-gradient(0deg,#05090cfa 0%,#05070c80 12%,transparent 35%,transparent 80%,#060a116b),
+    radial-gradient(ellipse at 65% 52%,transparent 31%,#0609135c 87%);
+}
+#launcher .launcher-content {align-self:center;max-width:none;pointer-events:none}
+#launcher .season-stamp {display:flex;gap:.82rem;font:600 clamp(.65rem,.84vw,.85rem) system-ui;letter-spacing:.23em;color:#e4c799;margin:0 0 2.2vh}
+#launcher .season-stamp i {width:2.65rem;height:1px;background:#d3ac70aa}
+#launcher #launcher-title {
+  width:max-content;text-transform:uppercase;color:#f2ece0;font:400 clamp(2.6rem,5.75vw,8rem)/.97 Georgia,serif;
+  letter-spacing:-.037em;margin:0 0 clamp(1.35rem,4.1vh,4rem);
+  background:linear-gradient(#fffaf1,#e4d9c6);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 12px #020508a1);
+}
+#launcher #launcher-title span{
+  display:flex;align-items:center;gap:.8em;letter-spacing:.43em;margin-top:.75em;-webkit-text-fill-color:var(--gold);
+  font:600 clamp(.67rem,1.02vw,1.22rem)/1.15 system-ui;
+}
+#launcher-title span::before,#launcher-title span::after {content:'';height:1px;background:#d5af7299;flex:1}
+.campaign-ui #launcher nav {pointer-events:auto;border:0;padding:0;gap:clamp(.1rem,.42vh,.42rem);max-width:min(25.5vw,24rem);min-width:17rem}
+.campaign-ui #launcher nav button {
+  position:relative;background:none;border:none;outline:none;padding:0 .9rem;min-height:clamp(2.25rem,5.95vh,3.75rem);
+  gap:1.2em;color:#e5e2db;font:500 clamp(.96rem,1.32vw,1.45rem)/1.1 system-ui;letter-spacing:.014em;
+  transition:padding .22s,color .25s;
+}
+.campaign-ui #launcher nav button::before {font:500 .68em monospace;color:#d1b483}
+.campaign-ui #launcher nav button:disabled {opacity:.49}
+.campaign-ui #launcher nav button:enabled:is(:focus,:hover){
+  color:#ffe1ac;box-shadow:inset 3px 0 var(--gold);padding-left:1.5rem;
+  background:linear-gradient(90deg,#cd98564f,#e0b17914 75%,transparent);
+}
+#launcher nav:has(button:enabled:hover) button:focus:not(:hover) {box-shadow:none;background:none;color:#f4ead8;padding-left:.9rem}
+#launcher nav button:enabled:is(:focus,:hover)::after {content:'◆' / '';font-size:.54em;margin-left:auto;color:var(--gold)}
+#road-footer {display:flex;justify-content:space-between;align-items:center;grid-column:1/-1;border-top:1px solid #ffdfb02e;padding-top:1.7vh;gap:1rem}
+#road-footer button {font:500 .85rem system-ui;border:0;background:transparent;color:#e4d9cc;padding:.25em .12em}
+#road-footer button:hover {color:#ffcc80}
+#road-footer kbd {font:600 .76rem monospace;display:inline-block;border:1px solid #a99373;border-radius:.22rem;padding:.15em .47em;margin-right:.48em;color:#ffdb9c}
+#road-radio {display:flex;align-items:center;gap:.9rem}
+#road-radio #road-sound {border-radius:50%;min-height:2.15rem;width:2.15rem;border:1px solid #bea882;color:var(--gold);font-size:.77rem}
+#road-radio #road-skip {font-size:.68rem;min-width:2rem}
+#road-radio small,#last-run small {display:block;letter-spacing:.16em;color:var(--gold);font:650 .66rem system-ui}
+#road-radio strong {display:block;font:500 .86rem system-ui;max-width:27vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:.16em}
+#last-run {position:absolute;right:var(--left);top:calc(var(--edge) + 1vh);text-align:right;
+  color:#e1e1dd;text-shadow:0 1px 4px #0008;font:500 clamp(.69rem,.95vw,.94rem)/1.58 system-ui;
+  padding:.9em 1.4em .95em 3.3em;background:linear-gradient(90deg,transparent,#08101796);border-right:2px solid #d2aa70}
+#last-run:empty {display:none}
+#last-run strong {display:block;font:normal 1.66em/1.25 Georgia;margin:.22em 0;color:#fff4e3}
+#last-run meter {width:100%;height:.55rem;display:block;margin:.54em 0 .26em}
+#last-run meter::-webkit-meter-optimum-value {background:#d8ae6b}
+#book-pages article {padding:.85em 0;border-top:1px solid #ffffff22}
+#book-pages h3 {color:#efc790;margin:.35em 0}
+#book-pages p {line-height:1.6;margin:.4em 0}
+#book-pages button {margin:.45rem .45rem .45rem 0}
+#launcher>*:not(#road-screen) {transition:opacity .34s}
+#launcher.depart>*:not(#road-screen){opacity:0}
+#launcher.depart {pointer-events:none;animation:departure .8s both}
+@keyframes departure {0%,46%{opacity:1}100%{opacity:0}}
+@media(max-width:780px),(max-aspect-ratio:1/1){
+  .campaign-ui #launcher {--left:5vw;--edge:3.6vh;display:flex;flex-direction:column;justify-content:space-between;gap:1.3vh}
+  #launcher .launcher-content {align-self:stretch;display:contents}
+  #launcher .season-stamp {margin:0 0 .2rem;gap:.44em;font-size:.56rem}
+  #launcher #launcher-title {font-size:min(10.25vw,4.2rem);margin:0}
+  #launcher #launcher-title span {font-size:min(2.3vw,.88rem)}
+  #last-run {position:static;align-self:flex-end;max-width:100%;margin:1vh 0 auto;line-height:1.38;font-size:.69rem}
+  #last-run strong {font-size:1.23em}
+  .campaign-ui #launcher nav {order:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;width:100%;min-width:0;margin-top:auto}
+  .campaign-ui #launcher nav button,.campaign-ui #launcher nav button:enabled:is(:focus,:hover) {font-size:clamp(.8rem,3.1vw,1rem);gap:.54em;padding:0 .42em;min-height:clamp(2.55rem,6vh,3.5rem)}
+  #launcher nav button:enabled:is(:focus,:hover)::after {display:none}
+  #road-footer {order:4;gap:.2rem}
+  #road-footer #launcher-guide {font-size:.72rem}
+  #road-radio {gap:.4rem}
+  #road-radio strong {max-width:30vw;font-size:.74rem}
+  #road-radio small {font-size:.53rem}
+  #launcher::after {background:linear-gradient(#060b13bb,transparent 46%,#060910e8 68%,#05080a)}
+}
+@media(max-height:580px) and (orientation:landscape) {
+  .campaign-ui #launcher {--edge:3vh;--left:4vw;display:grid;gap:.5rem;grid-template-columns:1fr auto}
+  #launcher .launcher-content {display:block}
+  #launcher .season-stamp {display:none}
+  #launcher #launcher-title {font-size:8vh;margin-bottom:2.5vh}
+  #launcher #launcher-title span {font-size:2vh}
+  .campaign-ui #launcher nav {grid-template-columns:1fr 1fr;max-width:26rem}
+  .campaign-ui #launcher nav button,.campaign-ui #launcher nav button:enabled:is(:focus,:hover){min-height:8.8vh;font-size:.82rem;padding:0 .42rem;gap:.5rem}
+  #last-run {position:absolute;font-size:.65rem}
+  #launcher::after {background:linear-gradient(90deg,#050a11f7,#050a1185 44%,transparent 82%),linear-gradient(0deg,#05090ce8,transparent 34%)}
+  #road-radio strong {max-width:22vw}
+}
+@media(prefers-reduced-motion:reduce){#launcher *{transition:none!important}}
+.reduce-interface-motion #launcher * {transition:none!important}
+#launcher {z-index:10}
+#road-footer button {font-variant-emoji:text}
+@media(max-height:580px) and (orientation:landscape){
+  .campaign-ui #launcher nav {max-width:min(45vw,24rem)}
+}
