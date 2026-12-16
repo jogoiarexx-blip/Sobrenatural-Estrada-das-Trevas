@@ -1,0 +1,16 @@
+# Pages uses the compiled files at the root of main.
+exclude:
+  - src
+  - public
+  - docs
+  - tests
+  - scripts
+  - node_modules
+  - dist
+  - package.json
+  - package-lock.json
+  - playwright.config.ts
+  - playwright.perf.config.ts
+  - tsconfig.json
+  - vite.config.ts
+  - "*.md"

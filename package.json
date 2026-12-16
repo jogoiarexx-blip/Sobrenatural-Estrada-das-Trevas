@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "perf:report": "playwright test --config playwright.perf.config.ts",
-    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch"
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch",
+    "pages:prepare": "npm run build && node scripts/branch-pages.mjs prepare && npm run pages:check",
+    "pages:check": "node scripts/branch-pages.mjs check"
   },
   "type": "module",
   "dependencies": {
