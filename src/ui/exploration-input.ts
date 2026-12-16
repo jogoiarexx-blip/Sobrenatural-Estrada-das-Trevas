@@ -58,11 +58,14 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
   }
   document.addEventListener('pointerlockerror', () => { pendingLock = false }, listeners)
   document.addEventListener('pointerlockchange', () => {
+    // A short capture can end before either notification is delivered.
+    // Denied requests use pointerlockerror and retain keyboard controls.
+    const wasCapturing = hadLock || pendingLock
     pendingLock = false
     if (locked()) {
       hadLock = true
       release()
-    } else if (hadLock) {
+    } else if (wasCapturing) {
       hadLock = false
       if (wantsLock()) reset()
     }
@@ -83,6 +86,7 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
     const allowed = controls.has(event.code) || (campaign && event.code === 'KeyZ') || (combat() && combatKeys.has(event.code))
     if (!allowed || event.altKey || event.metaKey || event.ctrlKey) return
     event.preventDefault()
+    if (event.code === 'KeyZ' && event.repeat) return
     if (event.code === 'Home') center = true
     held.add(event.code)
     if (event.code === 'KeyZ' && !event.repeat) captureMouse()

@@ -112,3 +112,37 @@ test('visão a pé • captura real, movimento relativo contínuo e saída segur
   await page.keyboard.up('KeyZ')
   await expect(metrics).toHaveAttribute('data-ammo', '8')
 })
+
+test('captura curta • soltar o cursor antes do primeiro aviso cancela Z até o próximo toque', async ({ page }) => {
+  await page.goto('./?jogar=1')
+  const metrics = page.locator('#metrics')
+  await expect(metrics).toHaveAttribute('data-ready', 'true')
+  await page.locator('#viewport canvas').focus()
+  // Model a lock that ended before the first change notification reached the game.
+  // The browser still grants a real lock and delivers the release event.
+  await page.evaluate(() => {
+    document.addEventListener('pointerlockchange', event => event.stopImmediatePropagation(),
+      { capture: true, once: true })
+  })
+  await page.keyboard.down('KeyZ')
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true)
+  await expect(metrics).toHaveAttribute('data-aim', 'true')
+  // Before the acquisition event, the browser can warp the pointer to the
+  // origin. This is not an intentional camera movement.
+  await page.evaluate(async () => {
+    document.pointerLockElement!.dispatchEvent(
+      new MouseEvent('mousemove', { movementX: -803, movementY: -240, bubbles: true }))
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    document.exitPointerLock()
+  })
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false)
+  await expect(metrics).toHaveAttribute('data-yaw', '0.00')
+  await expect(metrics).toHaveAttribute('data-pitch', '0.000')
+  await page.keyboard.down('KeyZ') // auto-repeat from the same physical press
+  await expect(metrics).toHaveAttribute('data-aim', 'false')
+  await page.keyboard.up('KeyZ')
+  await page.keyboard.down('KeyZ')
+  await expect(metrics).toHaveAttribute('data-aim', 'true')
+  await page.keyboard.up('KeyZ')
+  await expect(metrics).toHaveAttribute('data-aim', 'false')
+})

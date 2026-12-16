@@ -342,6 +342,8 @@ Minimapa, GPS, velocímetro, objetivos recolhíveis, vida dos três protagonista
 
 Teclado e mouse, gamepad, remapeamento de controles, sensibilidade ajustável, assistência de mira opcional, legendas, ajuste de tamanho da HUD, volume independente, redução de efeitos luminosos, configuração de dificuldade e opções para reduzir tremores de câmera.
 
+Na versão Web, a saída da captura do cursor interrompe a mira mesmo quando a entrada e a saída ocorrem antes da primeira atualização da câmera. Uma nova pressão de Z permite retomar o controle. A recusa da captura pelo navegador mantém o controle por arraste.
+
 ## 38. Salvamento
 
 Salvamento automático, salvamento manual em locais seguros, checkpoints, múltiplos perfis, exportação e importação de saves, recuperação de salvamento anterior e versionamento de dados. O progresso dos três personagens, cidades, propriedades, veículos, habilidades, economia e missões será persistente.

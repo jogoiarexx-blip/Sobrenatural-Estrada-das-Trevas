@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- Corrigida a mira que podia continuar ativa quando o navegador liberava o cursor logo após a captura. Manter Z pressionado durante a saída não reativa a mira por repetição automática.
+
 - [A passageira da 17](docs/QA-fm.md) adiciona uma carona sobrenatural com dois desfechos. O sedã recebe sintonia FM, boletins regionais e a faixa instrumental original *Faróis na neblina*.
 - O Pages publica o pacote compilado da raiz da main. O fluxo de validação verifica o conteúdo da branch e do site. Removida a segunda publicação que concorria com a automática.
 
