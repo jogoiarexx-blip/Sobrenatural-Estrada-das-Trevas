@@ -102,8 +102,9 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const equipment = ui.blackwood ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : undefined
   const photo = document.querySelector<HTMLDialogElement>('#cabin-photo')
   const switcher = document.querySelector<HTMLDialogElement>('#switch-dialog')
+  const rescue = document.querySelector<HTMLDialogElement>('#rescue-dialog')
   const conversation = document.querySelector<HTMLDialogElement>('#line-dialog')
-  const canPlay = () => !switcher?.open && !conversation?.open && !photo?.open && !equipment?.open && active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !radio?.open && !moonDialog?.open && !trainDialog?.open && !lens?.open && !parish?.open && !season?.open && document.hasFocus()
+  const canPlay = () => !rescue?.open && !switcher?.open && !conversation?.open && !photo?.open && !equipment?.open && active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !radio?.open && !moonDialog?.open && !trainDialog?.open && !lens?.open && !parish?.open && !season?.open && document.hasFocus()
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(

@@ -263,6 +263,10 @@ Funcionalidades: direção livre, combustível, danos, faróis, buzina, GPS, rá
 
 A habilidade de direção influenciará controle, estabilidade e recuperação de derrapagens.
 
+### V2 · Porta-malas do sedã
+
+A pé, em segurança e perto do sedã parado, o jogador abre o compartimento com T ou pelo botão na tela. A câmera mostra a tampa abrindo e a maleta vermelha sai do compartimento ao iniciar [Ecos no acostamento](QA-resgate.md).
+
 ### V2 · A passageira da 17
 
 O [rádio do sedã](QA-fm.md) liga a direção aos eventos de estrada da seção 29 e ao áudio da seção 40. A Aurora (91,7) divulga notícias locais e a Rota 17 (98,3) toca as faixas da pasta Radio em ordem alfabética dos arquivos, com repetição da lista, comandos de faixa e indicação de artista e título. A faixa original *Faróis na neblina* toca quando nenhum arquivo pode ser reproduzido. Uma voz em 107,9 pede carona. Ao parar perto do Motel Alvorada, o motorista encontra Lídia com uma mala vermelha. No Posto Pinheiro, a transmissão pública mobiliza outras famílias e muda os boletins da Aurora. Se o motorista escolher o canal privado, só a irmã responde. O diário guarda uma única decisão por campanha. O encontro é opcional e depende da sintonia escolhida.
@@ -290,6 +294,8 @@ Base principal do grupo. Instalações: garagem, arsenal, biblioteca, laboratór
 
 Coletar, comprar e reaproveitar recursos para fabricar equipamentos de investigação, armadilhas, itens de proteção, munições fictícias especiais, kits médicos, peças de veículos, artefatos e melhorias de equipamentos. Inventários individuais serão complementados pelo armazenamento compartilhado do veículo e das propriedades.
 
+Na V2, o porta-malas compartilha 12 unidades de carga entre a dupla e Bob. Guardar uma ração, kit médico ou conjunto de peças retira uma unidade da mochila. É preciso retirar o item antes de usá-lo ou vendê-lo. A maleta de Vera tem lugar próprio e continua disponível com a carga cheia.
+
 ## 26. Habitantes e reputação
 
 NPCs possuirão rotinas simplificadas de trabalho, lazer e descanso. Cada cidade terá indicadores de segurança, medo, atividade sobrenatural, confiança nos protagonistas, presença policial e situação econômica. Decisões do jogador influenciarão esses indicadores. A polícia reagirá a agressões, invasões e utilização indevida de armas em público.
@@ -305,6 +311,10 @@ Na progressão avançada, será possível recrutar outros caçadores e funcioná
 ## 29. Eventos aleatórios
 
 Carona fantasma, veículo abandonado, rádio possuído, criatura atravessando a estrada, posto misterioso, caçador ferido, acidente inexplicável, desaparecimento de moradores, estrada sobrenatural, perseguição noturna, ataque durante hospedagem e tempestade sobrenatural. Nem todo evento será necessariamente relacionado a monstros.
+
+### V2 · Ecos no acostamento
+
+A chamada de uma caçadora ferida leva a equipe até a Curva dos Pinheiros, entre o bunker e o motel. Duas figuras idênticas pedem a mesma maleta. A impressão na cera e as pulseiras dos dois pontos de socorro formam uma prova de identidade. A campanha determina a numeração e o lado de Vera. A equipe pode retomar o caso pelo diário depois de trocar de grupo ou sair do jogo.
 
 ## 30. Ciclo de dia, noite e clima
 
@@ -329,6 +339,8 @@ Chefes possuirão arenas, habilidades, fases e fraquezas próprias: O Wendigo Br
 ## 34. Escolhas e consequências
 
 Nem toda criatura será maligna. Será possível poupar criaturas, libertar vítimas, negociar, destruir ou preservar artefatos, escolher aliados, salvar testemunhas e alterar o destino de cidades. Essas escolhas modificarão recompensas, relacionamentos e finais.
+
+Em *Ecos no acostamento*, identificar Vera na primeira entrega rende quatro pontos de confiança em Blackwood. Entregar a maleta ao eco revela a imitação. Ainda é possível completar o resgate e ganhar dois pontos. A confiança tem teto de 100 e o bônus só ocorre uma vez. A Rádio Aurora noticia o desfecho na região.
 
 ## 35. Atividades secundárias
 

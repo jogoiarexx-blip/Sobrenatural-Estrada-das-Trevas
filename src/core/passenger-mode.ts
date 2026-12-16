@@ -93,7 +93,11 @@ export function createPassengerMode(scene:Scene, back:Object3D, resources:SceneR
     const city = cityAt(car.pose.z)
     const region = city ? cityNames[city] : 'Rodovia 17'
     const stage = campaign.state.passenger
-    const news = stage==='air' ? 'Novas testemunhas procuram a família de Lídia.' :
+    const rescue = city==='blackwood' && campaign.state.rescue
+    const news = rescue==='saved' ? 'Vera Lins voltou para casa. A patrulha agradece o resgate na Curva dos Pinheiros.' :
+      rescue==='delayed' ? 'Vera foi resgatada, mas a central ainda recebe ligações dela da Curva dos Pinheiros.' :
+      rescue ? 'Duas pessoas pedem socorro na Curva dos Pinheiros. As duas se identificaram como Vera Lins.' :
+      stage==='air' ? 'Novas testemunhas procuram a família de Lídia.' :
       city==='silent-creek' ? 'Sinos voltam a tocar na colina de Silent Creek.' :
       city==='raven-falls' ? 'A estação preserva a lista do último turno da mina.' :
       'Moradores relatam interferência em 107,9, perto do Motel Alvorada.'

@@ -1,3 +1,4 @@
+import { rescueStop } from '../../missions/road-rescue'
 import { receivers } from '../../missions/crews'
 import type { Waypoint } from '../../vehicles/training-route'
 import { rectangle } from '../blackwood/layout'
@@ -49,6 +50,7 @@ export const roadNodes = {
   garagem: parking('garagem'),
   north: { x: lane, z: 23, name: 'Rodovia 17' },
   bunker: { x: lane, z: -38, name: 'Bunker dos Caçadores' },
+  curve: access(rescueStop, 'Curva dos Pinheiros'),
   motelIn: access(-120, 'Entrada do motel'),
   posto: { x: -10, z: -245, name: 'Posto Pinheiro' },
   motel: { x: 19, z: -120, name: 'Motel Alvorada' },
@@ -82,7 +84,7 @@ export const roadNodes = {
 
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
-  'north', 'maraIn', 'bunker', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farmIn', 'irisIn', 'silent-creek',
+  'north', 'maraIn', 'bunker', 'curve', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'farmIn', 'irisIn', 'silent-creek',
   'churchIn', 'cemeteryIn', 'lakeOut', 'bridge', 'refuge', 'raven-falls', 'railIn', 'mineIn', 'galleryIn', 'railOut', 'end',
 ]
 const dirtLinks = [
@@ -122,7 +124,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 
 export const destinations = [
   'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'iris', 'bar', 'church', 'cemetery', 'pousada',
-  'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem', 'east', 'west', 'motelIn',
+  'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem', 'east', 'west', 'motelIn', 'curve',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]
 export const isDestination = (id: string): id is Destination => destinations.some(item => item === id)

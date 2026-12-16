@@ -53,9 +53,12 @@ async function approachSite(page: Page, x: number, z: number) {
 async function returnToCar(page: Page) {
   const carX = await value(page, 'car-x')
   const carZ = await value(page, 'car-z')
-  await walkTo(page, 'x', carX - 3.45)
+  // Approach from the same side as the exit. With a longer braking
+  // distance, walking straight to the left door can cross the parked car.
+  const side = (await value(page, 'x')) > carX ? 1 : -1
+  await walkTo(page, 'x', carX + side * 3.45)
   await walkTo(page, 'z', carZ)
-  await walkTo(page, 'x', carX - 1.95)
+  await walkTo(page, 'x', carX + side * 1.95)
   await expect(page.getByRole('button', { name: 'Entrar no carro' })).toBeEnabled()
   await page.keyboard.press('KeyF')
   await expect(page.locator('#metrics')).toHaveAttribute('data-seat', 'driver')

@@ -7,6 +7,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
 - Aproxime-se do [sedã preto de quatro portas](docs/QA-seda.md) e pressione **F**. Use **W** para acelerar e **S** para frear ou dar ré. O ponteiro e o visor mostram a velocidade em km/h. **P**, **D** e **R** indicam parada, avanço e ré. O tanque agora rende **2.250 m** na escala do mapa. O aviso de reserva aparece abaixo de 20%.
+- A pé, use **T** perto do sedã parado para abrir o porta-malas. Os dois grupos compartilham 12 espaços para rações, kits médicos e peças. Selecione **Levar maleta e marcar no GPS** para começar [Ecos no acostamento](docs/QA-resgate.md). Na Curva dos Pinheiros, examine as duas pulseiras com **E**. Consulte as pistas em **N → Missões paralelas**.
 - No sedã, use **C** duas vezes a partir de OFF para ouvir a **Rota 17 · 98,3 FM**. As teclas **[** e **]** e as setas do painel trocam de música. O rádio toca as quatro faixas da pasta `Radio/` em sequência e volta à primeira.
 - Sintonize **107,9 FM**, pare o carro e pressione **E** para começar [A passageira da 17](docs/QA-fm.md). Siga o GPS até o Motel Alvorada e depois ao Posto Pinheiro. Confira a escolha em **N → Missões paralelas**.
 - Use **N** para consultar a história principal ou acompanhar um dos casos paralelos. As pastas douradas nos interiores podem ser examinadas com **E**, **X** ou clique.

@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- [Ecos no acostamento](docs/QA-resgate.md) traz Vera Lins à Curva dos Pinheiros. A identificação da caçadora muda a confiança de Blackwood e o boletim da Aurora. A tecla T abre o porta-malas compartilhado do sedã com 12 espaços e uma maleta de missão.
+
 - A Rota 17 toca a seleção da pasta Radio. O painel mostra artista, música e posição na fila. A sintonia carrega uma música por vez, conserva o ponto de reprodução ao pausar e mantém o instrumental original se a lista estiver indisponível.
 
 - Corrigida a mira que podia continuar ativa quando o navegador liberava o cursor logo após a captura. Manter Z pressionado durante a saída não reativa a mira por repetição automática.
