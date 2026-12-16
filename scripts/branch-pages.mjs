@@ -10,6 +10,11 @@ execFileSync(process.execPath, ['scripts/pages-integrity.mjs','create','dist'])
 const paths = Object.keys(JSON.parse(await readFile(join('dist', manifest),'utf8')).files)
 const expected = new Set([...paths,manifest])
 for (const path of expected) {
+  // These are input files, not generated assets. Never overwrite the originals.
+  if (path.startsWith('Radio/')) {
+    if (!(await readFile(path)).equals(await readFile(join('dist',path)))) throw Error('Faixa divergente: '+path)
+    continue
+  }
   if (!['index.html','third-party-notices.txt',manifest].includes(path) && !path.startsWith('assets/')) {
     throw Error('Fora do pacote público: '+path)
   }

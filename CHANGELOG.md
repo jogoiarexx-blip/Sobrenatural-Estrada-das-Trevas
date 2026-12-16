@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- A Rota 17 toca a seleção da pasta Radio. O painel mostra artista, música e posição na fila. A sintonia carrega uma música por vez, conserva o ponto de reprodução ao pausar e mantém o instrumental original se a lista estiver indisponível.
+
 - Corrigida a mira que podia continuar ativa quando o navegador liberava o cursor logo após a captura. Manter Z pressionado durante a saída não reativa a mira por repetição automática.
 
 - [A passageira da 17](docs/QA-fm.md) adiciona uma carona sobrenatural com dois desfechos. O sedã recebe sintonia FM, boletins regionais e a faixa instrumental original *Faróis na neblina*.

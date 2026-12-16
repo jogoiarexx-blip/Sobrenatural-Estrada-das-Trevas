@@ -15,6 +15,8 @@ test('Rádio do sedã • notícias, música e carona da Rodovia 17 até a trans
   test.setTimeout(140000)
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
+  // If the media host is unavailable the original synth must still play.
+  await page.route('**/Radio/*.aac',route=>route.abort())
   await page.addInitScript(()=>{
     const create=AudioContext.prototype.createOscillator
     let notes=0
@@ -38,6 +40,7 @@ test('Rádio do sedã • notícias, música e carona da Rodovia 17 até a trans
   await expect(page.locator('#radio-line')).toContainText('Aurora')
   await press('KeyC')
   await expect(dial).toContainText('98,3')
+  await expect(page.locator('#radio-player')).toHaveAttribute('data-state','instrumental')
   const count=async()=>Number(await page.locator('html').getAttribute('data-oscillators'))
   const before=await count()
   await expect.poll(count).toBeGreaterThan(before+10)

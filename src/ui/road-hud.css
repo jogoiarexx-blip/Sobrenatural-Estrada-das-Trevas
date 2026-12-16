@@ -173,3 +173,21 @@ body:not(.campaign-ui) .dash-line {display:flex;justify-content:center}
     left:max(17.5rem,20%);right:calc(min(24rem,32vw) + 2rem)
   }
 }
+.campaign-ui #radio-player:not([hidden]) {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.55em;
+  background:linear-gradient(#0d1717,#1a2826);border:1px solid #968d72;
+  border-radius:.4em;padding:.32em;margin-bottom:.42em;pointer-events:auto
+}
+#radio-player audio {display:none}
+#radio-player div {min-width:0;line-height:1.28}
+#radio-player :is(small,strong) {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#radio-player small {color:#90dac4;text-transform:uppercase;letter-spacing:.08em;font-size:.84em}
+#radio-player strong {color:#ffe4ae;font-size:1.04em}
+#radio-player button {
+  padding:0;min-width:2.65em;min-height:2.65em;color:#ffcd80;border:1px solid #91866c;border-radius:.32em;
+  background:linear-gradient(#344443,#111919);font-size:1em;cursor:pointer
+}
+#radio-player button:is(:hover,:focus-visible) {color:#061916;background:#9be3ca}
+@media(max-height:500px) {
+  .campaign-ui .playfield:has(#radio-player:not([hidden])) #navigation-hud {right:38%}
+}

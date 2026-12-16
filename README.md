@@ -7,7 +7,8 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
 - Aproxime-se do [sedã preto de quatro portas](docs/QA-seda.md) e pressione **F**. Use **W** para acelerar e **S** para frear ou dar ré. O ponteiro e o visor mostram a velocidade em km/h. **P**, **D** e **R** indicam parada, avanço e ré. O tanque agora rende **2.250 m** na escala do mapa. O aviso de reserva aparece abaixo de 20%.
-- No sedã, **C** ou um clique no rádio muda a estação. Sintonize **107,9 FM**, pare o carro e pressione **E** para começar [A passageira da 17](docs/QA-fm.md). Siga o GPS até o Motel Alvorada e depois ao Posto Pinheiro. Confira a escolha em **N → Missões paralelas**.
+- No sedã, use **C** duas vezes a partir de OFF para ouvir a **Rota 17 · 98,3 FM**. As teclas **[** e **]** e as setas do painel trocam de música. O rádio toca as quatro faixas da pasta `Radio/` em sequência e volta à primeira.
+- Sintonize **107,9 FM**, pare o carro e pressione **E** para começar [A passageira da 17](docs/QA-fm.md). Siga o GPS até o Motel Alvorada e depois ao Posto Pinheiro. Confira a escolha em **N → Missões paralelas**.
 - Use **N** para consultar a história principal ou acompanhar um dos casos paralelos. As pastas douradas nos interiores podem ser examinadas com **E**, **X** ou clique.
 - Em **N → Missões paralelas → O trem das 2h17**, escolha **Seguir o trem no GPS**. Procure Lia na Estação da Serra e Bento no Arquivo da Mina. Mesmo fora do plantão, as anotações ficam nos balcões. [Guia de Raven Falls e capturas](docs/QA-raven-falls.md).
 - Em **N → Missões paralelas → A voz sob os trilhos**, marque a **Galeria do Eco** no GPS. Entre com **G**, use **E** junto ao vagonete e ao painel e compare as fitas no fundo da sala. A descoberta conta em **Sangue na Mina**, mesmo se você investigar antes do capítulo 5.

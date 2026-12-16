@@ -265,7 +265,7 @@ A habilidade de direção influenciará controle, estabilidade e recuperação d
 
 ### V2 · A passageira da 17
 
-O [rádio do sedã](QA-fm.md) liga a direção aos eventos de estrada da seção 29 e ao áudio da seção 40. A Aurora (91,7) divulga notícias locais e a Rota 17 (98,3) toca rock instrumental original. Uma voz em 107,9 pede carona. Ao parar perto do Motel Alvorada, o motorista encontra Lídia com uma mala vermelha. No Posto Pinheiro, a transmissão pública mobiliza outras famílias e muda os boletins da Aurora. Se o motorista escolher o canal privado, só a irmã responde. O diário guarda uma única decisão por campanha. O encontro é opcional e depende da sintonia escolhida.
+O [rádio do sedã](QA-fm.md) liga a direção aos eventos de estrada da seção 29 e ao áudio da seção 40. A Aurora (91,7) divulga notícias locais e a Rota 17 (98,3) toca as faixas da pasta Radio em ordem alfabética dos arquivos, com repetição da lista, comandos de faixa e indicação de artista e título. A faixa original *Faróis na neblina* toca quando nenhum arquivo pode ser reproduzido. Uma voz em 107,9 pede carona. Ao parar perto do Motel Alvorada, o motorista encontra Lídia com uma mala vermelha. No Posto Pinheiro, a transmissão pública mobiliza outras famílias e muda os boletins da Aurora. Se o motorista escolher o canal privado, só a irmã responde. O diário guarda uma única decisão por campanha. O encontro é opcional e depende da sintonia escolhida.
 
 ## 22. Melhorias dos veículos
 

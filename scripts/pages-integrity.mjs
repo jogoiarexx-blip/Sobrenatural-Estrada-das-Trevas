@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 const manifestName = 'pages-integrity.json'
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 const checksumPattern = /^[a-f0-9]{64}$/
-const pathPattern = /^(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/
+const pathPattern = /^(?:(?:[\w-][\w.-]*\/)*[\w-][\w.-]*|Radio\/[a-z0-9][a-z0-9_ ()-]*\.(?:aac|mp3|ogg|m4a|opus))$/i
 
 async function entries(directory, prefix = '') {
   const result = []

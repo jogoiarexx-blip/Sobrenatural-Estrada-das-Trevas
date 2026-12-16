@@ -80,6 +80,7 @@ export function createPassengerMode(scene:Scene, back:Object3D, resources:SceneR
   field:{driver():boolean; seated():boolean; outside():boolean; ready(z:number):boolean; focus():void;
     follow():void; flush():Promise<boolean>}) {
   const dial = document.querySelector<HTMLButtonElement>('#car-radio')!
+  const player = document.querySelector<HTMLElement>('#radio-player')!
   const value = dial.querySelector('b')!
   const title = dial.querySelector<HTMLElement>('.fm-program span')!
   const button = document.querySelector<HTMLButtonElement>('#passenger-action')!
@@ -107,10 +108,11 @@ export function createPassengerMode(scene:Scene, back:Object3D, resources:SceneR
     dial.style.setProperty('--dial',['0%','18%','51%','98%'][station]!)
     value.textContent=mhz
     title.textContent=name
-    document.dispatchEvent(new Event('radio-change'))
+    player.hidden=station!==2
+    document.dispatchEvent(new CustomEvent('radio-change',{detail:station===2}))
     cue(station?'emf':'switch')
     if (station===1) bulletin()
-    if (station===2) transmit('Rota 17','Tocando agora • Faróis na neblina',false)
+    if (station===2) transmit('Rota 17','Rock na estrada • Troque de faixa com [ e ].',false)
     if (station===3) {
       const stage=campaign.state.passenger
       transmit('Linha morta',stage==='aboard'?lastCall:stage?goal(stage):firstCall+' Pare e atenda com E.',false)
@@ -141,14 +143,22 @@ export function createPassengerMode(scene:Scene, back:Object3D, resources:SceneR
         step==='aboard'?lastCall:goal(step),false)
     } finally { busy=false }
   }
+  function skip(direction:number) {
+    if (station!==2 || !field.seated()) return
+    document.dispatchEvent(new CustomEvent('radio-skip',{detail:direction}))
+    field.focus()
+  }
+  player.querySelector('#radio-prev')!.addEventListener('click',()=>skip(-1),{signal})
+  player.querySelector('#radio-next')!.addEventListener('click',()=>skip(1),{signal})
   dial.addEventListener('click',tune,{signal})
   button.addEventListener('click',()=>{const step=interaction();if(step) void accept(step)},{signal})
-  signal.addEventListener('abort',()=>{ passenger.dispose(); button.hidden=dial.hidden=true },{once:true})
+  signal.addEventListener('abort',()=>{ passenger.dispose(); player.hidden=button.hidden=dial.hidden=true; document.dispatchEvent(new CustomEvent('radio-change',{detail:false})) },{once:true})
   return {
-    tune,
+    tune, skip,
     get rock() {return station===2},
     update(metrics:HTMLElement) {
       dial.hidden=!field.seated()
+      player.hidden=dial.hidden || station!==2
       const stage=campaign.state.passenger
       const next=interaction()
       button.hidden=!next

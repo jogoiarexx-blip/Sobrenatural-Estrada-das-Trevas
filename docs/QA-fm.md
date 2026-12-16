@@ -2,14 +2,14 @@
 
 ## Como jogar
 
-No volante, clique na escala do rádio ou use **C** para percorrer Aurora (91,7), Rota 17 (98,3), Linha morta (107,9) e desligado. A Aurora traz a hora, o tempo e um boletim local. Em 98,3 toca *Faróis na neblina*, composição instrumental original de oito compassos sintetizada no navegador. A música usa o volume do jogo. As chamadas têm legenda e aceitam a leitura opcional por voz local em português.
+No volante, clique na escala do rádio ou use **C** para percorrer Aurora (91,7), Rota 17 (98,3), Linha morta (107,9) e desligado. A Aurora traz a hora, o tempo e um boletim local. Em 98,3, o visor indica a posição da música, o artista e o título. Use as setas do painel ou as teclas `[` e `]` para trocar de faixa. A lista volta ao início depois da última música. Ao sair do sedã, pausar ou mudar de estação, a música para e pode ser retomada. Se nenhum arquivo estiver disponível, toca *Faróis na neblina*, composição instrumental original sintetizada no navegador. A música usa o volume do jogo. As chamadas têm legenda e aceitam a leitura opcional por voz local em português.
 
 1. Pare em 107,9 FM e use **E** para atender Lídia.
 2. Siga o GPS até a entrada do Motel Alvorada. Pare ao lado da mala vermelha e use **E** para dar carona.
 3. Pare na rodovia em frente ao Posto Pinheiro. Escolha a frequência com **C** e confirme com **E**. Em 91,7 a Aurora divulga o caso. Em 107,9 a irmã recebe a mensagem em particular.
 4. Abra **N → Missões paralelas** para conferir o desfecho. Durante uma viagem retomada, o botão de acompanhamento da passageira volta a marcar a parada no GPS.
 
-A escolha é única por campanha. O save de versão 3 aceita a ausência dos campos da viagem. Quando presentes, a fase e a soma de verificação precisam ser válidas. A missão não muda a carteira nem a formação da equipe. A aparição reutiliza a geometria de caixa da cena em uma malha instanciada. A música é programada no relógio do Web Audio e não baixa faixas externas.
+A escolha é única por campanha. O save de versão 3 aceita a ausência dos campos da viagem. Quando presentes, a fase e a soma de verificação precisam ser válidas. A missão não muda a carteira nem a formação da equipe. A aparição reutiliza a geometria de caixa da cena em uma malha instanciada. A estação usa um único elemento de áudio ligado ao volume geral pelo Web Audio. Antes da sintonia, o jogo não solicita as gravações.
 
 ## Publicação
 
@@ -53,3 +53,18 @@ O primeiro teste remoto de trânsito manteve o carro freando após a travessia d
 Na repetição da suíte na main, o teste de saída da captura do mouse falhou mantendo a mira após a liberação do cursor. O teste novo de captura curta reproduziu a falha no build 218e1e5. A entrada agora reconhece a captura mesmo quando o aviso chega após a saída e ignora a repetição de Z. A recusa de captura mantém os controles alternativos. O comando `npx playwright test camera-axes.spec.ts --repeat-each=3` passou nas 12 execuções locais após o ajuste. A suíte completa passa a ter 67 testes de navegador. O pacote de cena desta correção tem 907,25 kB e 271,96 kB com gzip.
 
 Na revisão intermediária e9ffa81, um deslocamento inicial de −803 pixels durante a captura reproduziu o giro involuntário de 4,82 radianos observado no CI. A câmera só aceita movimento relativo após a confirmação da captura. O cenário de captura curta também confere os dois ângulos da câmera. Após o ajuste, quatro repetições dos quatro cenários de mouse e teclado passaram, totalizando 16 execuções. Na medição CP03 da revisão intermediária, os tempos medianos p95 e p99 ficaram em 33,4 e 50,1 ms, com pico de 233,3 ms em SwiftShader.
+
+## Rota 17 · Biblioteca do projeto
+
+| Ordem | Artista | Música |
+|---|---|---|
+| 1 | AC/DC | Back In Black |
+| 2 | AC/DC | Thunderstruck |
+| 3 | Europe | Carrie |
+| 4 | Kansas | Carry On Wayward Son |
+
+O responsável pelo projeto forneceu os quatro arquivos AAC em `Radio/` na revisão 1868890. Os arquivos permanecem nos caminhos originais. As gravações têm direitos próprios e a autorização de uso público não foi verificada no repositório. O manifesto do Pages inclui a soma SHA-256 de cada faixa. A lista é gerada no build. Para alterá-la, use arquivos autorizados com nomes como `Artista - Musica.aac`, sem acentos ou caracteres especiais, e rode `npm run pages:prepare`.
+
+A validação de 33 arquivos abrange os quatro originais. O teste `playlist.spec.ts` verifica a ausência de requisições de música antes da sintonia, avanço, retorno, som em reprodução, pausa e mudança de estação. O cenário de Lídia simula a indisponibilidade das músicas para validar o instrumental de reserva e a continuidade da missão.
+
+Na verificação local, passaram os 157 testes de lógica e integração, os dois percursos da passageira e o teste da playlist no Chromium. Uma segunda execução com reprodução acelerada detectou sinal de áudio nas quatro faixas, a passagem automática de Kansas para AC/DC e a pausa ao desembarcar. O JavaScript de entrada passou de 8,90 a 9,59 kB com gzip. Os 18,80 MB de AAC ficam fora do carregamento inicial.
