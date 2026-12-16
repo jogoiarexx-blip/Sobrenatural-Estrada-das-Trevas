@@ -1,0 +1,47 @@
+# V2 · Rádio do sedã e A passageira da 17
+
+## Como jogar
+
+No volante, clique na escala do rádio ou use **C** para percorrer Aurora (91,7), Rota 17 (98,3), Linha morta (107,9) e desligado. A Aurora traz a hora, o tempo e um boletim local. Em 98,3 toca *Faróis na neblina*, composição instrumental original de oito compassos sintetizada no navegador. A música usa o volume do jogo. As chamadas têm legenda e aceitam a leitura opcional por voz local em português.
+
+1. Pare em 107,9 FM e use **E** para atender Lídia.
+2. Siga o GPS até a entrada do Motel Alvorada. Pare ao lado da mala vermelha e use **E** para dar carona.
+3. Pare na rodovia em frente ao Posto Pinheiro. Escolha a frequência com **C** e confirme com **E**. Em 91,7 a Aurora divulga o caso. Em 107,9 a irmã recebe a mensagem em particular.
+4. Abra **N → Missões paralelas** para conferir o desfecho. Durante uma viagem retomada, o botão de acompanhamento da passageira volta a marcar a parada no GPS.
+
+A escolha é única por campanha. O save de versão 3 aceita a ausência dos campos da viagem. Quando presentes, a fase e a soma de verificação precisam ser válidas. A missão não muda a carteira nem a formação da equipe. A aparição reutiliza a geometria de caixa da cena em uma malha instanciada. A música é programada no relógio do Web Audio e não baixa faixas externas.
+
+## Publicação
+
+O Pages já estava ligado à raiz da main. O fluxo antigo também enviava um artefato depois dos testes. Entre as duas operações, o navegador podia receber o HTML de desenvolvimento com uma referência a TypeScript. Agora a raiz contém o build e somente o Pages publica. O fluxo do repositório tem permissão de leitura.
+
+1. Edite o código em `src/`, inclusive `src/game.html`, e os recursos em `public/`. Use Node 24 e `npm ci`.
+2. Execute `npm run pages:prepare`. Revise e inclua no PR a entrada `index.html`, o diretório gerado `assets/`, os avisos e o manifesto da raiz. Inclua as exclusões de pacotes antigos.
+3. Aguarde a validação antes de integrar. O CI recompila, exige igualdade com o pacote da branch e distribui a suíte Chromium em quatro grupos. O PR também testa a abertura e controles em Chrome, Edge e Firefox.
+4. Após a integração, o Pages publica a raiz. O CI compara os SHA-256 do site com o build da mesma revisão. Se o site divergir, examine o log de verificação e a publicação automática. Para voltar à versão anterior, reverta o commit completo, incluindo o pacote.
+
+O envio direto à main pode publicar antes do fim dos testes. Preserve o fluxo por PR. Não habilite outro publicador em paralelo.
+
+## Verificação local
+
+- `npm run typecheck`, `npm run lint` e `npm test -- --maxWorkers=2` passaram, com 157 testes em 34 arquivos.
+- `npm run pages:prepare`, nova compilação por `npm run build` e `npm run pages:check` conferiram 29 arquivos.
+- `npx playwright test passenger.spec.ts` passou em dois percursos com seed 1050. A suíte verifica a sintonia por clique e teclado, geração de notas, os pontos do GPS, a viagem interrompida e a persistência de ambos os finais. Conferência visual em 1280×720 e 1024×640.
+- O pacote principal de cena passou de 900,39 para 907,21 kB, de 269,14 para 271,94 kB com gzip. O aviso de tamanho do Vite permanece.
+
+## Percurso de referência
+
+`npm run perf:report -- --grep CP03` em Chromium 158 com SwiftShader, perfil baixo, viewport 1280×720, buffer 506×284. Três viagens por versão, seed 1050, trio, rádio desligado, 2 s de aquecimento e 38 s de amostra. A tabela mostra a mediana das viagens. A rota mede o custo da atualização no percurso comum. O custo durante a música e a aparição e o desempenho em uma GTX 1050 física ainda precisam de medição específica.
+
+| Indicador | 65e19b9 | Com FM |
+|---|---:|---:|
+| FPS mediano | 59,88 | 59,88 |
+| Tempo de quadro p95 | 33,4 ms | 33,4 ms |
+| Tempo de quadro p99 | 50,1 ms | 50,1 ms |
+| FPS no 1% mais lento | 14,99 | 15,23 |
+| Máximo de chamadas de desenho amostrado | 79 | 79 |
+| Heap após coleta | 9,53 MB | 9,56 MB |
+
+Cada execução apresentou um quadro acima de 100 ms. Os picos chegaram a 166,6 ms antes e 166,7 ms depois. A terceira viagem com FM registrou p95 de 49,9 ms. As medianas de p95 e p99 ainda excedem as metas de 33,3 e 50 ms. O resultado não garante fluidez em hardware físico.
+
+Em uma cópia separada, o verificador rejeitou uma entrada que apontava para TypeScript e um pacote antigo extra. A preparação recuperou a saída correta. O build limpo da cópia replicou os 29 arquivos. A listagem dos quatro grupos Playwright soma 66 testes distintos, sem omissões ou duplicatas.

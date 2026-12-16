@@ -142,3 +142,34 @@ body:not(.campaign-ui) .dash-line {display:flex;justify-content:center}
   .campaign-ui #drive-hud[data-reserve] #drive-direction {position:absolute;bottom:100%;right:0;max-width:100%}
   .campaign-ui .playfield:has(#drive-hud[data-reserve]:not([hidden])) #navigation-hud {right:38%}
 }
+
+/* Escala analógica de FM e janela de sintonia do sedã. */
+.campaign-ui #car-radio {
+  display:grid;grid-template-columns:2em 1fr 2em;align-items:center;gap:.55em;
+  color:#ecd8ab;background:linear-gradient(#253132,#101a1c 30%,#101817 80%,#394543);
+  border:1px solid #958e78;border-radius:.5em;width:100%;margin:0 0 .42em;
+  font-size:1em;line-height:1.24;padding:.47em .74em;box-shadow:inset 0 0 0 2px #111;
+  text-align:left;pointer-events:auto;cursor:pointer
+}
+#car-radio[hidden] {display:none!important}
+#car-radio::before {content:"";width:1.68em;height:1.68em;border-radius:50%;
+  background:radial-gradient(circle,#202928 43%,#95988f 48%,#282c2b 55%,#151815 61%,#dcd3b5 65%,#363632 72%)}
+#car-radio .fm-program {grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:.8em;padding-bottom:.55em}
+#car-radio b {color:#ffcd80;font:bold 1.04em ui-monospace,monospace;letter-spacing:.04em}
+#car-radio .fm-program span {color:#d6e6d5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#car-radio .fm-dial {grid-column:2;grid-row:1;align-self:end;height:.47em;position:relative;
+  background:repeating-linear-gradient(90deg,#c0a36d 0 1px,transparent 1px 3.1%)}
+#car-radio .fm-dial::after {content:"";position:absolute;left:var(--dial,0);bottom:0;background:#ff795c;width:3px;height:.65em}
+#car-radio kbd {justify-self:end;border:1px solid #cab89288;background:#090f0f;padding:.2em .45em;border-radius:.2em}
+#car-radio[data-station="3"] b {color:#85f6db}
+#season-content .passenger-card {border-left:3px solid #e9a355}
+@media(max-width:760px) {
+  .campaign-ui #car-radio {grid-template-columns:1fr auto;gap:.2em}
+  #car-radio::before {display:none}
+  #car-radio .fm-program,#car-radio .fm-dial {grid-column:1;gap:.45em;min-width:0}
+}
+@media(min-width:1001px) {
+  .campaign-ui .playfield:has(#drive-hud:not([hidden])) #driving-interactions {
+    left:max(17.5rem,20%);right:calc(min(24rem,32vw) + 2rem)
+  }
+}

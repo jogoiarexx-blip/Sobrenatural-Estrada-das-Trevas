@@ -1,3 +1,4 @@
+import { playRoadMusic } from '../audio/road-music'
 import { effects, layers } from '../audio/effects'
 import type { Cue } from '../audio/effects'
 import { preferences } from './preferences'
@@ -7,6 +8,7 @@ export function createInterfaceSound(signal: AbortSignal) {
   let audio: AudioContext | undefined
   let master: GainNode
   let noise: AudioBuffer
+  let music: (() => void) | undefined
   let engine: OscillatorNode | undefined
   let rumble: GainNode
   let ambient: GainNode | undefined
@@ -85,7 +87,10 @@ export function createInterfaceSound(signal: AbortSignal) {
     }
   }
 
+  function stopMusic() { music?.(); music = undefined }
+  document.addEventListener('radio-change',stopMusic,options)
   function silence() {
+    stopMusic()
     window.clearTimeout(timer)
     if (engine) { engine.stop(); engine.disconnect(); rumble.disconnect(); engine = undefined }
     if (rain) { rain.stop(); rain.disconnect(); ambient?.disconnect(); rain = ambient = undefined }
@@ -95,7 +100,9 @@ export function createInterfaceSound(signal: AbortSignal) {
   document.addEventListener('soundscape', e => {
     const ctx = audio
     if (!ctx || !preferences.volume || suspended()) return
-    const {speed, weather} = (e as CustomEvent<{speed?:number; weather?:string}>).detail
+    const {speed, weather, rock} = (e as CustomEvent<{speed?:number; weather?:string; rock?:boolean}>).detail
+    if (rock && !music) music = playRoadMusic(ctx,master,noise)
+    if (!rock && music) stopMusic()
     if (speed !== undefined && !engine) {
       engine = ctx.createOscillator()
       const harmonics = new Float32Array([0,.74,.28,.12,.19,.06,.033])
@@ -127,7 +134,7 @@ export function createInterfaceSound(signal: AbortSignal) {
       rain.stop(); rain.disconnect(); ambient.disconnect(); rain = ambient = undefined
     }
     window.clearTimeout(timer)
-    if (rain || engine) timer = window.setTimeout(silence,750)
+    if (rain || engine || music) timer = window.setTimeout(silence,750)
   }, options)
   document.addEventListener('sound-effect', e => {
     const {name,pan,volume,rate} = (e as CustomEvent).detail
