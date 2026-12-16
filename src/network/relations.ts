@@ -66,7 +66,7 @@ export type NetworkAction =
 export const emptyRelations: Relations = { factions: {}, regions: {}, trusted: {}, recruits: [], cooldown: 0 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
-const score = (old: number | undefined, amount: number) => clamp((old ?? 0) + amount, -100, 100)
+export const score = (old: number | undefined, amount: number) => clamp((old ?? 0) + amount, -100, 100)
 
 export function nearestContact(point: Point, reach: number) {
   return contactIds.find(id => {

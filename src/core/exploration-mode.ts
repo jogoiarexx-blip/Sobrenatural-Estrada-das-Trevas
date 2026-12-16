@@ -307,6 +307,7 @@ export function createExplorationMode(
       if (room === 'bar' && onShift(localMinute())) return { id: 'celia', point: exploration.hunter.position }
     },
     followBroadcast: () => season?.followBroadcast(),
+    followPact: () => season?.followPact(),
     outdoorView: () => roomParty?.inside(exploration.activeId) ? undefined
       : car.seatOf(exploration.activeId) ? car.pose : exploration.hunter.position,
     minute: () => Math.max(world.environment.minute, campaign.state.world?.minute ?? 0),

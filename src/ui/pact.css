@@ -1,0 +1,22 @@
+#network-content .pact-card, #season-content .pact-card {
+  border:1px solid #8b7557; border-left:4px solid #d8a55f; padding:.8rem 1rem;
+  background:linear-gradient(125deg,#283634,#122524);color:#f5eedc;
+  border-radius:.4rem; margin:.7rem 0; line-height:1.4
+}
+.pact-card small {font:700 .76rem ui-monospace,monospace; color:#f2c885; letter-spacing:.08em}
+.pact-card blockquote {border-block:1px dashed #998664;margin:.5rem 0;padding:.65rem .1rem;color:#f4d7aa}
+#network-content .letters {display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+#network-content .letters button {
+  margin:0; min-width:0; padding:.6rem .12rem; border:2px solid #cda86e; border-radius:.25rem;
+  font:700 clamp(.76rem,2.8vw,1.05rem) Georgia,serif; background:linear-gradient(#fff3d5,#eac99a); color:#422313
+}
+.letters button::before {
+  content:''; display:block; height:2.6rem; margin-bottom:.35rem;
+  background:radial-gradient(circle at 50% 65%,#b5442b 0 7px,#812920 8px 10px,transparent 11px),
+    linear-gradient(to top right,transparent 48%,#be9969 49% 51%,transparent 52%) left top/50% 67% no-repeat,
+    linear-gradient(to top left,transparent 48%,#be9969 49% 51%,transparent 52%) right top/50% 67% no-repeat
+}
+#network-content .letters button:is(:hover,:focus-visible) {border-color:#fff;outline:2px solid #6cf1c7}
+.pact-choice {padding:.36rem 0; border-top:1px solid #796647}
+.pact-choice span {display:block;color:#f4d7aa;font-size:.86rem}
+@media(max-width:420px){#network-content .letters{grid-template-columns:1fr}.letters button::before{display:none}}

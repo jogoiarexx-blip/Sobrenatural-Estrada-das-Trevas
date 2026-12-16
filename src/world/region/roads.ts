@@ -1,3 +1,4 @@
+import { boxes } from '../../missions/pact'
 import { mast } from '../../missions/watchlight'
 import { roadEvents } from '../environment/road-events'
 import { rescueStop } from '../../missions/road-rescue'
@@ -29,6 +30,9 @@ export const roadNodes = {
   // Vehicles stop on the shoulder. The last few metres to the pole are on foot.
   east: { ...receivers.east, x:5.25 },
   west: { ...receivers.west, x:-5.25 },
+  mailIn: access(boxes.mailWest.z, 'Correio da Rodovia 17'),
+  mailWest: { ...boxes.mailWest, x: -5.25 },
+  mailEast: { ...boxes.mailEast, x: 5.25 },
   maraIn: access(-8, 'Acostamento oeste'),
   mara: { x: -7.5, z: -8, name: 'Mara Voss' },
   radio: { x: -33, z: -201, name: 'Rádio Aurora' },
@@ -90,7 +94,7 @@ export const roadNodes = {
 
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
-  'north', 'maraIn', 'bunker', 'watchIn', 'curve', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'overlook', 'farmIn', 'irisIn', 'silent-creek',
+  'north', 'maraIn', 'mailIn', 'bunker', 'watchIn', 'curve', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'cabana', 'junction', 'overlook', 'farmIn', 'irisIn', 'silent-creek',
   'churchIn', 'cemeteryIn', 'lakeOut', 'bridge', 'ascent', 'refuge', 'raven-falls', 'railIn', 'mineIn', 'galleryIn', 'railOut', 'end',
 ]
 const dirtLinks = [
@@ -106,7 +110,7 @@ const sideLinks = [
 const parkingLinks = [
   ['stationIn','station'], ['mineIn','mine'], ['galleryIn','gallery'],
   ['irisIn','iris'], ['farmIn','farm'], ['silent-creek','bar'], ['churchIn','church'], ['cemeteryIn','cemetery'],
-  ['watchIn','watch'], ['maraIn','east'], ['mara','west'], ['maraIn','mara'], ['cedarsOut','radio'], ['blackwood','posto'], ['motelIn','motel'],
+  ['mailIn','mailWest'], ['mailIn','mailEast'], ['watchIn','watch'], ['maraIn','east'], ['mara','west'], ['maraIn','mara'], ['cedarsOut','radio'], ['blackwood','posto'], ['motelIn','motel'],
   ['cedarsPark','mercado'], ['lakePark','pousada'], ['railPark','garagem'],
 ] as const
 export const districtRoads = sideLinks.map(([from, to]) => {
@@ -130,7 +134,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 
 export const destinations = [
   'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'iris', 'bar', 'church', 'cemetery', 'pousada',
-  'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem', 'east', 'west', 'motelIn', 'curve', 'watch', 'overlook', 'ascent',
+  'raven-falls', 'refuge', 'station', 'mine', 'gallery', 'garagem', 'east', 'west', 'motelIn', 'curve', 'watch', 'overlook', 'ascent', 'mailWest', 'mailEast',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]
 export const isDestination = (id: string): id is Destination => destinations.some(item => item === id)

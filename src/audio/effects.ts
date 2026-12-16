@@ -64,6 +64,7 @@ export function receiptSound(command: CampaignAction): Cue | undefined {
         case 'fuel': case 'topup': return 'fuel'
         default: return command.action.kind
       }
+    case 'pact': return command.kind === 'settle' ? 'success' : command.kind === 'assign' ? 'order' : 'record'
     case 'overnight': return 'rest'
     case 'workshop': return 'repair'
     case 'fixed-evidence': case 'evidence': case 'read': case 'relay': return 'record'
