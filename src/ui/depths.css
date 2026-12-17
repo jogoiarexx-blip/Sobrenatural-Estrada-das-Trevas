@@ -1,0 +1,19 @@
+#depth-hud {
+  box-sizing:border-box;width:min(20rem,83vw);padding:.74rem .9rem;pointer-events:auto;
+  border-radius:.32rem;border:1px solid #946f46;border-left:3px solid #db9c44;
+  background:linear-gradient(115deg,#192426f7,#0d1619ed);color:#efeee8;box-shadow:0 5px 18px #0006
+}
+#depth-hud strong {color:#f5c67d;font:600 .9rem system-ui}
+#depth-hud p {margin:.28rem 0 .6rem;font-size:.9rem;line-height:1.32}
+#depth-hud[data-danger=true] {border-color:#fc764b;background:#361c19f5}
+#depth-hud button {width:100%;min-height:2.4rem}
+#depth-hud #depth-action {margin-top:.35rem}
+#depth-hud #depth-light[aria-pressed=true] {color:#bce8fc;border-color:#75acbb;background:#1c343c}
+@media(max-height:540px) {
+  #party-stack:has(#depth-hud:not([hidden])) {max-height:66dvh;overflow:auto;pointer-events:auto}
+  #depth-hud {padding:.42rem .6rem;width:min(16rem,72vw)}
+  #depth-hud p {font-size:.8rem;margin:.19rem 0 .32rem}
+}
+@media(max-height:660px) {
+  .campaign-ui .playfield:has(#depth-hud:not([hidden])) #place-status {display:none}
+}

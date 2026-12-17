@@ -141,9 +141,9 @@ function furnishGallery(parts: Piece[], lit: Piece[]) {
   }
   put(4.2, 2.19, -1.9, 1.25, .095, 2.48, 0x489fee, lit)
   // End of the drift, sealed gate and listening desk.
-  put(0, 1.83, -8.85, 7, 3.66, .19, 0x161b23)
-  for (let i = -6; i <= 6; i++) put(i * .52, 1.83, -8.72, .085, 3.66, .093, 0x62554c)
-  for (const y of [.51, 2.94]) put(0, y, -8.64, 7, .135, .11, rust)
+  put(0, 1.83, -8.85, 3.6, 3.66, .19, 0x161b23)
+  for (let i = -3; i <= 3; i++) put(i * .52, 1.83, -8.72, .085, 3.66, .093, 0x62554c)
+  for (const y of [.51, 2.94]) put(0, y, -8.64, 3.6, .135, .11, rust)
   put(0, .96, -6.5, 4.02, .09, 1.42, timber)
   put(-.4, 1.28, -6.38, 1.95, .55, .47, iron)
   for (let i = 0; i < 3; i++) {

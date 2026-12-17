@@ -137,6 +137,14 @@ Pistas como pegadas, marcas de garras, alterações de temperatura, símbolos, g
 
 No Foto Íris, o jogador alterna entre três enquadramentos fixos e ajusta a distância de foco. A imagem latente e uma indicação por escrito confirmam o ponto de nitidez. O retrato do manequim explica um falso indício. O álbum conserva cada descoberta e permite ver o negativo invertido. Este primeiro uso da câmera fica restrito ao tripé do estúdio.
 
+### V2 · Abaixo da linha
+
+Os mineiros desligaram as bombas quando ouviram algo correndo pelos trilhos. A equipe pode restabelecer a energia da Galeria do Eco em uma missão paralela disponível também no capítulo 5. A mesa de escuta permanece acessível sem enfrentar as criaturas.
+
+O jogador escolhe o primeiro ramal. O âmbar exige controlar a direção e a altura da luz. No azul, correr denuncia a posição e agachar permite mudar de direção sem produzir outra pista. Há avisos visuais e sonoros antes do golpe. As duas passagens transversais permitem recuar e trocar de lado. As criaturas só perseguem o caçador ativo dentro do próprio ramal. Um ataque sempre deixa ao menos 1 PV.
+
+Cada painel acrescenta uma anotação em **N**. Os dois liberam a chave geral no verso da grade. A recompensa é permanente no perfil da campanha. A iluminação volta ao normal, as criaturas desaparecem e os trilhos ficam livres para exploração. [Percurso e controles](QA-abaixo-da-linha.md).
+
 ### V2 · O último apito
 
 O detector EMF da equipe acompanha a pista do motel e localiza três manifestações ao ar livre em Raven Falls. A intensidade também é indicada pelo ritmo dos bipes. Na estação e no arquivo, a luz de um capacete conduz a dois sinais. As contagens dependem da semente da campanha. O jogador pode registrá-las em qualquer ordem, por áudio ou texto. Na galeria, a aparição de Elias pede que a equipe devolva o chamado pelo caminho de volta. Uma resposta incorreta conserva as duas gravações e traz uma pista sobre a ordem.

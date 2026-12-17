@@ -1,3 +1,4 @@
+import { cabinets, end, walls } from '../../mine/depths'
 import { siteUrl } from '../../data/manifests'
 import type { GroundLayout, Point, Rectangle } from '../training-ground'
 import { isGroundFree } from '../training-ground'
@@ -68,6 +69,13 @@ export function parseInterior(raw: unknown, place: Landmark): Interior {
     if (!isGroundFree(threshold, 0.5, ground) || !isGroundFree(spawn, 0.5, ground)) throw invalid()
     return { door, threshold, spawn }
   })
+  // Extend only the gallery after validating the original foyer and doorway.
+  if (place.id === 'galeria') {
+    if (width !== 10 || depth !== 18) throw invalid()
+    bounds.minZ = end
+    obstacles.push(...walls,...cabinets)
+    cameraWalls.push(...walls)
+  }
   return { id: place.id, ground, cameraWalls, height, walls: raw.walls, floor: raw.floor, furniture, doorways }
 }
 

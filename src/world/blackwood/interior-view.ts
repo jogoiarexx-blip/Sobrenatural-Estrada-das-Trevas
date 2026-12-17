@@ -1,3 +1,4 @@
+import { furnishDepths } from '../../mine/fixtures'
 import { furnishBunker } from './bunker-fixtures'
 import { furnishIris } from './iris-fixtures'
 import { furnishRaven } from './raven-fixtures'
@@ -19,16 +20,17 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   const lamps = new MeshBasicMaterial({ color: 0xffd591 })
   const { minX, maxX, minZ, maxZ } = room.ground.bounds
   const w = maxX - minX
+  const middle = (minZ + maxZ) / 2
   const d = maxZ - minZ
   const h = room.height
   const cabin = room.doorways.some(entry => entry.door.id === 'varanda')
   const cabinet = cabin ? room.furniture[2] : undefined
   const table = cabin ? room.furniture[3] : undefined
   const pieces: Piece[] = [
-    { x: 0, y: -0.05, z: 0, w, d, h: 0.1, tint: room.floor },
-    { x: 0, y: h + 0.08, z: 0, w, d, h: 0.16, tint: room.walls },
+    { x: 0, y: -0.05, z: middle, w, d, h: 0.1, tint: room.floor },
+    { x: 0, y: h + 0.08, z: middle, w, d, h: 0.16, tint: room.walls },
     ...[minX, maxX].map(x => ({
-      x, y: h / 2, z: 0, w: 0.18, h, d, tint: room.walls,
+      x, y: h / 2, z: middle, w: 0.18, h, d, tint: room.walls,
     })),
     ...room.furniture.filter(item => item !== table && !item.kind).map(item => ({
       x: item.x, y: item.height / 2, z: item.z,
@@ -45,6 +47,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   if (room.id === 'iris') furnishIris(pieces, lit, running)
   furnishCreek(room.id, pieces, lit)
   furnishRaven(room.id, pieces, lit)
+  if (room.id === 'galeria') furnishDepths(pieces,lit)
   if (cabin) {
     const timber = 0x523728
     if (table) {
@@ -162,8 +165,8 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   // The mirror, water or latent images only occupy the tail of the light batch.
   const lights = batch([...lit, ...running], lamps)
   lights.count = lit.length
-  // Small rooms keep the shared box. Pack only dense, immutable interiors.
-  const fixed = pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas) : undefined
+  // Repeated tunnel supports and ties share the box to stay within the room buffer budget.
+  const fixed = room.id !== 'galeria' && pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas) : undefined
   const surface = fixed && !drawerParts.length ? fixed.material
     : applySurface(new MeshLambertMaterial(), atlas, 'wood', roomTextureScale)
   const batches = fixed ? [lights] : [batch(pieces, surface), lights]

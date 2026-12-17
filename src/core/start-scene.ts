@@ -209,14 +209,14 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       }
     }
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
-    const { z, direction, routeZ, interior } = mode.placeCamera(alpha)
+    const { z, direction, routeZ, interior, darkness } = mode.placeCamera(alpha)
     const seat = ui.metrics.dataset.seat
     const inVehicle = ui.blackwood && !!seat && seat !== 'foot'
     if (inVehicle !== riding) {
       riding = inVehicle
       if (qualityId === 'low') resize()
     }
-    if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0)
+    if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0, darkness)
     if(ui.blackwood) {
       camera.updateMatrixWorld()
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))

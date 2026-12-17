@@ -1,3 +1,4 @@
+import { createDepthMode } from './depth-mode'
 import { createEchoMode } from './echo-mode'
 import { fieldCamera } from './field-camera-mode'
 import { fieldTarget } from '../hunts/field-camera'
@@ -357,6 +358,10 @@ export function createExplorationMode(
     ready: readyStreet, outside: () => !interiorWorld.room(), focus,
     follow: season.followPassenger, flush: () => services?.flush() ?? Promise.resolve(true),
   })
+  const depth = world && campaign && season && createDepthMode(scene,resources.box,campaign,exploration,{
+    room:interiorWorld.room, usable:interiorWorld.usable, focus, finish:season.finishDepths,
+    light:()=>lightOn, toggle:()=>{lightOn=!lightOn;cue('switch')},
+  },signal)
   const echo = world && investigation && campaign && season && createEchoMode(scene,resources,campaign,world.ground,{
     point:interiorWorld.position, ready:readyStreet, outside:()=>!interiorWorld.room(),
     usable:()=>!car.seatOf(exploration.activeId) && interiorWorld.usable(),
@@ -445,7 +450,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['echo-action','watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['depth-action','echo-action','watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action', 'neighbor-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -645,7 +650,8 @@ export function createExplorationMode(
       refreshAction()?.click()
     } else if (event.code === 'KeyF') {
       event.preventDefault()
-      interact()
+      if (depth && interiorWorld.room()==='galeria') depth.toggle()
+      else interact()
     } else if (event.code === 'KeyG' && access) {
       event.preventDefault()
       void useDoor()
@@ -745,6 +751,7 @@ export function createExplorationMode(
           exploration.step(move, elapsed, room ? undefined : walkBlocked, room?.ground ?? ground)
         }
       }
+      depth?.step(elapsed,room,pitch,motion.crouch)
       combat?.actions(motion, elapsed, canFight, point =>
         distanceToCar(car.pose, point) < 0.72 || (!!world && !world.stream.isReady(point.z, 0.72)))
       const active = exploration.activeId
@@ -991,6 +998,7 @@ export function createExplorationMode(
         field?.update()
         investigation?.update(now, metrics)
         echo?.update(now)
+        depth?.update(metrics)
         access?.updateFurniture(position, !!room && canPlay())
         refreshAction()
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
@@ -1019,6 +1027,7 @@ export function createExplorationMode(
       return {
         z: room ? roomParty?.portal?.outside.z ?? z : z,
         interior: !!room,
+        darkness: depth?.frame(room,z,reducedMotion.matches) ?? 0,
         routeZ: seat ? regional?.gps.next?.z : undefined,
         direction: room ? 0 : (seat ? car.pose.z - car.previous.z : position.z - previous.z) * (world ? 30 : 1),
       }

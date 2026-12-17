@@ -83,6 +83,14 @@ Setores de 128 m como ponto inicial; manifestos por cidade. Carregamento assínc
 
 IndexedDB com transação atômica; manter save anterior e slot de backup. Autosave em conclusão de missão, compra, entrada segura e intervalos de exploração; não salvar durante transição inconsistente. Validar checksum para corrupção acidental (não segurança), versões e invariantes; migrações sequenciais testadas. Exportação/importação JSON com limite de tamanho e validação; nunca executar código do save. Se quota falhar, manter backup e avisar. Restaurar grafo de missões, reservas e carteira conjuntamente. Configurações separadas do progresso.
 
+## Galeria do Eco e circuitos
+
+A extensão de 30 m entra após a validação do salão de `galeria`. A posição da porta e os pontos locais da investigação original são preservados. A câmera usa as paredes e a navegação considera também os armários. Os elementos estáticos entram nos lotes do interior. Um lote adicional compartilha a geometria de caixa entre as criaturas e os indicadores. A galeria reutiliza a caixa instanciada também nos dois lotes estáticos para manter os dormentes e as escoras dentro do orçamento da sala. As instâncias das criaturas só são regravadas quando a pose, a preferência de movimento ou o circuito mudam. A saída da galeria descarta o lote e seu material.
+
+`src/mine/pursuit.ts` calcula o cone da lanterna com o deslocamento lateral do ombro, inclinação vertical e barreiras do cenário. O Cego memoriza a última posição audível durante dois segundos. Os temporizadores avançam na simulação. `src/core/depth-mode.ts` coordena avisos, dano e controles contextuais.
+
+O campo opcional `circuit` do esquema 3 usa os bits 1 (âmbar), 2 (azul) e 4 (geral). Aceita 1, 2, 3 e 7 com `circuitHash` associado à integridade da campanha. Perfis antigos começam sem o campo. O redutor exige sala, alcance e posição transitável e recusa repetições. O progresso persiste a cada acionamento. As posições e os tempos das criaturas são transitórios.
+
 ## Leitura EMF
 
 O campo opcional `echo` usa os bits 1 para a estação, 2 para o arquivo e 4 para a resposta na galeria. Apenas 1, 2, 3 e 7 são válidos. A ausência do campo significa caso aberto sem pistas. O envelope v3 mantém o checksum da campanha base e inclui `echoHash` separado quando necessário. A ação valida posição, local, progresso e resposta recalculada a partir da semente. A integração com o capítulo 5 usa a mesma evidência da folha de ponto, sem duplicar uma pista já conhecida.
