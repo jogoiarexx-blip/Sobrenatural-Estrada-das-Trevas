@@ -46,7 +46,7 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
 
   return {
     get raining() { return rain.visible },
-    update(cycle: EnvironmentCycle, camera: PerspectiveCamera, quality: Quality, interior: boolean, reduceMotion: boolean, blend: number) {
+    update(cycle: EnvironmentCycle, camera: PerspectiveCamera, quality: Quality, interior: boolean, reduceMotion: boolean, blend: number, darkness=0) {
       rain.visible = !interior && !reduceMotion && cycle.precipitation > 0.025
       if (rain.visible) {
         if (quality !== lastQuality) {
@@ -70,9 +70,9 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
         fog.near = 100
         fog.far = 430
         light.color.copy(neutralSun)
-        light.intensity = 1.15
+        light.intensity = 1.15 - darkness*1.07
         ambient.color.copy(skyLight)
-        ambient.intensity = 1.25
+        ambient.intensity = 1.25 - darkness*.92
         return
       }
       const time = dailyMinute(cycle.minute)

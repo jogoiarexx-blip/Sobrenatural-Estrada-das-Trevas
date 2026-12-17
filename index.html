@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171b20">
     <title>Sobrenatural: Estradas das Trevas</title>
-    <script type="module" crossorigin src="./assets/index-DMi3FAOW.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CZF9kUX_.css">
+    <script type="module" crossorigin src="./assets/index-XTF8tt0X.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CTrXC234.css">
   </head>
   <body>
     <main>
@@ -119,7 +119,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera, S freia ou dá ré e C troca de estação. Use Y para alternar a câmera da cabine. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. Use Y para equipar o detector EMF e I para ler um sinal de nível 5 em Raven Falls. B interage nas caçadas. A pé, C fotografa o rastro principal de Blackwood. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Dentro da Galeria do Eco, F alterna a lanterna. Ao dirigir, W acelera, S freia ou dá ré e C troca de estação. Use Y para alternar a câmera da cabine. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. Use Y para equipar o detector EMF e I para ler um sinal de nível 5 em Raven Falls. B interage nas caçadas. A pé, C fotografa o rastro principal de Blackwood. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -195,6 +195,12 @@
           <p id="vehicle-status" aria-live="polite" hidden></p>
           <aside id="radio-line" hidden aria-live="polite"><strong></strong><span></span></aside>
           <div id="party-stack">
+            <aside id="depth-hud" aria-label="Túneis da mina" hidden>
+              <strong id="depth-hint"></strong>
+              <p id="depth-alert" aria-live="polite"></p>
+              <button id="depth-light" type="button" aria-keyshortcuts="F">Acender lanterna · F</button>
+              <button id="depth-action" type="button" hidden></button>
+            </aside>
             <aside id="echo-meter" aria-label="Medidor de campo" hidden>
               <div><b>EMF</b><span id="echo-bars" aria-hidden="true"></span><strong id="echo-reading"></strong></div>
               <span id="echo-heading"></span>
