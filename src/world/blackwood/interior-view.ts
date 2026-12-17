@@ -165,8 +165,8 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   // The mirror, water or latent images only occupy the tail of the light batch.
   const lights = batch([...lit, ...running], lamps)
   lights.count = lit.length
-  // Repeated tunnel supports and ties share the box to stay within the room buffer budget.
-  const fixed = room.id !== 'galeria' && pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas) : undefined
+  // Pack the long gallery relative to its centre so millimetre coordinates fit in signed shorts.
+  const fixed = pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas, room.id === 'galeria' ? middle : undefined) : undefined
   const surface = fixed && !drawerParts.length ? fixed.material
     : applySurface(new MeshLambertMaterial(), atlas, 'wood', roomTextureScale)
   const batches = fixed ? [lights] : [batch(pieces, surface), lights]

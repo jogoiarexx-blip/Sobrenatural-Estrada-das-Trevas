@@ -1,4 +1,5 @@
-import {BoxGeometry,InstancedMesh,Scene} from 'three'
+import {Box3,BoxGeometry,InstancedMesh,Mesh,Scene} from 'three'
+import {fixtureMesh} from '../../src/world/blackwood/fixture-geometry'
 import {createInteriorView} from '../../src/world/blackwood/interior-view'
 import {createStalkerView} from '../../src/mine/stalker-view'
 import {expect,test} from 'vitest'
@@ -127,14 +128,20 @@ test('galeria e criaturas usam três lotes leves e não reenviam poses imóveis'
   view.render(0,false)
   const batches=[...interior.root.children,...scene.children]
   expect(batches).toHaveLength(3)
-  let bytes=0
+  let instances=0,geometryBytes=0
   for (const batch of batches) {
-    if (!(batch instanceof InstancedMesh)) throw Error('Lote não instanciado')
-    expect(batch.geometry).toBe(box)
-    expect(batch.count).toBeLessThanOrEqual(batch.instanceMatrix.count)
-    bytes+=batch.instanceMatrix.array.byteLength+batch.instanceColor!.array.byteLength
+    if (!(batch instanceof Mesh)) throw Error('Lote inválido')
+    if (batch instanceof InstancedMesh) {
+      expect(batch.geometry).toBe(box)
+      expect(batch.count).toBeLessThanOrEqual(batch.instanceMatrix.count)
+      instances+=batch.instanceMatrix.array.byteLength+batch.instanceColor!.array.byteLength
+    } else {
+      geometryBytes+=batch.geometry.index.array.byteLength
+      for (const name in batch.geometry.attributes) geometryBytes+=batch.geometry.attributes[name].array.byteLength
+    }
   }
-  expect(bytes).toBeLessThan(64*1024)
+  expect(instances).toBeLessThan(12*1024)
+  expect(geometryBytes+instances).toBeLessThan(244*1024)
   const actors=scene.children[0] as InstancedMesh
   const version=actors.instanceMatrix.version
   view.render(0,false)
@@ -144,5 +151,29 @@ test('galeria e criaturas usam três lotes leves e não reenviam poses imóveis'
   view.dispose()
   expect(scene.children).toHaveLength(0)
   interior.dispose()
+  box.dispose()
+})
+
+test('a malha compacta preserva limites, cores e escala da textura até o fundo',()=>{
+  const box=new BoxGeometry()
+  const parts=[
+    {x:2.8,y:1.375,z:-38.65,w:1.46,h:.19,d:.14,tint:0x62554c},
+    {x:0,y:0,z:-15,w:10,h:.1,d:48,tint:0x343c43},
+  ]
+  const full=fixtureMesh(box,parts)
+  const packed=fixtureMesh(box,parts,undefined,-15)
+  const original=new Box3().setFromObject(full),bounds=new Box3().setFromObject(packed)
+  expect(bounds.min.distanceTo(original.min)).toBeLessThan(.001)
+  expect(bounds.max.distanceTo(original.max)).toBeLessThan(.001)
+  for (const name of ['color','uv','plaster']) {
+    const a=full.geometry.getAttribute(name),b=packed.geometry.getAttribute(name)
+    for(let i=0;i<a.count;i++) for(let c=0;c<a.itemSize;c++)
+      expect(Math.abs(a.getComponent(i,c)-(name==='uv'?(c===0?b.getX(i):b.getY(i)):b.getComponent(i,c))))
+        .toBeLessThan(name==='uv'?.005:.00002)
+  }
+  for(const mesh of [full,packed]) {
+    mesh.geometry.dispose()
+    mesh.material.dispose()
+  }
   box.dispose()
 })

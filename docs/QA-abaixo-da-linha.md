@@ -32,6 +32,8 @@ Base 921855e e versão de desenvolvimento em Chromium 158, SwiftShader, CPU AMD 
 
 O cenário e as criaturas acrescentaram 3.888 triângulos e uma chamada de desenho no salão. Esta leitura antecede o reaproveitamento das poses estáticas, o ajuste de colisão dos painéis e a revisão da interface compacta. A medição cobre o salão em repouso. Não mede o custo da perseguição nem o desempenho em GTX 1050 ou em celular físico.
 
-## Geometria da versão final
+## Custo da geometria
 
-O primeiro empacotamento da sala ampliada ocupou 406.180 bytes nos dois lotes estáticos, acima do teto de 256 KiB. Ao reutilizar a caixa e o sombreador instanciado do jogo, as matrizes e cores das mesmas 490 peças passaram a ocupar 37.240 bytes. O lote animado reserva mais 6.688 bytes. São 43.928 bytes de dados de instâncias próprios da galeria. Essa conta exclui a caixa compartilhada, as texturas, o restante da cena e a memória do navegador. Um teste adicional limita a soma a 64 KiB e verifica que poses paradas não provocam outro envio de matrizes.
+O primeiro empacotamento da sala ampliada ocupou 406.180 bytes nos dois lotes estáticos, acima do teto de 256 KiB. Uma alternativa com 490 instâncias ocupou só 37.240 bytes. Em duas medições prolongadas no SwiftShader, porém, essa alternativa levou o p95 de 16,7–16,8 ms para 33,4 ms e a resolução dinâmica caiu de 676 × 380 para 568 × 319.
+
+A malha compacta preserva as 429 peças opacas em um lote com 236.808 bytes de vértices e índices. As 61 luzes consomem 4.636 bytes e o lote das criaturas e indicadores reserva 6.688 bytes. O total fica em 248.132 bytes. Essa conta exclui a caixa compartilhada, texturas e o restante da cena. A suíte mantém o limite original de 256 KiB por sala, exige menos de 12 KiB de instâncias e menos de 244 KiB no conjunto da galeria com criaturas. Outro teste compara coordenadas, cores e escalas de textura com a malha de referência.
