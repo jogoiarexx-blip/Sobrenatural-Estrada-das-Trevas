@@ -1,3 +1,4 @@
+import { showPhoto } from '../save/field-photos'
 import { huntSites } from '../hunts/catalog'
 import type { HuntSite } from '../hunts/catalog'
 import { traces, traceRecord } from '../hunts/traces'
@@ -21,22 +22,24 @@ export function writeTraces(parent: HTMLElement, site: HuntSite, mask: number) {
   parent.append(list)
 }
 
-export function updateBoard(state: Campaign, offer: Contract) {
+export function updateBoard(state: Campaign, offer: Contract, refresh=false) {
   const evidence = document.querySelector<HTMLElement>('#contract-traces')!
   const key = offer.id + '/' + state.phase + '/' + state.evidence
-  if (evidence.dataset.record !== key) {
+  if (refresh || evidence.dataset.record !== key) {
     evidence.dataset.record = key
     evidence.replaceChildren()
     if (state.phase !== 'offered') writeTraces(evidence, offer.site, state.evidence)
+    if (state.evidence & 1) showPhoto(evidence,state.seed,offer.anchor,offer.id)
   }
   for (const site of huntSites) {
     const box = document.querySelector<HTMLElement>('[data-traces="'+site.species+'"]')
     if (!box) continue
     const mask = state.fixedEvidence[site.species] ?? 0
-    if (box.dataset.mask === String(mask)) continue
+    if (!refresh && box.dataset.mask === String(mask)) continue
     box.dataset.mask = String(mask)
     box.replaceChildren()
     writeTraces(box, site, mask)
+    if (mask & 1) showPhoto(box,state.seed,site.species)
   }
 }
 

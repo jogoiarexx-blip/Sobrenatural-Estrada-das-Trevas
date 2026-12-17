@@ -1,3 +1,5 @@
+import { fieldCamera } from './field-camera-mode'
+import { fieldTarget } from '../hunts/field-camera'
 import { roadSnapshot } from '../save/road-snapshot'
 import { createRiders } from '../vehicles/riders'
 import { cabinCamera } from '../vehicles/cabin'
@@ -178,6 +180,15 @@ export function createExplorationMode(
     ghostReady: () => investigation?.diagnosis === 'fantasma',
     focus: () => canvas.focus({ preventScroll: true }),
   }, signal, campaign) : undefined
+  const field=campaign && world && combat && fieldCamera(campaign,{
+    target(){
+      const candidate=combat.photoSite()
+      return candidate && fieldTarget(candidate.site,candidate.mask,exploration.hunter.position,ground??world.ground,car.pose)
+    },
+    actor:()=>exploration.activeId,
+    position:()=>exploration.hunter.position,
+    resume(){input.reset();resetClock?.();canvas.focus({preventScroll:true})},
+  },signal)
   const services: ReturnType<typeof createServiceMode> | undefined = campaign ? createServiceMode(campaign, car, exploration, {
     room: id => roomParty?.inside(id) ? access?.entrance?.place.id : undefined,
     canOpen: () => canPlay() && !combat?.engaged() && !access?.loading,
@@ -615,6 +626,8 @@ export function createExplorationMode(
     } else if (event.code === 'KeyC' && ride && car.seatOf(exploration.activeId)) {
       event.preventDefault()
       ride.tune()
+    } else if (event.code==='KeyC' && field && !combat?.engaged()) {
+      field.open()
     } else if (ride?.rock && (event.key === '[' || event.key === ']') && car.seatOf(exploration.activeId)) {
       event.preventDefault()
       ride.skip(event.key === '[' ? -1 : 1)
@@ -686,6 +699,7 @@ export function createExplorationMode(
   })
   return {
     loaded,
+    afterRender(){field?.exposeView(canvas)},
     drawStreet(frustum){street?.draw(streetX,streetZ,indoors,frustum)},
     step(elapsed) {
       journey?.tick(elapsed)
@@ -892,7 +906,8 @@ export function createExplorationMode(
         inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
       }
       watch?.frame(z,world!.environment.elapsed,reducedMotion.matches)
-      const framing = !!iris?.frame() || !!rescue?.frame(camera,z,reducedMotion.matches,world!.environment.elapsed)
+      const photographing=!!field?.frame(camera)
+      const framing = photographing || !!iris?.frame() || !!rescue?.frame(camera,z,reducedMotion.matches,world!.environment.elapsed)
       flashlight.visible = lightOn && !seat && !framing
       if (flashlight.visible) {
         const originX = x + (room ? interiorOffsetX : 0)
@@ -914,12 +929,12 @@ export function createExplorationMode(
       }
       shadows.instanceMatrix.needsUpdate = true
       const point = regional?.gps.destination ? regional.gps.next : route.next
-      marker.root.visible = !!point
+      marker.root.visible = !photographing && !!point
       if (point) marker.root.position.set(point.x, 0.078, point.z)
 
       investigation?.render(position, (room ? access?.entrance?.place.id : undefined) ?? 'outdoor', !seat && !combat?.engaged() && !access?.loading)
       const now = performance.now()
-      combat?.render(now)
+      combat?.render(now,photographing)
       if (now - lastSnapshot >= 100) {
         hud.interact.hidden = !!room || !!access?.loading || !!combat?.engaged()
         hud.update(car, route, seat, !room && car.withinReach(position), !canPlay(), regional?.gps, services?.fuel, services?.condition)
@@ -966,6 +981,7 @@ export function createExplorationMode(
         services?.update(metrics)
         if (wheel?.open && bag) bag.disabled = !campaign?.ready
         combat?.update(metrics)
+        field?.update()
         investigation?.update(now, metrics)
         access?.updateFurniture(position, !!room && canPlay())
         refreshAction()

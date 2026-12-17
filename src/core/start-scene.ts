@@ -94,6 +94,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const progression = ui.blackwood ? document.querySelector<HTMLDialogElement>('#progression-dialog') : undefined
   const gps = ui.blackwood ? document.querySelector<HTMLDialogElement>('#gps-dialog') : undefined
   const property = ui.blackwood ? document.querySelector<HTMLDialogElement>('#property-dialog') : undefined
+  const fieldLens = ui.blackwood ? document.querySelector<HTMLDialogElement>('#field-lens') : null
   const lens = ui.blackwood ? document.querySelector<HTMLDialogElement>('#iris-lens') : undefined
   const parish = ui.blackwood ? document.querySelector<HTMLDialogElement>('#iris-book') : undefined
   const trainDialog = ui.blackwood ? document.querySelector<HTMLDialogElement>('#train-dialog') : undefined
@@ -107,7 +108,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const watch = document.querySelector<HTMLDialogElement>('#watch-dialog')
   const rescue = document.querySelector<HTMLDialogElement>('#rescue-dialog')
   const conversation = document.querySelector<HTMLDialogElement>('#line-dialog')
-  const canPlay = () => !watch?.open && !rescue?.open && !switcher?.open && !conversation?.open && !photo?.open && !equipment?.open && active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !radio?.open && !moonDialog?.open && !trainDialog?.open && !lens?.open && !parish?.open && !season?.open && document.hasFocus()
+  const canPlay = () => !fieldLens?.open && !watch?.open && !rescue?.open && !switcher?.open && !conversation?.open && !photo?.open && !equipment?.open && active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !radio?.open && !moonDialog?.open && !trainDialog?.open && !lens?.open && !parish?.open && !season?.open && document.hasFocus()
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(
@@ -186,7 +187,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   function render(now: number) {
     if (!active) return
     // A paused title overlay has no live 3D interaction. Keep the last frame until a resize or resume.
-    if (ui.shell?.paused && frozen) {
+    if ((ui.shell?.paused && frozen) || (fieldLens?.open && fieldLens.dataset.exposed)) {
       frame=requestAnimationFrame(render)
       return
     }
@@ -222,6 +223,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     }
     stream.update(z, canMove ? direction : 0, routeZ, fog.far,ui.blackwood ? frustum : undefined)
     renderer.render(scene, camera)
+    if(fieldLens?.open) mode.afterRender?.()
     if (now >= nextMetrics) {
       const { calls, triangles } = renderer.info.render
       ui.metrics.dataset.calls = String(calls)
