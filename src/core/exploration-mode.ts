@@ -1,3 +1,4 @@
+import { createEchoMode } from './echo-mode'
 import { fieldCamera } from './field-camera-mode'
 import { fieldTarget } from '../hunts/field-camera'
 import { roadSnapshot } from '../save/road-snapshot'
@@ -356,6 +357,11 @@ export function createExplorationMode(
     ready: readyStreet, outside: () => !interiorWorld.room(), focus,
     follow: season.followPassenger, flush: () => services?.flush() ?? Promise.resolve(true),
   })
+  const echo = world && investigation && campaign && season && createEchoMode(scene,resources,campaign,world.ground,{
+    point:interiorWorld.position, ready:readyStreet, outside:()=>!interiorWorld.room(),
+    usable:()=>!car.seatOf(exploration.activeId) && interiorWorld.usable(),
+    selected:()=>investigation.detector, motel:()=>investigation.power, focus, follow:season.followEcho,
+  },signal)
   const watch = world && campaign && season && createWatchMode(scene,resources,campaign,{
     position:interiorWorld.position, room:interiorWorld.room, ready:readyStreet,
     usable:()=>!car.seatOf(exploration.activeId) && interiorWorld.usable(), actor:()=>exploration.activeId,
@@ -439,7 +445,7 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['echo-action','watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action', 'neighbor-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
@@ -672,7 +678,7 @@ export function createExplorationMode(
       investigation.open()
     } else if (event.code === 'KeyI' && investigation) {
       event.preventDefault()
-      investigation.inspect()
+      if (!echo?.inspect()) investigation.inspect()
     } else if (event.code === 'KeyR' && team && canPlay()) {
       event.preventDefault()
       team.rescue()
@@ -905,6 +911,7 @@ export function createExplorationMode(
         if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
         inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
       }
+      echo?.frame(world!.environment.elapsed,reducedMotion.matches)
       watch?.frame(z,world!.environment.elapsed,reducedMotion.matches)
       const photographing=!!field?.frame(camera)
       const framing = photographing || !!iris?.frame() || !!rescue?.frame(camera,z,reducedMotion.matches,world!.environment.elapsed)
@@ -983,6 +990,7 @@ export function createExplorationMode(
         combat?.update(metrics)
         field?.update()
         investigation?.update(now, metrics)
+        echo?.update(now)
         access?.updateFurniture(position, !!room && canPlay())
         refreshAction()
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'

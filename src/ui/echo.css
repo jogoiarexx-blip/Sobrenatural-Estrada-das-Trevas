@@ -1,0 +1,36 @@
+#echo-meter,#echo-dialog {
+  color:#f0e8d6;background:linear-gradient(145deg,#223635,#10191b 65%);border:1px solid #b9905a;
+  border-radius:.5rem;box-shadow:0 .6rem 1.6rem #0006;box-sizing:border-box
+}
+#echo-meter {pointer-events:auto;padding:.58rem .75rem;width:13.8rem;max-width:85vw;font:600 .86rem ui-monospace,monospace}
+#echo-meter div {display:flex;align-items:center;gap:.64rem}
+#echo-meter b,#echo-dialog small {color:#ebbe81;letter-spacing:.14em}
+#echo-bars {position:relative;background:#091515;flex:1;height:.86rem;mask:repeating-linear-gradient(90deg,#000 0 17%,transparent 17% 20%)}
+#echo-bars::before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#72ccc1,#b3e2a6 48%,#ffcd73 68%,#ff7a55);
+  clip-path:inset(0 calc(100% - var(--power,0%)) 0 0)}
+#echo-heading {display:block;color:#abddd6;margin-top:.27rem}
+#echo-action {width:100%;margin-top:.5rem}
+#echo-meter[data-level="5"] {border-color:#ffca79}
+#echo-dialog {width:min(94vw,31rem);max-height:92dvh;overflow:auto;padding:clamp(.9rem,3vw,1.65rem);line-height:1.5}
+#echo-dialog::backdrop {background:#03090abf}
+#echo-dialog small {font:600 .7rem ui-monospace,monospace}
+#echo-title {font:normal 1.8rem Georgia,serif;margin:.4rem 0 1rem}
+#echo-notes p {margin:.62rem 0}
+#echo-strip:not(:empty) {display:flex;justify-content:space-evenly;align-items:center;padding:1rem .8rem;
+  border:1px solid #314b46;border-radius:.32rem;
+  background:linear-gradient(90deg,#8fffe512 1px,transparent 1px) 0 0/5% 100%,linear-gradient(#8fffe512 1px,transparent 1px) 0 0/100% 20%,linear-gradient(transparent 49%,#7af2c7 49% 51%,transparent 51%),#0d211f}
+#echo-strip i {width:2rem;height:3rem;background:#7af2c7;
+  clip-path:polygon(0 48%,20% 48%,34% 0,55% 85%,72% 30%,88% 48%,100% 48%,100% 52%,84% 52%,73% 41%,54% 100%,34% 18%,24% 52%,0 52%)}
+#echo-options,#echo-dialog footer {display:flex;flex-wrap:wrap;gap:.55rem;justify-content:space-between}
+#echo-dialog button {min-height:2.8rem}
+#echo-options button {flex:1;color:#0f201d;background:#e7bd7d;font-weight:700}
+#echo-result {color:#99e4d2}
+@media(max-height:530px) {
+  #echo-meter {padding:.4rem .55rem}
+  #party-stack:has(#echo-meter:not([hidden])) {max-height:66dvh;overflow:auto;pointer-events:auto}
+}
+#echo-dialog header {display:block;padding-bottom:.2rem}
+#echo-strip:not(:empty) {margin-top:1rem}
+#echo-dialog footer button {flex:1 1 7rem;font-size:.92rem;padding:.5rem .35rem}
+#echo-options button {font:700 1.1rem ui-monospace,monospace}
+#echo-options button:only-child {font:600 1rem system-ui}

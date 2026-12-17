@@ -1,3 +1,5 @@
+import { applyEcho, validEcho } from './echo'
+import type { EchoAction, EchoStage } from './echo'
 import { applyPact, ending, fieldAlly, validPact } from './pact'
 import type { Pact, PactAction } from './pact'
 import { applyWatch, validWatch } from './watchlight'
@@ -46,6 +48,7 @@ interface WorldProgress {
 
 export interface Campaign {
   pact?: Pact
+  echo?: EchoStage
   watch?: WatchStage
   cargo?: Cargo
   rescue?: Rescue
@@ -75,6 +78,7 @@ export interface Campaign {
 
 export type CampaignAction =
   | PactAction
+  | EchoAction
   | WatchAction
   | RescueAction
   | PassageAction
@@ -118,11 +122,15 @@ function linkEvidence(state: Campaign): Campaign {
     return clues === s.clues ? state : { ...state, season: { ...s, clues } }
   }
   if (s?.step !== 5) return state
-  const clues = s.clues | (state.train === 'closed' ? 1 : 0) | (state.gallery === 'resolved' || state.signalStage === 3 ? 2 : 0)
+  const clues = s.clues | (state.train === 'closed' || state.echo === 7 ? 1 : 0) | (state.gallery === 'resolved' || state.signalStage === 3 ? 2 : 0)
   return clues === s.clues ? state : { ...state, season: { ...s, clues } }
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'echo') {
+    const next = applyEcho(state, action)
+    return next === state ? state : linkEvidence(next)
+  }
   if (action.type === 'pact') return applyPact(state, action)
   if (action.type === 'watch') return applyWatch(state,action)
   if (action.type === 'cargo' || action.type === 'rescue') return applyRescue(state,action)
@@ -310,13 +318,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { pact, watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { echo, pact, watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(echo ? { echo, echoHash: checksum([integrityHash, echo]) } : {}),
     ...(pact ? { pact, pactHash: checksum([integrityHash, pact]) } : {}),
     ...(watch ? { watch, watchHash: checksum([integrityHash, watch]) } : {}),
     ...(cargo ? { cargo, cargoHash: checksum([integrityHash, cargo]) } : {}),
@@ -361,6 +370,10 @@ export function decodeCampaign(raw: unknown) {
     const estate = validateEstate(raw.estate)
     if (!estate || raw.estateIntegrityHash !== checksum([integrity, raw.estate])) return
     state.estate = estate
+  }
+  if (raw.echo !== undefined || raw.echoHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !validEcho(raw.echo) || raw.echoHash !== checksum([integrity,raw.echo])) return
+    state.echo = raw.echo
   }
   if (raw.watch !== undefined || raw.watchHash !== undefined) {
     if (raw.schemaVersion !== 3 || !validWatch(raw.watch,!!state.estate?.bunker) ||
