@@ -41,6 +41,7 @@ export function createInvestigationMode(
   let journal = emptyJournal()
   let tool: Tool = 'inspect'
   let store: Awaited<ReturnType<typeof openInvestigationStore>> | undefined
+  let power = 0
   let ready = false
   let status = 'Carregando registro…'
   let revision = 0
@@ -139,6 +140,8 @@ export function createInvestigationMode(
 
   return {
     open: hud.open,
+    get detector() { return tool === 'emf' },
+    get power() { return power },
     get diagnosis() { return journal.confirmed },
     inspect,
     render(point: Point, area: Area, onFoot: boolean) {
@@ -158,6 +161,7 @@ export function createInvestigationMode(
       const strength = trace?.tool === 'emf'
         ? Math.max(1, 5 - Math.floor(Math.hypot(point.x - trace.point.x, point.z - trace.point.z) / 1.6))
         : 0
+      power = strength
       const message = usable && now < noticeUntil ? notice
         : clue ? `${clue.name} · ${toolNames[clue.tool]}${strength ? ` · EMF ${strength}/5` : ''}`
           : strength ? `Detector EMF · ${strength}/5` : ''

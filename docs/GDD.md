@@ -137,6 +137,12 @@ Pistas como pegadas, marcas de garras, alterações de temperatura, símbolos, g
 
 No Foto Íris, o jogador alterna entre três enquadramentos fixos e ajusta a distância de foco. A imagem latente e uma indicação por escrito confirmam o ponto de nitidez. O retrato do manequim explica um falso indício. O álbum conserva cada descoberta e permite ver o negativo invertido. Este primeiro uso da câmera fica restrito ao tripé do estúdio.
 
+### V2 · O último apito
+
+O detector EMF da equipe acompanha a pista do motel e localiza três manifestações ao ar livre em Raven Falls. A intensidade também é indicada pelo ritmo dos bipes. Na estação e no arquivo, a luz de um capacete conduz a dois sinais. As contagens dependem da semente da campanha. O jogador pode registrá-las em qualquer ordem, por áudio ou texto. Na galeria, a aparição de Elias pede que a equipe devolva o chamado pelo caminho de volta. Uma resposta incorreta conserva as duas gravações e traz uma pista sobre a ordem.
+
+A chapa de Elias identifica a folha de ponto em Sangue na Mina, mesmo se encontrada antes do capítulo. A gravação e o resgate continuam necessários. Consulte [a rota de investigação](QA-ultimo-apito.md).
+
 ### V2 · Câmera de campo
 
 Na área da caçada, o jogador a pé pode enquadrar o rastro principal ainda desconhecido entre 1 e 8 metros, desde que o caminho esteja livre. A lente aponta para o vestígio. Ajustar o foco revela uma imagem latente que varia conforme a espécie. O jogador compara a chapa e a descrição com duas leituras. Uma conclusão incorreta dá uma dica e permite nova tentativa. O acerto registra a mesma pista que a coleta presencial e pode deixar uma miniatura no diário.

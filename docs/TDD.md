@@ -83,6 +83,12 @@ Setores de 128 m como ponto inicial; manifestos por cidade. Carregamento assínc
 
 IndexedDB com transação atômica; manter save anterior e slot de backup. Autosave em conclusão de missão, compra, entrada segura e intervalos de exploração; não salvar durante transição inconsistente. Validar checksum para corrupção acidental (não segurança), versões e invariantes; migrações sequenciais testadas. Exportação/importação JSON com limite de tamanho e validação; nunca executar código do save. Se quota falhar, manter backup e avisar. Restaurar grafo de missões, reservas e carteira conjuntamente. Configurações separadas do progresso.
 
+## Leitura EMF
+
+O campo opcional `echo` usa os bits 1 para a estação, 2 para o arquivo e 4 para a resposta na galeria. Apenas 1, 2, 3 e 7 são válidos. A ausência do campo significa caso aberto sem pistas. O envelope v3 mantém o checksum da campanha base e inclui `echoHash` separado quando necessário. A ação valida posição, local, progresso e resposta recalculada a partir da semente. A integração com o capítulo 5 usa a mesma evidência da folha de ponto, sem duplicar uma pista já conhecida.
+
+O medidor consome o sinal existente do motel. Para as leituras externas, o cliente verifica se o setor está pronto e se o caminho está livre antes de apresentar o sinal e ao abrir o painel. Uma instância de desenho em lote e um halo compartilham a geometria e a textura da cena. A visão é criada apenas na aproximação. A simulação para durante a leitura. O áudio da sequência é cancelado ao sair ou gravar. O HUD respeita a seleção de ferramenta, os interiores, o veículo e o combate.
+
 ## Fotografia de campo
 
 O HUD consulta a caçada ativa e testa o rastro de índice zero contra o cenário e o sedã. Ao abrir o diálogo, a simulação para. A cena oculta os marcadores, aponta a câmera a partir do jogador e copia o quadro imediatamente depois de renderizar. O Canvas 2D combina o quadro com uma figura procedural por espécie. A nitidez varia com um filtro CSS sobre a mesma imagem até o fechamento, sem renderizar o mundo novamente a cada ajuste.

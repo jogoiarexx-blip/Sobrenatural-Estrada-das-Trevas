@@ -8,6 +8,7 @@ import './ui/rescue.css'
 import './ui/watch.css'
 import './ui/pact.css'
 import './ui/traces.css'
+import './ui/echo.css'
 import './road/title.css'
 import { createShell } from './ui/shell'
 
