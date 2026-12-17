@@ -1,3 +1,4 @@
+import { wet, shaftRoom } from '../mine/shaft'
 import { createDepthMode } from './depth-mode'
 import { createEchoMode } from './echo-mode'
 import { fieldCamera } from './field-camera-mode'
@@ -361,7 +362,14 @@ export function createExplorationMode(
   const depth = world && campaign && season && createDepthMode(scene,resources.box,campaign,exploration,{
     room:interiorWorld.room, usable:interiorWorld.usable, focus, finish:season.finishDepths,
     light:()=>lightOn, toggle:()=>{lightOn=!lightOn;cue('switch')},
-  },signal)
+  },signal,resources.surfaces,down=>{
+    if (!roomParty?.ride(down)) return false
+    pitch=0
+    cameraYaw.clear()
+    input.reset()
+    lastSnapshot=-Infinity
+    return true
+  })
   const echo = world && investigation && campaign && season && createEchoMode(scene,resources,campaign,world.ground,{
     point:interiorWorld.position, ready:readyStreet, outside:()=>!interiorWorld.room(),
     usable:()=>!car.seatOf(exploration.activeId) && interiorWorld.usable(),
@@ -746,7 +754,8 @@ export function createExplorationMode(
         if (dodge) {
           exploration.move(id, dodge, elapsed, walkBlocked, ground)
         } else {
-          const pace = healing ? 0 : motion.crouch ? .43 : combat?.aiming ? 0.56 : 1
+          const water=room===shaftRoom && wet(exploration.hunter.position,campaign?.state.shaft)
+          const pace = healing ? 0 : motion.crouch ? .43 : water ? .68 : combat?.aiming ? 0.56 : 1
           const move = pace === 1 ? motion : { ...motion, right: motion.right * pace, forward: motion.forward * pace, sprint: false }
           exploration.step(move, elapsed, room ? undefined : walkBlocked, room?.ground ?? ground)
         }
@@ -776,7 +785,8 @@ export function createExplorationMode(
         if (stride > (motion.sprint ? 1.65 : 1.22)) {
           stride = 0
           const surface = room ? 'floor' : Math.abs(exploration.hunter.position.x) < 5 ? 'road' : 'earth'
-          document.dispatchEvent(new CustomEvent('footstep', { detail: { surface, quiet: motion.crouch } }))
+          if (room===shaftRoom && wet(exploration.hunter.position,campaign?.state.shaft)) cue('splash')
+          else document.dispatchEvent(new CustomEvent('footstep', { detail: { surface, quiet: motion.crouch } }))
         }
       }
       if (!car.seatOf(active)) {

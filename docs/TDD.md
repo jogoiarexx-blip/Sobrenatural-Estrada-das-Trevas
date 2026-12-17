@@ -83,6 +83,14 @@ Setores de 128 m como ponto inicial; manifestos por cidade. Carregamento assínc
 
 IndexedDB com transação atômica; manter save anterior e slot de backup. Autosave em conclusão de missão, compra, entrada segura e intervalos de exploração; não salvar durante transição inconsistente. Validar checksum para corrupção acidental (não segurança), versões e invariantes; migrações sequenciais testadas. Exportação/importação JSON com limite de tamanho e validação; nunca executar código do save. Se quota falhar, manter backup e avisar. Restaurar grafo de missões, reservas e carteira conjuntamente. Configurações separadas do progresso.
 
+## Poço Nove
+
+O acesso à galeria mantém a porta externa e alterna a planta ativa ao viajar. A equipe presente muda de piso em conjunto. O embarque redefine posição anterior, orientação e entrada de movimento. A malha da galeria é liberada na descida e reconstruída na volta com o mesmo atlas. A sala inferior só cria seus três lotes quando aparece na câmera. A saída descarta os materiais e buffers locais e mantém a caixa compartilhada.
+
+Em `src/mine/shaft.ts`, a simulação fixa congela a posição de cada alvo no aviso. O impacto usa o ponto atual do caçador. A transação exige uma origem junto à corrente correta e uma posição livre fora do golpe. Os ataques espontâneos não rompem as correntes. O controle em `src/core/shaft-mode.ts` separa o tempo de recuperação das animações e bloqueia ações duplicadas durante a gravação.
+
+O campo opcional `shaft` do esquema 3 exige `circuit = 7`. A soma `shaftHash` inclui o resumo do perfil, o circuito e a etapa. As etapas lara ou davi registram o primeiro resgate, pair registra os dois, west ou east identificam a corrente quebrada, drained registra a drenagem e safe registra a evacuação. Perfis anteriores funcionam sem o campo. O jogo salva as etapas e não retoma uma onda em curso.
+
 ## Galeria do Eco e circuitos
 
 A extensão de 30 m entra após a validação do salão de `galeria`. A posição da porta e os pontos locais da investigação original são preservados. A câmera usa as paredes e a navegação considera também os armários. Os elementos estáticos entram nos lotes do interior. Um lote adicional compartilha a geometria de caixa entre as criaturas e os indicadores. A malha fixa da galeria usa coordenadas relativas ao centro em milímetros (Int16), cores lineares normalizadas em Uint16 e UV em meia precisão. A escala e a origem do objeto repõem as coordenadas locais. A malha continua usando a mesma densidade de textura das salas empacotadas. As demais salas conservam a precisão anterior. As instâncias das criaturas só são regravadas quando a pose, a preferência de movimento ou o circuito mudam. A saída da galeria descarta o lote e seu material.

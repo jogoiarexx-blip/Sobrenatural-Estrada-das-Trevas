@@ -1,3 +1,4 @@
+import { shaftRoom } from '../../mine/shaft'
 import type { BoxGeometry, Scene, Texture } from 'three'
 import { clearPath } from '../training-ground'
 import type { Point } from '../training-ground'
@@ -21,6 +22,7 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
   const drawer = document.querySelector<HTMLButtonElement>('#drawer-action')!
   const examine = document.querySelector<HTMLButtonElement>('#photo-action')!
   const tap = document.querySelector<HTMLButtonElement>('#tap-action')!
+  let lower = false
   let running = false
   function nearTap(point: Point) {
     const target = view?.tap?.point
@@ -93,7 +95,21 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       document.dispatchEvent(new CustomEvent('field-cue', { detail: 'switch' }))
     },
     expose(on: boolean) { if (room?.id === 'iris') view?.setRunning(on) },
-    get room() { return room },
+    get room() { return lower ? shaftRoom : room },
+    changeFloor(down:boolean) {
+      if (room?.id!=='galeria' || lower===down) return false
+      if (down) {
+        view?.dispose()
+        view=undefined
+      } else {
+        view=createInteriorView(geometry,room,atlas)
+        view.setLighting(lit)
+        scene.add(view.root)
+      }
+      lower=down
+      message(down?'Poço Nove · Nível inferior':'Galeria do Eco · Interior')
+      return true
+    },
     get entrance() { return entrance },
     get loading() { return loading },
     exitNear(point: Point) {
@@ -123,6 +139,7 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       }
     },
     leave() {
+      lower = false
       running = false
       tap.hidden = true
       tap.textContent = 'Abrir torneira'
@@ -139,7 +156,7 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
       message('')
     },
     update(near: Access | undefined, inside: boolean, canExit: boolean, usable: boolean) {
-      action.hidden = !near && !inside && !loading
+      action.hidden = lower || (!near && !inside && !loading)
       action.disabled = !usable || loading || (inside && !canExit)
       const label = loading ? 'Carregando interior…'
         : inside ? 'Sair do interior'

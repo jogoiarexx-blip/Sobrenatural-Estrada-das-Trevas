@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- [Poço Nove](docs/QA-poco-nove.md) abre o piso inundado de Raven Falls. O elevador leva a equipe até dois sobreviventes. O Afogado tem duas fases e uma fraqueza ligada ao som das correntes. Cada resgate e cada corrente rompida ficam salvos.
+
 - Em [Abaixo da linha](docs/QA-abaixo-da-linha.md), a Galeria do Eco ganha dois túneis conectados. A Sombra recua diante da lanterna e o Cego segue o último ruído. A campanha guarda cada circuito religado. A chave geral restaura a luz e encerra as perseguições.
 
 - Em [O último apito](docs/QA-ultimo-apito.md), o detector EMF indica intensidade, direção e distância até os ecos de Raven Falls. As leituras ficam na campanha. A resposta ao mineiro identifica a folha de ponto do capítulo 5 e mantém o resgate no pátio. O medidor também acompanha a pista do Motel Alvorada.

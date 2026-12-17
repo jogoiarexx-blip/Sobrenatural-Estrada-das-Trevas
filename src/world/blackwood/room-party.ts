@@ -1,3 +1,4 @@
+import { landing, lift, near, shaftRoom } from '../../mine/shaft'
 import { distance } from '../../ai/local-navigation'
 import { hunterIds, hunterRadius } from '../../characters/exploration'
 import type { Exploration, HunterId } from '../../characters/exploration'
@@ -48,12 +49,26 @@ export function createRoomParty(access: Access, exploration: Exploration, outsid
 
   return {
     get portal() { return portal },
+    ride(down:boolean) {
+      const id=exploration.activeId
+      if (!members.has(id) || !near(exploration.hunter.position,down?lift:landing,2.15) ||
+          !access.changeFloor(down)) return false
+      const z=down?landing.z:-35.05
+      let offset=1
+      for (const member of members) {
+        exploration.place(member,{x:member===id?0:offset,z},Math.PI)
+        if (member!==id) offset=-offset
+      }
+      exploration.yaw=0
+      return true
+    },
     inside(id: HunterId) { return members.has(id) },
     roomFor(id: HunterId) { return members.has(id) ? access.room : undefined },
     sameSpace(a: HunterId, b: HunterId) { return members.has(a) === members.has(b) },
     async use(id: HunterId): Promise<boolean> {
       const position = exploration.states[id].position
       if (members.has(id)) {
+        if (access.room===shaftRoom) return false
         const exit = access.exitNear(position)
         if (!exit) return false
         portal = exit.door

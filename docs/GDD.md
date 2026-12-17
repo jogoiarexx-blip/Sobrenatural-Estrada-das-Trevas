@@ -137,6 +137,14 @@ Pistas como pegadas, marcas de garras, alterações de temperatura, símbolos, g
 
 No Foto Íris, o jogador alterna entre três enquadramentos fixos e ajusta a distância de foco. A imagem latente e uma indicação por escrito confirmam o ponto de nitidez. O retrato do manequim explica um falso indício. O álbum conserva cada descoberta e permite ver o negativo invertido. Este primeiro uso da câmera fica restrito ao tripé do estúdio.
 
+### V2 · Poço Nove
+
+A energia restaurada em **Abaixo da linha** desperta o guincho da mina. No nível inferior, Lara e Davi pedem socorro em passarelas opostas. Os capacetes marcam as posições. A água reduz a velocidade e impede correr pelo centro. Cada sobrevivente libertado orienta o caçador e segue até o elevador.
+
+Depois dos dois resgates, o Afogado lança ondas na direção do caçador. Para quebrar uma corrente é preciso bater no metal e escapar do círculo antes do impacto. A segunda fase encurta o aviso. A última corrente libera a drenagem. A missão termina ao subir com os mineiros. A recompensa é o acesso permanente ao poço seco. É possível recuar sem perder o progresso.
+
+O resgate aceita a formação atual da equipe e preserva os casos do capítulo 5. [Roteiro de jogo](QA-poco-nove.md).
+
 ### V2 · Abaixo da linha
 
 Os mineiros desligaram as bombas quando ouviram algo correndo pelos trilhos. A equipe pode restabelecer a energia da Galeria do Eco em uma missão paralela disponível também no capítulo 5. A mesa de escuta permanece acessível sem enfrentar as criaturas.

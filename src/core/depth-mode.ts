@@ -1,4 +1,6 @@
-import type { Scene, BoxGeometry } from 'three'
+import { createShaftMode } from './shaft-mode'
+import { shaftRoom } from '../mine/shaft'
+import type { Scene, BoxGeometry, Texture } from 'three'
 import { cue } from '../audio/effects'
 import type { Exploration } from '../characters/exploration'
 import { controlAt, gate, goal } from '../mine/depths'
@@ -9,7 +11,7 @@ import type { createCampaignMode } from './campaign-mode'
 
 export function createDepthMode(scene:Scene, box:BoxGeometry, campaign:ReturnType<typeof createCampaignMode>,
   exploration:Exploration, field:{room():string|undefined; usable():boolean; light():boolean; toggle():void; focus():void; finish():void},
-  signal:AbortSignal) {
+  signal:AbortSignal,atlas:Texture|undefined,ride:(down:boolean)=>boolean) {
   const hud=document.getElementById('depth-hud')!
   const hint=document.getElementById('depth-hint')!
   const alert=document.getElementById('depth-alert')!
@@ -19,6 +21,7 @@ export function createDepthMode(scene:Scene, box:BoxGeometry, campaign:ReturnTyp
   let view:ReturnType<typeof createStalkerView>|undefined
   let message='',remaining=0,busy=false
   function say(text:string) {message=text;remaining=3}
+  const shaft=createShaftMode(scene,box,atlas,campaign,exploration,ride,say,field.finish,signal)
   function toggle() {
     if (!field.usable() || field.room()!=='galeria') return
     field.toggle()
@@ -27,6 +30,11 @@ export function createDepthMode(scene:Scene, box:BoxGeometry, campaign:ReturnTyp
   torch.addEventListener('click',toggle,{signal})
   action.addEventListener('click',async()=>{
     if (busy || !field.usable() || field.room()!=='galeria') return
+    if (campaign.state.circuit===7) {
+      field.focus()
+      await shaft.use()
+      return
+    }
     const position={...exploration.hunter.position}
     const target=controlAt(position,campaign.state.circuit)
     if (!target) return
@@ -51,7 +59,8 @@ export function createDepthMode(scene:Scene, box:BoxGeometry, campaign:ReturnTyp
     toggle,
     step(dt:number,room:Interior|undefined,pitch:number,quiet:boolean) {
       if (remaining>0) remaining-=dt
-      if (room?.id!=='galeria' || !campaign.ready || campaign.state.circuit===7) return
+      if (room?.id!=='galeria' || !campaign.ready) return
+      if (campaign.state.circuit===7) {shaft.step(dt,room);return}
       const hunter=exploration.hunter
       const beam={on:field.light(),yaw:exploration.yaw,pitch}
       for (const foe of foes) {
@@ -70,6 +79,11 @@ export function createDepthMode(scene:Scene, box:BoxGeometry, campaign:ReturnTyp
       }
     },
     frame(room:Interior|undefined,z:number,reduced:boolean) {
+      shaft.frame(room,z,reduced)
+      if (room===shaftRoom) {
+        if (view) {view.dispose();view=undefined}
+        return (campaign.state.shaft==='drained'||campaign.state.shaft==='safe') ? .03 : .24
+      }
       if(room?.id!=='galeria') {
         if(view) release()
         return 0
@@ -88,22 +102,23 @@ export function createDepthMode(scene:Scene, box:BoxGeometry, campaign:ReturnTyp
       if (!inside) return
       metrics.dataset.circuit=String(code)
       if (!visible) return
-      const target=controlAt(p,code)
+      const info=code===7?shaft.describe(metrics,remaining>0?message:''):undefined
+      const target=info?shaft.target():controlAt(p,code)
       const lit=field.light()
       const foe=p.x<0?foes[0]!:foes[1]!
       const lane=p.z<gate && Math.abs(p.x)>1 && p.z>=-33
-      const warning=code===7?'Área segura':!lane? p.z< -33?'Passagem de serviço · Cruze para o outro lado.':'Âmbar à esquerda • Azul à direita'
+      const warning=!lane? p.z< -33?'Passagem de serviço · Cruze para o outro lado.':'Âmbar à esquerda • Azul à direita'
         :foe.state==='warning'?'Ataque iminente! Afaste-se.'
         :foe.state==='held'?'Mantenha o feixe · '+Math.floor(foe.exposure/.85*100)+'%'
         :foe.state==='faded'?'Passagem livre por alguns segundos.'
         :foe.kind==='sombra'?'Sombra · Mire a lanterna na criatura.'
         :foe.state==='chasing'?'O Cego ouviu você! Afaste-se e agache.'
         :'O Cego ouve passos. Segure K para andar agachado.'
-      const text=remaining>0 && foe.state!=='warning'?message:warning
-      const task=code===7?'Energia restaurada':code===3?'Chave geral · Atrás da grade':code===1?'Falta o circuito azul':code===2?'Falta o circuito âmbar':'Circuitos 0/2 · Siga os trilhos'
+      const text=info?.text??(remaining>0 && foe.state!=='warning'?message:warning)
+      const task=info?.title??(code===3?'Chave geral · Atrás da grade':code===1?'Falta o circuito azul':code===2?'Falta o circuito âmbar':'Circuitos 0/2 · Siga os trilhos')
       if (hint.textContent!==task) hint.textContent=task
       if (alert.textContent!==text) alert.textContent=text
-      hud.dataset.danger=String(lane && code!==7 && foe.state==='warning')
+      hud.dataset.danger=String(info?.danger??(lane && foe.state==='warning'))
       metrics.dataset.shadow=code===7?'faded':foes[0]!.state
       metrics.dataset.listener=code===7?'faded':foes[1]!.state
       if (torch.getAttribute('aria-pressed')!==String(lit)) {
@@ -111,7 +126,7 @@ export function createDepthMode(scene:Scene, box:BoxGeometry, campaign:ReturnTyp
         torch.setAttribute('aria-pressed',String(lit))
       }
       if (action.hidden===!!target) action.hidden=!target
-      if (action.disabled!==busy) action.disabled=busy
+      if (action.disabled!==(busy||shaft.busy)) action.disabled=busy||shaft.busy
       if (target && action.textContent!==target.label) action.textContent=target.label
     },
   }
