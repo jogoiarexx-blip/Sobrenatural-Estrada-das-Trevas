@@ -137,6 +137,12 @@ Pistas como pegadas, marcas de garras, alterações de temperatura, símbolos, g
 
 No Foto Íris, o jogador alterna entre três enquadramentos fixos e ajusta a distância de foco. A imagem latente e uma indicação por escrito confirmam o ponto de nitidez. O retrato do manequim explica um falso indício. O álbum conserva cada descoberta e permite ver o negativo invertido. Este primeiro uso da câmera fica restrito ao tripé do estúdio.
 
+### V2 · Câmera de campo
+
+Na área da caçada, o jogador a pé pode enquadrar o rastro principal ainda desconhecido entre 1 e 8 metros, desde que o caminho esteja livre. A lente aponta para o vestígio. Ajustar o foco revela uma imagem latente que varia conforme a espécie. O jogador compara a chapa e a descrição com duas leituras. Uma conclusão incorreta dá uma dica e permite nova tentativa. O acerto registra a mesma pista que a coleta presencial e pode deixar uma miniatura no diário.
+
+A foto de campo serve nas quatro caçadas fixas com rastros e em contratos das cinco espécies. O Quarto 12, os capítulos da temporada e o tripé do Foto Íris conservam as próprias regras. O jogador ainda precisa cruzar o achado com outra fonte para identificar a ameaça. [Guia e verificação](QA-camera-de-campo.md).
+
 ### V2 · Rastros e instintos
 
 Nas caçadas fixas, na temporada e nos contratos de Blackwood, o registro de campo mostra o nome e o símbolo da pista. Cada tipo de vestígio tem uma assinatura sonora e uma descrição escrita. A leitura das duas fontes permite antecipar um comportamento no encontro. A fonte alternativa dos contratos traz uma observação própria. Ela substitui a confirmação, mas o rastro principal continua necessário.

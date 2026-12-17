@@ -9,24 +9,30 @@ export function createCombatHud() {
   const energyLabel = document.querySelector<HTMLElement>('#energy-label')!
   const message = document.querySelector<HTMLElement>('#combat-message')!
   action.hidden = false
+  function label(element:HTMLElement, text:string) {
+    if (element.textContent !== text) element.textContent = text
+  }
+  function show(element:HTMLElement, visible:boolean) {
+    if (element.hidden === visible) element.hidden = !visible
+  }
 
   return {
     action,
     announce(text: string) { if (message.textContent !== text) message.textContent = text },
     update(view: { hunt: boolean; active: boolean; aim: boolean; hit: boolean; available: boolean; ammo: string; targets: number; energy: number }) {
-      action.hidden = view.hunt
-      action.disabled = !view.available
-      action.textContent = view.active ? 'Encerrar combate' : 'Treino de combate'
-      panel.hidden = !view.active && !message.textContent
-      reticle.hidden = !view.aim
+      show(action, !view.hunt)
+      if (action.disabled === view.available) action.disabled = !view.available
+      label(action, view.active ? 'Encerrar combate' : 'Treino de combate')
+      show(panel, view.active || !!message.textContent)
+      show(reticle, view.aim)
       reticle.classList.toggle('hit', view.hit)
-      ammo.textContent = view.ammo
-      target.textContent = view.active ? `${view.hunt ? 'Criaturas ativas' : 'Ecos restantes'} · ${view.targets}` : ''
-      energy.value = view.energy
+      label(ammo, view.ammo)
+      label(target, view.active ? `${view.hunt ? 'Criaturas ativas' : 'Ecos restantes'} · ${view.targets}` : '')
+      if (energy.value !== view.energy) energy.value = view.energy
       const campaign = document.body.classList.contains('campaign-ui')
-      energyLabel.hidden = !campaign || !view.active
-      stamina.hidden = campaign
-      stamina.textContent = view.active ? `Fôlego · ${view.energy}%` : ''
+      show(energyLabel, campaign && view.active)
+      show(stamina, !campaign)
+      label(stamina, view.active ? `Fôlego · ${view.energy}%` : '')
     },
   }
 }

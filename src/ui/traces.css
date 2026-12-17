@@ -14,3 +14,47 @@
 @media(max-width:660px) {
   .campaign-ui #hunt-hud {font-size:.76rem;max-width:64%;top:6rem}
 }
+
+/* Câmera portátil de investigação */
+#hunt-hud #field-camera {color:#ffdf9a;border-color:#b79757;background:#362a19;min-height:2.45rem}
+#field-lens {box-sizing:border-box;width:min(93vw,43rem);max-height:96dvh;overflow:auto;padding:clamp(.8rem,2.3vw,1.55rem);
+  background:linear-gradient(120deg,#1d2928,#111918 68%);color:#eee8d9;border:1px solid #99876e;border-radius:.42rem;
+  box-shadow:0 1.4rem 5rem #010504af;scrollbar-width:thin}
+#field-lens header,#field-tuning,#field-answers {display:flex;align-items:center;gap:.85rem;justify-content:space-between}
+#field-lens small {font:600 .66rem system-ui;letter-spacing:.18em;color:#e5b56c}
+#field-subject {font:400 clamp(1.2rem,3.7vw,2rem) Georgia,serif;margin:.3rem 0 0}
+#field-lens button {font-size:.89rem;min-height:2.7rem;border:1px solid #978571;padding:.55rem .74rem;border-radius:.25rem}
+#field-lens button:enabled:hover {border-color:#f4c47f;color:#f4c47f}
+#field-lens .film-frame {padding:14px 5px;position:relative;margin:1rem 0;background:#080d0c}
+.film-frame::after,.film-frame::before {content:"";position:absolute;height:6px;left:2%;width:96%;background:repeating-linear-gradient(90deg,#b4ac935c 0 9px,transparent 9px 21px)}
+.film-frame::before {top:4px}
+.film-frame::after {bottom:4px}
+#field-negative {position:relative;overflow:hidden;margin:auto;width:min(100%,80vh);aspect-ratio:5/3}
+#field-negative::before,#field-negative::after {content:"";position:absolute;inset:6%;border:1px solid #fffbd899;pointer-events:none;z-index:1;
+  clip-path:polygon(0 0,12% 0,12% 18%,88% 18%,88% 0,100% 0,100% 18%,88% 18%,88% 82%,100% 82%,100% 100%,88% 100%,88% 82%,12% 82%,12% 100%,0 100%,0 82%,12% 82%,12% 18%,0 18%)}
+#field-negative::after {clip-path:none;inset:36% auto auto 50%;height:28%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border-style:dotted}
+#field-lens:has(#field-tuning[hidden]) #field-negative::after {display:none}
+#field-lens #field-shutter {background:#e9ba73;color:#171711;font-weight:700}
+#field-scale {display:block;color:#ffd796;font:600 1rem monospace;white-space:nowrap}
+#field-dial {min-width:4rem;width:100%;flex:1;accent-color:#efbc66;cursor:pointer}
+#field-feedback,#field-detail {margin:.78rem 0 0;line-height:1.42}
+#field-feedback {color:#a6ded2;font-size:.91rem}
+#field-answers {margin-top:.8rem}
+#field-answers button {flex:1}
+.field-print {padding:.55rem;background:#ded3b7;color:#202628;max-width:17rem;margin:.75rem auto .75rem 0}
+.field-print img {display:block;width:100%}
+.field-print figcaption {font:italic .94rem/1.25 Georgia,serif;padding:.48rem .18rem .14rem}
+@media(max-width:540px) {
+  #field-answers {display:grid;gap:.4rem;grid-template-columns:1fr}
+  #field-lens header,#field-tuning {gap:.5rem}
+  #field-lens button {font-size:.8rem;padding:.42rem}
+  #field-lens small {font-size:.6rem;letter-spacing:.06em}
+  #field-leave {max-width:6.5rem}
+}
+#field-tuning :is(#field-more,#field-less) {min-width:2.65rem;font-size:1.2rem;padding:.28rem}
+@media(max-width:440px) {
+  #field-tuning {display:grid;grid-template-columns:auto 1fr auto;gap:.45rem}
+  #field-tuning label {grid-column:1/-1;display:flex;justify-content:space-between}
+  #field-dial {width:100%}
+  #field-shutter {grid-column:1/-1}
+}

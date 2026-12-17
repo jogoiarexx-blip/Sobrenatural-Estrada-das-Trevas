@@ -83,6 +83,12 @@ Setores de 128 m como ponto inicial; manifestos por cidade. Carregamento assínc
 
 IndexedDB com transação atômica; manter save anterior e slot de backup. Autosave em conclusão de missão, compra, entrada segura e intervalos de exploração; não salvar durante transição inconsistente. Validar checksum para corrupção acidental (não segurança), versões e invariantes; migrações sequenciais testadas. Exportação/importação JSON com limite de tamanho e validação; nunca executar código do save. Se quota falhar, manter backup e avisar. Restaurar grafo de missões, reservas e carteira conjuntamente. Configurações separadas do progresso.
 
+## Fotografia de campo
+
+O HUD consulta a caçada ativa e testa o rastro de índice zero contra o cenário e o sedã. Ao abrir o diálogo, a simulação para. A cena oculta os marcadores, aponta a câmera a partir do jogador e copia o quadro imediatamente depois de renderizar. O Canvas 2D combina o quadro com uma figura procedural por espécie. A nitidez varia com um filtro CSS sobre a mesma imagem até o fechamento, sem renderizar o mundo novamente a cada ajuste.
+
+Uma interpretação válida passa pelas ações de evidência existentes. Somente após a confirmação da campanha, o álbum tenta gravar um JPEG de 360 × 216 no armazenamento local, com até 85 mil caracteres por imagem. Há uma chave por perfil e espécie fixa e uma para o contrato mais recente fotografado. A exibição requer a pista registrada, a mesma semente e o mesmo identificador de caso. A imagem é opcional e fica fora do save exportado. Uma falha de quota preserva o registro textual. A versão da campanha permanece compatível.
+
 ## Build e observabilidade
 
 Scripts previstos: dev, build, preview, typecheck, test, test:e2e, lint e perf:report. CI: instalação pelo lockfile, typecheck, testes, build e smoke de base path. Capturar logs de falha de assets e contadores de setores, entidades, draw calls, triângulos, tempos de CPU e heap quando disponível. Não coletar dados pessoais. Testar contexto WebGL perdido/restaurado e fallback de qualidade; mensagem clara para hardware incompatível. Multiplayer futuro exige arquitetura de autoridade, sincronização e segurança próprias; não prometer P2P automático.

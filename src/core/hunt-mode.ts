@@ -113,6 +113,11 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
 
   return {
     action, stop,
+    photoSite(point: Point) {
+      if (!nearby || !campaign.ready || campaign.busy || encounter || pending) return
+      const site=near(point)
+      if (site && storyStep(site)<0 && !completed(site) && site.signs) return {site,mask:seen(site)}
+    },
     get encounter() { return encounter },
     interact(point: Point, ghostReady: boolean, actor: HunterId, rite = 1) {
       if (encounter) {
@@ -164,7 +169,7 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       nearby = usable && !practice ? encounter?.site ?? near(point) : undefined
       const site = nearby
       startVisible = !!site && !encounter && !pending && !completed(site) && unlock(site, ghostReady)
-      panel.hidden = !site
+      if (panel.hidden === !!site) panel.hidden = !site
       if (!site && tell.textContent) tell.textContent = ''
       if (site) {
         const current = prompt(point, ghostReady, site)
@@ -210,9 +215,9 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
         }
         const feedback = encounter?.message || (now < noticeUntil ? notice : '')
         if (details.textContent !== feedback) details.textContent = feedback
-        action.hidden = !current
+        if (action.hidden === !!current) action.hidden = !current
         if (current && action.textContent !== current.name) action.textContent = current.name
-        stop.hidden = !encounter
+        if (stop.hidden === !!encounter) stop.hidden = !encounter
       }
       const encounterId = encounter?.site.species ?? ''
       const intent = encounter?.targets.map(t => encounter!.guarding(t) ? 'guard' : t.behavior).join(',') ?? ''
@@ -227,8 +232,8 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       if (metrics.dataset.huntHp !== hp) metrics.dataset.huntHp = hp
       if (metrics.dataset.wallet !== wallet) metrics.dataset.wallet = wallet
     },
-    render(now: number, point: Point) {
-      const site = nearby && !completed(nearby) ? nearby : undefined
+    render(now: number, point: Point, photographing: boolean) {
+      const site = !photographing && nearby && !completed(nearby) ? nearby : undefined
       if (!site && !encounter) {
         if (showing) {
           view?.update(now, point, undefined, 0, undefined)

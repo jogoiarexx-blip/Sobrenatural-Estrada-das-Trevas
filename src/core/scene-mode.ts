@@ -1,6 +1,7 @@
 import type { Frustum } from 'three'
 export interface SceneMode {
   loaded?:Promise<void>
+  afterRender?():void
   drawStreet?(frustum:Frustum):void
   step(elapsed: number): void
   reset(): void

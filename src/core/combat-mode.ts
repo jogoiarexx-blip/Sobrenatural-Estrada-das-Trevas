@@ -135,8 +135,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     world.focus()
   }, { signal })
 
-  function canStart() {
-    return world.usable() && inPractice(exploration.hunter.position) && exploration.hunter.hp > 0
+  function canStart(usable = world.usable()) {
+    return usable && inPractice(exploration.hunter.position) && exploration.hunter.hp > 0
   }
 
   function close(phase: 'idle' | 'failed', message: string) {
@@ -179,6 +179,9 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   return {
     engaged,
     interactHunt,
+    photoSite(){
+      if (!engaged() && exploration.hunter.hp > 0 && world.usable()) return hunts.photoSite(exploration.hunter.position)
+    },
     get aiming() { return aiming },
     canSwitch() {
       const { position } = exploration.hunter
@@ -294,9 +297,9 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       if (shot > 0) return { clip: 'fire', progress: 1 - shot / 0.17, weapon: kit.equipped }
       if (aiming) return { clip: 'aim', progress: 0, weapon: kit.equipped }
     },
-    render(now: number) {
+    render(now: number, photographing: boolean) {
       sprites.update(arena, now, !hunts.encounter)
-      hunts.render(now, exploration.hunter.position)
+      hunts.render(now, exploration.hunter.position, photographing)
     },
     update(metrics: HTMLElement) {
       const id = exploration.activeId
@@ -304,12 +307,14 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       const load = kit.loads[kit.equipped]
       const name = weapons[kit.equipped].name
       const hunt = hunts.encounter
-      hunts.update(exploration.hunter.position, world.usable(), world.ghostReady(), practice(), metrics, performance.now())
+      const usable = world.usable()
+      const active = engaged()
+      hunts.update(exploration.hunter.position, usable, world.ghostReady(), practice(), metrics, performance.now())
       ui.update({
         hunt: !!hunt,
-        active: engaged(), aim: aiming, hit: mark > 0,
-        available: engaged() ? world.usable() : canStart(),
-        ammo: engaged() ? `${name} · ${load.rounds} / ${load.reserve}${kit.reload > 0 ? ' · Recarregando' : ''}` : '',
+        active, aim: aiming, hit: mark > 0,
+        available: active ? usable : canStart(usable),
+        ammo: active ? `${name} · ${load.rounds} / ${load.reserve}${kit.reload > 0 ? ' · Recarregando' : ''}` : '',
         targets: (hunt?.targets ?? arena.targets).filter(echo => echo.hp > 0).length,
         energy: Math.floor(maneuvers.state(id).energy),
       })

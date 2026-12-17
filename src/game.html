@@ -117,7 +117,7 @@
           <a id="world-link" href="?modo=treino">Área de treino</a>
           <a id="mode-link" href="?modo=cp00">Cena técnica</a>
         </div>
-        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera, S freia ou dá ré e C troca de estação. Use Y para alternar a câmera da cabine. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
+        <p id="play-controls" hidden>Use WASD ou setas para andar. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a visão. Home volta ao horizonte. Shift para correr e K para andar agachado. Y abre os equipamentos. E ou X para a ação destacada, F para o carro, G para portas. Ao dirigir, W acelera, S freia ou dá ré e C troca de estação. Use Y para alternar a câmera da cabine. Na campanha, O abre os retratos, 1–3 troca de caçador e R socorre um aliado próximo. N abre a história e as missões paralelas. J abre o diário e I inspeciona pistas próximas. B interage nas caçadas. A pé, C fotografa o rastro principal de Blackwood. L abre os serviços. P abre a evolução, U abre propriedades, V abre a rede ou conversa com um contato, M abre o GPS e H responde a um evento de estrada próximo.</p>
         <div class="playfield">
           <div id="viewport"></div>
           <details id="chapter-card" hidden open>
@@ -221,10 +221,27 @@
             <p id="hunt-tell" role="status"></p>
             <p id="hunt-detail" aria-live="polite"></p>
             <button id="hunt-action" type="button" aria-keyshortcuts="B" hidden></button>
+            <button id="field-camera" aria-keyshortcuts="C" aria-haspopup="dialog" type="button" hidden>Fotografar rastro · C</button>
             <button id="hunt-stop" type="button" hidden>Abandonar caçada</button>
           </aside>
           <p id="place-status" aria-live="polite" hidden></p>
         </div>
+        <dialog id="field-lens" aria-labelledby="field-subject">
+          <header>
+            <div><small>ARQUIVO DE CAMPO &nbsp; / &nbsp; 35 MM</small><h2 id="field-subject"></h2></div>
+            <button id="field-leave" type="button">Guardar câmera</button>
+          </header>
+          <div class="film-frame"><div id="field-negative"></div></div>
+          <div id="field-tuning">
+            <label for="field-dial">Foco <span id="field-scale"></span></label>
+            <button type="button" id="field-less" aria-label="Reduzir o foco">−</button>
+            <input id="field-dial" type="range" min="1" max="8" step="0.25" aria-describedby="field-feedback" autofocus>
+            <button type="button" id="field-more" aria-label="Aumentar o foco">+</button>
+            <button id="field-shutter" type="button">Fotografar</button>
+          </div>
+          <div id="field-reading" hidden><p id="field-detail"></p><div id="field-answers"></div></div>
+          <p id="field-feedback" aria-live="polite"></p>
+        </dialog>
         <dialog id="investigation-journal" aria-labelledby="journal-title">
           <header>
             <h2 id="journal-title">Diário de Blackwood</h2>
@@ -258,7 +275,7 @@
           </section>
           <section data-journal-panel="hunts" aria-labelledby="hunt-guide-title" hidden>
             <h3 id="hunt-guide-title">Caçadas de Blackwood</h3>
-            <p>Use B perto dos marcadores para registrar vestígios, iniciar caçadas e ativar contramedidas.</p>
+            <p>Use B junto ao marcador para registrar vestígios ou iniciar a caçada. Para fotografar o rastro principal em Blackwood, fique de 1 a 8 m dele, a pé, e use C. Ajuste o foco e interprete a foto. Procure outra fonte para confirmar.</p>
             <ul id="hunt-guide"></ul>
           </section>
           <section data-journal-panel="contracts" aria-labelledby="campaign-title" hidden>
