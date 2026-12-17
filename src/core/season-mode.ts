@@ -1,3 +1,4 @@
+import { objective as shaftGoal, shaftTitle } from '../mine/shaft'
 import { goal as depthGoal, title as depthTitle } from '../mine/depths'
 import { echoGoal, echoNotes, echoRoute, echoTitle } from '../missions/echo'
 import { writeTraces } from '../ui/trace-board'
@@ -214,16 +215,16 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const code=campaign.state.circuit??0
     const panel=add('section','')
     panel.className='train-card depth-card'
-    panel.append(add('small','RAVEN FALLS   /   '+(code===7?'CONCLUÍDA':'TÚNEIS DA MINA')),
+    panel.append(add('small','RAVEN FALLS   /   '+(code===7?(campaign.state.shaft==='safe'?'CONCLUÍDA':'ELEVADOR ATIVO'):'TÚNEIS DA MINA')),
       add('h3',depthTitle),add('p',depthGoal(code)))
     if (code&1) panel.append(add('blockquote','Âmbar · Elias anotou que a sombra se desfaz sob um feixe contínuo.'))
     if (code&2) panel.append(add('blockquote','Azul · A equipe desligou as bombas porque o ruído atraía o Cego.'))
     if (code===7) {
-      panel.append(add('p','As bombas voltaram a funcionar. A luz agora alcança o fundo da mina.'))
-      return
-    }
-    panel.append(add('p','Use F dentro da galeria para alternar a lanterna. Segure K para se mover em silêncio no ramal azul.'))
-    const mark=add('button',tracking==='depths'?'Parar de acompanhar':'Seguir os túneis no GPS')
+      panel.append(add('h3',shaftTitle),add('p',shaftGoal(campaign.state.shaft)))
+      if (campaign.state.shaft==='safe') return
+      panel.append(add('p','Pegue o elevador no centro da passagem do fundo. As marcas vermelhas avisam onde a água vai subir.'))
+    } else panel.append(add('p','Use F dentro da galeria para alternar a lanterna. Segure K para se mover em silêncio no ramal azul.'))
+    const mark=add('button',tracking==='depths'?'Parar de acompanhar':code===7?'Seguir o Poço Nove no GPS':'Seguir os túneis no GPS')
     mark.onclick=()=>{
       if (tracking==='depths') finishDepths()
       else {tracking='depths'; world.route('gallery')}
@@ -593,11 +594,11 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const text = atClue ? 'Recolher pista (N)' : report ? 'Relato (N)' : scene ? 'Temporada · ' + scene.chapter + '/7' : 'Epílogo'
     const trail = tracking === 'moon' ? moonGoal(stage) : undefined
     if (tracking === 'moon' && trail?.destination !== moonDestination) followMoon()
-    const task = tracking === 'depths' ? { goal:depthGoal(campaign.state.circuit) } : tracking === 'echo' ? { goal:echoGoal(campaign.state.echo) } : tracking === 'pact' ? {goal:pactGoal(campaign.state.pact)} : tracking === 'watch' ? {goal:watchGoal(campaign.state)} : tracking === 'rescue' ? {goal:rescueGoal(campaign.state.rescue)} : tracking === 'passenger' ? {goal: passengerGoal(campaign.state.passenger)} : tracking === 'signal' ? signalSteps[campaign.state.signalStage ?? 0] : tracking === 'negatives' ? negativeGoal(campaign.state.negatives)
+    const task = tracking === 'depths' ? { goal:campaign.state.circuit===7?shaftGoal(campaign.state.shaft):depthGoal(campaign.state.circuit) } : tracking === 'echo' ? { goal:echoGoal(campaign.state.echo) } : tracking === 'pact' ? {goal:pactGoal(campaign.state.pact)} : tracking === 'watch' ? {goal:watchGoal(campaign.state)} : tracking === 'rescue' ? {goal:rescueGoal(campaign.state.rescue)} : tracking === 'passenger' ? {goal: passengerGoal(campaign.state.passenger)} : tracking === 'signal' ? signalSteps[campaign.state.signalStage ?? 0] : tracking === 'negatives' ? negativeGoal(campaign.state.negatives)
       : tracking === 'gallery' ? { goal: galleryGoals[campaign.state.gallery ?? 'offered'] }
       : tracking === 'train' ? trainSteps[campaign.state.train ?? 'offered'] : tracking === 'moon' ? trail : tracking === 'broadcast' ? broadcastSteps[campaign.state.broadcast ?? 'offered']
       : tracking && evidenceFor(campaign.state, tracking)
-    const name = tracking === 'depths' ? depthTitle : tracking === 'echo' ? echoTitle : tracking === 'pact' ? pactTitle : tracking === 'watch' ? watchTitle : tracking === 'rescue' ? rescueTitle : tracking === 'passenger' ? passengerTitle : tracking === 'signal' ? signalTitle : tracking === 'negatives' ? negativeTitle : tracking === 'gallery' ? galleryTitle : tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
+    const name = tracking === 'depths' ? (campaign.state.circuit===7?shaftTitle:depthTitle) : tracking === 'echo' ? echoTitle : tracking === 'pact' ? pactTitle : tracking === 'watch' ? watchTitle : tracking === 'rescue' ? rescueTitle : tracking === 'passenger' ? passengerTitle : tracking === 'signal' ? signalTitle : tracking === 'negatives' ? negativeTitle : tracking === 'gallery' ? galleryTitle : tracking === 'train' ? trainTitle : tracking === 'moon' ? moonTitle : tracking === 'broadcast' ? broadcastTitle : tracking && task ? cases[tracking].title : scene ? scene.title : 'Epílogo'
     const hint = task ? task.goal + ' · N' : scene && world.crew() !== storyCrew(scene.chapter) ? 'História com ' + crewName[storyCrew(scene.chapter)] + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name

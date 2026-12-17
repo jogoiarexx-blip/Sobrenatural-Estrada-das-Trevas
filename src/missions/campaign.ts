@@ -1,3 +1,5 @@
+import { resolveShaft, validShaft } from '../mine/shaft'
+import type { ShaftAction, Stage as ShaftStage } from '../mine/shaft'
 import { reconnect, validCircuit } from '../mine/depths'
 import type { Circuit, CircuitAction } from '../mine/depths'
 import { applyEcho, validEcho } from './echo'
@@ -50,6 +52,7 @@ interface WorldProgress {
 
 export interface Campaign {
   pact?: Pact
+  shaft?: ShaftStage
   circuit?: Circuit
   echo?: EchoStage
   watch?: WatchStage
@@ -81,6 +84,7 @@ export interface Campaign {
 
 export type CampaignAction =
   | PactAction
+  | ShaftAction
   | CircuitAction
   | EchoAction
   | WatchAction
@@ -131,6 +135,7 @@ function linkEvidence(state: Campaign): Campaign {
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'shaft') return resolveShaft(state,action)
   if (action.type === 'circuit') return reconnect(state,action)
   if (action.type === 'echo') {
     const next = applyEcho(state, action)
@@ -323,13 +328,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { circuit, echo, pact, watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { shaft, circuit, echo, pact, watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(shaft ? { shaft, shaftHash: checksum([integrityHash, circuit, shaft]) } : {}),
     ...(circuit ? { circuit, circuitHash: checksum([integrityHash, circuit]) } : {}),
     ...(echo ? { echo, echoHash: checksum([integrityHash, echo]) } : {}),
     ...(pact ? { pact, pactHash: checksum([integrityHash, pact]) } : {}),
@@ -380,6 +386,11 @@ export function decodeCampaign(raw: unknown) {
   if (raw.circuit !== undefined || raw.circuitHash !== undefined) {
     if (raw.schemaVersion !== 3 || !validCircuit(raw.circuit) || raw.circuitHash !== checksum([integrity,raw.circuit])) return
     state.circuit = raw.circuit
+  }
+  if (raw.shaft !== undefined || raw.shaftHash !== undefined) {
+    if (state.circuit !== 7 || !validShaft(raw.shaft) ||
+        raw.shaftHash !== checksum([integrity, state.circuit, raw.shaft])) return
+    state.shaft = raw.shaft
   }
   if (raw.echo !== undefined || raw.echoHash !== undefined) {
     if (raw.schemaVersion !== 3 || !validEcho(raw.echo) || raw.echoHash !== checksum([integrity,raw.echo])) return
