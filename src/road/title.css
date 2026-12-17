@@ -105,3 +105,49 @@
 @media(max-height:580px) and (orientation:landscape){
   .campaign-ui #launcher nav {max-width:min(45vw,24rem)}
 }
+
+/* Rodovia 17 · câmera livre dos elementos do menu */
+#tour-open:disabled {visibility:hidden}
+#launcher.touring :is(.launcher-content,#last-run,#launcher-guide,#tour-open) {display:none}
+#launcher.touring::after {background:linear-gradient(#03061096,transparent 20%,transparent 72%,#02050cd9)}
+#launcher.touring #road-footer {position:fixed;right:var(--left);bottom:var(--edge);padding:0;border:0}
+#tour {position:fixed;inset:var(--edge) var(--left);pointer-events:none;color:#fff5e5}
+#tour header {display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+#tour header small {font:600 .68rem system-ui;letter-spacing:.17em;color:var(--gold)}
+#tour-place {display:block;font:400 clamp(1.38rem,3.5vw,3rem) Georgia,serif;text-shadow:0 2px 8px #05080e}
+#tour button,#tour-lens {border:1px solid #dabb8a72;background:#10151cdc;color:#fff2dc;font:500 .87rem system-ui;border-radius:.32rem}
+#tour button {pointer-events:auto;min-height:2.8rem;padding:.5rem .9rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+#tour button:is(:hover,:focus-visible,[aria-pressed=true]),#tour #tour-photo {background:#eac48e;color:#130e05}
+#tour #tour-photo:hover {background:#fff1cf}
+#tour kbd {color:#ebce9d;font:600 .74rem monospace}
+#tour button:is(:hover,:focus-visible) kbd {color:inherit}
+#tour-tools,#tour-lens {display:flex;gap:.5rem;align-items:center}
+#tour-tools {position:absolute;bottom:0;left:0}
+#tour-lens {gap:0}
+#tour-lens button {background:transparent;border:none;font:1.65rem/1 Georgia;min-height:2.65rem;min-width:2.6rem}
+#tour-shot {width:6.2rem;text-align:center}
+#tour-hint {position:absolute;bottom:4rem;font:500 .8rem system-ui;letter-spacing:.04em;text-shadow:1px 1px 3px black}
+#launcher.touring #road-screen[data-shot=retrovisor] canvas {mask-image:radial-gradient(ellipse 73% 55% at center,black 68%,transparent 71%)}
+#launcher.uncluttered :is(#tour,#road-footer),#launcher.uncluttered::after {opacity:0;visibility:hidden}
+@media(max-width:960px) {
+  #launcher.touring #road-footer {bottom:calc(var(--edge) + 3.9rem)}
+  #tour-hint {bottom:7.4rem}
+  #tour-tools {width:100%;justify-content:center}
+  #tour button {font-size:.78rem;padding:.34rem .6rem}
+  #tour-open kbd,#road-footer #launcher-guide kbd {display:none}
+  #road-footer #tour-open {font-size:.72rem;color:var(--gold)}
+}
+@media(max-width:550px) {
+  #tour-tools {display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:.32rem}
+  #tour-lens {grid-column:1/-1;justify-content:space-between}
+  #tour-lens button {min-width:3.4rem;font-size:1.6rem}
+  #tour header kbd,#tour-photo svg {display:none}
+  #tour header small {font-size:.58rem;letter-spacing:.05em}
+  #tour button {padding:.36rem;font-size:.76rem}
+  #launcher.touring #road-footer {bottom:calc(var(--edge) + 6.6rem)}
+  #tour-hint {font-size:.72rem;bottom:9.6rem}
+  #road-footer #road-radio {gap:.22rem}
+  #road-footer #road-radio strong {max-width:21vw}
+  #road-footer #road-radio small {font-size:.49rem;letter-spacing:0}
+  #road-radio #road-skip {min-width:1.38rem}
+}

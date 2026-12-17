@@ -380,6 +380,8 @@ Sinuca, competições de tiro fictícias, corridas clandestinas dentro do jogo, 
 
 Jim dirige o sedã preto e Sam segue ao lado. A partir do episódio 3, alguns planos acompanham Bob em seu próprio sedã vinho com bagageiro. Os planos duram de 10 a 20 segundos. A viagem começa entre pinheiros ao entardecer. O jogador pode consultar a campanha, o diário e o bestiário durante a abertura. Cena, clima, aparições e rádio da viagem não consomem combustível nem alteram o tempo da história.
 
+No [Modo Viagem](QA-viagem.md), o jogador acompanha o sedã sem os botões da campanha, fixa uma das oito câmeras de acompanhamento ou mantém a montagem automática. O hodômetro indica a distância da abertura. É possível congelar a cena, mudar de câmera e salvar a foto no aparelho. A rádio continua disponível durante a pausa da imagem. A viagem não altera o perfil da campanha.
+
 A fazenda e o cemitério entram na sequência a partir do episódio 4. Raven Falls, a fundição e os arredores da mina aparecem a partir do episódio 5. Espécies ainda não identificadas ficam fora do bestiário do menu. A configuração de movimento reduzido fixa o plano.
 
 Ao voltar ao menu, a campanha fica suspensa. Continuar a mesma sessão preserva a posição em memória. Em nova sessão, Continuar história e Carregar campanha leem o último ponto válido ao ar livre do perfil, com o veículo parado. Salvar durante um combate ou em um interior preserva o ponto externo anterior. O estado de missões, as pistas e a economia usam os registros normais da campanha.

@@ -7,7 +7,7 @@ export function director(camera:PerspectiveCamera) {
   const from=new Vector3(),to=new Vector3()
   const anchor=new Vector3()
   let locked=false
-  return (shot:Shot,progress:number,car:Object3D,s:number,zoom:number) => {
+  return (shot:Shot,progress:number,car:Object3D,s:number,zoom:number,centered=false) => {
     const u=progress*progress*(3-2*progress)
     const side=Math.sin(u*Math.PI)
     let fov=38, shift=.183
@@ -49,6 +49,7 @@ export function director(camera:PerspectiveCamera) {
       fov=Math.min(123,fov*1.84)
       if(shot==='dupla') from.z=-.759
     }
+    if(centered) shift=0
     if(shot==='retrovisor') shift=-shift
     const pos=(point:Vector3)=>point.applyQuaternion(car.quaternion).add(car.position)
     if(shot==='acostamento') from.copy(anchor)

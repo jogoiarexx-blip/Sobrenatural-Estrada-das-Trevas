@@ -82,3 +82,12 @@ test('um ponto de retorno não pode duplicar assentos, deslocar reservas ou usar
   pose.members[1]!.seat='driver'
   expect(validPosition(pose)).toBe(false)
 })
+
+test('a câmera manual é cíclica e só mantém planos de acompanhamento',async()=>{
+  const {nextLens,tracking}=await import('../../src/road/tour')
+  expect(new Set(tracking).size).toBe(8)
+  for(const shot of tracking) expect(nextLens(nextLens(shot,1),-1)).toBe(shot)
+  for(const shot of shots) for(const step of [-1,1]) expect(tracking).toContain(nextLens(shot,step))
+  expect(nextLens('aérea',1)).toBe('frente')
+  expect(nextLens('acostamento',-1)).toBe('retrovisor')
+})

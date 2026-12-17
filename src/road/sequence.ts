@@ -3,6 +3,7 @@ import { createHorizon } from '../world/environment/horizon'
 import { createRain } from '../world/environment/weather-view'
 import { preferences } from '../ui/preferences'
 import { cue } from '../audio/effects'
+import { downloadFrame, tourControls } from './tour'
 import { director } from './director'
 import { climate, regionAt, regions, shotAt, span } from './route'
 import { landscape } from './scenery'
@@ -43,12 +44,24 @@ export function sequence(screen:HTMLElement,chapter:number,onAir:(speed:number,r
     const w=screen.clientWidth||innerWidth,h=screen.clientHeight||innerHeight
     camera.aspect=w/h
     const scale=Math.min(devicePixelRatio,[1,1,1.3,1.6][quality]!,Math.sqrt([518400,1105920,2073600,3686400][quality]!/(w*h)))
-    renderer.setSize(Math.round(w*scale),Math.round(h*scale),false)
+    const width=Math.round(w*scale),height=Math.round(h*scale)
+    if(canvas.width!==width || canvas.height!==height) renderer.setSize(width,height,false)
     dirty=true
   }
+  const events=new AbortController()
+  const options={signal:events.signal}
+  let obscured=!!document.querySelector('dialog[open]')
+  let wasManual=false
+  let lastShot=shot.active
+  let lastRegion=regions[0]!
+  const tour=tourControls(events.signal,restart,()=>{
+    renderer.render(scene,camera)
+    return downloadFrame(canvas,lastShot,lastRegion,s)
+  })
   function animate(now:number) {
     if(disposed || document.hidden) return
-    const fixed=preferences.staticRoad || reduced.matches || preferences.reduced
+    const still=preferences.staticRoad || reduced.matches || preferences.reduced
+    const fixed=still || tour.paused || obscured
     const rate=1000/preferences.menuFps
     if(!fixed) frame=requestAnimationFrame(animate)
     if(!dirty && (fixed || now-last<rate-.6)) return
@@ -56,18 +69,26 @@ export function sequence(screen:HTMLElement,chapter:number,onAir:(speed:number,r
     dirty=false
     last=now
     time+=dt
-    elapsed+=dt
-    if(elapsed>=shot.duration && !exit){
+    if(!tour.lens) elapsed+=dt
+    if(elapsed>=shot.duration && !exit && !tour.lens){
       elapsed=0
       index++
       shot=plan()
     }
+    // Replan after a locked shot since the car may now be close to a tunnel.
+    if(wasManual && !tour.lens){
+      elapsed=0
+      shot=plan()
+    }
+    wasManual=!!tour.lens
     const progress=Math.min(1,elapsed/shot.duration)
     const speed=16+4.7*Math.sin(time*.256)+2.1*Math.sin(time*.62)
-    const ds=shot.active==='acostamento'?dt*68/shot.duration:speed*dt
+    const active=tour.lens??shot.active
+    const ds=active==='acostamento'?dt*68/shot.duration:speed*dt
     s+=ds
     const area=regionAt(Math.floor(s/span),chapter)
-    const active=shot.active
+    lastShot=active
+    lastRegion=regions[area]!
     const weather=climate(time)
     const {night,gold,cloud,storm}=weather
     mist+=((area===9 ? .77:weather.mist)-mist)*Math.min(1,dt*.72)
@@ -97,7 +118,7 @@ export function sequence(screen:HTMLElement,chapter:number,onAir:(speed:number,r
     car.move(s,time,ds,speed,shot.solo,inside,night,quality)
     lane.value.copy(car.root.position)
     turn.value=car.root.rotation.y
-    aim(active,progress,car.root,s,exit?Math.min(1,(now-exit)/760):0)
+    aim(active,tour.lens ? .5 : progress,car.root,s,exit?Math.min(1,(now-exit)/760):0,tour.active)
     rain.rain.visible=weather.rain>.02
     if(rain.rain.visible){
       rain.geometry.setDrawRange(0,[172,314,566,768][quality]!)
@@ -105,11 +126,13 @@ export function sequence(screen:HTMLElement,chapter:number,onAir:(speed:number,r
       rain.material.uniforms.strength!.value=weather.rain*(1+storm*.75)
       rain.material.uniforms.origin!.value.copy(camera.position)
     }
-    const fade=exit?1:Math.min(1, (index?elapsed:1)*2,(shot.duration-elapsed)*2)
-    canvas.style.opacity=String(Math.max(0,fade))
+    const fade=exit||tour.lens||fixed?1:Math.min(1, (index?elapsed:1)*2,(shot.duration-elapsed)*2)
+    const opacity=String(Math.max(0,fade))
+    if(canvas.style.opacity!==opacity) canvas.style.opacity=opacity
     renderer.render(scene,camera)
     frames++
-    if(time-report>.22 || fixed){
+    if(time-report>.22 || fixed || active!==screen.dataset.shot || !dt){
+      tour.update(active,lastRegion,s,still)
       report=time
       onAir(speed,weather.rain,inside)
       Object.assign(screen.dataset,{shot:active,area:regions[area],driver:shot.solo?'Bob':'Jim',event:event.name,
@@ -124,8 +147,14 @@ export function sequence(screen:HTMLElement,chapter:number,onAir:(speed:number,r
     resize()
     if(!document.hidden) frame=requestAnimationFrame(animate)
   }
-  const events=new AbortController()
-  const options={signal:events.signal}
+  // Render one clear frame behind a modal. Resume from that position on close.
+  const cover=new MutationObserver(()=>{
+    const covered=!!document.querySelector('dialog[open]')
+    if(covered===obscured) return
+    obscured=covered
+    restart()
+  })
+  for(const dialog of document.querySelectorAll('dialog')) cover.observe(dialog,{attributeFilter:['open']})
   window.addEventListener('resize',restart,options)
   document.addEventListener('visibilitychange',restart,options)
   reduced.addEventListener('change',restart,options)
@@ -135,6 +164,7 @@ export function sequence(screen:HTMLElement,chapter:number,onAir:(speed:number,r
     restart,leave(){exit=performance.now()},
     dispose(){
       disposed=true
+      cover.disconnect()
       events.abort()
       cancelAnimationFrame(frame)
       for(const obj of [sky,omen,car,route,rain.geometry,rain.material]) obj.dispose()

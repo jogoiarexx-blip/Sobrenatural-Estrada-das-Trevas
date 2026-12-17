@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- O [Modo Viagem](docs/QA-viagem.md) permite manter a câmera escolhida, pausar a cena e baixar uma foto da estrada sem interface. A abertura deixa de renderizar continuamente sob os diálogos. O menu lê o controle conectado a cada quadro e libera a leitura na campanha.
 - A [abertura da Rodovia 17](docs/QA-abertura.md) usa o sedã e os ocupantes em uma estrada 3D contínua. O menu acompanha a temporada, exibe os dados do perfil e dá acesso ao diário, bestiário, rádio e ajustes de movimento.
 - O jogo filtra as instâncias fora do campo de visão, reduz o envio de dados de trânsito à GPU e preserva o último quadro 3D durante a pausa. A renderização da cabine passa a priorizar os objetos próximos.
 - A [cabine do sedã](docs/QA-cabine.md) ganha quatro lugares, volante, instrumentos e câmera interna com **Y**. Posturas próprias para dirigir e viajar corrigem personagens atravessando a carroceria e os vidros. Lídia ocupa um lugar livre durante a carona.
