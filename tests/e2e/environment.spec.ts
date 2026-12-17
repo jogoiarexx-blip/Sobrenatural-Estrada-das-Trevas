@@ -23,7 +23,9 @@ test('renderiza tempestade no exterior, protege o interior e salva a espera sem 
   await expect(metrics).toHaveAttribute('data-weather', 'storm')
   await expect(metrics).toHaveAttribute('data-period', 'night')
   await expect(metrics).toHaveAttribute('data-rain', 'true')
-  await expect.poll(async () => Number(await metrics.getAttribute('data-grip-weather'))).toBeLessThan(0.9)
+  // Wetness advances on fixed simulation ticks, which can lag wall time on software WebGL.
+  await expect.poll(async () => Number(await metrics.getAttribute('data-grip-weather') ?? '1'),
+    { timeout: 15_000, intervals: [100, 250, 500] }).toBeLessThan(0.9)
   await expect(page.locator('#team-hud')).toContainText('Seguindo de perto')
   const pause = page.getByRole('button', { name: 'Pausar jogo' })
   await pause.click()

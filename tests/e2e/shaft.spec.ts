@@ -51,8 +51,10 @@ test('Poço Nove • elevador, resgate, contra-ataque e evacuação',async({page
   await walk('z',-59.5)
   await use('Davi')
   await expect(m).toHaveAttribute('data-shaft','pair')
-  await walk('z',-66.52)
+  // Align in front of the pedestal before advancing. The solid base stops the last step.
+  await walk('z',-60.5)
   await walk('x',3.1)
+  await walkTo(page,'z',-66.78)
   await use('azul')
   await expect(m).toHaveAttribute('data-wave','danger')
   await shot('wave')

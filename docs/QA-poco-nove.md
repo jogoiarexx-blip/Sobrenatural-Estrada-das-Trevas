@@ -22,3 +22,20 @@ Conclua [Abaixo da linha](QA-abaixo-da-linha.md). Em **N → Missões paralelas*
 ## Lotes do piso inundado
 
 Na fase das duas correntes, durante a marcação do golpe, a malha fixa tem 2.580 triângulos e 118.680 bytes de vértices e índices. O lote animado usa 257 das 268 instâncias reservadas. Suas matrizes e cores ocupam 20.368 bytes. O plano de água reserva mais 76 bytes. São 139.124 bytes próprios desses três lotes. A conta exclui texturas, caixa compartilhada, caçadores e alocações do navegador. O teste de integração verifica capacidade, descarte e o teto de 256 KiB.
+
+## Comparação no salão da galeria
+
+Medição com Chromium 158 e SwiftShader em CPU AMD EPYC 9V45, 1280 × 720, perfil baixo, buffer interno 676 × 380, semente 1050. Jim e Sam entraram pela porta da galeria e pararam diante da mesa em x ≈ 0 e z ≈ −4. Cada amostra inclui 30 segundos de aquecimento e 120 segundos de coleta de intervalos de animação. Medianas de três amostras por versão. Duas coletas adicionais da base coincidiram com outros testes gráficos e foram repetidas com um único navegador em execução.
+
+| Indicador | Base c045837 | Poço Nove |
+|---|---:|---:|
+| Quadros em 120 s | 7.188 | 7.199 |
+| FPS médios | 59,90 | 59,99 |
+| p95 em ms | 16,7 | 16,8 |
+| p99 em ms | 16,8 | 16,8 |
+| 1% low aproximado por 1.000 / p99 | 59,52 | 59,52 |
+| Pico de chamadas de desenho | 19 | 19 |
+| Pico de triângulos | 11.004 | 11.004 |
+| Heap JS após coleta em bytes | 10.251.868 | 10.281.064 |
+
+A base registrou um intervalo acima de 100 ms em uma das amostras. A versão ampliada não registrou nenhum nas três coletas do salão. A validação da luta foi funcional, sem medição prolongada de FPS na arena.
