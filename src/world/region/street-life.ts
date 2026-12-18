@@ -1,3 +1,5 @@
+import { localIds, locals, squareRoutine } from './square'
+import type { Local } from './square'
 import { routine, staff, workerIds } from './roster'
 import type { Worker } from './roster'
 import { districtPlaces } from './places'
@@ -17,12 +19,16 @@ const walks = [...districtPlaces.map(p => ({ stop:p.id, x: p.doors[0]!.outside.x
 export function createStreetLife() {
   const residents = walks.flatMap(({x,z,stop}, i) => [0,1].map(j => ({
     stop, x: x + j * 6, z: z + j * 2, start: x, phase: j * 6, direction: 1,
-    worker: undefined as Worker | undefined, stride: 0, color: paints[(i + j * 3) % paints.length]!, late: !j, visible: false,
+    local:undefined as Local|undefined, activity:'', worker: undefined as Worker | undefined, stride: 0, color: paints[(i + j * 3) % paints.length]!, late: !j, visible: false,
   })))
   for (const worker of workerIds) {
     const { walkX: x, walkZ: z, tint: color } = staff[worker]
-    residents.push({ stop:staff[worker].room, x, z, start: x, phase: 0, direction: 1, stride: 0, worker, color, late: true, visible: false })
+    residents.push({ local:undefined,activity:'',stop:staff[worker].room, x, z, start: x, phase: 0, direction: 1, stride: 0, worker, color, late: true, visible: false })
   }
+  for (const local of localIds) residents.push({
+    stop:'square',local,activity:'',worker:undefined,x:-24,z:-1405,start:-24,phase:0,direction:1,
+    stride:0,color:locals[local].tint,late:true,visible:false,
+  })
   // The seam lies beyond both playable ends of the road.
   const traffic = Array.from({length: 9}, (_, i) => ({
     x: -2.45, z: -45 - i * 200, speed: 10, braking: false, bounds: placeSedan(rectangle(0,0,0,0), -2.45, -45 - i * 200),
@@ -30,9 +36,27 @@ export function createStreetLife() {
   }))
   return { residents, traffic,
     step(dt: number, focus: Point, sky: Pick<EnvironmentCycle, 'period' | 'weather'> & { minute?: number },
-      ready: (z: number) => boolean, blocked: (x: number, z: number) => boolean, occupied?: (box: Rectangle) => boolean) {
+      ready: (z: number) => boolean, blocked: (x: number, z: number) => boolean, occupied?: (box: Rectangle) => boolean, rescued=false) {
       const quiet = sky.period === 'night' || sky.weather === 'storm'
       for (const person of residents) {
+        if (person.local) {
+          const next=Math.abs(focus.z+1403)<57 && Math.abs(focus.x+19)<57 &&
+            squareRoutine(person.local,sky.minute??0,rescued,sky.weather==='storm')
+          if (!next || !ready(next.z)) {
+            person.visible=false
+            continue
+          }
+          if (occupied?.(rectangle(next.x,next.z,.52,.52))) {
+            // Pause beside a parked car or hunter instead of walking through it.
+            person.visible=person.visible && person.activity===next.activity &&
+              !occupied(rectangle(person.x,person.z,.52,.52))
+            person.stride=0
+            continue
+          }
+          person.visible=true
+          Object.assign(person,next)
+          continue
+        }
         person.visible = Math.abs(person.z - focus.z) < 62 && Math.abs(person.x - focus.x) < 62 && ready(person.z) &&
           (person.worker ? routine(person.worker, sky.minute ?? 0) === 'round' : person.late || !quiet)
         if (!person.visible) continue

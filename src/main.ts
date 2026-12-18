@@ -10,6 +10,7 @@ import './ui/pact.css'
 import './ui/traces.css'
 import './ui/echo.css'
 import './ui/depths.css'
+import './ui/square.css'
 import './road/title.css'
 import { createShell } from './ui/shell'
 

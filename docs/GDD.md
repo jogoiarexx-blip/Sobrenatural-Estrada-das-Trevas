@@ -137,6 +137,12 @@ Pistas como pegadas, marcas de garras, alterações de temperatura, símbolos, g
 
 No Foto Íris, o jogador alterna entre três enquadramentos fixos e ajusta a distância de foco. A imagem latente e uma indicação por escrito confirmam o ponto de nitidez. O retrato do manequim explica um falso indício. O álbum conserva cada descoberta e permite ver o negativo invertido. Este primeiro uso da câmera fica restrito ao tripé do estúdio.
 
+### V2 · A voz da praça
+
+Na Praça do Turno, as canecas que Bia guarda para dois mineiros indicam quem ainda está em perigo. Ao concluir a evacuação do Poço Nove, o jogador reencontra Lara e Davi em horários diferentes. A circulação muda durante as tempestades. Os dois balcões externos oferecem registros permanentes para quem chegou fora do expediente.
+
+A leitura anotada por Lara e a correção de Davi permitem responder ao operador no receptor da praça. Silas aparece à noite e encerra a última chamada ao saber que os dois voltaram. Uma tentativa errada produz estática e permite nova sintonia. A recompensa é narrativa e persiste no perfil. [Percurso e horários](QA-praca-do-turno.md).
+
 ### V2 · Poço Nove
 
 A energia restaurada em **Abaixo da linha** desperta o guincho da mina. No nível inferior, Lara e Davi pedem socorro em passarelas opostas. Os capacetes marcam as posições. A água reduz a velocidade e impede correr pelo centro. Cada sobrevivente libertado orienta o caçador e segue até o elevador.

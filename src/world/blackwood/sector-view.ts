@@ -1,3 +1,5 @@
+import { arcade, counters, squareSites } from '../region/square'
+import { furnishSquare, squareFloor } from '../region/square-view'
 import { instanceFilter } from '../../performance/instance-filter'
 import { watchPost } from '../region/watch-view'
 import { mast } from '../../missions/watchlight'
@@ -33,6 +35,7 @@ const size = budgets.sectorSize
 
 export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<number, Tree[]>, regional = false) {
   const walls = new MeshLambertMaterial({ color: 0xffffff })
+  const concrete = new MeshLambertMaterial({map:resources.terrain.map})
   const roof = new MeshLambertMaterial({ color: 0x424049 })
   const paving = new MeshLambertMaterial({ color: 0x75736a })
   const glass = resources.window
@@ -48,6 +51,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
   const structures = regional ? [...buildings, ...extensionBuildings] : buildings
   const labels = [
     ...places.map(place => ({ text: place.sign, width: place.id === 'cabana' ? 5 : 8 })),
+    ...(regional ? counters.map(id=>({text:squareSites[id].name.toUpperCase(),width:5.45})):[]),
     ...(regional ? routeSigns.map(item => ({ text: item.name, width: 4.8 })) : []),
   ]
   const board = document.createElement('canvas')
@@ -113,7 +117,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       // The northern connection in Blackwood already exists in streets.
       const sideRoads = regional ? districtRoads.filter(box => !streets.slice(1).some(street =>
         street.minX <= box.minX && street.maxX >= box.maxX - 1 && street.minZ <= box.minZ && street.maxZ >= box.maxZ)) : []
-      const roadParts = [mainRoad, ...streets.slice(1), ...sideRoads, ...places.map(place => place.lot)].flatMap(box => {
+      const roadParts = [mainRoad, ...streets.slice(1), ...sideRoads, ...(regional?[rectangle(-7.75,-1402.5,5.5,14)]:[]), ...places.map(place => place.lot)].flatMap(box => {
         const clipped = clip(box)
         if (!clipped) return []
         const { minX, maxX, minZ, maxZ } = clipped
@@ -235,10 +239,20 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           details.push({ at: [chimneyX, h + rise * .65, z - center], scale: [.74, rise + 1, .82], color: 0x804f40 })
           details.push({ at: [chimneyX, h + rise * 1.15 + .5, z - center], scale: [.92, .17, 1], color: 0x423934 })
         }
+        if (building===arcade) {
+          batch(root,resources.ground,concrete,squareFloor(center))
+          furnishSquare(center,body,details,windows,lights,halos)
+          counters.forEach((key,i)=>{
+            const title=new Mesh(labelGeometry[places.length+i]!,sign)
+            title.position.set(squareSites[key].x,3.48,front+.38)
+            title.scale.y=.84
+            near.add(title)
+          })
+        }
         if (place) decorateLandmark(place, near, z - center)
         for (let facade = box.minX + 1.8; place?.id !== 'galeria' && facade < box.maxX - 1; facade += 3.3) {
           if (place?.doors.some(door => !door.rear && Math.abs(door.threshold.x - facade) < 1.6)) continue
-          for (let y = 1.95; y < h - .65; y += 2.68) {
+          for (let y = building===arcade ? 4.63 : 1.95; y < h - .65; y += 2.68) {
             windows.push({ at: [facade, y, front + .027], scale: [1.35, 1.02, .08], color: 0xfff5dd })
             if (residential && Math.floor(facade + z) % 3 !== 0) {
               const shutter = x > 0 ? 0x394946 : 0x653d35
@@ -321,7 +335,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         }
         routeSigns.forEach((item, index) => {
           if (item.z < center - size / 2 || item.z >= center + size / 2) return
-          const label = new Mesh(labelGeometry[places.length + index]!, sign)
+          const label = new Mesh(labelGeometry[places.length + counters.length + index]!, sign)
           label.position.set(item.x + 2.4, 2.8, item.z - center + 0.2)
           const reverse = new Mesh(label.geometry, sign)
           reverse.position.copy(label.position)
@@ -625,7 +639,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
     dispose() {
       atlas.dispose()
       labelGeometry.forEach(geometry => geometry.dispose())
-      for (const material of [walls, roof, paving, darkGlass, glow, sign, dirt, water]) material.dispose()
+      for (const material of [walls, roof, concrete, paving, darkGlass, glow, sign, dirt, water]) material.dispose()
     },
   }
 }

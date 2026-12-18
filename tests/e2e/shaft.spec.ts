@@ -18,7 +18,13 @@ test('Poço Nove • elevador, resgate, contra-ataque e evacuação',async({page
     await expect(action).toContainText(label)
     await page.keyboard.press('KeyE')
   }
-  await walk('x',-2.88)
+  // Walk into the clear lane between the desk and the amber cabinet.
+  // Check alignment before the long sprint to the lift.
+  await walkTo(page,'x',-2.9)
+  await walk('z',-19)
+  const lane=Number(await m.getAttribute('data-x'))
+  expect(lane).toBeGreaterThan(-3.56)
+  expect(lane).toBeLessThan(-2.36)
   await walk('z',-36.4)
   await walk('x',0)
   await shot('lift')

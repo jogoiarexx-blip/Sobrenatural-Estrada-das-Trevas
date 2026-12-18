@@ -1,3 +1,4 @@
+import { locals } from './square'
 import { Sphere,Color, DynamicDrawUsage, InstancedMesh, MeshLambertMaterial, Object3D } from 'three'
 import type { Frustum,Scene } from 'three'
 import type { SceneResources } from '../scene-resources'
@@ -70,7 +71,7 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
         counts.residents++
         if(!seen(p.x,p.z,1.36)) continue
         const near = Math.hypot(x-p.x,z-p.z) < 32
-        const worker = p.worker && staff[p.worker]
+        const worker = p.local ? locals[p.local] : p.worker && staff[p.worker]
         const skin = worker?.skin ?? (p.late ? 0xab7251 : 0xe2ae86)
         box(p.x,1.1,p.z,.33,.66,.48,p.color)
         box(p.x,1.59,p.z,.27,.31,.27,skin)
@@ -78,7 +79,7 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
           box(p.x-.04*p.direction,1.74,p.z,.31,.15,.3,worker?.hair ?? 0x342525)
           if (worker) {
             box(p.x+.168*p.direction,1.26,p.z,.031,.09,.13,worker.trim)
-            const miner = p.worker === 'nara' || p.worker === 'ivo'
+            const miner = p.worker === 'nara' || p.worker === 'ivo' || p.local === 'lara' || p.local === 'davi'
             box(p.x,1.83,p.z,.34,.094,.34,miner ? worker.trim : worker.tint)
             if (miner) {
               box(p.x+.17*p.direction,1.82,p.z,.06,.09,.095,0xffefbf)

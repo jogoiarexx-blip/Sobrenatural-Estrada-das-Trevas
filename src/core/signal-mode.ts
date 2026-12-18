@@ -1,3 +1,7 @@
+import { squareLine } from '../missions/frequency'
+import type { Campaign } from '../missions/campaign'
+import { locals } from '../world/region/square'
+import type { Local } from '../world/region/square'
 import { Color, InstancedMesh, Object3D } from 'three'
 import type { Scene } from 'three'
 import type { HunterId } from '../characters/exploration'
@@ -16,8 +20,9 @@ import type { Point } from '../world/training-ground'
 import type { createTeamMode } from './team-mode'
 import type { createCampaignMode } from './campaign-mode'
 
-type Resident = Point & {stop:string;worker?:Worker;visible:boolean;late:boolean}
+type Resident = Point & {local?:Local;activity?:string;stop:string;worker?:Worker;visible:boolean;late:boolean}
 interface Field {
+  minute():number
   team:ReturnType<typeof createTeamMode>
   residents:Resident[]
   position():Point
@@ -79,7 +84,11 @@ const leads = {
     ['Tomás','Guarde o bilhete da estação. O arquivo da mina ainda tem a lista daquele turno.','station'],
   ],
 } as const
-function lead(person:Resident):{name:string;story:string;destination:Destination} {
+function lead(person:Resident,state:Campaign,minute:number):{name:string;story:string;destination:Destination} {
+  if (person.local) return {
+    name:locals[person.local].name,story:person.activity+' · '+squareLine(person.local,state,minute),
+    destination:state.shaft==='safe'?'square':'gallery',
+  }
   if (!person.worker) {
     const place = person.stop === 'mercado' || person.stop === 'posto' || person.stop === 'pousada' || person.stop === 'garagem'
       ? person.stop : 'motel'
@@ -115,7 +124,14 @@ export function createSignalMode(scene:Scene, resources:SceneResources, campaign
     const task = signalSteps[stage()]
     return task && distance(field.position(),receivers[task.at]) <= 2.65 && field.ready(receivers[task.at].z)
   }
-  const neighbor = () => field.residents.find(person => person.visible && distance(person,field.position()) <= 2.7)
+  const neighbor = () => {
+    let closest:Resident|undefined,range=2.7
+    for(const person of field.residents) if(person.visible) {
+      const gap=distance(person,field.position())
+      if(gap<=range) {closest=person;range=gap}
+    }
+    return closest
+  }
   function button(label:string,command:()=>void) {
     const node = document.createElement('button')
     node.textContent = label
@@ -144,7 +160,7 @@ export function createSignalMode(scene:Scene, resources:SceneResources, campaign
   talk.addEventListener('click',()=>{
     const person = neighbor()
     if (!field.usable() || !person) return
-    const {name,story,destination} = lead(person)
+    const {name,story,destination} = lead(person,campaign.state,field.minute())
     open(name,story)
     transmit(name,story)
     const services = cityAt(person.z) === 'raven-falls' ? 'garagem' : cityAt(person.z) === 'silent-creek' ? 'pousada' : 'posto'
@@ -233,7 +249,7 @@ export function createSignalMode(scene:Scene, resources:SceneResources, campaign
     const person = usable && neighbor()
     talk.hidden = !person
     if (person) {
-      const text = 'Conversar com '+lead(person).name
+      const text = 'Conversar com '+(person.local?locals[person.local].name:lead(person,campaign.state,field.minute()).name)
       if (talk.textContent!==text) talk.textContent=text
     }
     action.hidden = !usable || !campaign.ready || !near()

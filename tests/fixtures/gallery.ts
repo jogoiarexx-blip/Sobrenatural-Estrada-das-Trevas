@@ -28,3 +28,11 @@ export async function enter(page:Page,powered=false) {
   await expect(page.locator('#train-action')).toHaveAttribute('data-primary','E')
   return metrics
 }
+
+// Cross the open landing between the pillar and the cabinet before approaching
+// the switch. Turning while sprinting beside the cabinet can hit its side.
+export async function approachSwitch(page:Page) {
+  await walkTo(page,'z',-12,true)
+  await walkTo(page,'x',0)
+  await walkTo(page,'z',-10.5)
+}

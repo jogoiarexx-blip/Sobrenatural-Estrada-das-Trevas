@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171b20">
     <title>Sobrenatural: Estradas das Trevas</title>
-    <script type="module" crossorigin src="./assets/index-BYCgMAjX.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CTrXC234.css">
+    <script type="module" crossorigin src="./assets/index-B7r61l5R.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-uNppAsQK.css">
   </head>
   <body>
     <main>
@@ -143,6 +143,7 @@
             <button id="rescue-action" type="button" hidden aria-haspopup="dialog">Falar com Vera</button>
             <button id="passenger-action" type="button" hidden>Atender chamada</button>
             <button id="signal-action" type="button" hidden>Usar telefone</button>
+            <button id="square-action" type="button" aria-haspopup="dialog" hidden>Praça do Turno</button>
             <button id="neighbor-action" type="button" hidden>Conversar</button>
             <button id="iris-action" type="button" aria-haspopup="dialog" hidden>Usar câmera</button>
             <button id="train-action" type="button" aria-haspopup="dialog" hidden>Examinar bilhete</button>
@@ -401,6 +402,25 @@
         <dialog id="switch-dialog" aria-labelledby="switch-title">
           <header><h2 id="switch-title">Escolha o caçador</h2><button type="button" data-return>Voltar</button></header>
           <div id="crew-cards"></div><p id="crew-brief"></p>
+        </dialog>
+        <dialog id="square-dialog" aria-labelledby="square-title" class="shell-dialog">
+          <small id="square-stamp"></small>
+          <h2 id="square-title"></h2>
+          <p id="square-story"></p>
+          <div id="square-clues"></div>
+          <div id="square-face" hidden>
+            <div class="square-scale">
+              <label for="square-dial">Frequência AM</label><output for="square-dial" id="square-display"></output>
+              <input id="square-dial" type="range" min="690" max="800" value="690" step="10">
+              <div><span>690</span><span>730</span><span>770</span><span>800</span></div>
+            </div>
+            <div class="square-knobs">
+              <button id="square-lower" type="button">−10 kHz</button>
+              <button id="square-higher" type="button">+10 kHz</button>
+            </div>
+          </div>
+          <p id="square-result" aria-live="polite"></p>
+          <footer><div id="square-options"></div><button id="square-back" type="button" autofocus>Voltar à praça</button></footer>
         </dialog>
         <dialog id="line-dialog" aria-labelledby="line-title">
           <header><h2 id="line-title"></h2><button type="button" data-return>Fechar</button></header>

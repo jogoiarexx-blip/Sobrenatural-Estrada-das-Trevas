@@ -83,6 +83,12 @@ Setores de 128 m como ponto inicial; manifestos por cidade. Carregamento assínc
 
 IndexedDB com transação atômica; manter save anterior e slot de backup. Autosave em conclusão de missão, compra, entrada segura e intervalos de exploração; não salvar durante transição inconsistente. Validar checksum para corrupção acidental (não segurança), versões e invariantes; migrações sequenciais testadas. Exportação/importação JSON com limite de tamanho e validação; nunca executar código do save. Se quota falhar, manter backup e avisar. Restaurar grafo de missões, reservas e carteira conjuntamente. Configurações separadas do progresso.
 
+## Praça do Turno
+
+O setor de Raven Falls reaproveita um quarteirão, o atlas de letreiros e os lotes de fachadas. A definição dos dois balcões e do receptor em `region/square.ts` orienta colisão, interação e visual. As rotinas usam o relógio regional e o estado de evacuação. A aparição usa um lote próprio apenas nas proximidades, à noite e durante a investigação. Ao sair, libera instâncias e material e mantém a caixa compartilhada.
+
+O campo opcional `frequency` registra recibo (1), anotação (2), ambos (3) ou conclusão (7). O carregamento exige `shaft === 'safe'` e confere a soma de integridade. Perfis anteriores continuam válidos. A transição confere tempo, proximidade e, para transmitir, horário noturno, ambas as pistas e a frequência derivada da semente. O visor não altera o gerador de contratos. [Verificação](QA-praca-do-turno.md).
+
 ## Poço Nove
 
 O acesso à galeria mantém a porta externa e alterna a planta ativa ao viajar. A equipe presente muda de piso em conjunto. O embarque redefine posição anterior, orientação e entrada de movimento. A malha da galeria é liberada na descida e reconstruída na volta com o mesmo atlas. A sala inferior só cria seus três lotes quando aparece na câmera. A saída descarta os materiais e buffers locais e mantém a caixa compartilhada.
