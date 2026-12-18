@@ -4,6 +4,17 @@ import { arcade,counters,squareSites } from './square'
 
 type Box={at:readonly [number,number,number];scale:readonly [number,number,number];color?:number;flat?:boolean}
 
+// The square is flush with the footpath. Render the grout first so the
+// continuous slab underneath uses the same depth test and repeating grain.
+export function squareFloor(center:number) {
+  const z=arcade.bounds.maxZ+7-center
+  const parts:Box[]=[]
+  for(let i=-3;i<=3;i++) parts.push({at:[-19+i*2,.08,z],scale:[.048,14,1],flat:true,color:0x786659})
+  for(let i=-5;i<=5;i+=2) parts.push({at:[-19,.08,z+i],scale:[17,.045,1],flat:true,color:0x786659})
+  parts.push({at:[-19,.076,z],scale:[17,14,1],flat:true,color:0xf9e6cc})
+  return parts
+}
+
 // Sector-local geometry. Reuse the trim, wall, lamp and window batches.
 export function furnishSquare(center:number,body:Box[],trim:Box[],glass:Box[],lights:Box[],pools:Box[]) {
   const front=arcade.bounds.maxZ-center
@@ -11,9 +22,6 @@ export function furnishSquare(center:number,body:Box[],trim:Box[],glass:Box[],li
     batch.push({at:[x,y,z],scale:[w,h,d],color})
   }
   const gold=0xffca74,cream=0xf6dfb1,steel=0x36444d,wood=0x825037
-  add(body,-19,.038,front+7,17,.076,14,0x8e8372)
-  for(let i=-3;i<=3;i++) add(trim,-19+i*2,.08,front+7,.048,.008,14,0x493d34)
-  for(let i=1;i<=6;i++) add(trim,-19,.08,front+i*2,17,.008,.045,0x493d34)
   for(const key of counters) {
     const x=squareSites[key].x
     const cafe=key==='cafe',paint=cafe?0xb4472f:0x237379

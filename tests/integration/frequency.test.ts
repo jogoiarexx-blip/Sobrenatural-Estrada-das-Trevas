@@ -6,7 +6,7 @@ import { broadcastCode, haunting, squareGoal, squareLine } from '../../src/missi
 import { isGroundFree } from '../../src/world/training-ground'
 import { createRegionalLayout } from '../../src/world/region/layout'
 import { localIds, onDuty, squareRoutine } from '../../src/world/region/square'
-import { createOperator } from '../../src/world/region/square-view'
+import { createOperator, squareFloor } from '../../src/world/region/square-view'
 import { createStreetLife } from '../../src/world/region/street-life'
 import manifest from '../../public/assets/world/blackwood/region.json'
 
@@ -101,4 +101,18 @@ test('a aparição respeita movimento reduzido e preserva a geometria compartilh
   expect(scene.children).toHaveLength(0)
   expect(disposed).toBe(false)
   box.dispose()
+})
+
+test('o piso e as juntas da praça ficam no mesmo lote plano e no setor correto',()=>{
+  const parts=squareFloor(-1408)
+  expect(parts).toHaveLength(14)
+  const slab=parts.at(-1)!
+  expect(slab.at).toEqual([-19,.076,5.5])
+  expect(slab.scale).toEqual([17,14,1])
+  for(const p of parts){
+    expect(p.flat).toBe(true)
+    expect(p.at[1]).toBeGreaterThanOrEqual(slab.at[1])
+    expect(Math.abs(p.at[0]-slab.at[0])+p.scale[0]/2).toBeLessThanOrEqual(slab.scale[0]/2)
+    expect(Math.abs(p.at[2]-slab.at[2])+p.scale[1]/2).toBeLessThanOrEqual(slab.scale[1]/2)
+  }
 })
