@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 export async function walkTo(page: Page, axis: 'x' | 'z', target: number, sprint = false) {
@@ -15,4 +16,15 @@ export async function walkTo(page: Page, axis: 'x' | 'z', target: number, sprint
     await page.keyboard.up(key)
     if (sprint) await page.keyboard.up('Shift')
   }
+}
+
+// Coasting may put the car across the straight line to reception. Cross the
+// road beyond its hood, then align with the door from the open lot.
+export async function approachMotel(page: Page) {
+  const carZ = Number(await page.locator('#metrics').getAttribute('data-car-z'))
+  await walkTo(page, 'z', carZ - 4.8)
+  await walkTo(page, 'x', 9, true)
+  await walkTo(page, 'z', -124.7)
+  await walkTo(page, 'x', 19, true)
+  await expect(page.getByRole('button', { name: 'Entrar no local: Motel Alvorada' })).toBeEnabled()
 }

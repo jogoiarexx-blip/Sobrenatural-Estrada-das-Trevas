@@ -1,7 +1,7 @@
 import { changeQuality } from '../fixtures/quality'
 import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
-import { walkTo } from '../fixtures/walk'
+import { approachMotel, walkTo } from '../fixtures/walk'
 
 test('um atlas atende cidade, perfis e interior sem erros de shader', async ({ page }) => {
   test.setTimeout(60000)
@@ -27,8 +27,7 @@ test('um atlas atende cidade, perfis e interior sem erros de shader', async ({ p
   await expect.poll(async () => Math.abs(Number(await metrics.getAttribute('data-car-speed'))), { timeout: 6500 }).toBeLessThanOrEqual(.35)
   await page.keyboard.press('KeyF')
   await expect(metrics).toHaveAttribute('data-seat', 'foot')
-  await walkTo(page, 'z', -124.7)
-  await walkTo(page, 'x', 19, true)
+  await approachMotel(page)
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'motel')
   expect(loads).toBe(1)
