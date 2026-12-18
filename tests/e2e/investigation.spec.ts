@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
-import { walkTo } from '../fixtures/walk'
+import { approachMotel, walkTo } from '../fixtures/walk'
 
 test('registra um relato, compara uma hipótese e recupera a cópia anterior do diário', async ({ page }) => {
   await page.goto('./?jogar=1')
@@ -80,9 +80,7 @@ test('purifica o fantasma, trata ferimentos no motel e restaura o diagnóstico',
   await expect.poll(async () => Math.abs(Number(await metrics.getAttribute('data-car-speed'))), { timeout: 6500 }).toBeLessThanOrEqual(0.35)
   await page.keyboard.press('KeyF')
   await expect(metrics).toHaveAttribute('data-seat', 'foot')
-  await walkTo(page, 'z', -124.7)
-  await walkTo(page, 'x', 19, true)
-  await expect(page.getByRole('button', { name: 'Entrar no local: Motel Alvorada' })).toBeEnabled()
+  await approachMotel(page)
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'motel')
   await walkTo(page, 'x', -1.15)

@@ -5,7 +5,7 @@ import { generateContract } from '../../src/missions/director'
 import { weatherAt } from '../../src/world/environment/cycle'
 import { boardHunter } from '../fixtures/driver'
 import { seedCampaign } from '../fixtures/campaign-save'
-import { walkTo } from '../fixtures/walk'
+import { approachMotel } from '../fixtures/walk'
 
 test('renderiza tempestade no exterior, protege o interior e salva a espera sem perder o contrato', async ({ page }) => {
   test.setTimeout(80_000)
@@ -49,8 +49,7 @@ test('renderiza tempestade no exterior, protege o interior e salva a espera sem 
   await expect.poll(async () => Math.abs(Number(await metrics.getAttribute('data-car-speed'))), { timeout: 6000 }).toBeLessThanOrEqual(0.35)
   await page.keyboard.press('KeyF')
   await expect(metrics).toHaveAttribute('data-seat', 'foot')
-  await walkTo(page, 'z', -124.7)
-  await walkTo(page, 'x', 19, true)
+  await approachMotel(page)
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'motel')
   await expect(metrics).toHaveAttribute('data-rain', 'false')

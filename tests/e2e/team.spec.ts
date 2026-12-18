@@ -1,3 +1,4 @@
+import { approachMotel } from '../fixtures/walk'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
@@ -68,8 +69,7 @@ test('embarque e desembarque automáticos mantêm assentos exclusivos e levam a 
   await page.keyboard.press('KeyF')
   await expect(metrics).toHaveAttribute('data-seat', 'foot')
   await expect(page.getByLabel('Estado da equipe')).not.toContainText('No carro')
-  await walk(page, 'z', -124.7)
-  await walk(page, 'x', 19)
+  await approachMotel(page)
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'motel')
   await expect(metrics).toHaveAttribute('data-sam-area', 'motel', { timeout: 9000 })
