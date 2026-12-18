@@ -26,6 +26,8 @@ Enquanto enfrentam criaturas, os três descobrem que seus passados estão conect
 
 ### Jim — O combatente
 
+Na versão jogável, Jim veste jaqueta verde-oliva, camiseta escura e botas. O personagem alterna entre repouso, caminhada, corrida, agachamento e combate. Dentro do carro, a pose depende do assento. [Guia de verificação](QA-jim.md).
+
 Especialista em armas de fogo, direção, perseguições e combate direto. Impulsivo, corajoso, sarcástico e protetor.
 
 - Recarga de emergência; concentração durante confrontos; recuperação de derrapagens; resistência durante combates; técnicas avançadas de combate.

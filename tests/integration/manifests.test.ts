@@ -4,13 +4,18 @@ import { expect, it } from 'vitest'
 import { parseManifests } from '../../src/data/manifests'
 import { catalog, world } from '../fixtures/manifests'
 
-it('valida os manifestos distribuídos e o SHA-256 dos arquivos WebP', () => {
+it('valida os manifestos, o SHA-256 e os formatos dos arquivos', () => {
   const manifests = parseManifests(catalog, world)
   for (const asset of catalog.assets) {
     const bytes = readFileSync(new URL(`../../public/${asset.path}`, import.meta.url))
     expect(bytes.length).toBe(asset.bytes)
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(asset.sha256)
-    expect(bytes.subarray(8, 12).toString()).toBe('WEBP')
+    if(asset.format==='webp') expect(bytes.subarray(8, 12).toString()).toBe('WEBP')
+    else if(asset.format==='glb') expect(bytes.subarray(0,4).toString()).toBe('glTF')
+    else {
+      expect(asset.format).toBe('uint16')
+      expect(bytes.length).toBe(3998*3*2)
+    }
   }
   expect(manifests.sectors).toHaveLength(13)
 })

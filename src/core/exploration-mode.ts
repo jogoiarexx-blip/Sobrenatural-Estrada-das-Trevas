@@ -954,6 +954,7 @@ export function createExplorationMode(
           hunter.root.position.z - camera.position.z) < .84
         hunter.root.visible = !car.seatOf(id) && !team?.isReserve(id) && !framing && !tooClose && !(combat?.aiming && id !== exploration.activeId && !car.seatOf(id) &&
           Math.hypot(hunter.root.position.x - camera.position.x, hunter.root.position.z - camera.position.z) < 2.2)
+        if (hunter.model && hunter.root.visible) hunter.model.detail(hunter.root.position.distanceTo(camera.position))
         if (hunter.root.visible && !car.seatOf(id) && !room && !roomParty?.inside(id)) {
           shadow(hunter.root.position.x, hunter.root.position.z, 0, 1.48, 1.13)
           shadow(hunter.root.position.x-.24, hunter.root.position.z+.62, -.36, 1.24, 2.84)
@@ -1028,6 +1029,9 @@ export function createExplorationMode(
         metrics.dataset.pitch = pitch.toFixed(3)
         metrics.dataset.seat = seat ?? 'foot'
         metrics.dataset.cabin = insideCar ? seat : 'outside'
+        const jim=hunters.views.get('jim')!
+        metrics.dataset.jimModel=jim.status
+        metrics.dataset.jimMotion=jim.model?.action??'fallback'
         metrics.dataset.riders = riders.seats.filter(r=>r.root.visible).map(r=>r.id).join(',')
         metrics.dataset.carX = car.pose.x.toFixed(2)
         metrics.dataset.carZ = car.pose.z.toFixed(2)

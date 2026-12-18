@@ -6,6 +6,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
+- **[Novo Jim](docs/QA-jim.md)** usa o modelo 3D fornecido para o jogo. Selecione Jim com **1**, caminhe com **WASD**, corra com **Shift**, mire com o botão direito e use **F** perto do carro. **Y** alterna a câmera da cabine. O visual é aplicado aos perfis existentes.
 - [Abra o menu da Rodovia 17](https://jogoiarexx-blip.github.io/Sobrenatural-Estrada-das-Trevas/). Use as setas e **Enter**, toque ou controle. **G** abre o guia. A [viagem em 3D](docs/QA-abertura.md) acompanha a temporada. Em **Configurações**, escolha 24, 30 ou 60 FPS para a abertura ou ative o menu estático.
 - **[Modo Viagem](docs/QA-viagem.md)** abre a Rodovia 17 sem o menu sobre o carro. Pressione **V**, escolha a câmera com **← / →**, congele a imagem com **P** e salve uma foto em PNG com **F**. **H** ou um toque no cenário oculta os controles. **Esc** volta ao menu.
 - **Continuar história** retoma a sessão ou o último ponto externo salvo para o perfil. **Carregar campanha** permite trocar de perfil. O link com `?jogar=1` mantém a entrada direta em Blackwood.

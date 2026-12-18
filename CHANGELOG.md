@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- [Jim articulado](docs/QA-jim.md) recebe a malha e a corrida do arquivo Meshy. A caminhada e as ações de combate usam o novo esqueleto. O mesmo personagem ocupa o banco escolhido e acompanha o giro do volante. As texturas em 2K usam WebP sem perdas. O visual anterior continua disponível em caso de falha de carregamento.
+
 - A preparação do Pages remove os pacotes antigos de training-car gerados pelo Vite quando o nome muda.
 
 - [Raven Falls Viva](docs/QA-praca-do-turno.md) transforma a praça ao lado da estação em um ponto de encontro. Bia e Otávio trabalham por turnos. Lara e Davi voltam à superfície após o resgate e dão pistas para identificar uma voz na rádio AM. A solução muda os diálogos e encerra a aparição.

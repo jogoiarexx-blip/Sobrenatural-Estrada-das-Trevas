@@ -2,6 +2,7 @@ import {
   Float32BufferAttribute, AnimationClip, AnimationMixer, BoxGeometry, CylinderGeometry, Group, Mesh,
   MeshLambertMaterial, NumberKeyframeTrack, SphereGeometry,
 } from 'three'
+import type { JimModel } from './jim-model'
 import { preferences } from '../ui/preferences'
 import { surface } from '../world/surface-atlas'
 import type { Texture, AnimationAction, BufferGeometry, Material } from 'three'
@@ -77,13 +78,16 @@ export function createHunterViews(atlas?: Texture) {
     const leg = group.name.startsWith('leg-') || group.name.startsWith('knee-')
     group.add(new Mesh(panel, leg ? fabric : cloth))
   }
+  const loading = new AbortController()
   const entries = hunterIds.map(id => [id, buildHunter(id)] as const)
   const views = new Map(entries)
 
   return {
     views,
     dispose() {
+      loading.abort()
       for (const view of views.values()) {
+        view.model?.dispose()
         view.mixer.stopAllAction()
         view.mixer.uncacheRoot(view.root)
         view.root.removeFromParent()
@@ -233,7 +237,23 @@ export function createHunterViews(atlas?: Texture) {
     let overlay: AnimationAction | undefined
     mixer.update(0)
 
+    let model:JimModel|undefined
+    let status='fallback'
+    if(id==='jim' && typeof document!=='undefined'){
+      status='loading'
+      const driver={root,spine,head,arms,legs,knees,weapon,extension}
+      void import('./jim-model').then(module=>module.loadJim(driver,loading.signal)).then(value=>{
+        if(loading.signal.aborted){value.dispose();return}
+        model=value
+        status='ready'
+      }).catch(()=>{
+        status='fallback'
+        loading.abort()
+      })
+    }
     return {
+      get model(){return model},
+      get status(){return status},
       root,
       mixer,
       palette: {coat, shirt, pants, skin},
@@ -288,6 +308,7 @@ export function createHunterViews(atlas?: Texture) {
           knee.rotation.x += crouch * 1.27
           thigh.position.y = .94 - crouch * .16
         }
+        model?.animate(speed,dt,pose,crouch,pitch,quiet)
       },
     }
   }
