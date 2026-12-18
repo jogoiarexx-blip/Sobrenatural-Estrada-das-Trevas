@@ -1,3 +1,4 @@
+import { arcade } from './square'
 import { centerPlaces, landmarks, rectangle } from '../blackwood/layout'
 import type { Landmark, LandmarkId } from '../blackwood/layout'
 
@@ -66,7 +67,7 @@ export const extensionBuildings = [
   ...regionalPlaces,
   { bounds: rectangle(20, -975, 13, 9), height: 3.8, color: 0x746d59 },
   { bounds: rectangle(41, -941, 13, 10), height: 4, color: 0x6d7980 },
-  { bounds: rectangle(-19, -1416, 15, 13), height: 5.4, color: 0x706664 },
+  arcade,
   ...districtPlaces,
   // Short blocks with setbacks along the eastern streets.
   ...[-165, -185, -972, -996, -1013, -1477, -1502].map((z, i) => ({

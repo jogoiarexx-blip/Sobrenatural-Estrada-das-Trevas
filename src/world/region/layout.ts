@@ -1,3 +1,4 @@
+import { forecourt, squareObstacles } from './square'
 import { mast } from '../../missions/watchlight'
 import { receivers } from '../../missions/crews'
 import { parked } from './street-life'
@@ -53,6 +54,11 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
       trees.push({ x, z, size, shade: .9 + (size - 4) * .1 })
     }
   }
+  // Preserve the seeded forest outside the new pedestrian area.
+  const row=sectorRow(-1402)
+  const trees=treesByRow.get(row)
+  if (trees) treesByRow.set(row,trees.filter(t=>t.x<forecourt.minX-2 || t.x>forecourt.maxX+2 ||
+    t.z<forecourt.minZ-2 || t.z>forecourt.maxZ+2))
   // Frame the south approach while preserving driveways and both shoulders.
   const grove = treesByRow.get(0)
   if (grove) {
@@ -68,6 +74,7 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
     }
   }
   const obstacles = [
+    ...squareObstacles,
     rectangle(mast.x,mast.z,.62,.62),
     ...Object.values(receivers).map(phone => rectangle(phone.x,phone.z,.67,.5)),
     ...parked.map(p => rectangle(p.x, p.z, 4.2, 1.82)),

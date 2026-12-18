@@ -30,7 +30,7 @@ for (const path of expected) {
 for (const entry of await readdir('assets',{recursive:true,withFileTypes:true})) {
   const path = join(entry.parentPath,entry.name).replaceAll('\\','/')
   if (entry.isDirectory() || expected.has(path)) continue
-  if (write && /^assets\/(index|start-scene|archive|cycle|journal|sequence|weather-view)-[\w-]+\.(js|css)$/.test(path)) await unlink(path)
+  if (write && /^assets\/(index|start-scene|archive|cycle|journal|sequence|training-car|weather-view)-[\w-]+\.(js|css)$/.test(path)) await unlink(path)
   else throw Error('Arquivo inesperado em '+path)
 }
 console.log('Pacote do Pages conferido com '+paths.length+' arquivos.')

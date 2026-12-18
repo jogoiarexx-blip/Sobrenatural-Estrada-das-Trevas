@@ -1,3 +1,4 @@
+import { createSquareMode } from './square-mode'
 import { wet, shaftRoom } from '../mine/shaft'
 import { createDepthMode } from './depth-mode'
 import { createEchoMode } from './echo-mode'
@@ -347,8 +348,13 @@ export function createExplorationMode(
     usable: () => canPlay() && !combat?.engaged() && !access?.loading,
     brief: () => scenes[campaign.state.season?.step ?? 0],
   })
+  const square = campaign && season && world && createSquareMode(scene,resources.box,campaign,{
+    position:()=>exploration.hunter.position,minute:localMinute,ready:readyStreet,focus,
+    outside:()=>!interiorWorld.room(),finish:season.finishSquare,
+    usable:()=>interiorWorld.usable()&&!interiorWorld.room()&&!car.seatOf(exploration.activeId),
+  },signal)
   const signals = team && campaign && season && street && createSignalMode(scene,resources,campaign,signal,{
-    team, residents:street.residents, focus, follow: season.followSignal,
+    team, residents:street.residents, minute:localMinute, focus, follow: season.followSignal,
     position: () => exploration.hunter.position, active: () => exploration.activeId,
     ready: readyStreet, outside: () => !interiorWorld.room(), usable: () => interiorWorld.usable() && !interiorWorld.room() && !car.seatOf(exploration.activeId),
     route: destination => { season.clearTracking(); regional?.choose(destination,false) },
@@ -458,12 +464,13 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['depth-action','echo-action','watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['square-action','depth-action','echo-action','watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action', 'neighbor-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
   function refreshAction() {
     // A swap and an interaction can arrive between consecutive HUD snapshots.
+    square?.update(metrics)
     signals?.update(metrics)
     ride?.update(metrics)
     watch?.update(metrics)
@@ -740,7 +747,7 @@ export function createExplorationMode(
       const room = roomParty?.roomFor(id)
       environment?.step(elapsed, room ? roomParty?.portal?.outside.z ?? 8 : seat ? car.pose.z : exploration.hunter.position.z,
         !combat?.engaged())
-      if (world && !room) street?.step(elapsed, seat ? car.pose : exploration.hunter.position, world.environment, readyStreet, streetBlocked, trafficOccupied)
+      if (world && !room) street?.step(elapsed, seat ? car.pose : exploration.hunter.position, world.environment, readyStreet, streetBlocked, trafficOccupied,campaign?.state.shaft==='safe')
       const healing = !!team?.playerRecovering()
       const canFight = !seat && !room && !healing
       const dodge = combat?.prepare(motion, elapsed, canFight)
@@ -928,6 +935,7 @@ export function createExplorationMode(
         if (world && !room) placeOutdoorCamera(x, z, yaw, !!combat?.aiming)
         inclineCamera(camera, pitch, x + (room ? interiorOffsetX : 0), z, room?.height ?? Infinity)
       }
+      square?.frame(world!.environment.elapsed,reducedMotion.matches)
       echo?.frame(world!.environment.elapsed,reducedMotion.matches)
       watch?.frame(z,world!.environment.elapsed,reducedMotion.matches)
       const photographing=!!field?.frame(camera)

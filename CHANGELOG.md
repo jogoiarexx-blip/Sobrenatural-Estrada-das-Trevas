@@ -2,6 +2,10 @@
 
 ## V2.0 em desenvolvimento
 
+- A preparação do Pages remove os pacotes antigos de training-car gerados pelo Vite quando o nome muda.
+
+- [Raven Falls Viva](docs/QA-praca-do-turno.md) transforma a praça ao lado da estação em um ponto de encontro. Bia e Otávio trabalham por turnos. Lara e Davi voltam à superfície após o resgate e dão pistas para identificar uma voz na rádio AM. A solução muda os diálogos e encerra a aparição.
+
 - [Poço Nove](docs/QA-poco-nove.md) abre o piso inundado de Raven Falls. O elevador leva a equipe até dois sobreviventes. O Afogado tem duas fases e uma fraqueza ligada ao som das correntes. Cada resgate e cada corrente rompida ficam salvos.
 
 - Em [Abaixo da linha](docs/QA-abaixo-da-linha.md), a Galeria do Eco ganha dois túneis conectados. A Sombra recua diante da lanterna e o Cego segue o último ruído. A campanha guarda cada circuito religado. A chave geral restaura a luz e encerra as perseguições.
