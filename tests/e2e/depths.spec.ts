@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test'
 import {walkTo} from '../fixtures/walk'
-import {enter} from '../fixtures/gallery'
+import {approachSwitch,enter} from '../fixtures/gallery'
 
 test('Abaixo da linha • os dois ramais, chave geral, saída e salvamento',async({page})=>{
   test.setTimeout(160000)
@@ -38,8 +38,7 @@ test('Abaixo da linha • os dois ramais, chave geral, saída e salvamento',asyn
     await shot('blue')
     await trigger('azul','3')
   } finally { await page.keyboard.up('KeyK') }
-  await walk('z',-10.65,true)
-  await walk('x',0)
+  await approachSwitch(page)
   await trigger('chave geral','7')
   await shot('safe')
   await walk('x',-2.98)
@@ -78,8 +77,7 @@ test('Ramal azul primeiro • o barulho atrai o Cego e os botões funcionam em t
   await walkTo(page,'z',-29)
   await lever.click()
   await expect(m).toHaveAttribute('data-circuit','3')
-  await walkTo(page,'z',-10.65,true)
-  await walkTo(page,'x',0)
+  await approachSwitch(page)
   await lever.click()
   await expect(m).toHaveAttribute('data-circuit','7')
   await expect(m).toHaveAttribute('data-shadow','faded')
