@@ -128,8 +128,11 @@ test('Foto Íris • foco, pista falsa, livro da igreja e continuidade do capít
   await walk('x', -2.86)
   await door('outdoor')
   await walk('x', -8, true)
-  for (const z of [-913, -943, -966.2]) await walk('z', z, true)
-  await walk('x', -17, true)
+  // Cross the open lot before turning toward the entrance. Sprinting
+  // alongside the facade can put the hunter behind its corner on a slow frame.
+  for (const z of [-913, -943, -962]) await walk('z', z, true)
+  await walk('x', -17)
+  await walk('z', -966.2)
   await door('igreja')
   expect(rooms).toEqual(['iris-interior.json', 'igreja-interior.json'])
   await walk('x', 0)

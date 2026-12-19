@@ -38,7 +38,7 @@ test('Jim mantém os 10 mil triângulos próximos, alterna índices à distânci
   expect(geo.attributes.position!.count).toBe(7521)
   expect(geo.drawRange.count).toBe(30000)
   model.detail(30)
-  expect(geo.drawRange).toEqual({start:30000,count:3998*3})
+  expect(geo.drawRange).toEqual({start:30000,count:3996*3})
   model.detail(23)
   expect(geo.drawRange.start).toBe(30000)
   model.detail(18)

@@ -137,11 +137,11 @@
       "id": "jim-far",
       "category": "character",
       "path": "assets/jim/far.bin",
-      "sha256": "185f1d915704d4e9a3ba1f5c7d46233362fd57ec0e9edac0766c8d6cd4b40f1e",
+      "sha256": "2d1e26ad5ee43b54484ef5dc66d4a1feb18b9ef65e9306bead1058c2e8202575",
       "license": "Uso no jogo autorizado pelo responsável pelo projeto.",
       "origin": "Meshy AI · FBX e texturas enviados em 18/12/2026. Corrida incluída no arquivo.",
       "version": 1,
-      "bytes": 23988,
+      "bytes": 23976,
       "dependencies": [],
       "trianglesByLod": [],
       "materialSlots": 0,
@@ -156,7 +156,7 @@
       "id": "jim-model",
       "category": "character",
       "path": "assets/jim/jim.glb",
-      "sha256": "022b65db255dcbeb9d0440baaa951754ce190755b013a67bfe9dcff51a5c7197",
+      "sha256": "1c64b3842ce1dd64d8bb1477ad17b99279ba4f0cd05dfe5fe310858e3fcfe855",
       "license": "Uso no jogo autorizado pelo responsável pelo projeto.",
       "origin": "Meshy AI · FBX e texturas enviados em 18/12/2026. Corrida incluída no arquivo.",
       "version": 1,
@@ -169,7 +169,7 @@
       ],
       "trianglesByLod": [
         10000,
-        3998
+        3996
       ],
       "materialSlots": 1,
       "resolution": null,

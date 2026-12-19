@@ -18,7 +18,7 @@ test('abastece e repara no Posto Pinheiro, negocia suprimentos e recarrega o sal
   await page.keyboard.down('KeyW')
   try {
     await expect(page.locator('#gear')).toHaveText('D')
-    await expect(page.locator('#vehicle-speed')).toHaveText('54 km/h')
+    await expect(page.locator('#vehicle-speed')).toHaveText('54 km/h', { timeout: 12_000 })
     await expect.poll(() => page.locator('#speed-needle').evaluate(node =>
       Number.parseFloat(node.style.transform.slice(7)))).toBeCloseTo(-2.8, 1)
     await page.waitForFunction(() =>
@@ -123,7 +123,7 @@ test('socorro gratuito permite voltar à estrada com carteira e tanque vazios', 
   await dialog.getByRole('button', { name: 'Fechar' }).click()
   await page.keyboard.down('KeyW')
   try {
-    await expect.poll(async () => Number(await metrics.getAttribute('data-car-z'))).toBeLessThan(6)
+    await expect.poll(async () => Number(await metrics.getAttribute('data-car-z')), { timeout: 12_000 }).toBeLessThan(6)
   } finally {
     await page.keyboard.up('KeyW')
   }

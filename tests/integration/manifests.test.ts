@@ -14,7 +14,8 @@ it('valida os manifestos, o SHA-256 e os formatos dos arquivos', () => {
     else if(asset.format==='glb') expect(bytes.subarray(0,4).toString()).toBe('glTF')
     else {
       expect(asset.format).toBe('uint16')
-      expect(bytes.length).toBe(3998*3*2)
+      const model = catalog.assets.find(item => item.id === 'jim-model')!
+      expect(bytes.length).toBe(model.trianglesByLod[1]! * 3 * Uint16Array.BYTES_PER_ELEMENT)
     }
   }
   expect(manifests.sectors).toHaveLength(13)
