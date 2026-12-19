@@ -2,6 +2,12 @@
 
 Este documento reúne a arquitetura proposta e as decisões implementadas por checkpoint. Base: [GDD](GDD.md). Referências: [PERFORMANCE](PERFORMANCE.md), [ASSETS](ASSETS.md), [TESTING](TESTING.md).
 
+## V2 · Jim articulado
+
+O módulo assíncrono `jim-model.ts` carrega o GLB e os mapas do catálogo com caminhos relativos ao site. O controle do personagem continua em `Exploration`. Os pivôs do caçador fornecem as poses que o adaptador transfere aos eixos de repouso do rig. A corrida usa o clipe do FBX, com a oscilação local da pelve. A posição de jogo depende do movimento e das colisões.
+
+Cada cena usa um único esqueleto para Jim. O banco recebe a mesma figura ao embarcar. A mão do motorista acompanha a posição do volante por cinemática inversa. O índice de distância reutiliza os vértices e pesos do modelo principal. Cancelar a cena interrompe a carga e libera as texturas, o esqueleto e as geometrias próprias. [Origem, limites e testes](QA-jim.md).
+
 ## V2 · Abertura e transição
 
 A camada de apresentação em `src/ui/shell.ts` inicializa o arquivo de campanha em modo de leitura. O módulo dinâmico `src/road/sequence.ts` usa uma cena independente, a geometria compartilhada do sedã, as poses de `createRiders`, o horizonte e a chuva do jogo. O mundo aberto só é importado ao iniciar a partida. A interface permanece bloqueada até a campanha ser lida e o primeiro quadro ser enviado ao renderizador. A trilha e os efeitos contínuos usam o mesmo reprodutor e o mesmo contexto de áudio da campanha. Ao sair, o módulo cancela o quadro e os temporizadores da viagem, encerra os efeitos, solta os recursos exclusivos e remove o canvas.

@@ -102,17 +102,23 @@ export function createRiders(parent:Group, views:Riders) {
     let current: SeatId | undefined
     return {
       id,root,head,body,
-      update(place:SeatId | undefined, inside:boolean) {
+      glance(yaw:number,nod:number){view.model?.glance(yaw,nod)},
+      update(place:SeatId | undefined, inside:boolean,wheel:Object3D) {
         root.visible = !!place
-        if (!place) return
-        head.visible = !inside
-        if (current === place) return
+        if (!place) {view.model?.leave();current=undefined;return}
+        head.visible = !inside && !view.model
+        body.visible = !view.model
+        if (current === place) {
+          view.model?.sit(root,place,wheel,inside)
+          return
+        }
         current = place
         const {x,z,eye} = places[place]
         root.position.set(x,0,z)
         const height = id==='sam' ? .011 : id==='bob' ? -.012 : 0
         head.position.set(0,eye+height,.022)
         body.geometry = place === 'driver' ? driver : passenger
+        view.model?.sit(root,place,wheel,inside)
       },
       dispose() { root.removeFromParent(); driver.dispose(); passenger.dispose() },
     }
@@ -121,12 +127,12 @@ export function createRiders(parent:Group, views:Riders) {
     seats,
     update(car:TrainingCar, wheel:Object3D, viewer?:HunterId) {
       const driver = car.occupant('driver')
-      arms.mesh.visible = !!driver
-      if (driver) {
+      arms.mesh.visible = !!driver && !views.get(driver)?.model
+      if (driver && arms.mesh.visible) {
         const {coat,skin} = views.get(driver)!.palette
         arms.update(wheel,coat,skin)
       }
-      for (const rider of seats) rider.update(car.seatOf(rider.id),viewer===rider.id)
+      for (const rider of seats) rider.update(car.seatOf(rider.id),viewer===rider.id,wheel)
     },
     dispose() { seats.forEach(r=>r.dispose()); arms.dispose(); material.dispose() },
   }

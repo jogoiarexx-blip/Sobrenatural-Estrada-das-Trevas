@@ -98,6 +98,7 @@ export function motor() {
         r.head.position.y=1.224+breath+(r.id==='sam' ? .011:r.id==='bob'?-.012:0)
         r.head.rotation.y=Math.PI+.042*Math.sin(t*1.3)+(r.id==='sam' ? .46 : solo ? .08:-.16)*glance
         r.head.rotation.x=.027*Math.cos(t*1.8)
+        r.glance(r.head.rotation.y-Math.PI,r.head.rotation.x)
       }
       shade.opacity=.92
       const size=[32,64,128,256][quality]!

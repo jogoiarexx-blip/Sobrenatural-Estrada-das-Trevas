@@ -1,0 +1,117 @@
+import { readFileSync } from 'node:fs'
+import { Box3, Group, MeshStandardMaterial, Vector3 } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { expect, test } from 'vitest'
+import { createHunterViews } from '../../src/characters/hunter-view'
+import { bindJim } from '../../src/characters/jim-model'
+import { places, column } from '../../src/vehicles/cabin'
+import { seatOrder } from '../../src/vehicles/training-car'
+import type { CombatPose } from '../../src/combat/combat-clips'
+
+async function setup(){
+  const file=(path:string)=>Uint8Array.from(readFileSync(new URL('../../public/assets/jim/'+path,import.meta.url))).buffer
+  const gltf=await new GLTFLoader().parseAsync(file('jim.glb'),'')
+  const hunters=createHunterViews()
+  const jim=hunters.views.get('jim')!
+  const group=(name:string)=>jim.root.getObjectByName(name) as Group
+  const pair=(name:string)=>[group(name+'-left'),group(name+'-right')]
+  const weapon=group('arm-right').children.find(c=>c instanceof Group)!
+  const driver={root:jim.root,head:group('head'),spine:group('spine'),arms:pair('arm'),
+    legs:pair('leg'),knees:pair('knee'),weapon,extension:weapon.children[0] as Group}
+  const material=new MeshStandardMaterial()
+  const model=bindJim(driver,gltf,material,new Uint16Array(file('far.bin')))
+  const pose=(speed:number,frames:number,action?:CombatPose,crouch=false,pitch=0)=>{
+    for(let i=0;i<frames;i++){
+      jim.animate(speed,1/60,action,crouch,pitch)
+      model.animate(speed,1/60,action,Number(crouch),pitch,false)
+    }
+    jim.root.updateMatrixWorld(true)
+  }
+  return {model,material,pose,jim,dispose(){model.dispose();hunters.dispose()}}
+}
+
+test('Jim mantém os 10 mil triângulos próximos, alterna índices à distância e libera o rig',async()=>{
+  const {model,material,dispose}=await setup()
+  const {mesh}=model
+  expect(mesh.skeleton.bones).toHaveLength(24)
+  const geo=mesh.geometry
+  expect(geo.attributes.position!.count).toBe(7521)
+  expect(geo.drawRange.count).toBe(30000)
+  model.detail(30)
+  expect(geo.drawRange).toEqual({start:30000,count:3996*3})
+  model.detail(23)
+  expect(geo.drawRange.start).toBe(30000)
+  model.detail(18)
+  expect(geo.drawRange).toEqual({start:0,count:30000})
+  let released=0
+  for(const asset of [geo,material])asset.addEventListener('dispose',()=>{released++})
+  dispose()
+  expect(released).toBe(2)
+  expect(model.figure.parent).toBeNull()
+})
+
+test('a corrida move o esqueleto sem arrastar o jogador e a mira acompanha o eixo vertical',async()=>{
+  const {model,pose,jim,dispose}=await setup()
+  const bone=(name:string)=>model.mesh.skeleton.getBoneByName(name)!.getWorldPosition(new Vector3())
+  jim.root.position.set(16,.065,-1400)
+  jim.root.rotation.y=1.1
+  const start=jim.root.position.clone()
+  pose(0,12)
+  const idle=bone('Head').y
+  expect(new Box3().setFromObject(model.mesh,true).min.y).toBeCloseTo(0,1)
+  pose(6.2,35)
+  const boot=bone('LeftFoot')
+  pose(6.2,13)
+  expect(model.action).toBe('run')
+  expect(boot.distanceTo(bone('LeftFoot'))).toBeGreaterThan(.2)
+  expect(jim.root.position).toEqual(start)
+  const aim={clip:'aim',progress:0,weapon:'pulse'} as const
+  pose(0,45,aim,false,.85)
+  const hand=bone('RightHand')
+  pose(0,30,aim,false,-.8)
+  expect(hand.y-bone('RightHand').y).toBeGreaterThan(.47)
+  pose(0,40,undefined,true)
+  expect(bone('Head').y).toBeLessThan(idle-.1)
+  expect(new Box3().setFromObject(model.mesh,true).min.y).toBeCloseTo(0,1)
+  pose(0,80)
+  expect(model.action).toBe('foot')
+  expect(bone('Head').y).toBeCloseTo(idle,1)
+  dispose()
+})
+
+test('vértices animados passam pelos quatro bancos e pelo giro do volante sem cruzar teto e portas',async()=>{
+  const {model,dispose,jim}=await setup()
+  const seat=new Group(),wheel=new Group(),vertex=new Vector3()
+  wheel.position.set(column.x,column.y,column.z)
+  wheel.rotation.x=column.tilt
+  const heights=new Set<number>()
+  for(const id of seatOrder){
+    seat.position.set(places[id].x,0,places[id].z)
+    for(const turn of id==='driver'?[-.52,0,.52]:[0]){
+      wheel.rotation.z=turn
+      model.sit(seat,id,wheel,false)
+      seat.updateMatrixWorld(true)
+      if(id==='driver')heights.add(model.mesh.skeleton.getBoneByName('RightHand')!.getWorldPosition(vertex).y)
+      let gap=Infinity
+      const bounds=new Box3()
+      for(let i=0;i<model.mesh.geometry.attributes.position!.count;i++){
+        model.mesh.getVertexPosition(i,vertex).applyMatrix4(model.mesh.matrixWorld)
+        bounds.expandByPoint(vertex)
+        const roof=vertex.z<=.776?1.418:1.41-(vertex.z-.776)*.69
+        gap=Math.min(gap,roof-vertex.y)
+      }
+      expect(gap,id).toBeGreaterThan(.004)
+      expect(bounds.min.y,id).toBeGreaterThan(.353)
+      expect(bounds.min.z,id).toBeGreaterThan(-1.09)
+      expect(bounds.max.z,id).toBeLessThan(.895)
+      expect(Math.max(-bounds.min.x,bounds.max.x),id).toBeLessThan(.699)
+    }
+    model.sit(seat,id,wheel,true)
+    expect(model.mesh.skeleton.getBoneByName('Head')!.scale.x).toBeLessThan(.01)
+    model.leave()
+    expect(model.figure.parent).toBe(jim.root)
+    expect(model.mesh.skeleton.getBoneByName('Head')!.scale.x).toBe(1)
+  }
+  expect(heights.size).toBe(3)
+  dispose()
+})

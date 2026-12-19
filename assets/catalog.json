@@ -66,6 +66,120 @@
       "animations": [],
       "collision": null,
       "status": "interface"
+    },
+    {
+      "id": "jim-color",
+      "category": "character",
+      "path": "assets/jim/color.webp",
+      "sha256": "8e0b3ceceda165ceac944d7f7231f7196317034404d09e8153326bb7da3bb9ee",
+      "license": "Uso no jogo autorizado pelo responsável pelo projeto.",
+      "origin": "Meshy AI · FBX e texturas enviados em 18/12/2026. Corrida incluída no arquivo.",
+      "version": 1,
+      "bytes": 3673504,
+      "dependencies": [],
+      "trianglesByLod": [],
+      "materialSlots": 0,
+      "resolution": [
+        2048,
+        2048
+      ],
+      "format": "webp",
+      "rig": null,
+      "animations": [],
+      "collision": null,
+      "status": "runtime"
+    },
+    {
+      "id": "jim-normal",
+      "category": "character",
+      "path": "assets/jim/normal.webp",
+      "sha256": "aa464c89ebe6dd60072391211a1b886a3bf9aa5bd706cbeee446bde9d478fcc7",
+      "license": "Uso no jogo autorizado pelo responsável pelo projeto.",
+      "origin": "Meshy AI · FBX e texturas enviados em 18/12/2026. Corrida incluída no arquivo.",
+      "version": 1,
+      "bytes": 3803202,
+      "dependencies": [],
+      "trianglesByLod": [],
+      "materialSlots": 0,
+      "resolution": [
+        2048,
+        2048
+      ],
+      "format": "webp",
+      "rig": null,
+      "animations": [],
+      "collision": null,
+      "status": "runtime"
+    },
+    {
+      "id": "jim-orm",
+      "category": "character",
+      "path": "assets/jim/orm.webp",
+      "sha256": "21b9a948c0807ad5019b6b6c94a97b740eb60e59ede14085c7aef8eb61e81b66",
+      "license": "Uso no jogo autorizado pelo responsável pelo projeto.",
+      "origin": "Meshy AI · FBX e texturas enviados em 18/12/2026. Corrida incluída no arquivo.",
+      "version": 1,
+      "bytes": 861248,
+      "dependencies": [],
+      "trianglesByLod": [],
+      "materialSlots": 0,
+      "resolution": [
+        2048,
+        2048
+      ],
+      "format": "webp",
+      "rig": null,
+      "animations": [],
+      "collision": null,
+      "status": "runtime"
+    },
+    {
+      "id": "jim-far",
+      "category": "character",
+      "path": "assets/jim/far.bin",
+      "sha256": "2d1e26ad5ee43b54484ef5dc66d4a1feb18b9ef65e9306bead1058c2e8202575",
+      "license": "Uso no jogo autorizado pelo responsável pelo projeto.",
+      "origin": "Meshy AI · FBX e texturas enviados em 18/12/2026. Corrida incluída no arquivo.",
+      "version": 1,
+      "bytes": 23976,
+      "dependencies": [],
+      "trianglesByLod": [],
+      "materialSlots": 0,
+      "resolution": null,
+      "format": "uint16",
+      "rig": null,
+      "animations": [],
+      "collision": null,
+      "status": "runtime"
+    },
+    {
+      "id": "jim-model",
+      "category": "character",
+      "path": "assets/jim/jim.glb",
+      "sha256": "1c64b3842ce1dd64d8bb1477ad17b99279ba4f0cd05dfe5fe310858e3fcfe855",
+      "license": "Uso no jogo autorizado pelo responsável pelo projeto.",
+      "origin": "Meshy AI · FBX e texturas enviados em 18/12/2026. Corrida incluída no arquivo.",
+      "version": 1,
+      "bytes": 485272,
+      "dependencies": [
+        "jim-color",
+        "jim-normal",
+        "jim-orm",
+        "jim-far"
+      ],
+      "trianglesByLod": [
+        10000,
+        3996
+      ],
+      "materialSlots": 1,
+      "resolution": null,
+      "format": "glb",
+      "rig": "humanoid-24",
+      "animations": [
+        "run"
+      ],
+      "collision": "hunterRadius",
+      "status": "runtime"
     }
   ]
 }
