@@ -22,14 +22,9 @@ import { roadEvents } from '../environment/road-events'
 import { allLandmarks, districtPlaces, extensionBuildings, regionalTerrain } from '../region/places'
 import { districtRoads, dirtRoads, regionalPavement, routeSigns } from '../region/roads'
 
-type Position = readonly [number, number, number]
-interface Part {
-  at: Position
-  scale: Position
-  color?: number
-  tilt?: number
-  flat?: boolean
-}
+import { furnishHighlands } from '../region/highland-view'
+import type { Part } from '../region/highland-view'
+import { highlandBlocks, laybys } from '../region/highlands'
 
 const size = budgets.sectorSize
 
@@ -53,10 +48,11 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
     ...places.map(place => ({ text: place.sign, width: place.id === 'cabana' ? 5 : 8 })),
     ...(regional ? counters.map(id=>({text:squareSites[id].name.toUpperCase(),width:5.45})):[]),
     ...(regional ? routeSigns.map(item => ({ text: item.name, width: 4.8 })) : []),
+    ...(regional ? highlandBlocks.map(item=>({text:item.name.toUpperCase(),width:8})) : []),
   ]
   const board = document.createElement('canvas')
   board.width = 512
-  board.height = regional ? 512 : 256
+  board.height = regional ? 768 : 256
   const ctx = board.getContext('2d')!
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -101,6 +97,11 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       // Opaque roads and buildings write depth before the terrain.
       floor.renderOrder = 3
       root.add(floor)
+      if(regional){
+        const east=floor.clone()
+        east.position.x=size
+        root.add(east)
+      }
       const near = new Group()
       const far = new Group()
       const close = new Group()
@@ -117,21 +118,31 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       // The northern connection in Blackwood already exists in streets.
       const sideRoads = regional ? districtRoads.filter(box => !streets.slice(1).some(street =>
         street.minX <= box.minX && street.maxX >= box.maxX - 1 && street.minZ <= box.minZ && street.maxZ >= box.maxZ)) : []
-      const roadParts = [mainRoad, ...streets.slice(1), ...sideRoads, ...(regional?[rectangle(-7.75,-1402.5,5.5,14)]:[]), ...places.map(place => place.lot)].flatMap(box => {
+      const roadParts = [mainRoad, ...streets.slice(1), ...sideRoads, ...(regional?laybys:[]), ...(regional?[rectangle(-7.75,-1402.5,5.5,14)]:[]), ...places.map(place => place.lot)].flatMap(box => {
         const clipped = clip(box)
         if (!clipped) return []
         const { minX, maxX, minZ, maxZ } = clipped
         return [{ at: [(minX + maxX) / 2, .025, (minZ + maxZ) / 2 - center],
           scale: [maxX - minX, maxZ - minZ, 1], flat: true } satisfies Part]
       })
-      const pavement = batch(root, resources.ground, resources.asphalt, roadParts)
-      if (pavement) pavement.renderOrder = 2
+
       const square = clip(plaza)
       if (square) batch(root, resources.box, paving, [slab(square, 0.054)])
       const road = clip(mainRoad)
       const markings: Part[] = []
       const lights: Part[] = []
       const posts: Part[] = []
+      if(regional) {
+        furnishHighlands(center,roadParts,markings,details,lights,posts,halos)
+        highlandBlocks.forEach(({stop},i)=>{
+          if(stop<center-size/2 || stop>=center+size/2) return
+          const label=new Mesh(labelGeometry[places.length+counters.length+routeSigns.length+i]!,sign)
+          label.position.set(118,[6.2,5.7,6.6][i]!,stop-center-7.8)
+          near.add(label)
+        })
+      }
+      const pavement = batch(root, resources.ground, resources.asphalt, roadParts)
+      if (pavement) pavement.renderOrder = 2
       if (road) {
         for (const side of [-1, 1]) {
           const length = road.maxZ - road.minZ
@@ -184,7 +195,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         if (box.maxX - box.minX < 10) continue
         const z = (box.minZ + box.maxZ) / 2 - center
         if (z < -size / 2 || z >= size / 2) continue
-        for (let x = 10; x <= 38; x += 7) markings.push({ at: [x, .047, z], scale: [3.2, .015, .12] })
+        for (let x = Math.max(10,box.minX+8); x <= box.maxX-8; x += 7) markings.push({ at: [x, .047, z], scale: [3.2, .015, .12] })
       }
       const body: Part[] = []
       const roofs: Part[] = []
@@ -297,14 +308,14 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           lights.push({ at: [x, 3.4, z], scale: [0.3, 0.3, 0.3] })
         }
       }
-      if (regional && center <= -512) {
+      if (regional) {
         const slabs = (boxes: readonly Rectangle[], top: number) => boxes.flatMap(box => {
           const cut = clip(box)
           return cut ? [slab(cut, top)] : []
         })
         batch(root, resources.box, dirt, slabs(dirtRoads, 0.018))
         batch(root, resources.box, water, slabs([regionalTerrain.creek], 0.007))
-        batch(root, resources.box, paving, slabs([regionalTerrain.bridge], 0.041))
+        batch(root, resources.box, paving, slabs([regionalTerrain.bridge,regionalTerrain.highBridge], 0.041))
         batch(root, resources.box, dirt, slabs(regionalTerrain.fields, 0.024))
         batch(near, resources.box, paving, slabs(regionalTerrain.fields.flatMap(box => {
           const lines: Rectangle[] = []
@@ -622,7 +633,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         parts.forEach((item, index) => {
           scratch.position.set(...item.at)
           scratch.scale.set(...item.scale)
-          scratch.rotation.set(item.flat ? -Math.PI / 2 : 0, 0, item.tilt ?? 0)
+          scratch.rotation.set(item.flat ? -Math.PI / 2 : 0, item.yaw ?? 0, item.tilt ?? 0)
           scratch.updateMatrix()
           mesh.setMatrixAt(index, scratch.matrix)
           if (item.color !== undefined) mesh.setColorAt(index, tint.setHex(item.color))

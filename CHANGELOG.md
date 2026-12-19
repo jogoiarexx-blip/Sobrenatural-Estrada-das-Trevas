@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- A [Estrada da Serra](docs/QA-serra.md) conecta três bairros novos com seis acessos, a Ponte Alta, postos, placas, GPS e minimapa. O Bunker dos Caçadores foi transferido para o fim do Ramal da Vigília e os diálogos agora orientam o percurso.
+
 - [Jim articulado](docs/QA-jim.md) recebe a malha e a corrida do arquivo Meshy. A caminhada e as ações de combate usam o novo esqueleto. O mesmo personagem ocupa o banco escolhido e acompanha o giro do volante. As texturas em 2K usam WebP sem perdas. O visual anterior continua disponível em caso de falha de carregamento.
 
 - A preparação do Pages remove os pacotes antigos de training-car gerados pelo Vite quando o nome muda.

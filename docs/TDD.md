@@ -1,5 +1,9 @@
 # TDD — Arquitetura técnica
 
+## Rede da serra
+
+O limite leste jogável passa de x = 61 para x = 146. A via usa os segmentos de `highlands.ts` no grafo do GPS, na reserva de terreno e na pavimentação por setor. Cada trecho é recortado em z e recebe rotação conforme a inclinação do eixo. A margem leste usa uma semente própria e as geometrias e materiais já carregados. Edifícios, bombas e margens têm colisões estáticas. O acesso do bunker sai do km local 0,426 da Rodovia 17 e termina em x = −45, z = −426. O interior e as chaves de gravação permanecem os mesmos.
+
 Este documento reúne a arquitetura proposta e as decisões implementadas por checkpoint. Base: [GDD](GDD.md). Referências: [PERFORMANCE](PERFORMANCE.md), [ASSETS](ASSETS.md), [TESTING](TESTING.md).
 
 ## V2 · Jim articulado

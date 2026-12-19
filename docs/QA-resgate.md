@@ -3,7 +3,7 @@
 ## Como jogar
 
 1. Aproxime-se do sedã parado a pé, fora de combate. Pressione **T** ou clique em **Porta-malas**. Guarde ou retire uma unidade por vez. O mostrador indica o total nos 12 espaços. Os dois grupos têm acesso à mesma carga.
-2. Selecione **Levar maleta e marcar no GPS**. A maleta vermelha tem espaço próprio. Feche o painel e siga para a Curva dos Pinheiros, entre o bunker e o Motel Alvorada. Em Blackwood, a Aurora em 91,7 FM também acompanha o caso.
+2. Selecione **Levar maleta e marcar no GPS**. A maleta vermelha tem espaço próprio. Feche o painel e siga para a Curva dos Pinheiros, entre o poste da Vigília e o Motel Alvorada. Em Blackwood, a Aurora em 91,7 FM também acompanha o caso.
 3. Pare no acostamento, desça com **F** e procure duas figuras sinalizando com luzes. Aproxime-se a pé, use **E** e escolha **Examinar pulseira** em cada ponto. Os marcos têm nomes e cores. Consulte os registros e retome a rota em **N → Missões paralelas**.
 4. Leia a impressão da direita para a esquerda e compare com as duas pulseiras. Aproxime-se da caçadora escolhida e entregue a maleta. Se a figura desaparecer, leve a maleta à outra. O diário e a Aurora registram o desfecho.
 

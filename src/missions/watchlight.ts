@@ -18,13 +18,13 @@ export const lastLetter = '“Mãe, vou chegar antes da primeira geada. Se o far
 export function watchGoal(state:Campaign) {
   switch (state.watch) {
     case 'lens': return state.estate?.bunker ? 'Entre no bunker e retire a bobina do armário à esquerda.' :
-      state.contractTotal || state.fixedPaid.length ? 'Use G na porta do bunker, a oeste. Desbloqueie o acesso gratuito e entre.' :
+      state.contractTotal || state.fixedPaid.length ? 'Use G no bunker pelo ramal a oeste, depois do Posto Pinheiro. Desbloqueie o acesso gratuito e entre.' :
         'Conclua um contrato ou uma caçada para liberar o bunker. A lente ficará guardada.'
     case 'coil': return 'Na mesa central do bunker, alinhe as ondas e monte o farol de vigília.'
     case 'built': return 'Volte ao poste a oeste da rodovia e instale o farol com E.'
     case 'lit': return 'Siga as pegadas luminosas a noroeste do poste. Abra a mala com E.'
     case 'delivered': return 'A fita do carteiro ativou a central de escuta. Consulte as reservas da estrada abaixo.'
-    default: return 'Procure o poste âmbar no acostamento oeste, entre o bunker e a curva. A pé, use E.'
+    default: return 'Procure o poste âmbar no acostamento oeste, entre o malote e a curva. A pé, use E.'
   }
 }
 export const watchDestination = (stage?:WatchStage) =>

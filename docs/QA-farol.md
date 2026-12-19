@@ -2,7 +2,7 @@
 
 ## Como jogar
 
-1. Abra **N → Missões paralelas → A última entrega** e selecione **Seguir a entrega no GPS**. Estacione antes do poste âmbar no acostamento oeste, entre a entrada do bunker e a Curva dos Pinheiros. Aproxime-se a pé e use **E** para retirar a lente.
+1. Abra **N → Missões paralelas → A última entrega** e selecione **Seguir a entrega no GPS**. Estacione antes do poste âmbar no acostamento oeste, entre o malote e a Curva dos Pinheiros. Aproxime-se a pé e use **E** para retirar a lente.
 2. Se ainda não tiver o bunker, conclua um contrato ou uma caçada. A lente fica guardada. Use **G** na entrada do bunker e escolha **Desbloquear pelo primeiro caso**. Feche o painel e use **G** outra vez para entrar.
 3. Pegue a bobina de cobre no armário à esquerda. Siga a faixa no chão até a mesa central e pressione **E**. A mesa de rádio já faz parte do bunker. A melhoria de bancada em Propriedades continua atendendo aos projetos de Evolução.
 4. Na tela de calibração, alinhe o traço contínuo com o pontilhado. Use as setas em cada controle ou arraste os cursores. Também é possível conferir os números de pulsos e ganho. Ao alinhar as duas medidas, selecione **Montar farol**.

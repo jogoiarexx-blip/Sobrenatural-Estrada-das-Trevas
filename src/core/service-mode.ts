@@ -1,3 +1,4 @@
+import { serviceBays } from '../world/region/highlands'
 import { hunterIds } from '../characters/exploration'
 import type { Exploration, HunterId } from '../characters/exploration'
 import { applyMarket, conditionMax, fuelCapacity, fuelCost, fuelPercent, fuelQuote, onReserve, rangeMetres, goodIds, goods, servicePrices } from '../economy/market'
@@ -107,7 +108,7 @@ export function createServiceMode(
   const rescue = button({ kind: 'aid' }, 'Solicitar combustível de emergência')
   aid.replaceChildren(shelter, rescue)
 
-  const pads = [posto, ravenWorkshop, railGarage]
+  const pads = [posto, ravenWorkshop, railGarage, ...serviceBays]
   const activeRoom = () => world.room(party.activeId)
   const pending = () => fuelCost(Math.floor(distance))
   const fuel = () => Math.max(0, campaign.state.economy.fuel - pending())

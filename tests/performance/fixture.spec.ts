@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
 import { reachPlazaHunt } from '../fixtures/hunt-route'
-import { approachBunker } from '../fixtures/bunker'
+import { approachBunker, nearBunker } from '../fixtures/bunker'
 import { walkTo } from '../fixtures/walk'
 import { seedCampaign } from '../fixtures/campaign-save'
 import { applyCampaign, newCampaign } from '../../src/missions/campaign'
@@ -28,6 +28,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     } else if (mode === 'CP03' || mode === 'CP04' || mode === 'CP06' || mode === 'CP07' || mode === 'CP14') {
       await seedCampaign(page, newCampaign(1050))
     }
+    if (mode==='CP13') await nearBunker(page)
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
     await page.goto(blackwood ? './?jogar=1' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
     await expect(page.getByRole('status')).toHaveText(blackwood ? 'Blackwood pronta.' : mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')

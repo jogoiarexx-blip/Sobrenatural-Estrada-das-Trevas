@@ -1,3 +1,4 @@
+import { highlandBuildings, spanX, valleyEdge } from './highlands'
 import { arcade } from './square'
 import { centerPlaces, landmarks, rectangle } from '../blackwood/layout'
 import type { Landmark, LandmarkId } from '../blackwood/layout'
@@ -31,7 +32,8 @@ export const ravenFallsPlaces = [
   place('galeria', 'Galeria do Eco', 'raven-falls', -20, -1524, 20, 16, 5.9, 0x504843),
 ]
 export const regionalPlaces = [...silentCreekPlaces, ...ravenFallsPlaces]
-export const bunker = place('bunker', 'Bunker dos Caçadores', 'blackwood', -20, -48, 17, 12, 2.8, 0x62625c)
+export const bunker = place('bunker', 'Bunker dos Caçadores', 'blackwood', -45, -438, 17, 12, 2.8, 0x62625c)
+bunker.lot = rectangle(-44,-426,26,12)
 // Each parking lot opens onto a side street instead of spanning the highway.
 function storefront(id: LandmarkId, name: string, city: CityId, x: number, z: number,
   width: number, depth: number, height: number, color: number) {
@@ -65,6 +67,7 @@ export function cityAt(z: number): CityId | undefined {
 export const extensionBuildings = [
   bunker,
   ...regionalPlaces,
+  ...highlandBuildings,
   { bounds: rectangle(20, -975, 13, 9), height: 3.8, color: 0x746d59 },
   { bounds: rectangle(41, -941, 13, 10), height: 4, color: 0x6d7980 },
   arcade,
@@ -81,10 +84,12 @@ export const extensionBuildings = [
 ]
 
 export const regionalTerrain = {
-  creek: rectangle(-1, -1278, 126, 11),
+  creek: rectangle(41, -1278, 210, 11),
   bridge: rectangle(0, -1278, 15.2, 15),
-  rails: [-7.25, 7.25].map(x => rectangle(x, -1278, 0.22, 15)),
-  bank: [rectangle(-53, -1278, 22, 10), rectangle(-21, -1278, 26, 10), rectangle(35, -1278, 54, 10)],
+  highBridge: rectangle(spanX,-1278,14,22),
+  rails: [-7.25, 7.25, spanX-6.7, spanX+6.7].map(x => rectangle(x, -1278, 0.22, 15)),
+  bank: [rectangle(-53, -1278, 22, 10), rectangle(-21, -1278, 26, 10), rectangle(57, -1278, 98, 10),
+    rectangle((spanX+7+valleyEdge)/2,-1278,valleyEdge-spanX-7,10)],
   graves: [-24, -20, -16, -12].flatMap(x => [-998, -1003, -1008].map(z => ({ x, z }))),
   fields: [rectangle(40, -859, 25, 31), rectangle(42, -903, 24, 24)],
   cemetery: rectangle(-18, -1004, 17, 19),

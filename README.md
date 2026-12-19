@@ -4,6 +4,10 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+## [Estrada da Serra](docs/QA-serra.md)
+
+Use **M → Preferência → Estrada da Serra** para viajar entre Blackwood, Silent Creek e Raven Falls. A Vila do Pinhal, a Vila das Águas e a Fundição Velha têm pátios de abastecimento e reparo. O **Bunker dos Caçadores** fica no ramal a oeste da Rodovia 17, depois do Posto Pinheiro e antes da cabana.
+
 **V2 em desenvolvimento · [Missões, equipe e viagem](docs/QA-missoes.md)**
 
 - **[Novo Jim](docs/QA-jim.md)** usa o modelo 3D fornecido para o jogo. Selecione Jim com **1**, caminhe com **WASD**, corra com **Shift**, mire com o botão direito e use **F** perto do carro. **Y** alterna a câmera da cabine. O visual é aplicado aos perfis existentes.
