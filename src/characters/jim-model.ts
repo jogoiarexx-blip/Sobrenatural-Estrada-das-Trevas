@@ -12,6 +12,7 @@ import { column, places } from '../vehicles/cabin'
 import type { SeatId } from '../vehicles/training-car'
 
 type Driver = {
+  gaitPhase:()=>number
   root:Group; spine:Group; head:Group; legs:Group[]; knees:Group[]; arms:Group[]
   weapon:Group; extension:Group
 }
@@ -105,7 +106,12 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
       thigh:makeJoint(prefix+'UpLeg'),knee:makeJoint(prefix+'Leg'),foot:makeJoint(prefix+'Foot'),
       legMotion:driver.legs[1-i]!,kneeMotion:driver.knees[1-i]!,armMotion:driver.arms[1-i]!}
   })
-  const joints=mesh.skeleton.bones.map(bone=>({bone,bind:bone.quaternion.clone(),sample:new Quaternion()}))
+  const upperBody=new Set<Object3D>()
+  back.bone.traverse(bone=>upperBody.add(bone))
+  upperBody.add(hips.bone)
+  const releaseJoints=limbs.flatMap(l=>[l.arm,l.elbow,l.hand]).map(({bone})=>({bone,held:new Quaternion()}))
+  let release=0
+  const joints=mesh.skeleton.bones.map(bone=>({bone,upper:upperBody.has(bone),bind:bone.quaternion.clone(),sample:new Quaternion()}))
   // Discard exporter scale noise and stationary translation channels. Keep the
   // source pelvis bob and every joint rotation. World travel belongs to gameplay.
   const tracks=clip.tracks.filter(t=>t.name.endsWith('.quaternion')||t.name==='Hips.position')
@@ -145,6 +151,7 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
   const grip=handGrip(mesh),lowest=soleHeight(mesh)
   figure.add(gun)
   let sprint=0,clock=0,raised=0,seat:SeatId|undefined
+  let idleShift=0
   const footScale=1.035
   function stand(){
     seat=undefined
@@ -161,27 +168,40 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
   }
   function animate(speed:number,dt:number,pose:CombatPose|undefined,crouch:number,pitch:number,quiet:boolean) {
     if(seat)stand()
+    if(gun.visible&&!driver.weapon.visible){
+      for(const j of releaseJoints)j.held.copy(j.bone.quaternion)
+      release=1
+    }
+    if(pose||quiet)release=0
     clock+=dt
     raised+=(Number(!!pose?.weapon)-raised)*(1-Math.exp(-22*dt))
     const running=pose||crouch>.1?0:Math.min(1,Math.max(0,(speed-3.8)/1.65))
     sprint+=(running-sprint)*(1-Math.exp(-16*dt))
     if(sprint>.001){
-      run.time=start+((Math.max(0,run.time-start)+dt*Math.max(.74,speed/5.6))%duration)
+      // Left boot reaches forward at phase 0 in walk and 1/4 in the GLB.
+      // Never resume a stale sprint frame after stopping or changing pace.
+      run.time=start+((driver.gaitPhase()+.25)%1)*duration
       mixer.update(0)
       for(const j of joints)j.sample.copy(j.bone.quaternion)
       sample.copy(hips.bone.position)
+      // The imported sole clears the ground by ~2 cm even at contact.
+      sample.y-=2
     }
     reset()
     const {spine}=driver
     const aim=pose?.clip==='aim'||pose?.clip==='fire'
     const breathing=quiet?0:Math.sin(clock*2.65)
+    const resting=quiet||pose?0:Math.max(0,1-speed)*(1-crouch)
+    idleShift+=(resting-idleShift)*(1-Math.exp(-8*dt))
+    const sway=quiet?0:idleShift*Math.sin(clock*1.32)
+    hips.bone.position.x+=sway*1.1
     const duck=pose?.clip==='dodge'?Math.sin(pose.progress*Math.PI):0
     const step=spine.position.y-1+crouch*.087
     hips.bone.position.y+=100*step
     hips.bone.position.z-=crouch*8
-    bend(back,aim?0:spine.rotation.x*.7,spine.rotation.y,spine.rotation.z)
+    bend(back,aim?0:spine.rotation.x*.7,spine.rotation.y+.024*sway,spine.rotation.z+.018*sway)
     bend(chest,aim?0:spine.rotation.x*.3+.012*breathing)
-    bend(head,driver.head.rotation.x-(aim?pitch*.17:0),driver.head.rotation.y)
+    bend(head,driver.head.rotation.x-(aim?pitch*.17:0),driver.head.rotation.y-.039*sway)
     gun.visible=driver.weapon.visible
     equipment.equip(driver.extension.visible)
     grip(aim||pose?.clip==='melee'?.95:.24+sprint*.52)
@@ -198,7 +218,7 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
     for(const l of limbs) {
       const {s,legMotion:leg,kneeMotion:knee,armMotion:arm}=l
       const flex=knee.rotation.x*.93+duck*1.15
-      bend(l.thigh,leg.rotation.x-duck*.65,0,leg.rotation.z)
+      bend(l.thigh,leg.rotation.x-duck*.65,0,leg.rotation.z-.012*sway)
       bend(l.knee,flex)
       bend(l.foot,-(leg.rotation.x+flex-duck*.65)*.82)
       if(gun.visible){
@@ -212,8 +232,16 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
       }
     }
     if(sprint>.001){
-      for(const j of joints)j.bone.quaternion.slerp(j.sample,sprint)
+      // Keep the weapon grip solved by reach() while the legs decelerate.
+      for(const j of joints){
+        if(!gun.visible||!j.upper)j.bone.quaternion.slerp(j.sample,sprint)
+      }
       hips.bone.position.lerp(sample,sprint)
+    }
+    if(release>0){
+      release=Math.max(0,release-dt/.2)
+      const weight=release*release*(3-2*release)
+      for(const j of releaseJoints)j.bone.quaternion.slerp(j.held,weight)
     }
     // Feet stay planted through the crouch and dodge. Retain the airborne
     // interval of the imported running cycle.
@@ -234,7 +262,7 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
     wheelAngle=wheel.rotation.z
     hidden=inside
     grip(driving?.96:.42)
-    sprint=0
+    sprint=idleShift=release=0
     gun.visible=false
     raised=0
     if(figure.parent!==parent) parent.add(figure)

@@ -16,7 +16,7 @@ async function setup(){
   const group=(name:string)=>jim.root.getObjectByName(name) as Group
   const pair=(name:string)=>[group(name+'-left'),group(name+'-right')]
   const weapon=group('arm-right').children.find(c=>c instanceof Group)!
-  const driver={root:jim.root,head:group('head'),spine:group('spine'),arms:pair('arm'),
+  const driver={gaitPhase:jim.gaitPhase,root:jim.root,head:group('head'),spine:group('spine'),arms:pair('arm'),
     legs:pair('leg'),knees:pair('knee'),weapon,extension:weapon.children[0] as Group}
   const material=new MeshStandardMaterial()
   const model=bindJim(driver,gltf,material,new Uint16Array(file('far.bin')))
@@ -113,5 +113,41 @@ test('vértices animados passam pelos quatro bancos e pelo giro do volante sem c
     expect(model.mesh.skeleton.getBoneByName('Head')!.scale.x).toBe(1)
   }
   expect(heights.size).toBe(3)
+  dispose()
+})
+
+test('Jim mantém o pé da frente ao passar de caminhada para corrida e volta',async()=>{
+  const {model,pose,jim,dispose}=await setup()
+  const foot=(side:string)=>model.mesh.skeleton.getBoneByName(side+'Foot')!.getWorldPosition(new Vector3()).z
+  pose(3.65,15) // termina a saída do repouso antes de medir passadas completas
+  for(const speed of [3.65,6.2,3.65]){
+    const sides=new Set<number>()
+    for(let frame=0;frame<50;frame++){
+      pose(speed,1)
+      const phase=jim.gaitPhase()*Math.PI*2
+      if(Math.abs(Math.sin(phase))>.24)continue
+      const sign=Math.sign(Math.cos(phase))
+      sides.add(sign)
+      expect((foot('Left')-foot('Right'))*sign).toBeGreaterThan(.32)
+    }
+    expect(sides.size).toBe(2)
+  }
+  dispose()
+})
+
+test('soltar a mira baixa a mão gradualmente e libera os braços para o próximo movimento',async()=>{
+  const {model,pose,dispose}=await setup()
+  const hand=()=>model.mesh.skeleton.getBoneByName('RightHand')!.getWorldPosition(new Vector3())
+  pose(6.2,60)
+  pose(0,25,{clip:'aim',progress:0,weapon:'pulse'})
+  const held=hand()
+  let previous=held
+  for(let frame=0;frame<15;frame++){
+    pose(0,1)
+    const current=hand()
+    expect(previous.distanceTo(current)).toBeLessThan(.13)
+    previous=current
+  }
+  expect(held.y-previous.y).toBeGreaterThan(.35)
   dispose()
 })

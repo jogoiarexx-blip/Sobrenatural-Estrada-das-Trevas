@@ -38,8 +38,14 @@ test('os três caçadores dobram os joelhos, seguem o olhar e voltam ao repouso 
       const joint = (id: string) => view.root.getObjectByName(id)!
       const left = joint('knee-left'), right = joint('knee-right')
       expect(left.parent).toBe(joint('leg-left'))
-      for (let i = 0; i < 45; i++) view.animate(3.3, .025)
-      expect(left.rotation.x - right.rotation.x).toBeGreaterThan(.4)
+      // A cadência varia por caçador. Verifique as duas metades do ciclo.
+      const bends = []
+      for (let i = 0; i < 45; i++) {
+        view.animate(3.3, .025)
+        bends.push(left.rotation.x - right.rotation.x)
+      }
+      expect(Math.max(...bends)).toBeGreaterThan(.4)
+      expect(Math.min(...bends)).toBeLessThan(-.4)
       for (let i = 0; i < 60; i++) view.animate(0, .025, undefined, true, .8)
       expect(left.rotation.x).toBeCloseTo(1.27)
       expect(right.rotation.x).toBeCloseTo(1.27)

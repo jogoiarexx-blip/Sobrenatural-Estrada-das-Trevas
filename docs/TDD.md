@@ -1,5 +1,13 @@
 # TDD — Arquitetura técnica
 
+## Animação do Jim
+
+O tempo normalizado do clipe de caminhada controla a corrida com deslocamento de um quarto de ciclo. O pé esquerdo avança primeiro em ambos. O comprimento de duas passadas varia de 2,44 a 3,30 m conforme a velocidade. O ajuste vertical de 2 cm vale apenas para o clipe importado. O esqueleto continua sem mover a posição do jogador. Ao guardar a arma, seis articulações interpolam a partir da pose anterior por 200 ms. Combate e entrada no carro cancelam essa interpolação.
+
+Em 20/12/2026 passaram typecheck, lint, 226 testes unitários e de integração, 11 cenários Chromium (Jim, combate e abertura) e a conferência local dos 45 arquivos da publicação. A verificação de joelhos mede os dois picos de flexão em vez de fixar um instante comum aos três caçadores.
+
+Medição isolada em Node 24, AMD EPYC 9V45, sem renderização. Cada lote repetiu 30 vezes a sequência de 30 quadros em repouso, 54 andando, 60 correndo e 36 mirando com passo de 1/60 s. No último de quatro lotes, o custo médio por quadro passou de 10,1 para 10,7 µs. Uma amostra local não mede FPS nem desempenho em GPU ou celular.
+
 ## Rede da serra
 
 ### Recuperação e streaming

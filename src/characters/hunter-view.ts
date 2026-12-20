@@ -227,6 +227,7 @@ export function createHunterViews(atlas?: Texture) {
     const mixer = new AnimationMixer(root)
     const idleAction = mixer.clipAction(idle).play()
     const walkAction = mixer.clipAction(walk).setEffectiveWeight(0).play()
+    const gaitPhase = () => walkAction.time / walk.duration
     let crouch = 0
     let blend = 0
     let lean = 0
@@ -241,7 +242,7 @@ export function createHunterViews(atlas?: Texture) {
     let status='fallback'
     if(id==='jim' && typeof document!=='undefined'){
       status='loading'
-      const driver={root,spine,head,arms,legs,knees,weapon,extension}
+      const driver={gaitPhase,root,spine,head,arms,legs,knees,weapon,extension}
       void import('./jim-model').then(module=>module.loadJim(driver,loading.signal)).then(value=>{
         if(loading.signal.aborted){value.dispose();return}
         model=value
@@ -252,6 +253,7 @@ export function createHunterViews(atlas?: Texture) {
       })
     }
     return {
+      gaitPhase,
       get model(){return model},
       get status(){return status},
       root,
@@ -281,7 +283,11 @@ export function createHunterViews(atlas?: Texture) {
         overlay?.setEffectiveWeight(1 - weight)
         blend += (Math.min(1, speed / 2) - blend) * (1 - Math.exp(-14 * dt))
         idleAction.setEffectiveWeight((1 - blend) * weight)
-        walkAction.setEffectiveWeight(blend * weight).setEffectiveTimeScale(Math.max(0.6, speed / 3.3))
+        // Jim shares one cycle across walk and run. Match the two footfalls
+        // to the travel distances used for footsteps in exploration.
+        const strideLength = 2.44 + .86 * Math.min(1, Math.max(0, (speed - 3.65) / 2.55))
+        const cadence = id === 'jim' ? Math.max(.48, speed * walk.duration / strideLength) : Math.max(.6, speed / 3.3)
+        walkAction.setEffectiveWeight(blend * weight).setEffectiveTimeScale(cadence)
         mixer.update(dt)
         const response = 1 - Math.exp(-10 * dt)
         const quiet = reduced?.matches || preferences.reduced
