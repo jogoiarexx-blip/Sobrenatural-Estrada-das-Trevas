@@ -1,25 +1,35 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-async function openPractice(page: Page) {
+async function openPractice(page: Page, keyboard = false) {
   await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
-  await page.getByRole('button', { name: 'Treino de combate' }).click()
+  const start = page.getByRole('button', { name: 'Treino de combate' })
+  // In headless Chromium, locking after a click can send the cursor back to
+  // (0, 0) as a relative mouse movement. Keep the keyboard path mouse-free.
+  if (keyboard) {
+    await expect(page.locator('#metrics')).toHaveAttribute('data-jim-model', 'ready', { timeout: 45_000 })
+    await start.press('Enter')
+  } else await start.click()
   await expect(page.locator('#metrics')).toHaveAttribute('data-combat', 'active')
 }
 
 test('mira, acerto, recarga, troca de arma e esquiva atualizam o HUD', async ({ page }) => {
-  // Allow the full sequence to finish while retaining each action's timeout.
-  test.setTimeout(65_000)
-  await openPractice(page)
+  test.setTimeout(90_000)
+  await openPractice(page, true)
   const metrics = page.locator('#metrics')
   await page.keyboard.down('KeyZ')
   await expect(page.locator('#combat-reticle')).toBeVisible()
+  await expect(metrics).toHaveAttribute('data-aim', 'true')
+  await expect(metrics).toHaveAttribute('data-yaw', '0.00')
+  await expect(metrics).toHaveAttribute('data-pitch', '0.000')
   await page.keyboard.down('Space')
   try {
-    await expect.poll(async () => Number(await metrics.getAttribute('data-ammo'))).toBeLessThan(8)
-    // Keep firing until the HUD confirms damage, even if the first round misses.
-    await expect(metrics).toHaveAttribute('data-echo-hp', /^(?!72,96$)\d+,\d+$/)
+    // Check both values in the same frame, including on software WebGL.
+    await page.waitForFunction(() => {
+      const { ammo, echoHp } = document.querySelector<HTMLElement>('#metrics')!.dataset
+      return Number(ammo) < 8 && /^(48|24|0),96$/.test(echoHp ?? '')
+    }, undefined, { timeout: 15_000 })
   } finally { await page.keyboard.up('Space') }
   await page.keyboard.up('KeyZ')
   await expect(metrics).toHaveAttribute('data-aim', 'false')
