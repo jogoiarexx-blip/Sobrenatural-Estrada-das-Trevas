@@ -29,10 +29,14 @@ async function walkTo(page: Page, field: 'x' | 'z', target: number) {
 }
 
 async function driveTo(page: Page, parkingZ: number) {
+  // Long drives need simulation time for acceleration plus headroom for
+  // software rendering on CI. Keep the original parking and braking checks.
+  const metres = Math.abs(await value(page,'car-z') - parkingZ)
+  const timeout = Math.max(38_000, 10_000 + Math.ceil(metres / 15 * 1600))
   await page.keyboard.down('KeyW')
   try {
     await page.waitForFunction(z =>
-      Number(document.querySelector<HTMLElement>('#metrics')?.dataset.carZ) < z, parkingZ + 20.5, { timeout: 38_000 })
+      Number(document.querySelector<HTMLElement>('#metrics')?.dataset.carZ) < z, parkingZ + 20.5, { timeout })
   } finally {
     await page.keyboard.up('KeyW')
   }

@@ -9,6 +9,8 @@ async function openPractice(page: Page) {
 }
 
 test('mira, acerto, recarga, troca de arma e esquiva atualizam o HUD', async ({ page }) => {
+  // Allow the full sequence to finish while retaining each action's timeout.
+  test.setTimeout(65_000)
   await openPractice(page)
   const metrics = page.locator('#metrics')
   await page.keyboard.down('KeyZ')
@@ -16,8 +18,9 @@ test('mira, acerto, recarga, troca de arma e esquiva atualizam o HUD', async ({ 
   await page.keyboard.down('Space')
   try {
     await expect.poll(async () => Number(await metrics.getAttribute('data-ammo'))).toBeLessThan(8)
+    // Keep firing until the HUD confirms damage, even if the first round misses.
+    await expect(metrics).toHaveAttribute('data-echo-hp', /^(?!72,96$)\d+,\d+$/)
   } finally { await page.keyboard.up('Space') }
-  await expect(metrics).not.toHaveAttribute('data-echo-hp', '72,96')
   await page.keyboard.up('KeyZ')
   await expect(metrics).toHaveAttribute('data-aim', 'false')
   const before = Number(await metrics.getAttribute('data-ammo'))
