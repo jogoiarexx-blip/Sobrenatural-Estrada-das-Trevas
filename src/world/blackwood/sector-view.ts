@@ -1,5 +1,6 @@
 import { arcade, counters, squareSites } from '../region/square'
 import { furnishSquare, squareFloor } from '../region/square-view'
+import type { InstanceRange } from '../../performance/instance-filter'
 import { instanceFilter } from '../../performance/instance-filter'
 import { watchPost } from '../region/watch-view'
 import { mast } from '../../missions/watchlight'
@@ -28,7 +29,7 @@ import { highlandBlocks, laybys } from '../region/highlands'
 
 const size = budgets.sectorSize
 
-export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<number, Tree[]>, regional = false) {
+export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<number, Tree[]>, regional = false, eye?:{x:number;z:number}) {
   const walls = new MeshLambertMaterial({ color: 0xffffff })
   const concrete = new MeshLambertMaterial({map:resources.terrain.map})
   const roof = new MeshLambertMaterial({ color: 0x424049 })
@@ -84,6 +85,10 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
   const scratch = new Object3D()
   const tint = new Color()
 
+  // Both levels must make the same decision even on the edge of the frustum.
+  resources.pine.computeBoundingBox()
+  resources.simpleCrown.computeBoundingBox()
+  const crownBounds=resources.pine.boundingBox!.clone().union(resources.simpleCrown.boundingBox!)
   let watchTint=0xffe38e
   return {
     setWatchLight(color:number) { watchTint=color },
@@ -389,7 +394,8 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         else trim.set(block, [part])
       }
       const blocks = Array.from(trim, ([block, parts]) => ({
-        z: center + block * 32 + 16, mesh: batch(close, resources.box, walls, parts)!,
+        z: center + block * 32 + 16, mesh: batch(close, resources.box, walls, parts,
+          eye && Number.isFinite(block) ? {eye,near:49,far:55} : undefined)!,
       }))
       batch(pools, resources.ground, resources.pool, halos)
       batch(root, resources.box, walls, body)
@@ -431,6 +437,11 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           }
           close.add(lod)
         }
+      } else if(eye){
+        // The same footprint and hysteresis choose exactly one crown per tree.
+        const range={eye,near:43,far:49,sharedBounds:crownBounds}
+        batch(close,resources.pine,resources.leaves,crowns,range)
+        batch(close,resources.simpleCrown,resources.leaves,crowns,{...range,distant:true})
       } else batch(close, resources.pine, resources.leaves, crowns)
       batch(middle, resources.simpleCrown, resources.leaves, crowns)
       batch(far, resources.canopyProxy, resources.leaves, trees
@@ -627,7 +638,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         }
       }
 
-      function batch(parent: Group, geometry: BufferGeometry, material: Material, parts: readonly Part[]) {
+      function batch(parent: Group, geometry: BufferGeometry, material: Material, parts: readonly Part[],range?:InstanceRange) {
         if (!parts.length) return
         const mesh = new InstancedMesh(geometry, material, parts.length)
         parts.forEach((item, index) => {
@@ -639,8 +650,8 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           if (item.color !== undefined) mesh.setColorAt(index, tint.setHex(item.color))
         })
         mesh.computeBoundingSphere()
-        if (parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
-          filters.push({mesh,filter:instanceFilter(mesh,center)})
+        if (range || parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
+          filters.push({mesh,filter:instanceFilter(mesh,center,range)})
         }
         parent.add(mesh)
         owned.push(mesh)

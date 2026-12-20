@@ -76,7 +76,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const environment = ui.blackwood ? new EnvironmentCycle() : undefined
   const atmosphere = environment && createWeatherView(scene, fog, moon, ambient, resources)
   const region = ui.blackwood ? createRegionalLayout(manifests.sectors) : undefined
-  const views = region ? createBlackwoodViews(resources, region.treesByRow, true) : undefined
+  const views = region ? createBlackwoodViews(resources, region.treesByRow, true, camera.position) : undefined
   const stream = new SectorStream(scene, manifests.sectors, resources, views?.build)
   const clock = new FixedClock()
   const frustum = new Frustum(),projection = new Matrix4()

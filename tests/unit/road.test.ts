@@ -91,3 +91,26 @@ test('a câmera manual é cíclica e só mantém planos de acompanhamento',async
   expect(nextLens('aérea',1)).toBe('frente')
   expect(nextLens('acostamento',-1)).toBe('retrovisor')
 })
+
+test('as duas copas dividem o mesmo limite lateral sem sumir ou duplicar na troca',()=>{
+  const eye={x:0,z:-990}
+  const model=new BoxGeometry(4,6,4),proxy=new BoxGeometry(3,6,3)
+  model.computeBoundingBox()
+  const range={eye,near:43,far:49,sharedBounds:model.boundingBox!}
+  const surface=new MeshBasicMaterial()
+  const high=new InstancedMesh(model,surface,1),low=new InstancedMesh(proxy,surface,1)
+  for(const mesh of [high,low])mesh.setMatrixAt(0,new Matrix4().makeTranslation(100,3,34))
+  const close=instanceFilter(high,-1024,range),far=instanceFilter(low,-1024,{...range,distant:true})
+  for(const [x,z,detail] of [[100,-990,1],[49.2,-990,1],[48,-990,0],[53,-990,0],[56,-990,1],[100,-930,0],[100,-990,1]] as const){
+    Object.assign(eye,{x,z})
+    close()
+    far()
+    expect(high.count).toBe(detail)
+    expect(low.count+high.count).toBe(1)
+  }
+  high.dispose()
+  low.dispose()
+  surface.dispose()
+  model.dispose()
+  proxy.dispose()
+})

@@ -130,3 +130,7 @@ Uma interpretação válida passa pelas ações de evidência existentes. Soment
 ## Build e observabilidade
 
 Scripts previstos: dev, build, preview, typecheck, test, test:e2e, lint e perf:report. CI: instalação pelo lockfile, typecheck, testes, build e smoke de base path. Capturar logs de falha de assets e contadores de setores, entidades, draw calls, triângulos, tempos de CPU e heap quando disponível. Não coletar dados pessoais. Testar contexto WebGL perdido/restaurado e fallback de qualidade; mensagem clara para hardware incompatível. Multiplayer futuro exige arquitetura de autoridade, sincronização e segurança próprias; não prometer P2P automático.
+
+### Visibilidade lateral da serra
+
+Com o mapa mais largo, duas árvores do mesmo setor podem ficar a mais de 150 m uma da outra. O filtro de instâncias usa a distância da câmera à caixa da copa em x e z. A copa detalhada cede lugar à simplificada acima de 49 m e volta a 43 m. As duas usam os mesmos limites para evitar lacunas. Os acabamentos pequenos de fachada alternam a 49 e 55 m. Faixas longas, paredes, sinalização, colisões e navegação continuam independentes dessa seleção.
