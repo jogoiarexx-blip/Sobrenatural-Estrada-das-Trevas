@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- O golpe do Jim acompanha o impacto aos 190 ms. Passos laterais alternam o pé de apoio e a caminhada agachada reduz o balanço vertical. Sem mudanças de dano, alcance, velocidade ou gasto de energia.
+
 - Jim mantém a empunhadura durante a recarga, volta à mira sem saltos e baixa os braços ao esquivar. Ao desembarcar, a arma da pose anterior permanece guardada.
 
 - Jim sincroniza os pés nas mudanças de ritmo, aproxima as botas do chão no apoio, transfere o peso em repouso e separa o movimento dos braços da corrida ao mirar. O modelo e as texturas permanecem os mesmos.

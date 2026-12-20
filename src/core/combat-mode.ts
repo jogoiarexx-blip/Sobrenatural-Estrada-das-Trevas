@@ -4,7 +4,7 @@ import type { createCampaignMode } from './campaign-mode'
 import type { Scene } from 'three'
 import { Arsenal, weapons } from '../combat/arsenal'
 import { Encounter, inPractice } from '../combat/encounter'
-import { Maneuvers, dodgeTime, meleeTime } from '../combat/maneuvers'
+import { Maneuvers, dodgeTime, meleeTime, meleeImpact } from '../combat/maneuvers'
 import { createPracticeView } from '../combat/practice-view'
 import { createHuntMode } from './hunt-mode'
 import type { Strike } from '../hunts/encounter'
@@ -249,7 +249,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
           if (motion.melee && !prior.melee && maneuvers.melee(id)) {
             inventory.interrupt(id)
             cue('swing')
-            pendingMelee = { id, delay: 0.19 }
+            pendingMelee = { id, delay: meleeImpact }
           } else if (motion.fire && aiming) {
             const kit = inventory.state(id)
             const weapon = weapons[kit.equipped]

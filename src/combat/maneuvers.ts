@@ -3,6 +3,7 @@ import type { Point } from '../world/training-ground'
 
 export const dodgeTime = 0.3
 export const meleeTime = 0.45
+export const meleeImpact = 0.19
 
 interface Maneuver {
   energy: number

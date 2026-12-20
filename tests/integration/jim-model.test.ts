@@ -1,3 +1,4 @@
+import { meleeImpact, meleeTime } from '../../src/combat/maneuvers'
 import { readFileSync } from 'node:fs'
 import { Box3, Group, MeshStandardMaterial, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -16,13 +17,13 @@ async function setup(){
   const group=(name:string)=>jim.root.getObjectByName(name) as Group
   const pair=(name:string)=>[group(name+'-left'),group(name+'-right')]
   const weapon=group('arm-right').children.find(c=>c instanceof Group)!
-  const driver={gaitPhase:jim.gaitPhase,root:jim.root,head:group('head'),spine:group('spine'),arms:pair('arm'),
+  const driver={gait:jim.gait,gaitPhase:jim.gaitPhase,root:jim.root,head:group('head'),spine:group('spine'),arms:pair('arm'),
     legs:pair('leg'),knees:pair('knee'),weapon,extension:weapon.children[0] as Group}
   const material=new MeshStandardMaterial()
   const model=bindJim(driver,gltf,material,new Uint16Array(file('far.bin')))
-  const pose=(speed:number,frames:number,action?:CombatPose,crouch=false,pitch=0)=>{
+  const pose=(speed:number,frames:number,action?:CombatPose,crouch=false,pitch=0,side=0,advance=1)=>{
     for(let i=0;i<frames;i++){
-      jim.animate(speed,1/60,action,crouch,pitch)
+      jim.animate(speed,1/60,action,crouch,pitch,side,advance)
       model.animate(speed,1/60,action,Number(crouch),pitch,false)
     }
     jim.root.updateMatrixWorld(true)
@@ -192,5 +193,66 @@ test('esquiva parte da pose da mira e o desembarque não restaura a arma anterio
   model.sit(new Group(),'driver',new Group(),false)
   model.leave()
   expect(gun.visible).toBe(false)
+  dispose()
+})
+
+test('o punho direito atinge a extensão máxima no instante do dano e o esquerdo protege o rosto',async()=>{
+  const {model,pose,jim,dispose}=await setup()
+  const joint=(name:string)=>model.mesh.skeleton.getBoneByName(name)!.getWorldPosition(new Vector3())
+  const origin=jim.root.position.clone()
+  pose(0,45)
+  const rest=joint('RightHand')
+  const strike=(time:number)=>pose(0,1,{clip:'melee',progress:time/meleeTime})
+  strike(0)
+  strike(.09)
+  const wind=joint('RightHand')
+  strike(meleeImpact)
+  const contact=joint('RightHand')
+  expect(contact.z-wind.z).toBeGreaterThan(.45)
+  expect(Math.abs(contact.x)).toBeLessThan(.15)
+  expect(joint('LeftHand').y).toBeGreaterThan(rest.y+.25)
+  strike(.30)
+  expect(joint('RightHand').z).toBeLessThan(contact.z-.18)
+  strike(meleeTime)
+  expect(joint('RightHand').distanceTo(rest)).toBeLessThan(.08)
+  expect(jim.root.position).toEqual(origin)
+  dispose()
+})
+
+test('passos laterais mantêm os pés separados e alternam o apoio para os dois lados',async()=>{
+  const {model,pose,dispose}=await setup()
+  const foot=(s:string)=>model.mesh.skeleton.getBoneByName(s+'Foot')!.getWorldPosition(new Vector3())
+  const aim={clip:'aim',progress:0,weapon:'pulse'} as const
+  for(const side of [-1,1]){
+    pose(2.04,40,aim,false,0,side,0)
+    const heights=[]
+    for(let i=0;i<80;i++){
+      pose(2.04,1,aim,false,0,side,0)
+      const left=foot('Left'),right=foot('Right')
+      expect(left.x-right.x).toBeGreaterThan(.14)
+      expect(left.x-right.x).toBeLessThan(.70)
+      heights.push(left.y-right.y)
+    }
+    expect(Math.min(...heights)).toBeLessThan(-.035)
+    expect(Math.max(...heights)).toBeGreaterThan(.035)
+  }
+  dispose()
+})
+
+test('agachamento reduz a altura sem oscilações excessivas e volta ao repouso',async()=>{
+  const {model,pose,dispose}=await setup()
+  const head=()=>model.mesh.skeleton.getBoneByName('Head')!.getWorldPosition(new Vector3()).y
+  pose(0,60)
+  const standing=head()
+  pose(1.57,40,undefined,true)
+  const heights=[]
+  for(let i=0;i<100;i++){
+    pose(1.57,1,undefined,true)
+    heights.push(head())
+  }
+  expect(Math.max(...heights)).toBeLessThan(standing-.19)
+  expect(Math.max(...heights)-Math.min(...heights)).toBeLessThan(.055)
+  pose(0,60)
+  expect(head()).toBeCloseTo(standing,1)
   dispose()
 })

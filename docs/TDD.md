@@ -12,6 +12,12 @@ Em 20/12/2026 passaram typecheck, lint, 226 testes unitários e de integração,
 
 Medição isolada em Node 24, AMD EPYC 9V45, sem renderização. Cada lote repetiu 30 vezes a sequência de 30 quadros em repouso, 54 andando, 60 correndo e 36 mirando com passo de 1/60 s. No último de quatro lotes, o custo médio por quadro passou de 10,1 para 10,7 µs. Uma amostra local não mede FPS nem desempenho em GPU ou celular.
 
+### Golpe, deslocamento lateral e agachamento
+
+A animação e a simulação usam o mesmo instante de contato, definido em `meleeImpact`. O golpe de 450 ms parte dos braços na pose anterior, arma a guarda nos primeiros 90 ms, atinge o alvo aos 190 ms e volta ao repouso. O tronco gira com o ombro direito e a mão esquerda permanece em guarda. A direção filtrada dos controles e a fase da caminhada orientam a abertura das pernas e a flexão dos joelhos. A esquiva conserva seu próprio movimento.
+
+Medição local com o GLB, passo de 1/60 s e 100 quadros após estabilização. A separação lateral máxima entre os tornozelos a 2,04 m/s passou de 91 para 65 cm. A amplitude vertical da cabeça a 1,57 m/s agachado passou de cerca de 7 para 4 cm. Em Node 24 sobre AMD EPYC 9V45, o quarto lote de 40 sequências de 54 quadros laterais, 54 agachados e 27 de golpe passou de 9,94 para 11,15 µs por quadro. Essa medida isolada inclui atualização de matrizes e não mede renderização nem FPS em hardware real. Nenhum modelo ou textura adicional.
+
 ## Rede da serra
 
 ### Recuperação e streaming

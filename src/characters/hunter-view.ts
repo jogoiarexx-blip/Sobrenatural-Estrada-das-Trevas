@@ -234,6 +234,7 @@ export function createHunterViews(atlas?: Texture) {
     let gaze = 0
     let shoulder = 0, armLift = 0
     let lateral = 0, forward = 1
+    const gait = {get side(){return lateral},get forward(){return forward},get weight(){return blend}}
     const strideX = [0, 0]
     let overlay: AnimationAction | undefined
     mixer.update(0)
@@ -242,7 +243,7 @@ export function createHunterViews(atlas?: Texture) {
     let status='fallback'
     if(id==='jim' && typeof document!=='undefined'){
       status='loading'
-      const driver={gaitPhase,root,spine,head,arms,legs,knees,extension}
+      const driver={gait,gaitPhase,root,spine,head,arms,legs,knees,extension}
       void import('./jim-model').then(module=>module.loadJim(driver,loading.signal)).then(value=>{
         if(loading.signal.aborted){value.dispose();return}
         model=value
@@ -253,7 +254,7 @@ export function createHunterViews(atlas?: Texture) {
       })
     }
     return {
-      gaitPhase,
+      gait,gaitPhase,
       get model(){return model},
       get status(){return status},
       root,

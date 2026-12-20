@@ -8,6 +8,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 **Correções da auditoria:** falhas de abertura permitem tentar novamente ou voltar ao menu. O streaming monta setores em etapas e reaproveita setores recentes em cache limitado. Em telas de toque, use o controle à esquerda para andar/dirigir e arraste o cenário para olhar; os botões à direita atendem exploração e combate. [Verificação e limites](docs/QA-auditoria.md).
 
+No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
+
 ## [Estrada da Serra](docs/QA-serra.md)
 
 Use **M → Preferência → Estrada da Serra** para viajar entre Blackwood, Silent Creek e Raven Falls. A Vila do Pinhal, a Vila das Águas e a Fundição Velha têm pátios de abastecimento e reparo. O **Bunker dos Caçadores** fica no ramal a oeste da Rodovia 17, depois do Posto Pinheiro e antes da cabana.
