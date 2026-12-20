@@ -2,7 +2,11 @@
 
 ## Animação do Jim
 
-O tempo normalizado do clipe de caminhada controla a corrida com deslocamento de um quarto de ciclo. O pé esquerdo avança primeiro em ambos. O comprimento de duas passadas varia de 2,44 a 3,30 m conforme a velocidade. O ajuste vertical de 2 cm vale apenas para o clipe importado. O esqueleto continua sem mover a posição do jogador. Ao guardar a arma, seis articulações interpolam a partir da pose anterior por 200 ms. Combate e entrada no carro cancelam essa interpolação.
+O tempo normalizado do clipe de caminhada controla a corrida com deslocamento de um quarto de ciclo. O pé esquerdo avança primeiro em ambos. O comprimento de duas passadas varia de 2,44 a 3,30 m conforme a velocidade. O ajuste vertical de 2 cm vale apenas para o clipe importado. O esqueleto continua sem mover a posição do jogador. Ao guardar a arma, seis articulações interpolam a partir da pose anterior por 200 ms. A esquiva mantém essa interpolação. As demais ações de combate e a entrada no carro a cancelam.
+
+Na recarga, a arma se aproxima do peito e volta à inclinação da câmera se a mira continuar pressionada. A pose atual controla a visibilidade da arma inclusive ao sair do carro. Os tempos de combate permanecem inalterados.
+
+Medição local da segunda etapa em Node 24, AMD EPYC 9V45, sem renderização. O último de quatro lotes de 30 repetições (60 quadros correndo, 30 mirando e 90 recarregando com passo de 1/60 s) passou de 12,6 para 13,0 µs por quadro. No teste com inclinação de +0,9 rad e mira mantida, o deslocamento da mão no primeiro quadro de esquiva caiu de 80 para cerca de 2 cm. O teste de regressão também cobre a mira baixa e o desembarque.
 
 Em 20/12/2026 passaram typecheck, lint, 226 testes unitários e de integração, 11 cenários Chromium (Jim, combate e abertura) e a conferência local dos 45 arquivos da publicação. A verificação de joelhos mede os dois picos de flexão em vez de fixar um instante comum aos três caçadores.
 

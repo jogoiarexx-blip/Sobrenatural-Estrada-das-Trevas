@@ -151,3 +151,46 @@ test('soltar a mira baixa a mão gradualmente e libera os braços para o próxim
   expect(held.y-previous.y).toBeGreaterThan(.35)
   dispose()
 })
+
+test('recarga mantém a empunhadura e retorna à mira alta ou baixa sem saltos',async()=>{
+  const {model,pose,dispose}=await setup()
+  const hand=()=>model.mesh.skeleton.getBoneByName('RightHand')!.getWorldPosition(new Vector3())
+  for(const pitch of [-.9,.9]){
+    const aim={clip:'aim',weapon:'scatter',progress:0} as const
+    pose(0,40,aim,false,pitch)
+    const start=hand()
+    let previous=start
+    for(let i=1;i<90;i++){
+      pose(0,1,{clip:'reload',weapon:'scatter',aiming:true,progress:i/90},false,pitch)
+      const current=hand()
+      expect(model.mesh.morphTargetInfluences![0]).toBeGreaterThan(.9)
+      expect(current.distanceTo(previous)).toBeLessThan(.08)
+      if(i===45)expect(current.distanceTo(start)).toBeGreaterThan(.15)
+      previous=current
+    }
+    pose(0,1,aim,false,pitch)
+    expect(hand().distanceTo(previous)).toBeLessThan(.08)
+    expect(hand().distanceTo(start)).toBeLessThan(.03)
+  }
+  dispose()
+})
+
+test('esquiva parte da pose da mira e o desembarque não restaura a arma anterior',async()=>{
+  const {model,pose,dispose}=await setup()
+  const hand=()=>model.mesh.skeleton.getBoneByName('RightHand')!.getWorldPosition(new Vector3())
+  const aim={clip:'aim',weapon:'pulse',progress:0} as const
+  pose(0,40,aim,false,.9)
+  const start=hand()
+  const gun=model.figure.children.find(child=>child.type==='Mesh')!
+  expect(gun.visible).toBe(true)
+  pose(0,1,{clip:'dodge',progress:1/18},false,.9)
+  expect(gun.visible).toBe(false)
+  expect(hand().distanceTo(start)).toBeLessThan(.1)
+  for(let i=2;i<=18;i++)pose(0,1,{clip:'dodge',progress:i/18},false,.9)
+  expect(hand().distanceTo(start)).toBeGreaterThan(.5)
+  pose(0,40,aim)
+  model.sit(new Group(),'driver',new Group(),false)
+  model.leave()
+  expect(gun.visible).toBe(false)
+  dispose()
+})

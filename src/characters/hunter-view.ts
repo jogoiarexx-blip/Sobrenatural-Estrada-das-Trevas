@@ -242,7 +242,7 @@ export function createHunterViews(atlas?: Texture) {
     let status='fallback'
     if(id==='jim' && typeof document!=='undefined'){
       status='loading'
-      const driver={gaitPhase,root,spine,head,arms,legs,knees,weapon,extension}
+      const driver={gaitPhase,root,spine,head,arms,legs,knees,extension}
       void import('./jim-model').then(module=>module.loadJim(driver,loading.signal)).then(value=>{
         if(loading.signal.aborted){value.dispose();return}
         model=value

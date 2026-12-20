@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- Jim mantém a empunhadura durante a recarga, volta à mira sem saltos e baixa os braços ao esquivar. Ao desembarcar, a arma da pose anterior permanece guardada.
+
 - Jim sincroniza os pés nas mudanças de ritmo, aproxima as botas do chão no apoio, transfere o peso em repouso e separa o movimento dos braços da corrida ao mirar. O modelo e as texturas permanecem os mesmos.
 
 - [Correções da auditoria](docs/QA-auditoria.md): recuperação de falhas de inicialização, cancelamento de tentativas e descarte de recursos; montagem incremental de setores com publicação apenas após conclusão; cache LRU limitado; controles por toque para exploração, direção e combate, com liberação segura ao cancelar ou pausar.

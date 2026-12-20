@@ -14,7 +14,7 @@ import type { SeatId } from '../vehicles/training-car'
 type Driver = {
   gaitPhase:()=>number
   root:Group; spine:Group; head:Group; legs:Group[]; knees:Group[]; arms:Group[]
-  weapon:Group; extension:Group
+  extension:Group
 }
 
 export async function loadJim(driver:Driver, signal:AbortSignal) {
@@ -151,7 +151,7 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
   const grip=handGrip(mesh),lowest=soleHeight(mesh)
   figure.add(gun)
   let sprint=0,clock=0,raised=0,seat:SeatId|undefined
-  let idleShift=0
+  let idleShift=0,aimWeight=0
   const footScale=1.035
   function stand(){
     seat=undefined
@@ -168,11 +168,11 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
   }
   function animate(speed:number,dt:number,pose:CombatPose|undefined,crouch:number,pitch:number,quiet:boolean) {
     if(seat)stand()
-    if(gun.visible&&!driver.weapon.visible){
+    if(gun.visible&&!pose?.weapon){
       for(const j of releaseJoints)j.held.copy(j.bone.quaternion)
       release=1
     }
-    if(pose||quiet)release=0
+    if((pose&&pose.clip!=='dodge')||quiet)release=0
     clock+=dt
     raised+=(Number(!!pose?.weapon)-raised)*(1-Math.exp(-22*dt))
     const running=pose||crouch>.1?0:Math.min(1,Math.max(0,(speed-3.8)/1.65))
@@ -189,7 +189,14 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
     }
     reset()
     const {spine}=driver
-    const aim=pose?.clip==='aim'||pose?.clip==='fire'
+    const reloading=pose?.clip==='reload'
+    const reload=reloading?Math.sin(pose.progress*Math.PI):0
+    // Fold the weapon towards the chest, then return to the sight line.
+    // A reload started without aiming keeps the low ready position.
+    const aim=pose?.clip==='aim'||pose?.clip==='fire'||(reloading&&pose.aiming)
+    const desired=aim?1:0
+    aimWeight=reloading&&!quiet?desired+(aimWeight-desired)*Math.exp(-14*dt):desired
+    const tracking=aimWeight*(1-reload*reload)
     const breathing=quiet?0:Math.sin(clock*2.65)
     const resting=quiet||pose?0:Math.max(0,1-speed)*(1-crouch)
     idleShift+=(resting-idleShift)*(1-Math.exp(-8*dt))
@@ -199,15 +206,14 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
     const step=spine.position.y-1+crouch*.087
     hips.bone.position.y+=100*step
     hips.bone.position.z-=crouch*8
-    bend(back,aim?0:spine.rotation.x*.7,spine.rotation.y+.024*sway,spine.rotation.z+.018*sway)
-    bend(chest,aim?0:spine.rotation.x*.3+.012*breathing)
-    bend(head,driver.head.rotation.x-(aim?pitch*.17:0),driver.head.rotation.y-.039*sway)
-    gun.visible=driver.weapon.visible
+    bend(back,(1-tracking)*spine.rotation.x*.7,spine.rotation.y+.024*sway,spine.rotation.z+.018*sway)
+    bend(chest,(1-tracking)*(spine.rotation.x*.3+.012*breathing))
+    bend(head,driver.head.rotation.x-pitch*.17*tracking,driver.head.rotation.y-.039*sway)
+    gun.visible=!!pose?.weapon
     equipment.equip(driver.extension.visible)
-    grip(aim||pose?.clip==='melee'?.95:.24+sprint*.52)
+    grip(gun.visible||pose?.clip==='melee'?.95:.24+sprint*.52)
     const recoil=pose?.clip==='fire'?.24*Math.max(0,1-Math.abs(pose.progress-.21)*4):0
-    const reload=pose?.clip==='reload'?Math.sin(pose.progress*Math.PI):0
-    const elevation=(aim?pitch+recoil:.45*reload-.21)-(1-raised)*1.04
+    const elevation=tracking*pitch+(1-tracking)*(.45*reload-.21)+recoil-(1-raised)*1.04
     const y=1.47+step
     const z=-.056-crouch*.08
     const gripReach=.496-reload*.175-recoil*.26
@@ -262,7 +268,7 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
     wheelAngle=wheel.rotation.z
     hidden=inside
     grip(driving?.96:.42)
-    sprint=idleShift=release=0
+    sprint=idleShift=release=aimWeight=0
     gun.visible=false
     raised=0
     if(figure.parent!==parent) parent.add(figure)

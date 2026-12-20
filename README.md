@@ -4,7 +4,7 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
-Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira, ele baixa os braços em 0,2 segundo. A preferência de movimento reduzido desativa o balanço extra em repouso e a transição ao baixar os braços.
+Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou iniciar uma esquiva, ele baixa os braços em 0,2 segundo. Se você mantiver a mira pressionada durante a recarga, a arma volta à direção da câmera. A preferência de movimento reduzido desativa o balanço extra em repouso e a transição ao baixar os braços.
 
 **Correções da auditoria:** falhas de abertura permitem tentar novamente ou voltar ao menu. O streaming monta setores em etapas e reaproveita setores recentes em cache limitado. Em telas de toque, use o controle à esquerda para andar/dirigir e arraste o cenário para olhar; os botões à direita atendem exploração e combate. [Verificação e limites](docs/QA-auditoria.md).
 

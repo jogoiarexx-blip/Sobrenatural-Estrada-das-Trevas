@@ -293,7 +293,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       const kit = inventory.state(id)
       if (state.dodge > 0) return { clip: 'dodge', progress: 1 - state.dodge / dodgeTime }
       if (state.attack > 0) return { clip: 'melee', progress: 1 - state.attack / meleeTime }
-      if (kit.reload > 0) return { clip: 'reload', progress: 1 - kit.reload / kit.reloadLength, weapon: kit.equipped }
+      if (kit.reload > 0) return { clip: 'reload', aiming, progress: 1 - kit.reload / kit.reloadLength, weapon: kit.equipped }
       if (shot > 0) return { clip: 'fire', progress: 1 - shot / 0.17, weapon: kit.equipped }
       if (aiming) return { clip: 'aim', progress: 0, weapon: kit.equipped }
     },

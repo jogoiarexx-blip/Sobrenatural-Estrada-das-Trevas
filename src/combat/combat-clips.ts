@@ -23,4 +23,4 @@ export const combatClips = {
   ]),
 } as const
 
-export type CombatPose = { clip: keyof typeof combatClips; progress: number; weapon?: WeaponId }
+export type CombatPose = { clip: keyof typeof combatClips; progress: number; weapon?: WeaponId; aiming?: boolean }
