@@ -108,6 +108,9 @@ test('perfil Ultra persiste e aumenta a resolução da campanha', async ({ page 
 
 test('roda seleciona EMF, alterna lanterna e abre inventário', async ({ page }) => {
   await page.goto('./?jogar=1')
+  // Cold software WebGL startup can exceed the default 5 s in Edge. Wait for
+  // the streamed scene within the documented 20 s loading target, then test UI.
+  await expect(page.getByRole('status')).toHaveText('Blackwood pronta.', { timeout: 20_000 })
   await expect(page.locator('#metrics')).toHaveAttribute('data-ready', 'true')
   const wheel = page.locator('#equipment-wheel')
   await page.locator('#viewport canvas').focus()
