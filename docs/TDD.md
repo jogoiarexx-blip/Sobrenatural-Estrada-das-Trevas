@@ -2,6 +2,16 @@
 
 ## Rede da serra
 
+### Recuperação e streaming
+
+A montagem de setores de Blackwood usa `prepare`, um gerador que cede entre prédios e lotes de instâncias. `SectorStream` só adiciona o grupo e libera movimento após concluir a tarefa. Mudanças de destino cancelam tarefas obsoletas e executam o descarte dos lotes parciais. A entrada da campanha aguarda o setor atual ficar pronto. Os 2 ms são um orçamento cooperativo: uma etapa individual e o envio posterior para a GPU ainda podem ultrapassá-lo.
+
+Setores completos fora da janela ficam em cache LRU, separados da cena. O limite é de quatro setores e 16 MiB estimados de recursos exclusivos, o que ocorrer primeiro. A estimativa inclui buffers de instância e margem para objetos/filtros de CPU; não é uma leitura de VRAM. Materiais, geometrias e texturas compartilhados não são duplicados nem descartados na expulsão. Setores desejados são retirados do cache antes de reter os que saem, evitando expulsar o próprio destino na inversão do trajeto. O encerramento da cena libera tarefas, ativos e cache.
+
+Cada tentativa de inicialização tem um AbortController próprio. Falhas liberam recursos já registrados, listeners e observadores da tentativa. O shell só marca a sessão como iniciada depois de a promessa resolver. A mensagem de erro oferece nova tentativa no mesmo perfil ou retorno ao menu. A ausência de WebGL2 continua sendo um requisito explícito, sem simular uma campanha funcional.
+
+Em dispositivos de ponteiro grosso, os controles de toque alimentam o mesmo snapshot de movimento e combate e os mesmos handlers das ações de teclado. Cada dedo tem uma captura independente. Cancelamento, perda de foco, abertura de diálogos e descarte zeram botões e movimento. O joystick controla aceleração/ré e direção ao embarcar; a interface mantém apenas as ações relevantes ao carro e reposiciona o painel para preservar sua leitura.
+
 O limite leste jogável passa de x = 61 para x = 146. A via usa os segmentos de `highlands.ts` no grafo do GPS, na reserva de terreno e na pavimentação por setor. Cada trecho é recortado em z e recebe rotação conforme a inclinação do eixo. A margem leste usa uma semente própria e as geometrias e materiais já carregados. Edifícios, bombas e margens têm colisões estáticas. O acesso do bunker sai do km local 0,426 da Rodovia 17 e termina em x = −45, z = −426. O interior e as chaves de gravação permanecem os mesmos.
 
 Este documento reúne a arquitetura proposta e as decisões implementadas por checkpoint. Base: [GDD](GDD.md). Referências: [PERFORMANCE](PERFORMANCE.md), [ASSETS](ASSETS.md), [TESTING](TESTING.md).

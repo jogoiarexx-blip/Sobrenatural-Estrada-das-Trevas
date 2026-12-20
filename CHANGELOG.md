@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- [Correções da auditoria](docs/QA-auditoria.md): recuperação de falhas de inicialização, cancelamento de tentativas e descarte de recursos; montagem incremental de setores com publicação apenas após conclusão; cache LRU limitado; controles por toque para exploração, direção e combate, com liberação segura ao cancelar ou pausar.
+
 - A [Estrada da Serra](docs/QA-serra.md) conecta três bairros novos com seis acessos, a Ponte Alta, postos, placas, GPS e minimapa. O Bunker dos Caçadores foi transferido para o fim do Ramal da Vigília e os diálogos agora orientam o percurso.
 
 - [Jim articulado](docs/QA-jim.md) recebe a malha e a corrida do arquivo Meshy. A caminhada e as ações de combate usam o novo esqueleto. O mesmo personagem ocupa o banco escolhido e acompanha o giro do volante. As texturas em 2K usam WebP sem perdas. O visual anterior continua disponível em caso de falha de carregamento.

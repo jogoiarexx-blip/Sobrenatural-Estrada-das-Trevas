@@ -203,3 +203,4 @@ canvas[tabindex]:active { cursor: grabbing; }
 #season-content h3 { margin: .3rem 0; font-size: 1.35rem; }
 #season-content blockquote { margin: 1rem 0; padding-left: .9rem; border-left: 2px solid #be905a; color: #e3d5bf; }
 #season-content button { margin: .25rem .35rem .25rem 0; }
+#scene-recovery:not([hidden]) { position: absolute; z-index: 12; top: calc(50% + 3rem); left: 50%; transform: translateX(-50%); display: flex; gap: .75rem; width: max-content; max-width: 95vw; }

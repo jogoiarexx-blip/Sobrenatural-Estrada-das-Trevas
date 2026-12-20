@@ -4,6 +4,8 @@
 
 RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, cidades interligadas e casos dinâmicos. Projeto original para PC e navegador.
 
+**Correções da auditoria:** falhas de abertura permitem tentar novamente ou voltar ao menu. O streaming monta setores em etapas e reaproveita setores recentes em cache limitado. Em telas de toque, use o controle à esquerda para andar/dirigir e arraste o cenário para olhar; os botões à direita atendem exploração e combate. [Verificação e limites](docs/QA-auditoria.md).
+
 ## [Estrada da Serra](docs/QA-serra.md)
 
 Use **M → Preferência → Estrada da Serra** para viajar entre Blackwood, Silent Creek e Raven Falls. A Vila do Pinhal, a Vila das Águas e a Fundição Velha têm pátios de abastecimento e reparo. O **Bunker dos Caçadores** fica no ramal a oeste da Rodovia 17, depois do Posto Pinheiro e antes da cabana.
