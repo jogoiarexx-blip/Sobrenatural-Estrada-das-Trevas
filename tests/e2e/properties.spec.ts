@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { applyCampaign, newCampaign } from '../../src/missions/campaign'
 import { seedCampaign } from '../fixtures/campaign-save'
-import { approachBunker } from '../fixtures/bunker'
+import { approachBunker, nearBunker } from '../fixtures/bunker'
 
 test('libera o bunker, armazena e amplia o depósito, e recupera a reserva da propriedade', async ({ page }) => {
   test.setTimeout(60_000)
@@ -10,6 +10,7 @@ test('libera o bunker, armazena e amplia o depósito, e recupera a reserva da pr
   await seedCampaign(page, ready)
   const bunkerRequests: string[] = []
   page.on('request', request => { if (request.url().endsWith('/bunker-interior.json')) bunkerRequests.push(request.url()) })
+  await nearBunker(page)
   await page.goto('./?jogar=1')
   await expect(page.locator('#metrics')).toHaveAttribute('data-ready', 'true')
   await page.locator('#viewport canvas').focus()
@@ -78,15 +79,14 @@ test('instala a bancada e a enfermaria do bunker e usa ambas com a equipe presen
   state = applyCampaign(state, { type: 'fixed-settle', species: 'demonio' })
   state = applyCampaign(state, { type: 'property', action: { kind: 'unlock', site: 'bunker' } })
   await seedCampaign(page, { ...state, progression: { ...state.progression, salvage: 1 } })
+  // The rescue drill is exclusive to the start area. Resume here after rescue.
+  await nearBunker(page,1050,35)
   await page.goto('./?jogar=1')
   const metrics = page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready', 'true')
   await page.locator('#team-menu summary').click()
   await page.getByRole('button', { name: 'Trio', exact: true }).click()
   await expect(metrics).toHaveAttribute('data-crew', 'trio')
-  await page.locator('#team-menu summary').click()
-  await page.getByLabel('Ordem para').selectOption('sam')
-  await page.getByRole('button', { name: 'Treino de resgate' }).click()
   await expect(metrics).toHaveAttribute('data-sam-hp', '35', { timeout: 11_000 })
   await page.locator('#viewport canvas').focus()
   await approachBunker(page)

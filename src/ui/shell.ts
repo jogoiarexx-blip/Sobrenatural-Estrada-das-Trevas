@@ -59,15 +59,23 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     const transition=immediate?Promise.resolve():movie.leave()
     if(started) onModeChange?.()
     const ready=started?Promise.resolve():begin()
-    started=true
-    await transition
-    movie.stop()
-    launcher.hidden=true
-    await ready
-    transitioning=false
-    game.inert=false
-    onModeChange?.()
-    focusGame()
+    // Observe both promises immediately so a fast asset failure cannot become
+    // an unhandled rejection during the departure animation.
+    try {
+      await Promise.all([transition, ready])
+      started=true
+    } catch {
+      started=false
+      playing=false
+    } finally {
+      movie.stop()
+      launcher.hidden=true
+      transitioning=false
+      game.inert=false
+      onModeChange?.()
+      if (started) focusGame()
+      else document.querySelector<HTMLButtonElement>('#scene-recovery button')?.focus()
+    }
   }
 
   async function changeProfile(restore:boolean){
@@ -116,7 +124,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   bind('pause-settings', () => show(settings))
   bind('launcher-credits', () => show(credits))
   bind('pause-resume', () => pause.close())
-  bind('pause-title-menu', () => {
+  function showTitle() {
     playing = false
     rememberEntry(false)
     game.hidden = true
@@ -127,8 +135,10 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     void refreshTitle()
     onModeChange?.()
     update()
-    continueButton.focus()
-  })
+    if (started) continueButton.focus()
+    else fresh.focus()
+  }
+  bind('pause-title-menu', showTitle)
   pause.addEventListener('close', () => { if (playing) focusGame() }, listeners)
   for (const dialog of [settings, credits, restore, guide]) dialog.querySelector<HTMLButtonElement>('[data-close]')!.addEventListener('click', () => dialog.close(), listeners)
 
@@ -248,16 +258,21 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     void refreshTitle()
   }
   return {
+    retry() { if (!started) void launch(true,resumeTravel) },
+    showTitle,
     get resumeTravel(){return resumeTravel},
     togglePause() { if(transitioning) return; if (pause.open) pause.close(); else if (playing) show(pause) },
     canPlay() { return playing && !transitioning && !pause.open && !settings.open },
     get visible() { return playing },
     get paused() { return pause.open },
-    onPauseChange(callback: () => void) {
+    onPauseChange(callback: () => void, sceneSignal = signal) {
       onModeChange = callback
       const observer = new MutationObserver(callback)
       observer.observe(pause, { attributes: true, attributeFilter: ['open'] })
-      signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+      sceneSignal.addEventListener('abort', () => {
+        observer.disconnect()
+        if (onModeChange === callback) onModeChange = undefined
+      }, { once: true })
     },
   }
 }

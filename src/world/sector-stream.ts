@@ -7,12 +7,24 @@ import { sectorRow, selectSectors } from './sector-selection'
 
 export interface SectorVisual {
   group: ReturnType<typeof createDemoSector>['group']
+  /** Exclusive buffers and an allowance for CPU objects; shared resources are excluded. */
+  readonly estimatedBytes?: number
   updateDetail(distance: number, far?: number, viewerZ?: number, frustum?:Frustum): void
   dispose(): void
 }
 
+export type SectorTask = Generator<void, SectorVisual, void>
+type StreamOptions = {
+  prepare?: (definition: SectorDef) => SectorTask
+  cacheBytes?: number
+  cacheCount?: number
+}
+
 export class SectorStream {
   private readonly active = new Map<string, SectorVisual>()
+  private readonly cache = new Map<string, { visual: SectorVisual; bytes: number }>()
+  private pending?: { id: string; task: SectorTask }
+  private bytes = 0
   private desired: SectorDef[] = []
   private queue: SectorDef[] = []
   private row = NaN
@@ -26,12 +38,42 @@ export class SectorStream {
     private readonly sectors: readonly SectorDef[],
     private readonly resources: SceneResources,
     private readonly build: (definition: SectorDef, resources: SceneResources) => SectorVisual = createDemoSector,
+    private readonly options: StreamOptions = {},
   ) {
     this.byRow = new Map(sectors.map(sector => [sector.row, sector]))
   }
 
   get size(): number {
     return this.active.size
+  }
+
+  get cachedBytes(): number { return this.bytes }
+  get cachedCount(): number { return this.cache.size }
+
+  private cancelPending() {
+    const pending = this.pending
+    this.pending = undefined
+    // return() executes the builder's finally block, releasing partial batches.
+    pending?.task.return(undefined as never)
+  }
+
+  private retain(id: string, visual: SectorVisual) {
+    visual.group.removeFromParent()
+    const bytes = visual.estimatedBytes
+    const limit = this.options.cacheBytes ?? budgets.sectorCacheBytes
+    const count = this.options.cacheCount ?? budgets.sectorCacheCount
+    if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0 || bytes > limit || count <= 0) {
+      visual.dispose()
+      return
+    }
+    this.cache.set(id, { visual, bytes })
+    this.bytes += bytes
+    while (this.bytes > limit || this.cache.size > count) {
+      const [oldest, entry] = this.cache.entries().next().value!
+      this.cache.delete(oldest)
+      this.bytes -= entry.bytes
+      entry.visual.dispose()
+    }
   }
 
   isReady(z: number, margin = 0): boolean {
@@ -54,18 +96,41 @@ export class SectorStream {
       this.predicted = predicted
       this.desired = selectSectors(this.sectors, z, direction, nextZ)
       const keep = new Set(this.desired.map(sector => sector.id))
+      for (const definition of this.desired) {
+        const cached = this.cache.get(definition.id)
+        if (!cached) continue
+        this.cache.delete(definition.id)
+        this.bytes -= cached.bytes
+        this.active.set(definition.id, cached.visual)
+        this.scene.add(cached.visual.group)
+      }
       for (const [id, sector] of this.active) {
         if (keep.has(id)) continue
-        sector.dispose()
+        this.retain(id, sector)
         this.active.delete(id)
       }
       this.queue = this.desired.filter(sector => !this.active.has(sector.id))
+      if (this.pending && (!keep.has(this.pending.id) ||
+          !this.isReady(z) && this.pending.id !== this.queue[0]?.id)) this.cancelPending()
     }
 
     const start = performance.now()
-    // A tarefa indivisível é um setor da fixture. O orçamento é cooperativo.
+    // Production sectors yield between buildings and batches. Never expose a
+    // partial sector as ready: movement keeps using the existing safety gate.
     while (this.queue.length && performance.now() - start < budgets.sectorWorkMs) {
-      const definition = this.queue.shift()!
+      const index = this.pending ? this.queue.findIndex(item => item.id === this.pending!.id) : 0
+      const definition = this.queue[index]!
+      if (this.options.prepare) {
+        this.pending ??= { id: definition.id, task: this.options.prepare(definition) }
+        const result = this.pending.task.next()
+        if (!result.done) continue
+        this.pending = undefined
+        this.active.set(definition.id, result.value)
+        this.scene.add(result.value.group)
+        this.queue.splice(index, 1)
+        continue
+      }
+      this.queue.shift()
       const sector = this.build(definition, this.resources)
       this.active.set(definition.id, sector)
       this.scene.add(sector.group)
@@ -76,9 +141,14 @@ export class SectorStream {
   }
 
   dispose(): void {
+    this.cancelPending()
     for (const sector of this.active.values()) sector.dispose()
     this.active.clear()
+    for (const { visual } of this.cache.values()) visual.dispose()
+    this.cache.clear()
+    this.bytes = 0
     this.row = NaN
+    this.direction = this.route = NaN
     this.predicted = NaN
     this.desired = []
     this.queue = []

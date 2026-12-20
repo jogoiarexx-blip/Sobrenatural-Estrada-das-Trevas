@@ -96,7 +96,7 @@ export function createRescueMode(scene:Scene, rear:Object3D, resources:SceneReso
       const note=element('section','','kit-note')
       note.append(element('small','PLANTÃO  /  BLACKWOOD'),element('h3',rescueTitle))
       if (!rescue) {
-        note.append(element('p','“Aqui é Vera. Caí na curva entre o bunker e o motel. Tem alguém repetindo o que eu digo. Até a minha respiração.”'),
+        note.append(element('p','“Aqui é Vera. Caí na curva entre o poste da Vigília e o motel. Tem alguém repetindo o que eu digo. Até a minha respiração.”'),
           element('p','A maleta de resgate traz uma impressão da pulseira de Vera. Leve-a até o acostamento.'),
           button('Levar maleta e marcar no GPS',()=>void submit({type:'rescue',kind:'pack'})))
       } else {

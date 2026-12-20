@@ -4,7 +4,7 @@
 
 1. Abra **N → Missões paralelas → O pacto das cartas → Seguir o pacto no GPS**. O primeiro marcador leva a Mara Voss no acostamento oeste de Blackwood.
 2. A pé, pressione **V** junto a Mara, Inês ou Otto. Escolha compartilhar o relato ou proteger a fonte. Selecione **Investigar com** para formar a parceria. Contatos recrutados podem ser chamados de qualquer ponto ao ar livre, a pé. Receba o relatório antes de chamar alguém já destacado em outra operação.
-3. Siga o envelope luminoso na Rodovia 17, antes do bunker. Use **E** no malote oeste e copie o carimbo. Atravesse a estrada quando a pista estiver livre. Seu parceiro espera junto ao malote leste.
+3. Siga o envelope luminoso na Rodovia 17, antes do poste da Vigília. Use **E** no malote oeste e copie o carimbo. Atravesse a estrada quando a pista estiver livre. Seu parceiro espera junto ao malote leste.
 4. Use **E** e leia a pista sobre o lacre. Só uma carta combina o animal certo com o número do registro. Uma cópia dá uma dica e permite tentar de novo.
 5. Confira a reputação e a probabilidade de sucesso exibidas para cada opção. A entrega é definitiva. Volte à rede para recrutar o parceiro e ouça a Rádio Aurora na cidade escolhida. Use **C** uma vez a partir do rádio desligado.
 

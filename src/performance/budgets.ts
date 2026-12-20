@@ -3,6 +3,8 @@ export const budgets = {
   nearSectors: 2,
   farSectors: 4,
   sectorWorkMs: 2,
+  sectorCacheBytes: 16 * 1024 * 1024,
+  sectorCacheCount: 4,
   frameP95Ms: 33.3,
   frameP99Ms: 50,
   drawCalls: 300,

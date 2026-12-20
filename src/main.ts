@@ -49,18 +49,46 @@ import.meta.hot?.dispose(() => lifecycle.abort())
 
 const game = document.querySelector<HTMLElement>('#game-interface')!
 let shell: ReturnType<typeof createShell> | undefined
+let sceneLifecycle: AbortController | undefined
+lifecycle.signal.addEventListener('abort', () => sceneLifecycle?.abort(), { once: true })
+const recovery = document.createElement('div')
+recovery.id = 'scene-recovery'
+recovery.hidden = true
+const retry = document.createElement('button')
+retry.textContent = 'Tentar novamente'
+retry.addEventListener('click', () => { if (shell) shell.retry(); else void launchScene().catch(() => {}) })
+const back = document.createElement('button')
+back.textContent = 'Voltar ao menu'
+back.addEventListener('click', () => { recovery.hidden = true; if (shell) shell.showTitle(); else location.assign('./') })
+recovery.append(retry, back)
+status.after(recovery)
 
 function launchScene() {
+  sceneLifecycle?.abort()
+  const attempt = sceneLifecycle = new AbortController()
+  if (lifecycle.signal.aborted) attempt.abort()
+  recovery.hidden = true
+  status.classList.remove('scene-ready')
+  status.textContent = 'Carregando a cena…'
+  pause.disabled = hunter.disabled = true
   game.dataset.loading = 'true'
   return import('./core/start-scene')
     .then(async ({ startScene }) => {
-      await startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical, blackwood, shell }, lifecycle.signal)
+      attempt.signal.throwIfAborted()
+      await startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical, blackwood, shell }, attempt.signal)
+      attempt.signal.throwIfAborted()
       status.classList.add('scene-ready')
       if (!shell) viewport.querySelector('canvas')?.focus({ preventScroll: true })
     })
     .catch((error: unknown) => {
-      if (lifecycle.signal.aborted) return
+      attempt.abort()
+      if (lifecycle.signal.aborted || sceneLifecycle !== attempt) throw error
+      status.classList.remove('scene-ready')
       status.textContent = error instanceof Error ? error.message : 'Falha ao iniciar a cena 3D.'
+      pause.disabled = hunter.disabled = true
+      recovery.hidden = false
+      retry.focus()
+      throw error
     })
     .finally(() => { game.dataset.loading = 'false' })
 }
@@ -75,4 +103,4 @@ if (blackwood) {
   document.querySelector<HTMLElement>('#launcher')!.hidden = false
   const direct = new URLSearchParams(location.search).get('jogar') === '1'
   shell = createShell(quality, lifecycle.signal, launchScene, direct)
-} else launchScene()
+} else void launchScene().catch(() => {})

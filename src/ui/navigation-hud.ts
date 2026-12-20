@@ -35,6 +35,7 @@ export function createNavigationHud() {
   const roadLines = roads.map(road => {
     const node = line(roadLayer)
     if (road.dirt) node.className = 'dirt'
+    if (road.ridge) node.className = 'ridge'
     return node
   })
   const routeLines = Array.from({ length: roads.length }, () => line(routeLayer))

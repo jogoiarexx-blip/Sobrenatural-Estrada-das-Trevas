@@ -32,6 +32,8 @@ interface SceneUi {
 }
 
 export async function startScene(ui: SceneUi, signal: AbortSignal) {
+  let active = false
+  let frame = 0
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', { antialias: false })
   if (!context) throw new Error('WebGL2 indisponível. Verifique o navegador e a aceleração gráfica.')
@@ -64,6 +66,16 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
 
   ui.metrics.dataset.atlas = surfaces ? 'ready' : 'off'
   const resources = createSceneResources(texture, surfaces)
+  const cleanup: (() => void)[] = [
+    () => { renderer.dispose(); renderer.forceContextLoss() },
+    () => resources.dispose(),
+  ]
+  signal.addEventListener('abort', () => {
+    active = false
+    cancelAnimationFrame(frame)
+    for (const dispose of cleanup.reverse()) dispose()
+    canvas.remove()
+  }, { once: true })
   const scene = new Scene()
   scene.background = new Color(0x293949)
   const fog = new Fog(0x293949, 100, 430)
@@ -75,17 +87,18 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   scene.add(moon, ambient)
   const environment = ui.blackwood ? new EnvironmentCycle() : undefined
   const atmosphere = environment && createWeatherView(scene, fog, moon, ambient, resources)
+  if (atmosphere) cleanup.push(() => atmosphere.dispose())
   const region = ui.blackwood ? createRegionalLayout(manifests.sectors) : undefined
-  const views = region ? createBlackwoodViews(resources, region.treesByRow, true) : undefined
-  const stream = new SectorStream(scene, manifests.sectors, resources, views?.build)
+  const views = region ? createBlackwoodViews(resources, region.treesByRow, true, camera.position) : undefined
+  if (views) cleanup.push(() => views.dispose())
+  const stream = new SectorStream(scene, manifests.sectors, resources, views?.build, { prepare: views?.prepare })
+  cleanup.push(() => stream.dispose())
   const clock = new FixedClock()
   const frustum = new Frustum(),projection = new Matrix4()
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = ui.technical && reducedMotion.matches
   let contextLost = false
-  let active = false
   let frozen=false
-  let frame = 0
   let lastTime: number | undefined
   let nextMetrics = 0
   const ready = ui.technical ? 'Cena técnica CP00 pronta.' : ui.blackwood ? 'Blackwood pronta.' : 'Área de treino pronta.'
@@ -119,6 +132,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       region && environment && views ? { ground: region.ground, stream, environment, setWatchLight:views.setWatchLight } : undefined,
       resetClock,ui.shell?.resumeTravel,
     )
+  cleanup.push(() => mode.dispose())
   if (ui.technical) {
     canvas.setAttribute('aria-label', 'Cena técnica 3D de uma estrada cercada por árvores')
     canvas.setAttribute('role', 'img')
@@ -232,6 +246,8 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       ui.metrics.dataset.triangles = String(triangles)
       ui.metrics.dataset.fogFar = String(Math.round(fog.far))
       ui.metrics.dataset.sectors = String(stream.size)
+      ui.metrics.dataset.cachedSectors = String(stream.cachedCount)
+      ui.metrics.dataset.sectorCacheBytes = String(stream.cachedBytes)
       ui.metrics.dataset.ready = String(stream.isReady(z))
       if (atmosphere) ui.metrics.dataset.rain = String(atmosphere.raining)
       if (ui.technical) ui.metrics.textContent = `${stream.size} setores ativos · ${calls} draw calls · ${triangles} triângulos`
@@ -242,6 +258,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
 
   const listeners = { signal }
   const observer = new ResizeObserver(resize)
+  cleanup.push(() => observer.disconnect())
   observer.observe(ui.viewport)
   ui.quality.addEventListener('change', resize, listeners)
   function togglePause() {
@@ -255,7 +272,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     resetClock()
     ui.pause.setAttribute('aria-pressed', String(ui.shell?.paused ?? false))
     syncLoop()
-  })
+  }, signal)
   if (ui.technical) {
     reducedMotion.addEventListener('change', event => {
       paused = event.matches
@@ -286,18 +303,6 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     ui.status.classList.add('scene-ready')
     syncLoop()
   }, listeners)
-  signal.addEventListener('abort', () => {
-    active = false
-    cancelAnimationFrame(frame)
-    observer.disconnect()
-    mode.dispose()
-    stream.dispose()
-    atmosphere?.dispose()
-    views?.dispose()
-    resources.dispose()
-    renderer.dispose()
-    renderer.forceContextLoss()
-  }, { once: true })
   await mode.loaded
   if(signal.aborted) return
   updatePauseButton()
@@ -307,6 +312,21 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   if (active && ui.blackwood) {
     cancelAnimationFrame(frame)
     render(performance.now())
+    // The shell keeps gameplay locked while the current sector is still being
+    // assembled over several frames. Do not report a partially drawn start.
+    await new Promise<void>((resolve, reject) => {
+      let checkFrame = 0
+      const abort = () => { cancelAnimationFrame(checkFrame); reject(signal.reason) }
+      function check() {
+        if (signal.aborted) { abort(); return }
+        if (stream.isReady(mode.placeCamera(1).z)) {
+          signal.removeEventListener('abort', abort)
+          resolve()
+        } else checkFrame = requestAnimationFrame(check)
+      }
+      signal.addEventListener('abort', abort, { once: true })
+      check()
+    })
   }
   ui.status.textContent = ready
   ui.pause.disabled = false

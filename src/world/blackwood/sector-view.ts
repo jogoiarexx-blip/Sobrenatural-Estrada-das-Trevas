@@ -1,5 +1,6 @@
 import { arcade, counters, squareSites } from '../region/square'
 import { furnishSquare, squareFloor } from '../region/square-view'
+import type { InstanceRange } from '../../performance/instance-filter'
 import { instanceFilter } from '../../performance/instance-filter'
 import { watchPost } from '../region/watch-view'
 import { mast } from '../../missions/watchlight'
@@ -12,7 +13,7 @@ import type { SectorDef } from '../../data/manifests'
 import { surface } from '../surface-atlas'
 import { budgets } from '../../performance/budgets'
 import type { SceneResources } from '../scene-resources'
-import type { SectorVisual } from '../sector-stream'
+import type { SectorVisual, SectorTask } from '../sector-stream'
 import type { Rectangle } from '../training-ground'
 import { buildings, landmarks, plaza, rectangle, streets } from './layout'
 import type { Landmark, Tree } from './layout'
@@ -22,18 +23,13 @@ import { roadEvents } from '../environment/road-events'
 import { allLandmarks, districtPlaces, extensionBuildings, regionalTerrain } from '../region/places'
 import { districtRoads, dirtRoads, regionalPavement, routeSigns } from '../region/roads'
 
-type Position = readonly [number, number, number]
-interface Part {
-  at: Position
-  scale: Position
-  color?: number
-  tilt?: number
-  flat?: boolean
-}
+import { furnishHighlands } from '../region/highland-view'
+import type { Part } from '../region/highland-view'
+import { highlandBlocks, laybys } from '../region/highlands'
 
 const size = budgets.sectorSize
 
-export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<number, Tree[]>, regional = false) {
+export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<number, Tree[]>, regional = false, eye?:{x:number;z:number}) {
   const walls = new MeshLambertMaterial({ color: 0xffffff })
   const concrete = new MeshLambertMaterial({map:resources.terrain.map})
   const roof = new MeshLambertMaterial({ color: 0x424049 })
@@ -53,10 +49,11 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
     ...places.map(place => ({ text: place.sign, width: place.id === 'cabana' ? 5 : 8 })),
     ...(regional ? counters.map(id=>({text:squareSites[id].name.toUpperCase(),width:5.45})):[]),
     ...(regional ? routeSigns.map(item => ({ text: item.name, width: 4.8 })) : []),
+    ...(regional ? highlandBlocks.map(item=>({text:item.name.toUpperCase(),width:8})) : []),
   ]
   const board = document.createElement('canvas')
   board.width = 512
-  board.height = regional ? 512 : 256
+  board.height = regional ? 768 : 256
   const ctx = board.getContext('2d')!
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -88,50 +85,86 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
   const scratch = new Object3D()
   const tint = new Color()
 
+  // Both levels must make the same decision even on the edge of the frustum.
+  resources.pine.computeBoundingBox()
+  resources.simpleCrown.computeBoundingBox()
+  const crownBounds=resources.pine.boundingBox!.clone().union(resources.simpleCrown.boundingBox!)
   let watchTint=0xffe38e
   return {
     setWatchLight(color:number) { watchTint=color },
     build(definition: SectorDef): SectorVisual {
-      const center = definition.row * size
-      const root = new Group()
-      root.position.z = center
-      const floor = new Mesh(resources.ground, resources.terrain)
-      floor.rotation.x = -Math.PI / 2
-      floor.scale.set(size, size, 1)
-      // Opaque roads and buildings write depth before the terrain.
-      floor.renderOrder = 3
-      root.add(floor)
-      const near = new Group()
-      const far = new Group()
-      const close = new Group()
-      const middle = new Group()
-      const pools = new Group()
-      const details: Part[] = []
-      const halos: Part[] = []
-      near.add(close, middle, pools)
-      root.add(near, far)
-      far.visible = false
-      const owned: InstancedMesh[] = []
+      const task = prepare(definition)
+      let result = task.next()
+      while (!result.done) result = task.next()
+      return result.value
+    },
+    prepare,
+    dispose() {
+      atlas.dispose()
+      labelGeometry.forEach(geometry => geometry.dispose())
+      for (const material of [walls, roof, concrete, paving, darkGlass, glow, sign, dirt, water]) material.dispose()
+    },
+  }
+
+  function* prepare(definition: SectorDef): SectorTask {
+    const center = definition.row * size
+    const root = new Group()
+    root.position.z = center
+    const floor = new Mesh(resources.ground, resources.terrain)
+    floor.rotation.x = -Math.PI / 2
+    floor.scale.set(size, size, 1)
+    // Opaque roads and buildings write depth before the terrain.
+    floor.renderOrder = 3
+    root.add(floor)
+    if(regional){
+      const east=floor.clone()
+      east.position.x=size
+      root.add(east)
+    }
+    const near = new Group()
+    const far = new Group()
+    const close = new Group()
+    const middle = new Group()
+    const pools = new Group()
+    const details: Part[] = []
+    const halos: Part[] = []
+    near.add(close, middle, pools)
+    root.add(near, far)
+    far.visible = false
+    const owned: InstancedMesh[] = []
+    let completed = false
+    try {
       const filters:{mesh:InstancedMesh; filter:ReturnType<typeof instanceFilter>}[]=[]
       const mainRoad = regional ? rectangle(0, (streets[0]!.maxZ + regionalPavement.minZ) / 2, 10, streets[0]!.maxZ - regionalPavement.minZ) : streets[0]!
       // The northern connection in Blackwood already exists in streets.
       const sideRoads = regional ? districtRoads.filter(box => !streets.slice(1).some(street =>
         street.minX <= box.minX && street.maxX >= box.maxX - 1 && street.minZ <= box.minZ && street.maxZ >= box.maxZ)) : []
-      const roadParts = [mainRoad, ...streets.slice(1), ...sideRoads, ...(regional?[rectangle(-7.75,-1402.5,5.5,14)]:[]), ...places.map(place => place.lot)].flatMap(box => {
+      const roadParts = [mainRoad, ...streets.slice(1), ...sideRoads, ...(regional?laybys:[]), ...(regional?[rectangle(-7.75,-1402.5,5.5,14)]:[]), ...places.map(place => place.lot)].flatMap(box => {
         const clipped = clip(box)
         if (!clipped) return []
         const { minX, maxX, minZ, maxZ } = clipped
         return [{ at: [(minX + maxX) / 2, .025, (minZ + maxZ) / 2 - center],
           scale: [maxX - minX, maxZ - minZ, 1], flat: true } satisfies Part]
       })
-      const pavement = batch(root, resources.ground, resources.asphalt, roadParts)
-      if (pavement) pavement.renderOrder = 2
+
+      yield
       const square = clip(plaza)
       if (square) batch(root, resources.box, paving, [slab(square, 0.054)])
       const road = clip(mainRoad)
       const markings: Part[] = []
       const lights: Part[] = []
       const posts: Part[] = []
+      if(regional) {
+        furnishHighlands(center,roadParts,markings,details,lights,posts,halos)
+        highlandBlocks.forEach(({stop},i)=>{
+          if(stop<center-size/2 || stop>=center+size/2) return
+          const label=new Mesh(labelGeometry[places.length+counters.length+routeSigns.length+i]!,sign)
+          label.position.set(118,[6.2,5.7,6.6][i]!,stop-center-7.8)
+          near.add(label)
+        })
+      }
+      const pavement = batch(root, resources.ground, resources.asphalt, roadParts)
+      if (pavement) pavement.renderOrder = 2
       if (road) {
         for (const side of [-1, 1]) {
           const length = road.maxZ - road.minZ
@@ -184,13 +217,14 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         if (box.maxX - box.minX < 10) continue
         const z = (box.minZ + box.maxZ) / 2 - center
         if (z < -size / 2 || z >= size / 2) continue
-        for (let x = 10; x <= 38; x += 7) markings.push({ at: [x, .047, z], scale: [3.2, .015, .12] })
+        for (let x = Math.max(10,box.minX+8); x <= box.maxX-8; x += 7) markings.push({ at: [x, .047, z], scale: [3.2, .015, .12] })
       }
       const body: Part[] = []
       const roofs: Part[] = []
       const windows: Part[] = []
       const doors: Part[] = []
       for (const building of structures) {
+        yield
         const box = building.bounds
         const z = (box.minZ + box.maxZ) / 2
         if (z < center - size / 2 || z >= center + size / 2) continue
@@ -288,6 +322,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           })
         }
       }
+      yield
       if (square && square.minZ === plaza.minZ) {
         const z = -258 - center
         roofs.push({ at: [23, 0.48, z], scale: [8, 0.9, 8] })
@@ -297,14 +332,14 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           lights.push({ at: [x, 3.4, z], scale: [0.3, 0.3, 0.3] })
         }
       }
-      if (regional && center <= -512) {
+      if (regional) {
         const slabs = (boxes: readonly Rectangle[], top: number) => boxes.flatMap(box => {
           const cut = clip(box)
           return cut ? [slab(cut, top)] : []
         })
         batch(root, resources.box, dirt, slabs(dirtRoads, 0.018))
         batch(root, resources.box, water, slabs([regionalTerrain.creek], 0.007))
-        batch(root, resources.box, paving, slabs([regionalTerrain.bridge], 0.041))
+        batch(root, resources.box, paving, slabs([regionalTerrain.bridge,regionalTerrain.highBridge], 0.041))
         batch(root, resources.box, dirt, slabs(regionalTerrain.fields, 0.024))
         batch(near, resources.box, paving, slabs(regionalTerrain.fields.flatMap(box => {
           const lines: Rectangle[] = []
@@ -347,6 +382,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           posts.push({ at: [item.x + 2.4, 2.8, item.z - center], scale: [4.8, 1.14, 0.2] })
         })
       }
+      yield
       if (regional) for (const relay of relays) {
         const z = relay.z - center
         if (z < -size / 2 || z >= size / 2) continue
@@ -377,21 +413,33 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         if (list) list.push(part)
         else trim.set(block, [part])
       }
-      const blocks = Array.from(trim, ([block, parts]) => ({
-        z: center + block * 32 + 16, mesh: batch(close, resources.box, walls, parts)!,
-      }))
+      const blocks: {z:number; mesh:InstancedMesh}[] = []
+      for (const [block, parts] of trim) {
+        blocks.push({z: center + block * 32 + 16, mesh: batch(close, resources.box, walls, parts,
+          eye && Number.isFinite(block) ? {eye,near:49,far:55} : undefined)!})
+        yield
+      }
       batch(pools, resources.ground, resources.pool, halos)
+      yield
       batch(root, resources.box, walls, body)
+      yield
       batch(near, resources.box, roof, [...roofs, ...posts])
+      yield
       batch(near, resources.box, glass, windows)
+      yield
       batch(near, resources.box, darkGlass, doors)
+      yield
       const lamps=batch(near, resources.box, glow, lights)
-      let lastTint=watchTint
+      yield
+      // Mission state can change between yielded stages; refresh on first use.
+      let lastTint=NaN
       batch(near, resources.box, resources.stripe, markings)
+      yield
       const trees = treesByRow.get(definition.row) ?? []
       batch(near, resources.box, resources.bark, trees.map(tree => ({
         at: [tree.x, tree.size * 0.27, tree.z - center], scale: [0.46, tree.size * 0.54, 0.46],
       })))
+      yield
       const crowns: Part[] = trees.map(tree => ({
         at: [tree.x, tree.size * 0.64, tree.z - center],
         scale: [tree.size * 0.22, tree.size * 0.83, tree.size * 0.22],
@@ -402,10 +450,12 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           at:[t.x+.75,.04,t.z+1.5],scale:[t.size*.72,t.size,1],flat:true,
         }))
         batch(close,resources.ground,resources.shadow,shade)
+        yield
       }
       if (definition.row === 0) {
         // Four outer groves switch back to full detail when explored on foot.
         batch(close, resources.pine, resources.leaves, crowns.filter(p => Math.abs(p.at[0]) < 28))
+        yield
         for (const side of [-1,1]) for (const half of [-1,1]) {
           const x = side * 45, z = half * 32
           const grove = crowns.filter(p => side*p.at[0] >= 28 && Math.sign(p.at[2]) === half)
@@ -416,21 +466,37 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
             const group = new Group()
             group.position.set(-x,0,-z)
             batch(group,geometry,resources.leaves,grove)
+            yield
             lod.addLevel(group,geometry === resources.pine ? 0 : 39,.1)
           }
           close.add(lod)
         }
+      } else if(eye){
+        // The same footprint and hysteresis choose exactly one crown per tree.
+        const range={eye,near:43,far:49,sharedBounds:crownBounds}
+        batch(close,resources.pine,resources.leaves,crowns,range)
+        yield
+        batch(close,resources.simpleCrown,resources.leaves,crowns,{...range,distant:true})
+        yield
       } else batch(close, resources.pine, resources.leaves, crowns)
+      yield
       batch(middle, resources.simpleCrown, resources.leaves, crowns)
+      yield
       batch(far, resources.canopyProxy, resources.leaves, trees
         .filter((_, index) => index % 4 === 0)
         .map(tree => ({
           at: [tree.x, tree.size * 0.58, tree.z - center],
           scale: [3.8, tree.size, 4.9],
         })))
+      yield
 
+      completed = true
       return {
         group: root,
+        // Includes CPU/GPU instance data, the filter copies and object overhead.
+        // Geometry, textures and materials belong to SceneResources/the view.
+        estimatedBytes: owned.reduce((bytes, mesh) => bytes + 4096 +
+          8 * (mesh.instanceMatrix.array.byteLength + (mesh.instanceColor?.array.byteLength ?? 0)), 8192),
         updateDetail(distance, range = 430, viewerZ = center,frustum) {
           const lod = sectorDetail(distance, range, far.visible, close.visible)
           root.visible = lod.visible
@@ -616,30 +682,30 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         }
       }
 
-      function batch(parent: Group, geometry: BufferGeometry, material: Material, parts: readonly Part[]) {
+      function batch(parent: Group, geometry: BufferGeometry, material: Material, parts: readonly Part[],range?:InstanceRange) {
         if (!parts.length) return
         const mesh = new InstancedMesh(geometry, material, parts.length)
         parts.forEach((item, index) => {
           scratch.position.set(...item.at)
           scratch.scale.set(...item.scale)
-          scratch.rotation.set(item.flat ? -Math.PI / 2 : 0, 0, item.tilt ?? 0)
+          scratch.rotation.set(item.flat ? -Math.PI / 2 : 0, item.yaw ?? 0, item.tilt ?? 0)
           scratch.updateMatrix()
           mesh.setMatrixAt(index, scratch.matrix)
           if (item.color !== undefined) mesh.setColorAt(index, tint.setHex(item.color))
         })
         mesh.computeBoundingSphere()
-        if (parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
-          filters.push({mesh,filter:instanceFilter(mesh,center)})
+        if (range || parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
+          filters.push({mesh,filter:instanceFilter(mesh,center,range)})
         }
         parent.add(mesh)
         owned.push(mesh)
         return mesh
       }
-    },
-    dispose() {
-      atlas.dispose()
-      labelGeometry.forEach(geometry => geometry.dispose())
-      for (const material of [walls, roof, concrete, paving, darkGlass, glow, sign, dirt, water]) material.dispose()
-    },
+    } finally {
+      if (!completed) {
+        root.removeFromParent()
+        for (const mesh of owned) mesh.dispose()
+      }
+    }
   }
 }

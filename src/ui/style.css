@@ -168,6 +168,20 @@ canvas[tabindex]:active { cursor: grabbing; }
 #gps-dialog { width: min(27rem, calc(100% - 2rem)); }
 #gps-map { display: block; max-width: 100%; margin-inline: auto; border: 1px solid #555a61; }
 #gps-region { color: #e6bd81; }
+#gps-dialog > p:not(#gps-status) {
+  display:grid;
+  grid-template-columns:minmax(0,5.8rem) minmax(0,1fr);
+  align-items:center;
+  gap:.5rem;
+  margin:.6rem 0;
+}
+#gps-dialog select { min-width:0; width:100%; padding:.46rem; }
+#gps-dialog #gps-status { color:#edce9f; margin:.65rem 0 0; font-size:.88rem; line-height:1.4; }
+#gps-map { height:auto; border-radius:.25rem; box-sizing:border-box; }
+@media(max-width:420px) {
+  #gps-dialog > p:not(#gps-status) { grid-template-columns:1fr; gap:.12rem; }
+  #gps-dialog label { font-size:.8rem; }
+}
 
 #environment-readout { font-variant-numeric: tabular-nums; color: #c8d7df; }
 #road-event-message { color: #e6bd81; margin-block: .6rem; }
@@ -189,3 +203,4 @@ canvas[tabindex]:active { cursor: grabbing; }
 #season-content h3 { margin: .3rem 0; font-size: 1.35rem; }
 #season-content blockquote { margin: 1rem 0; padding-left: .9rem; border-left: 2px solid #be905a; color: #e3d5bf; }
 #season-content button { margin: .25rem .35rem .25rem 0; }
+#scene-recovery:not([hidden]) { position: absolute; z-index: 12; top: calc(50% + 3rem); left: 50%; transform: translateX(-50%); display: flex; gap: .75rem; width: max-content; max-width: 95vw; }

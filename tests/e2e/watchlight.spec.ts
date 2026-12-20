@@ -1,16 +1,17 @@
 import { test,expect } from '@playwright/test'
 import { seedCampaign } from '../fixtures/campaign-save'
-import { approachBunker } from '../fixtures/bunker'
+import { approachBunker, nearBunker } from '../fixtures/bunker'
 import { walkTo } from '../fixtures/walk'
 import { applyCampaign,newCampaign } from '../../src/missions/campaign'
 
 test('A última entrega • lente, acesso ao bunker, calibração, pegadas e central persistente',async({page})=>{
-  test.setTimeout(155000)
+  test.setTimeout(450000)
   page.setDefaultTimeout(12000)
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
   const state=applyCampaign(newCampaign(1050),{type:'fixed-settle',species:'fantasma'})
-  await seedCampaign(page,state)
+  // Start at noon on day two so the longer round trip still exercises the daylight message.
+  await seedCampaign(page,{...state,world:{minute:1440+720,roadside:0}})
   const metrics=page.locator('#metrics')
   const panel=page.locator('#watch-dialog')
   const use=page.locator('#watch-action')
@@ -41,6 +42,8 @@ test('A última entrega • lente, acesso ao bunker, calibração, pegadas e cen
   await walkTo(page,'z',-60)
   await action('Retirar lente','Lente âmbar recuperada')
   await expect(metrics).toHaveAttribute('data-gps','bunker')
+  await walkTo(page,'x',-4.55)
+  for(let z=-90;z>=-420;z-=30) await walkTo(page,'z',z,true)
   await approachBunker(page)
   await key('KeyG')
   const property=page.locator('#property-dialog')
@@ -75,6 +78,11 @@ test('A última entrega • lente, acesso ao bunker, calibração, pegadas e cen
   await walkTo(page,'x',-4.68)
   await key('KeyG')
   await expect(metrics).toHaveAttribute('data-room','outdoor')
+  await walkTo(page,'z',-426)
+  await walkTo(page,'x',-10,true)
+  await walkTo(page,'x',-4.55)
+  for(let z=-396;z<-60;z+=30) await walkTo(page,'z',z,true)
+  await walkTo(page,'z',-60)
   await walkTo(page,'x',-7.25)
   await walkTo(page,'z',-60)
   await action('Acender o farol','Um rastro de luz')
@@ -103,6 +111,7 @@ test('Central no bunker • sinal noturno, estoque já recolhido e rota para o k
   const first=applyCampaign(newCampaign(1051),{type:'fixed-settle',species:'fantasma'})
   const owner=applyCampaign(first,{type:'property',action:{kind:'unlock',site:'bunker'}})
   await seedCampaign(page,{...owner,watch:'delivered',world:{minute:1280,roadside:1}})
+  await nearBunker(page,1051)
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('./?jogar=1')
   const metrics=page.locator('#metrics')

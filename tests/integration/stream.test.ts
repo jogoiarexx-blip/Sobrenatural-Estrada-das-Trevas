@@ -1,8 +1,9 @@
-import { InstancedMesh, LOD, Scene, Texture } from 'three'
+import { Group, InstancedMesh, LOD, Scene, Texture } from 'three'
 import { expect, it, vi } from 'vitest'
 import { createDemoSector } from '../../src/world/demo-sector'
 import { createSceneResources } from '../../src/world/scene-resources'
 import { SectorStream } from '../../src/world/sector-stream'
+import type { SectorTask, SectorVisual } from '../../src/world/sector-stream'
 import { world } from '../fixtures/manifests'
 
 it('instancia batches, alterna HLOD com histerese e preserva recursos compartilhados', () => {
@@ -32,6 +33,70 @@ it('instancia batches, alterna HLOD com histerese e preserva recursos compartilh
   resources.dispose()
   expect(disposeTexture).toHaveBeenCalledOnce()
   expect(disposeGeometry).toHaveBeenCalledOnce()
+})
+
+it('publica somente o setor completo e cancela a montagem obsoleta sem liberar recursos compartilhados', () => {
+  const resources = createSceneResources(new Texture())
+  const texture = vi.spyOn(resources.terrain.map!, 'dispose')
+  const disposed: string[] = []
+  const scene = new Scene()
+  const prepare = function* (definition: (typeof world.sectors)[number]): SectorTask {
+    const group = new Group()
+    let completed = false
+    try {
+      yield
+      yield
+      completed = true
+      return { group, updateDetail() {}, dispose() { group.removeFromParent(); disposed.push(definition.id) } }
+    } finally { if (!completed) disposed.push(definition.id) }
+  }
+  const stream = new SectorStream(scene, world.sectors, resources, undefined, { prepare })
+  let time = 0
+  const now = vi.spyOn(performance, 'now').mockImplementation(() => ++time)
+  try {
+    stream.update(0, 1)
+    expect(stream.isReady(0)).toBe(false)
+    expect(scene.children).toHaveLength(0)
+    const first = world.sectors.find(s => s.row === 0)!.id
+    stream.update(-768, -1)
+    expect(disposed).toContain(first)
+    expect(stream.isReady(-768)).toBe(false)
+    stream.update(-768, -1)
+    stream.update(-768, -1)
+    expect(stream.isReady(-768)).toBe(true)
+    expect(scene.children).toHaveLength(1)
+    expect(texture).not.toHaveBeenCalled()
+  } finally { now.mockRestore(); stream.dispose(); resources.dispose() }
+})
+
+it('reutiliza o cache na volta e expulsa o setor menos usado pelo limite de bytes', () => {
+  const resources = createSceneResources(new Texture())
+  const scene = new Scene()
+  const definitions = [0, 10, 20].map(row => ({ ...world.sectors[0]!, row, id: String(row) }))
+  const disposed: string[] = []
+  const build = vi.fn((definition: (typeof definitions)[number]): SectorVisual => {
+    const group = new Group()
+    return { group, estimatedBytes: 60, updateDetail() {}, dispose() { group.removeFromParent(); disposed.push(definition.id) } }
+  })
+  const stream = new SectorStream(scene, definitions, resources, build, { cacheBytes: 100 })
+  try {
+    stream.update(0, 0)
+    const original = scene.children[0]
+    stream.update(1280, 0)
+    expect(stream.cachedBytes).toBe(60)
+    expect(stream.isReady(0)).toBe(false)
+    stream.update(0, 0)
+    expect(scene.children[0]).toBe(original)
+    expect(build).toHaveBeenCalledTimes(2)
+    stream.update(2560, 0)
+    expect(disposed).toContain('10')
+    expect(disposed).not.toContain('0')
+    expect(stream.cachedBytes).toBeLessThanOrEqual(100)
+    expect(scene.children).toHaveLength(1)
+    stream.dispose()
+    expect(disposed.sort()).toEqual(['0', '10', '20'])
+    expect(stream.cachedBytes).toBe(0)
+  } finally { stream.dispose(); resources.dispose() }
 })
 
 it('continua a fila em outro quadro e remove grupos fora da janela', () => {

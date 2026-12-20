@@ -167,6 +167,7 @@
 #mini-map { position: relative; height: 128px; box-sizing: border-box; overflow: hidden; background: #192522; outline: 1px solid var(--line); }
 #mini-map i { position: absolute; left: 0; top: 0; height: 4px; background: #74817c; transform-origin: left center; }
 #mini-map .dirt { background: #887763; height: 2px; }
+#mini-map .ridge { background: #69c3c9; }
 #mini-route i { background: #edbb78; height: 2px; }
 #mini-player { z-index:2; position: absolute; left: 50%; top: 50%; color: #f7f7ea; font-size: .9rem; text-shadow: 0 0 3px #000; }
 #mini-marker { z-index:1; box-shadow:0 0 0 2px #201610,0 0 0 4px #ffc27780; position: absolute; border-radius: 50%; width: 7px; height: 7px; background: #edbb78; transform: translate(-50%, -50%); }

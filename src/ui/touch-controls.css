@@ -1,0 +1,18 @@
+#touch-controls { position:absolute; inset:0; z-index:9; pointer-events:none; user-select:none; }
+#touch-controls[hidden] { display:none; }
+#touch-controls button, #touch-stick { touch-action:none; pointer-events:auto; -webkit-user-select:none; }
+#touch-stick { position:absolute; bottom:max(18px,env(safe-area-inset-bottom)); left:max(14px,env(safe-area-inset-left)); width:108px; height:108px; border:1px solid #d9bd8180; border-radius:50%; background:#10192180; color:#dfcba2; text-align:center; padding-top:10px; box-sizing:border-box; }
+#touch-stick i { position:absolute; width:38px; height:38px; background:#ad986a99; border:1px solid #ead5a0; border-radius:50%; left:34px; top:34px; }
+.touch-actions { position:absolute; right:max(10px,env(safe-area-inset-right)); bottom:max(15px,env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,minmax(44px,1fr)); gap:4px; width:clamp(188px,55vw,248px); }
+#touch-controls button { min-height:38px; font-size:11px; padding:3px; color:#f5e9cc; background:#15212cdd; border:1px solid #bea77a80; border-radius:8px; }
+#touch-controls button[aria-pressed=true] { background:#79633a; border-color:#fff0c4; }
+#touch-controls small { position:absolute; bottom:182px; right:12px; max-width:240px; font-size:10px; text-align:right; color:#e9ddc2; text-shadow:0 1px 3px #000; }
+body:has(dialog[open]) #touch-controls { visibility:hidden; }
+#touch-controls[data-riding=true] button:not([data-action=KeyE]):not([data-action=KeyF]):not([data-action=KeyY]) { display:none; }
+#touch-controls[data-riding=true] .touch-actions { grid-template-columns:repeat(3,minmax(44px,1fr)); }
+body:has(#touch-controls[data-riding=true]:not([hidden])) #drive-hud { bottom:76px; width:min(55vw,18rem); right:12px; }
+.campaign-ui:has(#touch-controls:not([hidden])) #party-stack { top:auto; bottom:190px; }
+body:not(.campaign-ui):has(#touch-controls:not([hidden])) :is(main > h1,#play-controls) { display:none; }
+body:not(.campaign-ui):has(#touch-controls:not([hidden])) :is(.playfield,#viewport) { position:fixed; inset:0; width:100%; height:100dvh; max-height:none; }
+body:not(.campaign-ui):has(#touch-controls:not([hidden])) .controls { position:relative; z-index:10; }
+@media(max-height:500px) { #touch-stick { width:96px; height:96px; } #touch-stick i { left:28px; top:28px; } #touch-controls small { display:none; } #touch-controls button { min-height:32px; } }

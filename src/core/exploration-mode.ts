@@ -840,9 +840,9 @@ export function createExplorationMode(
       if (driver) {
         if (x !== car.pose.x || z !== car.pose.z) {
           progression?.arrive(x, z, car.pose, driver)
-          if (progression) for (const [index, point] of visitWaypoints.entries()) {
-            const inside = Math.hypot(car.pose.x - point.x, car.pose.z - point.z) <= point.radius
-            if (inside && Math.hypot(x - point.x, z - point.z) > point.radius) {
+          if (progression) for (const {index, point} of visitWaypoints) {
+            const inside = Math.hypot(car.pose.x - point.x, car.pose.z - point.z) <= 9
+            if (inside && Math.hypot(x - point.x, z - point.z) > 9) {
               progression.record({ type: 'regionalRoute', index, hunter: driver })
             }
           }

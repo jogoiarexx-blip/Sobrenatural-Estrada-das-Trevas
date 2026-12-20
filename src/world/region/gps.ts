@@ -20,14 +20,18 @@ const nodes = Object.keys(roadNodes) as RoadNodeId[]
 const edgeLength = (road: Road) => distance(roadNodes[road.from], roadNodes[road.to])
 const waypoint = (id: RoadNodeId): Waypoint => ({ ...roadNodes[id], radius: id === 'east' || id === 'west' ? 2.4 : id === 'watch' ? 3.6 : id === 'mara' ? 2.8 : 6 })
 
-export function planRoute(start: Point, goal: Destination, rural = false): Waypoint[] {
+export function planRoute(start: Point, goal: Destination, rural = false, ridge = false): Waypoint[] {
   const mail = goal === 'mailWest' || goal === 'mailEast'
   const last = mail ? { ...boxes[goal], radius: 2.8 } : goal === 'east' || goal === 'west' ? { ...receivers[goal], radius:2.4 } : waypoint(goal)
   const remaining = distance(start, last)
   if (remaining <= last.radius) return []
   // These stops are on the shoulder. Walk the last stretch without returning to the traffic lane.
   if ((mail || goal === 'watch' || goal === 'mara' || goal === 'east' || goal === 'west') && remaining < 24) return [last]
-  const cost = (edge: Road) => edgeLength(edge) * (rural && !edge.dirt ? 4 : !rural && edge.dirt ? 1.4 : 1)
+  const cost = (edge: Road) => {
+    if (ridge && edge.ridge) return edgeLength(edge) * .42
+    if (rural && edge.dirt) return edgeLength(edge) * .25
+    return edgeLength(edge) * (edge.dirt ? 1.4 : 1)
+  }
   const nearest = roads.map(edge => ({ edge, ...project(start, roadNodes[edge.from], roadNodes[edge.to]) }))
     .reduce((best, candidate) => candidate.gap < best.gap ? candidate : best)
   const { edge, snapped, fraction, gap } = nearest
@@ -65,6 +69,7 @@ export function planRoute(start: Point, goal: Destination, rural = false): Waypo
 export class RegionalGps {
   destination?: Destination
   rural = false
+  ridge = false
   private points: Waypoint[] = []
   private cursor = 0
   private route: readonly Waypoint[] = []
@@ -74,10 +79,11 @@ export class RegionalGps {
   get next() { return this.points[this.cursor] }
   get remaining() { return this.route }
 
-  select(destination: Destination | undefined, rural: boolean, position: Point): void {
+  select(destination: Destination | undefined, rural: boolean, position: Point, ridge = false): void {
     this.destination = destination
     this.rural = rural
-    this.points = destination ? planRoute(position, destination, rural) : []
+    this.ridge = ridge
+    this.points = destination ? planRoute(position, destination, rural, ridge) : []
     this.cursor = 0
     this.route = this.points
     this.origin = { x: position.x, z: position.z }
@@ -102,7 +108,7 @@ export class RegionalGps {
     this.checkIn -= elapsed
     if (this.checkIn > 0) return
     this.checkIn = 1
-    if (project(position, this.origin, target).gap > 17) this.select(this.destination, this.rural, position)
+    if (project(position, this.origin, target).gap > 17) this.select(this.destination, this.rural, position, this.ridge)
   }
 
   guidance(pose: CarPose) {

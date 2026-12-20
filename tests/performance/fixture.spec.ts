@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { boardHunter } from '../fixtures/driver'
 import { reachPlazaHunt } from '../fixtures/hunt-route'
-import { approachBunker } from '../fixtures/bunker'
+import { approachBunker, nearBunker } from '../fixtures/bunker'
 import { walkTo } from '../fixtures/walk'
 import { seedCampaign } from '../fixtures/campaign-save'
 import { applyCampaign, newCampaign } from '../../src/missions/campaign'
@@ -25,9 +25,10 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const seed = Array.from({ length: 100 }, (_, i) => i).find(i =>
         weatherAt(i, 1280, 'woodland') === 'storm' && weatherAt(i, 1280, 'farms') !== 'clear')!
       await seedCampaign(page, { ...newCampaign(seed), world: { minute: 1280, roadside: 0 } })
-    } else if (mode === 'CP03' || mode === 'CP04' || mode === 'CP06' || mode === 'CP07' || mode === 'CP14') {
+    } else if (mode === 'CP03' || mode === 'CP04' || mode === 'CP06' || mode === 'CP07' || mode === 'CP11' || mode === 'CP14') {
       await seedCampaign(page, newCampaign(1050))
     }
+    if (mode==='CP13') await nearBunker(page)
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
     await page.goto(blackwood ? './?jogar=1' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
     await expect(page.getByRole('status')).toHaveText(blackwood ? 'Blackwood pronta.' : mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')
@@ -87,6 +88,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       let draws = 0
       let triangles = 0
       let sectors = 0
+      let cachedSectors = 0, cacheBytes = 0
       const cities = new Set<string>()
       let streamGaps = 0
       let stoppedAtEnd = false
@@ -131,6 +133,8 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
             draws = Math.max(draws, Number(metrics.dataset.calls))
             triangles = Math.max(triangles, Number(metrics.dataset.triangles))
             sectors = Math.max(sectors, Number(metrics.dataset.sectors))
+            cachedSectors = Math.max(cachedSectors, Number(metrics.dataset.cachedSectors) || 0)
+            cacheBytes = Math.max(cacheBytes, Number(metrics.dataset.sectorCacheBytes) || 0)
             if (regional) {
               if (metrics.dataset.rain === 'true') rainyFrames += 1
               if (metrics.dataset.weather) weather.add(metrics.dataset.weather)
@@ -186,11 +190,15 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         sampledMaxDrawCalls: draws,
         sampledMaxTriangles: triangles,
         sampledMaxSectors: sectors,
+        sampledMaxCachedSectors: cachedSectors,
+        sampledMaxSectorCacheBytes: cacheBytes,
         heapUsedBytes: heap.memory?.usedJSHeapSize ?? null,
       }
     }, { sampleMs, warmupMs: warmup, mode, regional })
     expect(stats.frames).toBeGreaterThan(0)
     expect(stats.sampledMaxDrawCalls).toBeGreaterThan(0)
+    expect(stats.sampledMaxCachedSectors).toBeLessThanOrEqual(4)
+    expect(stats.sampledMaxSectorCacheBytes).toBeLessThanOrEqual(16 * 1024 * 1024)
     if (mode === 'CP02' && sampleMs >= 8000) expect(stats.routeCheckpoints).toBe(2)
     if (mode === 'CP03' && sampleMs >= 38_000) expect(stats.routeCheckpoints).toBe(3)
     if (regional && sampleMs >= 120_000) {

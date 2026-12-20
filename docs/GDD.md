@@ -1,5 +1,9 @@
 # SOBRENATURAL: ESTRADAS DAS TREVAS
 
+## Estrada da Serra e Ramal da Vigília
+
+A estrada asfaltada a leste da Rodovia 17 conecta a Vila do Pinhal, a Vila das Águas e a Fundição Velha. Cada bairro liga duas saídas da cidade e oferece combustível e reparo. A Ponte Alta atravessa o rio entre Silent Creek e Raven Falls. O marco de visita é compartilhado pelas duas entradas de cada cidade. O bunker passa para a mata depois do posto de Blackwood. O caminho de terra até o pátio preserva o acesso por compra ou conclusão de caso. Veja o [percurso](QA-serra.md).
+
 **Game Design Document — V2.0**
 
 *Toda cidade guarda um segredo. Toda estrada leva a uma nova caçada.*
@@ -374,11 +378,11 @@ Carona fantasma, veículo abandonado, rádio possuído, criatura atravessando a 
 
 ### V2 · Ecos no acostamento
 
-A chamada de uma caçadora ferida leva a equipe até a Curva dos Pinheiros, entre o bunker e o motel. Duas figuras idênticas pedem a mesma maleta. A impressão na cera e as pulseiras dos dois pontos de socorro formam uma prova de identidade. A campanha determina a numeração e o lado de Vera. A equipe pode retomar o caso pelo diário depois de trocar de grupo ou sair do jogo.
+A chamada de uma caçadora ferida leva a equipe até a Curva dos Pinheiros, entre o poste da Vigília e o motel. Duas figuras idênticas pedem a mesma maleta. A impressão na cera e as pulseiras dos dois pontos de socorro formam uma prova de identidade. A campanha determina a numeração e o lado de Vera. A equipe pode retomar o caso pelo diário depois de trocar de grupo ou sair do jogo.
 
 ### V2 · A última entrega
 
-Um poste apagado entre o bunker e a Curva dos Pinheiros continua emitindo uma luz âmbar. A equipe recupera a lente, monta um farol no bunker e volta ao acostamento. Sob a luz verde, as pegadas do carteiro revelam a mala com uma carta de amanhã e uma fita de coordenadas. O percurso varia com a campanha e pode ser retomado em outro grupo. Montar o farol e investigar a mala treinam as habilidades dos participantes ativos.
+Um poste apagado entre o malote e a Curva dos Pinheiros continua emitindo uma luz âmbar. A equipe recupera a lente, monta um farol no bunker e volta ao acostamento. Sob a luz verde, as pegadas do carteiro revelam a mala com uma carta de amanhã e uma fita de coordenadas. O percurso varia com a campanha e pode ser retomado em outro grupo. Montar o farol e investigar a mala treinam as habilidades dos participantes ativos.
 
 ## 30. Ciclo de dia, noite e clima
 
@@ -425,6 +429,8 @@ Ao voltar ao menu, a campanha fica suspensa. Continuar a mesma sessão preserva 
 Minimapa, GPS, velocímetro, objetivos recolhíveis, vida dos três protagonistas, resistência, munição, dinheiro, detector sobrenatural, menu radial de equipamentos, seleção de personagem, diário, quadro de investigação, bestiário, inventário, árvore de habilidades, mapa regional e gerenciamento de propriedades. Interface profissional, discreta e adaptada à atmosfera de terror.
 
 ## 37. Controles e acessibilidade
+
+Na campanha Web, dispositivos com tela de toque recebem um controle de movimento e botões para interação, carro, portas, equipamentos, seleção de caçador, investigação, resgate e combate. Arraste o cenário para olhar. Mantenha Mira e Atirar pressionados para disparar; soltar ou abrir um painel interrompe a ação. No carro, o controle de movimento acelera, freia, dá ré e esterça. A validação em Android físico permanece pendente.
 
 Teclado e mouse, gamepad, remapeamento de controles, sensibilidade ajustável, assistência de mira opcional, legendas, ajuste de tamanho da HUD, volume independente, redução de efeitos luminosos, configuração de dificuldade e opções para reduzir tremores de câmera.
 

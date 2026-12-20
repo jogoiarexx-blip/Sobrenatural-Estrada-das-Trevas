@@ -1,4 +1,5 @@
 import { cameraSensitivity } from './preferences'
+import { createTouchControls } from './touch-controls'
 const combatKeys = new Set(['KeyT', 'KeyC', 'Space', 'Digit4', 'Digit5'])
 
 const controls = new Set([
@@ -36,6 +37,7 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
   let center = false
   let pointerAim = false
   let pointerFire = false
+  const touch = createTouchControls(canvas, signal)
 
   // While aiming, relative motion keeps both axes usable at the screen edge.
   // Embedded players may block pointer lock. Keep drag and keyboard input live.
@@ -73,6 +75,7 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
   signal.addEventListener('abort', reset, { once: true })
 
   function reset() {
+    touch.reset()
     held.clear()
     look = rise = 0
     center = false
@@ -154,13 +157,14 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
   return {
     reset,
     read() {
+      const mobile = touch.read()
       const pad = navigator.getGamepads?.().find(candidate => candidate?.connected && candidate.mapping === 'standard')
       const gamepad = gamepadInput(pad ?? undefined)
       const fighting = combat()
-      const aim = campaign && (pointerAim || held.has('KeyZ') || (pad?.buttons[6]?.value ?? 0) > 0.35)
+      const aim = campaign && (mobile.down('aim') || pointerAim || held.has('KeyZ') || (pad?.buttons[6]?.value ?? 0) > 0.35)
       const motion = {
-        right: (down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')) || gamepad.right,
-        forward: (down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown')) || gamepad.forward,
+        right: (down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')) || mobile.right || gamepad.right,
+        forward: (down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown')) || mobile.forward || gamepad.forward,
         turn: ((down('KeyQ', 'Comma') - (down('Period') || (!campaign ? down('KeyE') : 0))) || gamepad.turn) * cameraSensitivity(),
         look: look * cameraSensitivity(),
         rise: rise * cameraSensitivity(true),
@@ -168,15 +172,15 @@ export function createExplorationInput(canvas: HTMLCanvasElement, signal: AbortS
         center,
         interact: !!pad?.buttons[0]?.pressed,
         door: !!pad?.buttons[2]?.pressed,
-        crouch: campaign && held.has('KeyK'),
-        sprint: !!down('ShiftLeft', 'ShiftRight') || gamepad.sprint,
+        crouch: campaign && (held.has('KeyK') || mobile.down('crouch')),
+        sprint: !!down('ShiftLeft', 'ShiftRight') || mobile.down('sprint') || gamepad.sprint,
         aim,
-        fire: fighting && aim && (pointerFire || held.has('Space') || (pad?.buttons[7]?.value ?? 0) > 0.35),
-        reload: fighting && (held.has('KeyT') || !!pad?.buttons[3]?.pressed),
-        dodge: fighting && ((!aim && held.has('Space')) || !!pad?.buttons[1]?.pressed),
-        melee: fighting && (held.has('KeyC') || !!pad?.buttons[5]?.pressed),
+        fire: fighting && aim && (mobile.down('fire') || pointerFire || held.has('Space') || (pad?.buttons[7]?.value ?? 0) > 0.35),
+        reload: fighting && (mobile.down('reload') || held.has('KeyT') || !!pad?.buttons[3]?.pressed),
+        dodge: fighting && (mobile.down('dodge') || (!aim && held.has('Space')) || !!pad?.buttons[1]?.pressed),
+        melee: fighting && (mobile.down('melee') || held.has('KeyC') || !!pad?.buttons[5]?.pressed),
         weapon: held.has('Digit4') ? 'pulse' as const : held.has('Digit5') ? 'scatter' as const : undefined,
-        cycleWeapon: fighting && !!pad?.buttons[4]?.pressed,
+        cycleWeapon: fighting && (mobile.down('cycleWeapon') || !!pad?.buttons[4]?.pressed),
       }
       look = rise = 0
       center = false

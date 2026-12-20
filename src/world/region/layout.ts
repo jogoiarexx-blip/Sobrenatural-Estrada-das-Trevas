@@ -1,3 +1,5 @@
+import { byRidge, laybys, serviceBays, valleyEdge } from './highlands'
+
 import { forecourt, squareObstacles } from './square'
 import { mast } from '../../missions/watchlight'
 import { receivers } from '../../missions/crews'
@@ -11,12 +13,12 @@ import { relays } from '../environment/relays'
 import { roadEvents } from '../environment/road-events'
 import { sectorRow } from '../sector-selection'
 import type { GroundLayout, Rectangle } from '../training-ground'
-import { extensionBuildings, regionalTerrain, towns } from './places'
+import { bunker, extensionBuildings, regionalTerrain, towns } from './places'
 import { districtRoads, dirtRoads, regionalLots, regionalPavement, routeSigns } from './roads'
 
 const wreck = rectangle(roadEvents.cache.position.x, roadEvents.cache.position.z, 1.9, 4.4)
 const radioSites = relays.map(item => rectangle(item.x, item.z, 1.1, 1.1))
-const outdoors = [...districtRoads, ...radioSites, ...streets, regionalPavement, ...dirtRoads, ...regionalLots, ...extensionBuildings.map(place => place.bounds),
+const outdoors = [...laybys,...districtRoads, ...radioSites, ...streets, regionalPavement, ...dirtRoads, ...regionalLots, ...extensionBuildings.map(place => place.bounds),
   ...regionalTerrain.fields, regionalTerrain.cemetery, regionalTerrain.creek, wreck]
 const allBuildings = [...buildings, ...extensionBuildings]
 
@@ -39,7 +41,7 @@ function regionalTrees(definition: SectorDef): Tree[] {
 export function createRegionalLayout(sectors: readonly SectorDef[]) {
   const treesByRow = new Map(sectors.map(sector => [sector.row, sector.row >= -4 ? blackwoodTrees(sector) : regionalTrees(sector)]))
   // Exclude new asphalt and lots even in the legacy Blackwood tree generator.
-  const reserved = [rectangle(-15,-68,16,20), ...districtRoads, ...regionalLots, ...extensionBuildings.map(item => item.bounds)]
+  const reserved = [bunker.lot, ...dirtRoads,rectangle(-15,-68,16,20), ...districtRoads, ...regionalLots, ...extensionBuildings.map(item => item.bounds)]
   for (const [row, trees] of treesByRow) {
     if (row >= -4) treesByRow.set(row, trees.filter(({x,z}) => !reserved.some(box =>
       x + 2 > box.minX && x - 2 < box.maxX && z + 2 > box.minZ && z - 2 < box.maxZ)))
@@ -73,8 +75,18 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
       }
     }
   }
+  // Use a separate seed so the original forest and encounters don't move.
+  for (const [row,trees] of treesByRow) {
+    const random=seededRandom(17023-row)
+    for(let i=0;i<38;i++){
+      const x=65+random()*86,z=row*budgets.sectorSize+(random()-.5)*122
+      if(byRidge({x,z}) || outdoors.some(b=>x>b.minX-3 && x<b.maxX+3 && z>b.minZ-3 && z<b.maxZ+3)) continue
+      trees.push({x,z,size:4+random()*8,shade:.64+random()*.43})
+    }
+  }
   const obstacles = [
     ...squareObstacles,
+    ...serviceBays.map(bay=>bay.pump),
     rectangle(mast.x,mast.z,.62,.62),
     ...Object.values(receivers).map(phone => rectangle(phone.x,phone.z,.67,.5)),
     ...parked.map(p => rectangle(p.x, p.z, 4.2, 1.82)),
@@ -95,7 +107,7 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
     }
   }
   const ground: GroundLayout = {
-    bounds: { ...blackwoodBounds, minZ: towns['raven-falls'].start },
+    bounds: { ...blackwoodBounds, maxX:valleyEdge, minZ: towns['raven-falls'].start },
     obstacles,
     query(minZ, maxZ) {
       const start = sectorRow(minZ)

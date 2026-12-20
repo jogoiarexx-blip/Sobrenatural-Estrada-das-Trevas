@@ -1,17 +1,26 @@
 import { Box3, DynamicDrawUsage, Matrix4 } from 'three'
 import type { InstancedMesh,Frustum } from 'three'
 
+export type InstanceRange = {
+  eye:{x:number;z:number}
+  near:number
+  far:number
+  distant?:boolean
+  sharedBounds?:Box3
+}
+
 // A sector's immutable instances are always in world axes relative to its row.
 // Preserve source order and colours. Only the changed suffix is sent to the GPU.
-export function instanceFilter(mesh:InstancedMesh,centerZ:number){
+export function instanceFilter(mesh:InstancedMesh,centerZ:number,range?:InstanceRange){
   if(!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
-  const template=mesh.geometry.boundingBox!
+  const template=range?.sharedBounds ?? mesh.geometry.boundingBox!
   const matrix=new Matrix4()
   const bounds=Array.from({length:mesh.count},(_,i)=>{
     mesh.getMatrixAt(i,matrix)
     matrix.elements[14]+=centerZ
     return new Box3().copy(template).applyMatrix4(matrix).expandByScalar(.025)
   })
+  const reduced=new Uint8Array(range ? mesh.count : 0)
   const matrices=mesh.instanceMatrix.array.slice()
   const colors=mesh.instanceColor?.array.slice()
   const lookup=Int32Array.from(bounds,(_,i)=>i)
@@ -21,6 +30,17 @@ export function instanceFilter(mesh:InstancedMesh,centerZ:number){
     let count=0,first=lookup.length
     for(let i=0;i<bounds.length;i++){
       if(frustum && !frustum.intersectsBox(bounds[i]!)) continue
+      if(range){
+        // Distance to the nearest point of the footprint, so long strips
+        // and canopies that overlap the near zone remain fully visible.
+        const box=bounds[i]!,{x,z}=range.eye
+        const dx=Math.max(0,box.min.x-x,x-box.max.x)
+        const dz=Math.max(0,box.min.z-z,z-box.max.z)
+        const limit=reduced[i]?range.near:range.far
+        const far=dx*dx+dz*dz>limit*limit
+        reduced[i]=Number(far)
+        if(far!==!!range.distant)continue
+      }
       if(lookup[count]!==i){
         first=Math.min(first,count)
         lookup[count]=i

@@ -1,3 +1,4 @@
+import { byRidge } from '../world/region/highlands'
 import { cue } from '../audio/effects'
 import { cityAt, cityNames, districtNames } from '../world/region/places'
 import { RegionalGps } from '../world/region/gps'
@@ -11,19 +12,21 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
   const open = document.querySelector<HTMLButtonElement>('#gps-open')!
   const close = document.querySelector<HTMLButtonElement>('#gps-close')!
   const selection = document.querySelector<HTMLSelectElement>('#gps-destination')!
-  const rural = document.querySelector<HTMLInputElement>('#gps-rural')!
+  const route = document.querySelector<HTMLSelectElement>('#gps-road')!
   const status = document.querySelector<HTMLElement>('#gps-status')!
   const region = document.querySelector<HTMLElement>('#gps-region')!
   const slot = document.querySelector<HTMLElement>('#gps-map-slot')!
   const map = document.createElement('canvas')
   map.id = 'gps-map'
-  map.width = 315
-  map.height = 350
+  map.width = 720
+  map.height = 760
+  map.style.width = '360px'
   map.setAttribute('role', 'img')
-  map.setAttribute('aria-label', 'As três cidades e as estradas que as conectam. As linhas tracejadas indicam desvios de terra.')
+  map.setAttribute('aria-label', 'Rodovia 17 ao centro, Estrada da Serra em azul a leste e estradas de terra tracejadas a oeste.')
   const ctx = map.getContext('2d')!
+  ctx.scale(2,2)
   const listeners = { signal }
-  const screen = ({ x, z }: Point) => ({ x: 120 + x * 1.4, y: 326 + (z - 24) * 0.2 })
+  const screen = ({ x, z }: Point) => ({ x: 130 + x * .88, y: 340 + (z - 24) * .2 })
 
   for (const id of destinations) selection.add(new Option(roadNodes[id].name, id))
 
@@ -35,23 +38,33 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
   }
 
   function draw(start: Point) {
-    ctx.fillStyle = '#222a2d'
-    ctx.fillRect(0, 0, map.width, map.height)
-    ctx.fillStyle = '#344144'
-    for (let x = 0; x < map.width; x += 24) ctx.fillRect(x, 0, 1, map.height)
-    for (let y = 0; y < map.height; y += 24) ctx.fillRect(0, y, map.width, 1)
+    ctx.fillStyle = '#17252a'
+    ctx.fillRect(0,0,360,380)
+    ctx.fillStyle = '#203339'
+    for(let x=0;x<360;x+=20) ctx.fillRect(x,0,1,380)
+    for(let y=0;y<380;y+=20) ctx.fillRect(0,y,360,1)
+    ctx.fillStyle = '#284956'
+    ctx.fillRect(0,screen(roadNodes.bridge).y-2,360,5)
     ctx.fillStyle = '#e6bd81'
-    ctx.font = 'bold 13px system-ui'
-    ctx.fillText('▲ N', 16, 26)
-    for (const road of roads) {
-      ctx.strokeStyle = road.dirt ? '#a58b65' : '#818f95'
-      ctx.lineWidth = road.dirt ? 2 : 4
-      ctx.setLineDash(road.dirt ? [4, 4] : [])
+    ctx.font = 'bold 12px system-ui'
+    ctx.fillText('▲ N',12,23)
+    ctx.lineCap='round'
+    for(const road of roads){
+      ctx.strokeStyle = road.dirt ? '#b69870' : road.ridge ? '#69c3c9' : '#87959d'
+      ctx.lineWidth = road.dirt ? 1.8 : road.ridge ? 3 : 2.5
+      ctx.setLineDash(road.dirt ? [3,3] : [])
       ctx.beginPath()
-      segment(roadNodes[road.from], roadNodes[road.to])
+      segment(roadNodes[road.from],roadNodes[road.to])
       ctx.stroke()
     }
     ctx.setLineDash([])
+    ctx.font='12px system-ui'
+    for(const [x,color,label] of [[12,'#69c3c9','Serra'],[94,'#b69870','Terra'],[174,'#87959d','Asfalto'],[266,'#e6bd81','Rota']] as const){
+      ctx.fillStyle=color
+      ctx.fillRect(x,361,18,3)
+      ctx.fillStyle='#ecf0ed'
+      ctx.fillText(label,x+23,367)
+    }
     ctx.strokeStyle = '#e6bd81'
     ctx.lineWidth = 3
     ctx.beginPath()
@@ -63,25 +76,29 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
       previous = point
     }
     ctx.stroke()
-    ctx.font = '15px system-ui, sans-serif'
-    for (const [id, label] of Object.entries(cityNames)) {
-      const marker = screen(roadNodes[id as keyof typeof cityNames])
-      ctx.fillStyle = '#d8e0e2'
-      ctx.fillRect(marker.x - 4, marker.y - 4, 8, 8)
-      ctx.fillText(label, 194, marker.y - (id === 'blackwood' ? 5 : -14))
+    for (const [city,district,stop] of [
+      ['blackwood','mercado','pineVillage'],['silent-creek','pousada','waterVillage'],['raven-falls','garagem','foundry'],
+    ] as const) {
+      const spot=screen(roadNodes[city])
+      const y=spot.y-12
+      ctx.font='bold 14px system-ui'
+      ctx.fillStyle='#f2e6cf'
+      ctx.fillText(cityNames[city],246,y,108)
+      ctx.fillRect(spot.x-3,spot.y-3,6,6)
+      ctx.font='11px system-ui'
+      for(const [id,label,line] of [[district,districtNames[district],y+15],[stop,roadNodes[stop].name,y+29]] as const){
+        const point=screen(roadNodes[id])
+        ctx.fillStyle=gps.destination===id?'#ffd68e':id===stop?'#8cdbdb':'#c1d1cd'
+        ctx.fillRect(point.x-2.5,point.y-2.5,5,5)
+        ctx.fillText(label,246,line,108)
+      }
     }
-    ctx.font = '12px system-ui, sans-serif'
-    for (const id of Object.keys(districtNames) as (keyof typeof districtNames)[]) {
-      const spot = screen(roadNodes[id])
-      ctx.fillStyle = gps.destination === id ? '#ffd68e' : '#abc5c0'
-      ctx.fillRect(spot.x - 3, spot.y - 3, 6, 6)
-      ctx.fillText(districtNames[id], 194, spot.y + (id === 'mercado' ? 6 : 0))
-    }
-    for (const id of ['motel','posto','cabana'] as const) {
-      const spot = screen(roadNodes[id])
-      ctx.fillStyle = gps.destination === id ? '#ffd68e' : '#d6c3ab'
-      ctx.fillRect(spot.x - 3, spot.y - 3, 6, 6)
-      ctx.fillText(roadNodes[id].name.split(' ')[0]!, 20, spot.y + 4)
+    ctx.font='12px system-ui'
+    for (const id of ['motel','posto','bunker','cabana'] as const) {
+      const spot=screen(roadNodes[id])
+      ctx.fillStyle=gps.destination===id?'#ffd68e':'#e4d5be'
+      ctx.fillRect(spot.x-3,spot.y-3,6,6)
+      ctx.fillText(roadNodes[id].name.split(' ')[0]!,12,spot.y+4)
     }
     if (gps.destination) {
       const end = screen(roadNodes[gps.destination])
@@ -96,6 +113,10 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
     ctx.fill()
     const destination = gps.destination && roadNodes[gps.destination].name
     const hints = {
+      bunker: 'Depois do Posto Pinheiro, pegue o ramal a oeste e use G na porta.',
+      pineVillage: 'Pátio da Vila do Pinhal, no trecho de Blackwood.',
+      waterVillage: 'Pátio da Vila das Águas, a leste da Pousada do Lago.',
+      foundry: 'Pátio das chaminés, junto à Garagem do Trilho.',
       motel: 'Entre na recepção para passar a noite (L).',
       posto: 'Pare no pátio e use E para abastecer. Entre na loja para negociar.',
       mercado: 'Comércio de suprimentos (L).',
@@ -104,13 +125,15 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
     }
     status.textContent = destination ? (length ? `${destination} · ${Math.round(length)} m pela rota` : `Chegada a ${destination}`)
       : 'Percurso local de Blackwood selecionado.'
+    if (gps.remaining.some(byRidge)) status.textContent += ' · Estrada da Serra'
+    if (gps.destination && ['pineVillage','waterVillage','foundry'].includes(gps.destination)) status.textContent += ' · Pare no pátio e use E para abastecer ou reparar.'
     if (gps.destination && gps.destination in hints) status.textContent += ' · ' + hints[gps.destination as keyof typeof hints]
   }
 
   function updateSelection() {
     cue('gps')
     const origin = position()
-    gps.select(isDestination(selection.value) ? selection.value : undefined, rural.checked, origin)
+    gps.select(isDestination(selection.value) ? selection.value : undefined, route.value==='dirt', origin, route.value==='ridge')
     draw(origin)
   }
 
@@ -137,20 +160,20 @@ export function createRegionalGps(signal: AbortSignal, usable: () => boolean, po
     hide()
   }, listeners)
   selection.addEventListener('change', updateSelection, listeners)
-  rural.addEventListener('change', updateSelection, listeners)
+  route.addEventListener('change', updateSelection, listeners)
 
   return {
     gps,
     show,
     choose(destination: Destination | undefined, useDirt: boolean) {
       selection.value = destination ?? ''
-      rural.checked = useDirt
+      route.value = useDirt ? 'dirt' : 'fast'
       gps.select(destination, useDirt, position())
     },
     update(z: number) {
       open.disabled = !dialog.open && !usable()
       const city = cityAt(z)
-      const label = city ? cityNames[city] : 'Rodovia 17'
+      const label = city ? cityNames[city] : byRidge(position()) ? 'Estrada da Serra' : 'Rodovia 17'
       if (region.textContent !== label) region.textContent = label
       return city
     },
