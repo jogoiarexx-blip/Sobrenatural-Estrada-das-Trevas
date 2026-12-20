@@ -6,7 +6,8 @@ import type { JimModel } from './jim-model'
 import { preferences } from '../ui/preferences'
 import { surface } from '../world/surface-atlas'
 import type { Texture, AnimationAction, BufferGeometry, Material } from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { hunterIds, hunters } from './exploration'
 import type { HunterId } from './exploration'
 import { combatClips } from '../combat/combat-clips'
@@ -47,6 +48,9 @@ const walk = new AnimationClip('walk', 0.9, [
 export function createHunterViews(atlas?: Texture) {
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined
   const box = new BoxGeometry()
+  const bevelSource = new RoundedBoxGeometry(1, 1, 1, 1, .13)
+  const bevel = mergeVertices(bevelSource)
+  bevelSource.dispose()
   const limb = new CylinderGeometry(1, 0.85, 1, 10)
   const round = new SphereGeometry(1, 14, 9)
   const small = new SphereGeometry(1, 8, 5)
@@ -94,7 +98,7 @@ export function createHunterViews(atlas?: Texture) {
       }
       fabric.dispose()
       cloth.dispose()
-      for (const geometry of [box, limb, round, small, ...panels]) geometry.dispose()
+      for (const geometry of [box, bevel, limb, round, small, ...panels]) geometry.dispose()
       for (const material of palette.values()) material.dispose()
     },
   }
@@ -114,11 +118,12 @@ export function createHunterViews(atlas?: Texture) {
     root.name = id
     root.scale.set(hunters[id].broad, hunters[id].tall, 1)
     const skin = id === 'jim' ? 0xb98564 : id === 'sam' ? 0xd7a580 : 0xc49776
+    const detailed = id !== 'jim'
     const boot = 0x242329
     const { coat, shirt, pants, hair } = colors[id]
 
     const spine = joint(root, 'spine', 0, 1)
-    piece(spine, limb, coat, [0, 0.23, 0], [0.37, 0.57, 0.21])
+    piece(spine, bevel, coat, [0, 0.23, 0], [detailed ? .64 : .70,.57,.41])
     piece(spine, box, shirt, [0, 0.25, 0.19], [0.155, 0.42, 0.043])
     piece(spine, box, boot, [0, -0.017, 0], [0.47, 0.083, 0.33])
     piece(spine, limb, skin, [0, 0.55, 0], [0.087, 0.11, 0.086])
@@ -128,6 +133,7 @@ export function createHunterViews(atlas?: Texture) {
     const legs: Group[] = []
     const knees: Group[] = []
     const arms: Group[] = []
+    const elbows: Group[] = []
     const weapon = new Group()
     weapon.visible = false
     const extension = new Group()
@@ -137,15 +143,30 @@ export function createHunterViews(atlas?: Texture) {
     piece(extension, box, 0x534945, [0, -0.77, 0.056], [0.145, 0.37, 0.144])
     piece(extension, box, 0xbb9264, [0, -0.93, 0.058], [0.15, 0.065, 0.15])
     for (const side of [-1, 1]) {
-      piece(head, box, boot, [side * 0.055, 0.025, 0.119], [0.025, 0.016, 0.019])
+      if(detailed){
+        piece(head, small, 0xc9c1af, [side*.052,.025,.122],[.027,.011,.009])
+        piece(head, small, id==='sam'?0x526d5b:0x59606b,[side*.052,.025,.130],[.010,.010,.004])
+        piece(head, box, hair,[side*.052,.041,.127],[.047,.009,.011]).rotation.z=-side*.10
+      }else piece(head, box, boot, [side * 0.055, 0.025, 0.119], [0.025, 0.016, 0.019])
       const suffix = side < 0 ? 'left' : 'right'
       const arm = joint(spine, `arm-${suffix}`, side * 0.34, 0.42)
       arms.push(arm)
       arm.rotation.z = side * 0.14
-      if (side > 0) arm.add(weapon)
-      piece(arm, limb, coat, [0, -0.225, 0], [0.102, 0.54, 0.102])
-      piece(arm, small, skin, [0, -0.515, 0], [0.068, 0.093, 0.063])
-      piece(arm, limb, boot, [0, -.454, 0], [.094, .063, .094])
+      if(detailed){
+        piece(arm, limb, coat,[0,-.122,0],[.102,.29,.099])
+        const elbow=joint(arm,'elbow-'+suffix,0,-.27)
+        elbows.push(elbow)
+        piece(elbow,small,coat,[0,0,0],[.089,.079,.088])
+        piece(elbow,limb,coat,[0,-.10,0],[.086,.25,.087])
+        piece(elbow,limb,boot,[0,-.184,0],[.078,.055,.08])
+        piece(elbow,small,skin,[0,-.245,0],[.058,.087,.052])
+        if(side>0){weapon.position.y=.27;elbow.add(weapon)}
+      }else{
+        if (side > 0) arm.add(weapon)
+        piece(arm, limb, coat, [0, -0.225, 0], [0.102, 0.54, 0.102])
+        piece(arm, small, skin, [0, -0.515, 0], [0.068, 0.093, 0.063])
+        piece(arm, limb, boot, [0, -.454, 0], [.094, .063, .094])
+      }
       const leg = joint(root, `leg-${suffix}`, side * 0.151, 0.94)
       legs.push(leg)
       const knee = joint(leg, `knee-${suffix}`, 0, -.415)
@@ -157,13 +178,18 @@ export function createHunterViews(atlas?: Texture) {
       piece(knee, limb, boot, [0, -.328, 0], [.132, .137, .134])
     }
     if (id === 'sam') {
-      piece(spine, box, 0x575343, [0, 0.26, -0.24], [0.42, 0.47, 0.19])
+      piece(spine, bevel, 0x575343,[0,.26,-.245],[.41,.48,.20])
+      piece(spine,bevel,0x625c47,[0,.332,-.348],[.34,.22,.065])
+      piece(spine,box,0xafa391,[0,.30,-.387],[.29,.012,.013])
+      piece(spine,bevel,0x383b34,[0,.52,-.235],[.15,.046,.085])
     }
     if (id === 'bob') {
       piece(head, limb, coat, [0, 0.146, 0], [0.159, 0.11, 0.156])
-      piece(head, box, coat, [0, 0.104, 0.116], [0.27, 0.036, 0.215])
+      piece(head, bevel, coat, [0, 0.104, 0.116], [0.27, 0.036, 0.215])
       piece(head, round, hair, [0, -0.096, 0.095], [0.12, 0.096, 0.065])
-      piece(spine, box, 0x896b4d, [0.18, -0.09, 0.17], [0.15, 0.192, 0.12])
+      piece(spine, bevel, 0x896b4d,[.18,-.09,.17],[.15,.192,.12])
+      piece(spine,bevel,0x504838,[.18,-.027,.23],[.16,.06,.03])
+      piece(spine,box,0xb39b68,[.18,-.06,.249],[.035,.029,.013])
     }
 
     // Raised collar, cuff seams, boot soles and individual jacket details.
@@ -223,6 +249,14 @@ export function createHunterViews(atlas?: Texture) {
       piece(head, small, hair, [-.036, .145, .063], [.124, .069, .082]).rotation.z = .23
       piece(spine, box, 0x483527, [0, .376, -.224], [.061, .087, .018])
     }
+    if(detailed){
+      for(const side of [-1,1]){
+        piece(spine,bevel,coat,[side*.238,.1,.168],[.15,.18,.055])
+        piece(spine,box,trim,[side*.235,.183,.201],[.115,.013,.012])
+      }
+      piece(spine,box,id==='sam'?0x333c40:0x3c4430,[0,.19,.218],[.018,.47,.014])
+      for(const y of [.04,.16,.28,.40])piece(spine,box,0x998c74,[0,y,.231],[.019,.014,.008])
+    }
     pack(root)
     const mixer = new AnimationMixer(root)
     const idleAction = mixer.clipAction(idle).play()
@@ -237,6 +271,8 @@ export function createHunterViews(atlas?: Texture) {
     const gait = {get side(){return lateral},get forward(){return forward},get weight(){return blend}}
     const strideX = [0, 0]
     let overlay: AnimationAction | undefined
+    let sprintBlend=0
+    const armExtra=[0,0]
     mixer.update(0)
 
     let model:JimModel|undefined
@@ -266,7 +302,8 @@ export function createHunterViews(atlas?: Texture) {
         spine.rotation.x -= crouch * .32 + lean - shoulder
         head.rotation.x += gaze
         for (let i = 0; i < legs.length; i++) {
-          arms[i]!.rotation.x += armLift
+          arms[i]!.rotation.x += armLift+armExtra[i]!
+          armExtra[i]=0
           legs[i]!.rotation.x = strideX[i]!
           knees[i]!.rotation.x -= crouch * 1.27
         }
@@ -314,6 +351,30 @@ export function createHunterViews(atlas?: Texture) {
           thigh.rotation.x = swing * forward - crouch * .68
           knee.rotation.x += crouch * 1.27
           thigh.position.y = .94 - crouch * .16
+        }
+        if(detailed){
+          const targetRun=pose||lowered?0:Math.min(1,Math.max(0,(speed-3.65)/2.55))
+          sprintBlend+=(targetRun-sprintBlend)*response
+          const phase=gaitPhase()*Math.PI*2
+          const run=sprintBlend*(id==='sam'?1:.80)
+          for(let i=0;i<2;i++){
+            const sign=i===0?1:-1
+            const elbow=elbows[i]!
+            const swing=Math.max(0,Math.sin(phase)*sign)
+            let bend=.10+blend*(.25+swing*.36)+run*.50+crouch*.28
+            if(pose?.weapon){
+              bend=pose.clip==='reload'?.30+Math.sin(pose.progress*Math.PI)*.84:i===1?.07:.52
+            }else if(pose?.clip==='melee'){
+              bend=i===1?.23+.72*Math.max(0,1-pose.progress*2):.75
+            }else if(pose?.clip==='dodge')bend=.85
+            elbow.rotation.x+=(-bend-elbow.rotation.x)*align
+            if(!pose){
+              // Extra stride is applied after the shared mixer and reverted next frame.
+              legs[i]!.rotation.x+=sign*Math.cos(phase)*run*.17
+              armExtra[i]=sign*Math.cos(phase)*run*.16
+              arms[i]!.rotation.x-=armExtra[i]!
+            }
+          }
         }
         model?.animate(speed,dt,pose,crouch,pitch,quiet)
       },

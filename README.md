@@ -48,6 +48,8 @@ Use **M → Preferência → Estrada da Serra** para viajar entre Blackwood, Sil
 
 ## V2.0 em desenvolvimento
 
+**CP17B — Sam e Bob:** roupas e acessórios com cantos arredondados, detalhes de rosto e cotovelos móveis. Corrida, mira, recarga e agachamento têm flexão própria dos antebraços. Mantêm os modelos procedurais e materiais existentes, enquanto modelos individuais de maior fidelidade permanecem planejados.
+
 Acompanhe o [roteiro QA01–16](ROADMAP_V2.md), a [auditoria com capturas](AUDITORIA_V2.md) e os [testes da base de Raven Falls](https://github.com/jogoiarexx-blip/Sobrenatural-Estrada-das-Trevas/pull/5/checks).
 
 Na campanha, **Y** abre a roda de equipamentos quando o caçador está a pé e fora de combate. Selecione inspeção, EMF, lanterna ou inventário. Segure **K** para reduzir a altura e andar devagar. Use vírgula e ponto para girar a câmera ou arraste o mouse. Na área de treino, Q e E também giram. O perfil Ultra é opcional.

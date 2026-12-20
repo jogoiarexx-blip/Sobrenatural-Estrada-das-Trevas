@@ -1,5 +1,9 @@
 # TDD — Arquitetura técnica
 
+## Sam e Bob
+
+Os caçadores procedurais compartilham uma geometria arredondada para o torso. Sam e Bob ganham um pivô por cotovelo; a arma acompanha o antebraço direito mantendo seu offset anterior na pose neutra. A camada de corrida se soma ao mixer e é removida antes do quadro seguinte, mantendo o estado de mira e o agachamento. A cabine continua usando sua pose dedicada.
+
 ## Animação do Jim
 
 O tempo normalizado do clipe de caminhada controla a corrida com deslocamento de um quarto de ciclo. O pé esquerdo avança primeiro em ambos. O comprimento de duas passadas varia de 2,44 a 3,30 m conforme a velocidade. O ajuste vertical de 2 cm vale apenas para o clipe importado. O esqueleto continua sem mover a posição do jogador. Ao guardar a arma, seis articulações interpolam a partir da pose anterior por 200 ms. A esquiva mantém essa interpolação. As demais ações de combate e a entrada no carro a cancelam.

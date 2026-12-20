@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17B: aprimoramento procedural de Sam e Bob, com torso arredondado compartilhado, acessórios e rosto detalhados, antebraços articulados e oscilação de corrida diferenciada.
+
 - CP17A: controles por toque divididos em três grupos, barra inferior reservada e equipe separada do objetivo. Atalhos de missão adaptados ao toque, rádio e eventos acessíveis no carro. Jim começa com os braços baixados mesmo antes do primeiro quadro.
 
 - O golpe do Jim acompanha o impacto aos 190 ms. Passos laterais alternam o pé de apoio e a caminhada agachada reduz o balanço vertical. Sem mudanças de dano, alcance, velocidade ou gasto de energia.
