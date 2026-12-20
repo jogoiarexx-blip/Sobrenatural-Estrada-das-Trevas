@@ -136,13 +136,22 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
   const card = document.querySelector<HTMLDetailsElement>('#chapter-card')!
   const title = document.querySelector('#chapter-title')!
   const goal = document.querySelector<HTMLButtonElement>('#chapter-goal')!
-  card.open = window.innerWidth > 700 && window.innerHeight > 510
+  const touch = matchMedia('(any-pointer: coarse)')
+  card.open = !touch.matches && window.innerWidth > 700 && window.innerHeight > 510
+  card.querySelector('summary')!.addEventListener('click', event => {
+    if (touch.matches) { event.preventDefault(); open() }
+  }, { signal })
+  const touchLabels: Record<string, string> = { F: 'Carro', N: 'Missão', G: 'Porta', E: 'Ação', B: 'Caçada (Combate)', I: 'Investigar' }
+  const inputHint = (value: string) => touch.matches
+    ? value.replace(/(\b(?:[Cc]om|[Uu]se|[Tt]ecla|[Pp]ressione|[Vv]olte a) | · |\()([FNGEBI])\b/g,
+        (_, prefix: string, key: string) => prefix + touchLabels[key])
+    : value
   goal.addEventListener('click', open, { signal })
   const dialog = document.querySelector<HTMLDialogElement>('#season-dialog')!
   const content = document.querySelector<HTMLElement>('#season-content')!
   function add<T extends keyof HTMLElementTagNameMap>(tag: T, label: string) {
     const element = document.createElement(tag)
-    element.textContent = label
+    element.textContent = inputHint(label)
     content.append(element)
     return element
   }
@@ -626,9 +635,9 @@ export function createSeasonMode(campaign: ReturnType<typeof createCampaignMode>
     const hint = task ? task.goal + ' · N' : scene && world.crew() !== storyCrew(scene.chapter) ? 'História com ' + crewName[storyCrew(scene.chapter)] + ' · N' : atClue ? 'Recolher pista · N' : report ? 'Abrir relato · N' :
       stage.step === 0 ? 'Procure o boletim no Motel Alvorada · N' : 'Ver objetivo da temporada · N'
     if (title.textContent !== name) title.textContent = name
-    if (goal.textContent !== hint) goal.textContent = hint
+    if (goal.textContent !== inputHint(hint)) goal.textContent = inputHint(hint)
     card.hidden = !campaign.ready || !world.usable()
-    if (launch.textContent !== text) launch.textContent = text
+    if (launch.textContent !== inputHint(text)) launch.textContent = inputHint(text)
     launch.disabled = !campaign.ready || !world.usable()
   } }
 }

@@ -156,6 +156,7 @@ export function bindJim(driver:Driver,model:GLTF,material:Material,far:Uint16Arr
   const equipment=createJimWeapon()
   const {gun}=equipment
   const grip=handGrip(mesh),lowest=soleHeight(mesh)
+  gun.visible=false // Do not capture the bind pose as a weapon-release transition.
   figure.add(gun)
   let sprint=0,clock=0,raised=0,seat:SeatId|undefined
   let idleShift=0,aimWeight=0

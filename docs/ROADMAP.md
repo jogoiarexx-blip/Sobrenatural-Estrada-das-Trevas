@@ -27,6 +27,11 @@ O estado inicial era somente documentação. O [relatório do CP00](CP00.md) re�
 
 O CP14 introduziu relações persistentes com facções, reputação regional, contatos e operações da rede de caçadores. Veja a [validação da V0.13](CP14.md). O [CP15](CP15.md) implementa a primeira temporada em validação. O [CP16](CP16.md) acrescenta gráficos, texturas compartilhadas, uma investigação noturna e [três bairros](CP16-bairros.md) com [vida nas ruas](CP16-vida.md) e [colisões de trânsito](CP16-transito.md). O [CP16.5](CP16-imersao.md) integra a interface RV01 à campanha. A validação de acessibilidade e hardware continua pendente.
 
+## Revisão antes do lançamento
+
+- CP17A: abertura e interface por toque, com correção do primeiro quadro de Jim ([QA](QA-cp17a.md)).
+- Próximo: CP17B, equivalência visual e de animação de Sam e Bob.
+
 ## Primeira fatia jogável prioritária
 
 Ao final de CP08, deve ser possível iniciar novo jogo, dirigir com a equipe, chegar a Blackwood, descobrir caso, investigar, preparar ferramentas, derrotar/resolver uma criatura, receber recompensa uma vez, salvar e retornar. CP09–10 ampliam economia e evolução. Qualidade do loop acima de quantidade de cidades. Não esperar CP16 para otimizar: PERFORMANCE aplica desde CP00.

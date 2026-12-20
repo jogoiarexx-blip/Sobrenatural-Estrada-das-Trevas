@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17A: controles por toque divididos em três grupos, barra inferior reservada e equipe separada do objetivo. Atalhos de missão adaptados ao toque, rádio e eventos acessíveis no carro. Jim começa com os braços baixados mesmo antes do primeiro quadro.
+
 - O golpe do Jim acompanha o impacto aos 190 ms. Passos laterais alternam o pé de apoio e a caminhada agachada reduz o balanço vertical. Sem mudanças de dano, alcance, velocidade ou gasto de energia.
 
 - Jim mantém a empunhadura durante a recarga, volta à mira sem saltos e baixa os braços ao esquivar. Ao desembarcar, a arma da pose anterior permanece guardada.

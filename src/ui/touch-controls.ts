@@ -47,11 +47,18 @@ export function createTouchControls(canvas: HTMLCanvasElement, signal: AbortSign
   const actions = document.createElement('div')
   actions.className = 'touch-actions'
   const holdButtons = new Map<string, HTMLButtonElement>()
+  type Mode = 'explore' | 'combat' | 'support'
+  let mode: Mode = 'explore'
+  let engaged = false
+  const tabs = document.createElement('div')
+  tabs.className = 'touch-tabs'
+  const tabButtons = new Map<Mode, HTMLButtonElement>()
   const definitions = [
-    ['Ação', 'KeyE'], ['Carro', 'KeyF'], ['Porta', 'KeyG'], ['Equipar', 'KeyY'],
-    ['Correr', 'sprint'], ['Agachar', 'crouch'], ['Caçador', 'KeyO'], ['Arma', 'cycleWeapon'],
-    ['Mira', 'aim'], ['Atirar', 'fire'], ['Recarregar', 'reload'], ['Esquiva', 'dodge'],
-    ['Golpe', 'melee'], ['Investigar', 'KeyI'], ['Caçada', 'KeyB'], ['Socorrer', 'KeyR'],
+    ['Ação', 'KeyE', 'explore'], ['Carro', 'KeyF', 'explore'], ['Porta', 'KeyG', 'explore'], ['Equipar', 'KeyY', 'explore'],
+    ['Correr', 'sprint', 'explore'], ['Agachar', 'crouch', 'explore'], ['Investigar', 'KeyI', 'explore'], ['Missão', 'KeyN', 'explore'],
+    ['Mira', 'aim', 'combat'], ['Atirar', 'fire', 'combat'], ['Recarregar', 'reload', 'combat'], ['Esquiva', 'dodge', 'combat'],
+    ['Golpe', 'melee', 'combat'], ['Caçada', 'KeyB', 'combat support'], ['Arma', 'cycleWeapon', 'combat'], ['Socorrer', 'KeyR', 'combat support'],
+    ['Caçador', 'KeyO', 'support'], ['Foto / Rádio', 'KeyC', 'support'], ['Evento', 'KeyH', 'support'], ['Contato', 'KeyV', 'support'],
   ] as const
   function reset() {
     if (!held.size && !right && !forward && stickPointer === undefined) return
@@ -63,11 +70,32 @@ export function createTouchControls(canvas: HTMLCanvasElement, signal: AbortSign
       button.setAttribute('aria-pressed', 'false')
     }
   }
-  for (const [label, action] of definitions) {
+  function choose(next: Mode) {
+    if (mode !== next) {
+      // Do not leave a hidden action pressed when switching panels.
+      held.clear()
+      for (const button of holdButtons.values()) button.setAttribute('aria-pressed', 'false')
+    }
+    mode = next
+    host.dataset.mode = next
+    for (const [key, button] of tabButtons) button.setAttribute('aria-pressed', String(key === next))
+  }
+  for (const [key, label] of [['explore', 'Explorar'], ['combat', 'Combate'], ['support', 'Apoio']] as const) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = label
+    button.addEventListener('click', () => { if (canAct()) choose(key) }, { signal })
+    tabButtons.set(key, button)
+    tabs.append(button)
+  }
+  choose(mode)
+  actions.append(tabs)
+  for (const [label, action, group] of definitions) {
     const button = document.createElement('button')
     button.type = 'button'
     button.textContent = label
     button.dataset.action = action
+    button.dataset.group = group
     const continuous = !action.startsWith('Key')
     if (continuous) { holdButtons.set(action, button); button.setAttribute('aria-pressed', 'false') }
     button.addEventListener('pointerdown', event => {
@@ -105,7 +133,7 @@ export function createTouchControls(canvas: HTMLCanvasElement, signal: AbortSign
   const dialogs = new MutationObserver(() => { if (!canAct()) reset() })
   for (const dialog of document.querySelectorAll('dialog')) dialogs.observe(dialog, { attributes: true, attributeFilter: ['open'] })
   const hint = document.createElement('small')
-  hint.textContent = 'Arraste o cenário para olhar. No carro, use Mover para acelerar, frear e virar.'
+  hint.textContent = 'Arraste o cenário para olhar.'
   host.append(pad, actions, hint)
   canvas.parentElement?.append(host)
   // The input is constructed before the canvas is mounted in the viewport.
@@ -117,7 +145,15 @@ export function createTouchControls(canvas: HTMLCanvasElement, signal: AbortSign
       if (host.hidden || !canAct()) reset()
       if (!host.hidden) {
         const riding = !!metrics?.dataset.seat && metrics.dataset.seat !== 'foot'
-        if (host.dataset.riding !== String(riding)) host.dataset.riding = String(riding)
+        if (host.dataset.riding !== String(riding)) {
+          reset()
+          host.dataset.riding = String(riding)
+        }
+        const active = metrics?.dataset.combat === 'active' || !!metrics?.dataset.hunt
+        if (engaged !== active) {
+          engaged = active
+          choose(active ? 'combat' : 'explore')
+        }
       }
       const pressed = new Set(held.values())
       const down = (action: string) => pressed.has(action)

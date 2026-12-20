@@ -6,7 +6,7 @@ RPG de ação, investigação e terror em terceira pessoa, com Jim, Sam e Bob, c
 
 Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou iniciar uma esquiva, ele baixa os braços em 0,2 segundo. Se você mantiver a mira pressionada durante a recarga, a arma volta à direção da câmera. A preferência de movimento reduzido desativa o balanço extra em repouso e a transição ao baixar os braços.
 
-**Correções da auditoria:** falhas de abertura permitem tentar novamente ou voltar ao menu. O streaming monta setores em etapas e reaproveita setores recentes em cache limitado. Em telas de toque, use o controle à esquerda para andar/dirigir e arraste o cenário para olhar; os botões à direita atendem exploração e combate. [Verificação e limites](docs/QA-auditoria.md).
+**Correções da auditoria:** falhas de abertura permitem tentar novamente ou voltar ao menu. O streaming monta setores em etapas e reaproveita setores recentes em cache limitado. Em telas de toque, use o controle à esquerda para andar/dirigir e arraste o cenário para olhar. Os botões à direita estão organizados em Explorar, Combate e Apoio. Combate abre automaticamente quando a caçada começa. Toque em Missão ou no título do objetivo para abrir a história. [Verificação e limites](docs/QA-auditoria.md).
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 

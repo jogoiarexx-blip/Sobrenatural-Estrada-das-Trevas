@@ -256,3 +256,12 @@ test('agachamento reduz a altura sem oscilações excessivas e volta ao repouso'
   expect(head()).toBeCloseTo(standing,1)
   dispose()
 })
+
+test('o modelo já nasce com os braços baixados antes do primeiro quadro',async()=>{
+  const {model,dispose}=await setup()
+  model.figure.updateMatrixWorld(true)
+  const hand=model.mesh.skeleton.getBoneByName('RightHand')!.getWorldPosition(new Vector3())
+  const shoulder=model.mesh.skeleton.getBoneByName('RightArm')!.getWorldPosition(new Vector3())
+  expect(shoulder.y-hand.y).toBeGreaterThan(.35)
+  dispose()
+})
