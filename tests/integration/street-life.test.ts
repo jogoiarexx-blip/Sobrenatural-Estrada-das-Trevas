@@ -84,3 +84,39 @@ it('pedestre inverte a direção pelo deslocamento real e não desliza durante a
   }
   expect(reversed&&paused).toBe(true)
 })
+
+it('pedestres fogem pela calçada de ameaças visíveis e retomam a rotina sem salto',()=>{
+  const life=createStreetLife(),person=life.residents[0]!
+  const focus={x:person.x,z:person.z}
+  life.step(.1,focus,day,ready,free)
+  const x=person.x
+  life.step(.1,focus,day,ready,free,undefined,false,[{x:x-2,z:person.z,hp:1,behavior:'watch'}],()=>false)
+  expect(person.fear).toBe(0)
+  life.step(.1,focus,day,ready,free,undefined,false,[{x:x-2,z:person.z,hp:1,behavior:'hidden'}])
+  expect(person.fear).toBe(0)
+  const before=person.x
+  life.step(.1,focus,day,ready,free,undefined,false,[{x:person.x-2,z:person.z,hp:1,behavior:'watch'}])
+  expect(person.fear).toBeGreaterThan(0)
+  expect(person.x-before).toBeCloseTo(.265)
+  life.step(.1,focus,day,ready,()=>true,undefined,false,[{x:person.x-2,z:person.z,hp:1}])
+  expect(person.stride).toBe(0)
+  for(let i=0;i<90;i++){
+    const x=person.x
+    life.step(1/30,focus,day,ready,free)
+    expect(Math.abs(person.x-x)).toBeLessThanOrEqual(.09)
+  }
+  expect(person.fear).toBe(0)
+})
+
+it('moradores com missão ficam disponíveis durante o susto e não atravessam carros',()=>{
+  const life=createStreetLife(),person=life.residents.find(p=>p.local==='lara')!
+  const square={x:-19,z:-1403}, sky={...day,minute:600}
+  life.step(.1,square,sky,ready,free,undefined,true)
+  const x=person.x,activity=person.activity
+  life.step(.1,square,{...sky,minute:601},ready,free,undefined,true,[{x:x-1,z:person.z,hp:1}])
+  expect(person.fear).toBeGreaterThan(0)
+  expect(person.visible).toBe(true)
+  expect(person.activity).toBe(activity)
+  expect(person.x).toBe(x)
+  expect(person.stride).toBe(0)
+})

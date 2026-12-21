@@ -5,6 +5,7 @@ import { createSceneResources } from '../../src/world/scene-resources'
 import { SectorStream } from '../../src/world/sector-stream'
 import type { SectorTask, SectorVisual } from '../../src/world/sector-stream'
 import { world } from '../fixtures/manifests'
+import region from '../../public/assets/world/blackwood/region.json'
 
 it('instancia batches, alterna HLOD com histerese e preserva recursos compartilhados', () => {
   const texture = new Texture()
@@ -124,4 +125,53 @@ it('continua a fila em outro quadro e remove grupos fora da janela', () => {
     resources.dispose()
   }
   expect(scene.children).toHaveLength(0)
+})
+
+it('prioriza a emenda antes de mudar de setor, mesmo quando o quadro está lento',()=>{
+  const scene=new Scene(),resources=createSceneResources(new Texture())
+  const built:number[]=[]
+  const stream=new SectorStream(scene,world.sectors,resources,(definition)=>{
+    built.push(definition.row)
+    const group=new Group()
+    return {group,updateDetail(){},dispose(){group.removeFromParent()}}
+  })
+  let time=0
+  const now=vi.spyOn(performance,'now').mockImplementation(()=>++time)
+  try{
+    stream.update(55,-1,undefined,430,undefined,true)
+    stream.update(55,-1,undefined,430,undefined,true)
+    expect(built).toEqual([0,1])
+    expect(stream.isReady(55,18)).toBe(true)
+    expect(stream.backlog).toBeGreaterThan(0)
+  } finally{now.mockRestore();stream.dispose();resources.dispose()}
+})
+
+it('mantém limites de cache e libera todos os setores após dez idas e voltas',()=>{
+  const scene=new Scene(), resources=createSceneResources(new Texture())
+  let live=0,peak=0,built=0
+  const stream=new SectorStream(scene,region.sectors,resources,(definition)=>{
+    built++;live++;peak=Math.max(peak,live)
+    const group=new Group()
+    group.name=definition.id
+    return {group,estimatedBytes:64000,updateDetail(){},dispose(){group.removeFromParent();live--}}
+  },{cacheCount:4,cacheBytes:256000})
+  try {
+    for(let trip=0;trip<10;trip++) {
+      for(const direction of [-1,1]){
+        for(let row=0;row<=12;row++){
+          const z=(direction<0?-row:row-12)*128
+          for(let i=0;i<10;i++)stream.update(z,direction)
+          expect(stream.isReady(z)).toBe(true)
+          expect(live).toBe(stream.size+stream.cachedCount)
+          expect(stream.cachedCount).toBeLessThanOrEqual(4)
+          expect(stream.cachedBytes).toBeLessThanOrEqual(256000)
+        }
+      }
+    }
+    expect(built).toBeGreaterThan(15)
+    expect(peak).toBeLessThanOrEqual(13)
+    stream.dispose()
+    expect(live).toBe(0)
+    expect(scene.children).toHaveLength(0)
+  } finally {stream.dispose();resources.dispose()}
 })

@@ -109,7 +109,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
       for (const [index, figure] of figures.entries()) {
         const { root, body, head, limbs, signal } = figure
         const actor = encounter?.targets[index]
-        root.visible = !!actor && actor.hp > 0 && actor.behavior !== 'hidden' && distance(player, actor) < 25
+        root.visible = !!actor && actor.hp > 0 && actor.behavior !== 'hidden' && distance(player, actor) < (root.visible ? 34 : 30)
         if (!actor || !root.visible || !encounter) {
           figure.motion = undefined
           figure.actor = undefined
@@ -125,7 +125,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
           actor.behavior === 'retreat' ? species === 'vampiro' ? encounter.site.device : actor.spawn : player
         const crouch = charging ? .64 : actor.behavior === 'echo' ? .77 : encounter.guarding(actor) ? .91 : 1
         root.scale.y = crouch
-        const close = distance(player, actor) < 14
+        const close = distance(player, actor) < (figure.features.visible ? 16 : 14)
         figure.cape.visible = close && species === 'vampiro'
         figure.cape.scale.y = tall
         hide.color.setHex(encounter.site.color)

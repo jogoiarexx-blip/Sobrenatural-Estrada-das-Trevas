@@ -26,7 +26,24 @@ export function instanceFilter(mesh:InstancedMesh,centerZ:number,range?:Instance
   const lookup=Int32Array.from(bounds,(_,i)=>i)
   mesh.instanceMatrix.setUsage(DynamicDrawUsage)
   mesh.instanceColor?.setUsage(DynamicDrawUsage)
+  const lastPlanes = new Float64Array(24)
+  let previous = false, hadFrustum = false, eyeX=NaN, eyeZ=NaN
   return (frustum?:Frustum)=>{
+    let same=previous && hadFrustum===!!frustum && (!range || eyeX===range.eye.x && eyeZ===range.eye.z)
+    if (frustum) for(let i=0;i<6;i++) {
+      const {normal,constant}=frustum.planes[i]!
+      const offset=i*4
+      if(lastPlanes[offset]!==normal.x || lastPlanes[offset+1]!==normal.y ||
+         lastPlanes[offset+2]!==normal.z || lastPlanes[offset+3]!==constant) same=false
+      lastPlanes[offset]=normal.x
+      lastPlanes[offset+1]=normal.y
+      lastPlanes[offset+2]=normal.z
+      lastPlanes[offset+3]=constant
+    }
+    if(same) return
+    previous=true
+    hadFrustum=!!frustum
+    if(range){eyeX=range.eye.x;eyeZ=range.eye.z}
     let count=0,first=lookup.length
     for(let i=0;i<bounds.length;i++){
       if(frustum && !frustum.intersectsBox(bounds[i]!)) continue

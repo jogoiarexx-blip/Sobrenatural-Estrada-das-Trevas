@@ -26,6 +26,9 @@ Medição local com o GLB, passo de 1/60 s e 100 quadros após estabilização. 
 
 ### Recuperação e streaming
 
+CP17F: antes de liberar a campanha, o setor inicial é montado e a cena real é pré-compilada de forma assíncrona, com fallback e cancelamento. A escolha da fila prioriza a emenda de 18 m; quando a emenda está pronta, quadros acima de 40 ms limitam o trabalho secundário a 1 ms. O filtro de instâncias reutiliza o resultado apenas com frustum e observador idênticos. [Detalhes e medições](QA-cp17f.md).
+
+
 A montagem de setores de Blackwood usa `prepare`, um gerador que cede entre prédios e lotes de instâncias. `SectorStream` só adiciona o grupo e libera movimento após concluir a tarefa. Mudanças de destino cancelam tarefas obsoletas e executam o descarte dos lotes parciais. A entrada da campanha aguarda o setor atual ficar pronto. Os 2 ms são um orçamento cooperativo: uma etapa individual e o envio posterior para a GPU ainda podem ultrapassá-lo.
 
 Setores completos fora da janela ficam em cache LRU, separados da cena. O limite é de quatro setores e 16 MiB estimados de recursos exclusivos, o que ocorrer primeiro. A estimativa inclui buffers de instância e margem para objetos/filtros de CPU; não é uma leitura de VRAM. Materiais, geometrias e texturas compartilhados não são duplicados nem descartados na expulsão. Setores desejados são retirados do cache antes de reter os que saem, evitando expulsar o próprio destino na inversão do trajeto. O encerramento da cena libera tarefas, ativos e cache.

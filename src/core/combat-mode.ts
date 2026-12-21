@@ -296,6 +296,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     photoSite(){
       if (!engaged() && exploration.hunter.hp > 0 && world.usable()) return hunts.photoSite(exploration.hunter.position)
     },
+    get streetThreats() { return hunts.encounter?.phase === 'active' ? hunts.encounter.targets : undefined },
     get aiming() { return aiming },
     canSwitch() {
       const { position } = exploration.hunter

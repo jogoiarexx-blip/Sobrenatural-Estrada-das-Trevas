@@ -3,7 +3,7 @@ import type { SectorDef } from '../data/manifests'
 import { budgets } from '../performance/budgets'
 import { createDemoSector } from './demo-sector'
 import type { SceneResources } from './scene-resources'
-import { sectorRow, selectSectors } from './sector-selection'
+import { sectorRow, seamRow, selectSectors } from './sector-selection'
 
 export interface SectorVisual {
   group: ReturnType<typeof createDemoSector>['group']
@@ -31,6 +31,8 @@ export class SectorStream {
   private direction = NaN
   private predicted = NaN
   private route = NaN
+  private seam = NaN
+  private work = 0
   private readonly byRow: Map<number, SectorDef>
 
   constructor(
@@ -49,6 +51,8 @@ export class SectorStream {
 
   get cachedBytes(): number { return this.bytes }
   get cachedCount(): number { return this.cache.size }
+  get backlog(): number { return this.queue.length }
+  get lastWorkMs(): number { return this.work }
 
   private cancelPending() {
     const pending = this.pending
@@ -84,12 +88,14 @@ export class SectorStream {
     return true
   }
 
-  update(z: number, direction: number, nextZ?: number, far = 430,frustum?:Frustum): void {
+  update(z: number, direction: number, nextZ?: number, far = 430,frustum?:Frustum, slowFrame=false): void {
     const row = sectorRow(z)
     const heading = Math.sign(direction)
     const predicted = sectorRow(z + direction * 2.5)
     const route = nextZ === undefined ? 0 : Math.sign(nextZ - z)
-    if (route !== this.route || row !== this.row || heading !== this.direction || predicted !== this.predicted) {
+    const seam = seamRow(z)
+    if (seam !== this.seam || route !== this.route || row !== this.row || heading !== this.direction || predicted !== this.predicted) {
+      this.seam = seam
       this.route = route
       this.row = row
       this.direction = heading
@@ -111,13 +117,17 @@ export class SectorStream {
       }
       this.queue = this.desired.filter(sector => !this.active.has(sector.id))
       if (this.pending && (!keep.has(this.pending.id) ||
-          !this.isReady(z) && this.pending.id !== this.queue[0]?.id)) this.cancelPending()
+          !this.isReady(z,18) && this.pending.id !== this.queue[0]?.id)) this.cancelPending()
     }
 
     const start = performance.now()
     // Production sectors yield between buildings and batches. Never expose a
     // partial sector as ready: movement keeps using the existing safety gate.
-    while (this.queue.length && performance.now() - start < budgets.sectorWorkMs) {
+    // Slow rendering only throttles background prefetch, never the sector
+    // under the hunter or the seam directly ahead.
+    const urgent = !this.isReady(z,18)
+    const budget = slowFrame && !urgent ? 1 : budgets.sectorWorkMs
+    while (this.queue.length && performance.now() - start < budget) {
       const index = this.pending ? this.queue.findIndex(item => item.id === this.pending!.id) : 0
       const definition = this.queue[index]!
       if (this.options.prepare) {
@@ -135,6 +145,7 @@ export class SectorStream {
       this.active.set(definition.id, sector)
       this.scene.add(sector.group)
     }
+    this.work = performance.now()-start
     for (const definition of this.desired) {
       this.active.get(definition.id)?.updateDetail(Math.abs(definition.row * budgets.sectorSize - z), far, z,frustum)
     }
@@ -148,7 +159,8 @@ export class SectorStream {
     this.cache.clear()
     this.bytes = 0
     this.row = NaN
-    this.direction = this.route = NaN
+    this.direction = this.route = this.seam = NaN
+    this.work = 0
     this.predicted = NaN
     this.desired = []
     this.queue = []

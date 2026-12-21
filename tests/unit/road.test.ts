@@ -114,3 +114,28 @@ test('as duas copas dividem o mesmo limite lateral sem sumir ou duplicar na troc
   model.dispose()
   proxy.dispose()
 })
+
+test('filtro ignora quadro idêntico mas recalcula ao mover o observador',()=>{
+  const geometry=new BoxGeometry(), material=new MeshBasicMaterial()
+  const batch=new InstancedMesh(geometry,material,1)
+  const matrix=new Matrix4()
+  batch.setMatrixAt(0,matrix.makeTranslation(0,0,-3))
+  const eye={x:0,z:0}
+  const camera=new PerspectiveCamera(90,1,.1,100)
+  camera.updateMatrixWorld()
+  const frustum=new Frustum().setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  const filter=instanceFilter(batch,0,{eye,near:5,far:6})
+  let checks=0
+  const original=frustum.intersectsBox.bind(frustum)
+  frustum.intersectsBox=(box)=>{checks++;return original(box)}
+  filter(frustum)
+  expect(batch.count).toBe(1)
+  const initial=checks
+  for(let i=0;i<50;i++)filter(frustum)
+  expect(checks).toBe(initial)
+  eye.x=12
+  filter(frustum)
+  expect(batch.count).toBe(0)
+  expect(checks).toBeGreaterThan(initial)
+  batch.dispose();geometry.dispose();material.dispose()
+})

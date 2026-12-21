@@ -112,7 +112,7 @@ Cidades conectadas por rodovias, estradas rurais e caminhos alternativos.
 | Deadwood | Cidade abandonada |
 | Grayhaven | Centro urbano e conspirações |
 
-As cidades possuirão bairros, estabelecimentos, habitantes, interiores, áreas rurais e pontos de interesse. Na Praça do Turno, os habitantes retomam suas rondas sem saltar de posição após uma obstrução. Criaturas em perseguição comum contornam obstáculos estáticos e animam as passadas conforme o deslocamento; as investidas anunciadas mantêm seu trajeto. [CP17E](QA-cp17e.md).
+As cidades possuirão bairros, estabelecimentos, habitantes, interiores, áreas rurais e pontos de interesse. Na Praça do Turno, os habitantes retomam suas rondas sem saltar de posição após uma obstrução. Criaturas em perseguição comum contornam obstáculos estáticos e animam as passadas conforme o deslocamento; as investidas anunciadas mantêm seu trajeto. [CP17E](QA-cp17e.md). Pedestres se afastam de criaturas visíveis e do sedã em movimento; os moradores da praça se encolhem mantendo as interações. [CP17F](QA-cp17f.md).
 
 ## 8. Locais exploráveis
 

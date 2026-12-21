@@ -44,7 +44,8 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
     if (close) panel(0,.49,2.12,1.84,.13,.08,0x878682)
   }
   const bounds=new Sphere()
-  const counts = { residents: 0, traffic: 0, parked: 0 }
+  const counts = { residents: 0, traffic: 0, parked: 0, alarmed: 0 }
+  const detailed = new WeakSet<object>()
   return { ...life, counts,
     draw(x: number, z: number, inside: boolean, frustum:Frustum) {
       function seen(px:number,pz:number,radius:number) {
@@ -52,7 +53,7 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
         bounds.radius=radius
         return frustum.intersectsSphere(bounds)
       }
-      batch.count = counts.residents = counts.traffic = counts.parked = 0
+      batch.count = counts.residents = counts.traffic = counts.parked = counts.alarmed = 0
       batch.visible = false
       if (inside) return
       for (const p of parked) {
@@ -69,11 +70,16 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
       for (const p of life.residents) {
         if (!p.visible) continue
         counts.residents++
+        if (p.fear>0) counts.alarmed++
         if(!seen(p.x,p.z,1.36)) continue
-        const near = Math.hypot(x-p.x,z-p.z) < 32
+        const near = Math.hypot(x-p.x,z-p.z) < (detailed.has(p) ? 36 : 30)
+        if(near) detailed.add(p)
+        else detailed.delete(p)
         const worker = p.local ? locals[p.local] : p.worker && staff[p.worker]
         const skin = worker?.skin ?? (p.late ? 0xab7251 : 0xe2ae86)
-        const bob = Math.abs(p.stride)*.025
+        const afraid=p.fear>0
+        const crouch=afraid && Math.abs(p.stride)<.001 ? -.18 : 0
+        const bob = Math.abs(p.stride)*(afraid ? .05 : .025)+crouch
         box(p.x,1.1+bob,p.z,.33,.66,.48,p.color)
         box(p.x,1.59+bob,p.z,.27,.31,.27,skin)
         if (near) {
@@ -92,9 +98,13 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
         for (const s of sides) {
           const swing = s * p.stride * p.direction
           box(p.x+.15*swing,.46,p.z+s*.125,.19,.8,.2,0x30374b,-.4*swing)
-          if (!near) continue
+          // Keep a recognizable silhouette at medium range without detailed hands/boots.
+          if (!near) {
+            box(p.x,1.06+bob,p.z+s*.3,.15,.55,.14,p.color,afraid ? .7*p.escape : 0)
+            continue
+          }
           box(p.x+.3*swing+.05*p.direction,.13,p.z+s*.125,.3,.15,.21,0x221c19)
-          box(p.x-.12*swing,1.06+bob,p.z+s*.3,.16,.61,.14,p.color,.42*swing)
+          box(p.x-.12*swing,1.06+bob,p.z+s*.3,.16,.61,.14,p.color,afraid ? .75*p.escape+.55*swing : .42*swing)
           box(p.x-.25*swing,.73+bob,p.z+s*.3,.14,.15,.13,skin)
         }
       }

@@ -10,6 +10,7 @@ import type { Quality } from '../performance/budgets'
 import { loadSurfaceAtlas } from '../world/surface-atlas'
 import { createSceneResources, loadGroundTexture } from '../world/scene-resources'
 import { SectorStream } from '../world/sector-stream'
+import { warmShaders } from './shader-warmup'
 import { FixedClock } from './fixed-clock'
 import { createExplorationMode } from './exploration-mode'
 import { createTechnicalMode } from './technical-mode'
@@ -32,6 +33,7 @@ interface SceneUi {
 }
 
 export async function startScene(ui: SceneUi, signal: AbortSignal) {
+  let initialized = false
   let active = false
   let frame = 0
   const canvas = document.createElement('canvas')
@@ -101,6 +103,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   let frozen=false
   let lastTime: number | undefined
   let nextMetrics = 0
+  let hitches = 0, maxFrameMs = 0
   const ready = ui.technical ? 'Cena técnica CP00 pronta.' : ui.blackwood ? 'Blackwood pronta.' : 'Área de treino pronta.'
   const journal = ui.blackwood ? document.querySelector<HTMLDialogElement>('#investigation-journal') : undefined
   const services = ui.blackwood ? document.querySelector<HTMLDialogElement>('#services-dialog') : undefined
@@ -192,7 +195,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   }
 
   function syncLoop() {
-    const shouldRun = !contextLost && !document.hidden && (ui.shell?.visible ?? true)
+    const shouldRun = initialized && !contextLost && !document.hidden && (ui.shell?.visible ?? true)
     if (shouldRun === active) return
     active = shouldRun
     resetClock()
@@ -211,6 +214,10 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
     const canMove = canPlay()
+    if(canMove && delta>0){
+      maxFrameMs=Math.max(maxFrameMs,delta*1000)
+      if(delta>.1) hitches++
+    }
     // Only adjust the low preset, with hysteresis. Never scale DOM or change simulation time.
     if (ui.blackwood && canMove && qualityId === 'low' && delta > 0 && delta < .15) {
       if (delta > .026) slowFrames++
@@ -237,7 +244,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
       mode.drawStreet?.(frustum)
     }
-    stream.update(z, canMove ? direction : 0, routeZ, fog.far,ui.blackwood ? frustum : undefined)
+    stream.update(z, canMove ? direction : 0, routeZ, fog.far,ui.blackwood ? frustum : undefined,delta>.04)
     renderer.render(scene, camera)
     if(fieldLens?.open) mode.afterRender?.()
     if (now >= nextMetrics) {
@@ -246,6 +253,13 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       ui.metrics.dataset.triangles = String(triangles)
       ui.metrics.dataset.fogFar = String(Math.round(fog.far))
       ui.metrics.dataset.sectors = String(stream.size)
+      ui.metrics.dataset.streamBacklog = String(stream.backlog)
+      ui.metrics.dataset.streamWorkMs = stream.lastWorkMs.toFixed(2)
+      ui.metrics.dataset.geometries = String(renderer.info.memory.geometries)
+      ui.metrics.dataset.textures = String(renderer.info.memory.textures)
+      ui.metrics.dataset.programs = String(renderer.info.programs?.length??0)
+      ui.metrics.dataset.hitches = String(hitches)
+      ui.metrics.dataset.maxFrameMs = maxFrameMs.toFixed(1)
       ui.metrics.dataset.cachedSectors = String(stream.cachedCount)
       ui.metrics.dataset.sectorCacheBytes = String(stream.cachedBytes)
       ui.metrics.dataset.ready = String(stream.isReady(z))
@@ -307,26 +321,48 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   if(signal.aborted) return
   updatePauseButton()
   resize()
-  syncLoop()
-  // Submit the first streamed frame before handing the controller to the player.
-  if (active && ui.blackwood) {
-    cancelAnimationFrame(frame)
-    render(performance.now())
-    // The shell keeps gameplay locked while the current sector is still being
-    // assembled over several frames. Do not report a partially drawn start.
-    await new Promise<void>((resolve, reject) => {
-      let checkFrame = 0
-      const abort = () => { cancelAnimationFrame(checkFrame); reject(signal.reason) }
-      function check() {
-        if (signal.aborted) { abort(); return }
-        if (stream.isReady(mode.placeCamera(1).z)) {
-          signal.removeEventListener('abort', abort)
-          resolve()
-        } else checkFrame = requestAnimationFrame(check)
+  if (ui.blackwood && (ui.shell?.visible ?? true) && !document.hidden) {
+    // Assemble the first neighboring geometry while the loading overlay is up.
+    // Do not simulate gameplay or submit an uncached first frame.
+    const initial=mode.placeCamera(1)
+    await new Promise<void>((resolve,reject)=>{
+      let checkFrame=0
+      const abort=()=>{cancelAnimationFrame(checkFrame);reject(signal.reason)}
+      function check(){
+        if(signal.aborted){abort();return}
+        try {
+          stream.update(initial.z,0,initial.routeZ,fog.far)
+          if(stream.isReady(initial.z)) {
+            signal.removeEventListener('abort',abort)
+            resolve()
+          } else checkFrame=requestAnimationFrame(check)
+        } catch(error) {
+          signal.removeEventListener('abort',abort)
+          reject(error)
+        }
       }
-      signal.addEventListener('abort', abort, { once: true })
+      signal.addEventListener('abort',abort,{once:true})
       check()
     })
+    if(signal.aborted) return
+    if(environment) atmosphere?.update(environment,camera,qualityId,!!initial.interior,reducedMotion.matches,0,initial.darkness)
+    const begin=performance.now()
+    ui.metrics.dataset.shaderWarmup='compiling'
+    // Upload the shared textures once and compile materials using the real scene's
+    // lights, fog, skinning and instancing variants, rather than dummy materials.
+    ui.metrics.dataset.shaderWarmup=await warmShaders(async()=>{
+      renderer.initTexture(texture)
+      if(surfaces) renderer.initTexture(surfaces)
+      await renderer.compileAsync(scene,camera)
+    },signal)
+    ui.metrics.dataset.shaderWarmupMs=(performance.now()-begin).toFixed(1)
+    if(signal.aborted) return
+  }
+  initialized=true
+  syncLoop()
+  if(active){
+    cancelAnimationFrame(frame)
+    render(performance.now())
   }
   ui.status.textContent = ready
   ui.pause.disabled = false

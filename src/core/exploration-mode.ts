@@ -42,7 +42,7 @@ import { createRoomParty } from '../world/blackwood/room-party'
 import { interiorOffsetX } from '../world/blackwood/interior-view'
 import { blackwoodRoute, nearestDoor } from '../world/blackwood/layout'
 import { firstBarrier } from '../combat/targeting'
-import { nearbyObstacles, isGroundFree } from '../world/training-ground'
+import { nearbyObstacles, isGroundFree, clearPath } from '../world/training-ground'
 import type { GroundLayout, Point, Rectangle } from '../world/training-ground'
 import { createTrainingView } from '../world/training-view'
 import type { SceneResources } from '../world/scene-resources'
@@ -750,7 +750,8 @@ export function createExplorationMode(
       const room = roomParty?.roomFor(id)
       environment?.step(elapsed, room ? roomParty?.portal?.outside.z ?? 8 : seat ? car.pose.z : exploration.hunter.position.z,
         !combat?.engaged())
-      if (world && !room) street?.step(elapsed, seat ? car.pose : exploration.hunter.position, world.environment, readyStreet, streetBlocked, trafficOccupied,campaign?.state.shaft==='safe')
+      if (world && !room) street?.step(elapsed, seat ? car.pose : exploration.hunter.position, world.environment, readyStreet, streetBlocked, trafficOccupied,campaign?.state.shaft==='safe',
+        combat?.streetThreats, (a,b)=>clearPath(a,b,world.ground), Math.abs(car.speed)>5 ? {x:car.pose.x,z:car.pose.z,radius:5} : undefined)
       const healing = !!team?.playerRecovering()
       const canFight = !seat && !room && !healing
       const dodge = combat?.prepare(motion, elapsed, canFight)
@@ -1009,6 +1010,7 @@ export function createExplorationMode(
         environment?.update(metrics)
         if (street) {
           metrics.dataset.residents = String(street.counts.residents)
+          metrics.dataset.alarmedResidents = String(street.counts.alarmed)
           metrics.dataset.braking = String(street.traffic.filter(c => c.visible && c.braking).length)
           metrics.dataset.traffic = String(street.counts.traffic)
           metrics.dataset.parked = String(street.counts.parked)

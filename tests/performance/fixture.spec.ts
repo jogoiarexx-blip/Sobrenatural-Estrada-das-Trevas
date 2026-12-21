@@ -12,6 +12,8 @@ const warmupMs = Number(process.env.CP00_WARMUP_MS ?? 2000)
 
 for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07', 'CP11', 'CP12', 'CP13', 'CP14'] as const) {
   test(`relatório ${mode} com perfil baixo e viewport 720p`, async ({ page, browser }) => {
+    const runtimeErrors:string[]=[]
+    page.on('pageerror',error=>runtimeErrors.push(error.message))
     const regional = mode === 'CP11' || mode === 'CP12'
     const longSample = regional || mode === 'CP13' || mode === 'CP14'
     const sampleMs = Number(requestedMs ?? (longSample ? 120_000 : mode === 'CP03' ? 38_000 : 8000))
@@ -91,6 +93,9 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       let cachedSectors = 0, cacheBytes = 0
       const cities = new Set<string>()
       let streamGaps = 0
+      let maxGeometries=0,maxTextures=0,maxPrograms=0,maxBacklog=0,maxWorkMs=0
+      const resourceSamples:{ms:number;geometries:number;textures:number;programs:number;heap:number|null;cache:number}[]=[]
+      let nextResourceSample=0
       let stoppedAtEnd = false
       let rainyFrames = 0
       const weather = new Set<string>()
@@ -133,6 +138,11 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
             draws = Math.max(draws, Number(metrics.dataset.calls))
             triangles = Math.max(triangles, Number(metrics.dataset.triangles))
             sectors = Math.max(sectors, Number(metrics.dataset.sectors))
+            maxGeometries=Math.max(maxGeometries,Number(metrics.dataset.geometries)||0)
+            maxTextures=Math.max(maxTextures,Number(metrics.dataset.textures)||0)
+            maxPrograms=Math.max(maxPrograms,Number(metrics.dataset.programs)||0)
+            maxBacklog=Math.max(maxBacklog,Number(metrics.dataset.streamBacklog)||0)
+            maxWorkMs=Math.max(maxWorkMs,Number(metrics.dataset.streamWorkMs)||0)
             cachedSectors = Math.max(cachedSectors, Number(metrics.dataset.cachedSectors) || 0)
             cacheBytes = Math.max(cacheBytes, Number(metrics.dataset.sectorCacheBytes) || 0)
             if (regional) {
@@ -145,6 +155,14 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
                 stoppedAtEnd = true
                 key('keyup', 'KeyW')
               }
+            }
+            if(now-start>=nextResourceSample || now-start>=sampleMs){
+              const memory=(performance as Performance & {memory?:{usedJSHeapSize:number}}).memory
+              resourceSamples.push({ms:Math.round(now-start),
+                geometries:Number(metrics.dataset.geometries)||0,textures:Number(metrics.dataset.textures)||0,
+                programs:Number(metrics.dataset.programs)||0,heap:memory?.usedJSHeapSize??null,
+                cache:Number(metrics.dataset.cachedSectors)||0})
+              nextResourceSample=now-start+15000
             }
             if (now - start >= sampleMs) resolve()
             else requestAnimationFrame(sample)
@@ -167,6 +185,9 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const heap = performance as Performance & { memory?: { usedJSHeapSize: number } }
       return {
         gpu,
+        shaderWarmup:metrics.dataset.shaderWarmup,
+        shaderWarmupMs:Number(metrics.dataset.shaderWarmupMs)||0,
+        maxGeometries,maxTextures,maxPrograms,maxBacklog,maxWorkMs,resourceSamples,
         buffer: [canvas.width, canvas.height],
         frames: intervals.length,
         visitedCities: regional ? Array.from(cities) : undefined,
@@ -195,6 +216,8 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         heapUsedBytes: heap.memory?.usedJSHeapSize ?? null,
       }
     }, { sampleMs, warmupMs: warmup, mode, regional })
+    if(regional && sampleMs>=120_000) console.log(JSON.stringify({soak:true,mode,...stats,runtimeErrors}))
+    expect(runtimeErrors).toEqual([])
     expect(stats.frames).toBeGreaterThan(0)
     expect(stats.sampledMaxDrawCalls).toBeGreaterThan(0)
     expect(stats.sampledMaxCachedSectors).toBeLessThanOrEqual(4)

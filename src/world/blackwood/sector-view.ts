@@ -423,7 +423,8 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       yield
       batch(root, resources.box, walls, body)
       yield
-      batch(near, resources.box, roof, [...roofs, ...posts])
+      // Retain rooflines, sign supports and tall landmarks in the distant silhouette.
+      batch(root, resources.box, roof, [...roofs, ...posts])
       yield
       batch(near, resources.box, glass, windows)
       yield
