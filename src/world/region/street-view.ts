@@ -73,28 +73,29 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
         const near = Math.hypot(x-p.x,z-p.z) < 32
         const worker = p.local ? locals[p.local] : p.worker && staff[p.worker]
         const skin = worker?.skin ?? (p.late ? 0xab7251 : 0xe2ae86)
-        box(p.x,1.1,p.z,.33,.66,.48,p.color)
-        box(p.x,1.59,p.z,.27,.31,.27,skin)
+        const bob = Math.abs(p.stride)*.025
+        box(p.x,1.1+bob,p.z,.33,.66,.48,p.color)
+        box(p.x,1.59+bob,p.z,.27,.31,.27,skin)
         if (near) {
-          box(p.x-.04*p.direction,1.74,p.z,.31,.15,.3,worker?.hair ?? 0x342525)
+          box(p.x-.04*p.direction,1.74+bob,p.z,.31,.15,.3,worker?.hair ?? 0x342525)
           if (worker) {
-            box(p.x+.168*p.direction,1.26,p.z,.031,.09,.13,worker.trim)
+            box(p.x+.168*p.direction,1.26+bob,p.z,.031,.09,.13,worker.trim)
             const miner = p.worker === 'nara' || p.worker === 'ivo' || p.local === 'lara' || p.local === 'davi'
-            box(p.x,1.83,p.z,.34,.094,.34,miner ? worker.trim : worker.tint)
+            box(p.x,1.83+bob,p.z,.34,.094,.34,miner ? worker.trim : worker.tint)
             if (miner) {
-              box(p.x+.17*p.direction,1.82,p.z,.06,.09,.095,0xffefbf)
-              box(p.x,1.07,p.z,.34,.063,.49,worker.trim)
+              box(p.x+.17*p.direction,1.82+bob,p.z,.06,.09,.095,0xffefbf)
+              box(p.x,1.07+bob,p.z,.34,.063,.49,worker.trim)
             }
-            box(p.x+.127*p.direction,1.78,p.z,.24,.04,.34,worker.trim)
+            box(p.x+.127*p.direction,1.78+bob,p.z,.24,.04,.34,worker.trim)
           }
         }
         for (const s of sides) {
-          const swing = s * p.stride
+          const swing = s * p.stride * p.direction
           box(p.x+.15*swing,.46,p.z+s*.125,.19,.8,.2,0x30374b,-.4*swing)
           if (!near) continue
           box(p.x+.3*swing+.05*p.direction,.13,p.z+s*.125,.3,.15,.21,0x221c19)
-          box(p.x-.12*swing,1.06,p.z+s*.3,.16,.61,.14,p.color,.42*swing)
-          box(p.x-.25*swing,.73,p.z+s*.3,.14,.15,.13,skin)
+          box(p.x-.12*swing,1.06+bob,p.z+s*.3,.16,.61,.14,p.color,.42*swing)
+          box(p.x-.25*swing,.73+bob,p.z+s*.3,.14,.15,.13,skin)
         }
       }
       if (batch.count) {

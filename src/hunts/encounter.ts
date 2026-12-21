@@ -3,6 +3,7 @@ import { firstBarrier } from '../combat/targeting'
 import type { Target } from '../combat/targeting'
 import { isGroundFree, moveOnGround } from '../world/training-ground'
 import type { GroundLayout, Point } from '../world/training-ground'
+import { localPath } from '../ai/local-navigation'
 import { rectangle } from '../world/blackwood/layout'
 import { distance } from './catalog'
 import type { HuntSite } from './catalog'
@@ -34,6 +35,7 @@ export class HuntEncounter {
   channel = 0
   elapsed = 0
   message = ''
+  private readonly detours = new Map<Creature, { waypoints: Point[]; goal: Point; retryAt: number }>()
   private readonly staggered = new Map<Creature, number>()
   private pursuer = 0
   private flank = 1
@@ -287,6 +289,28 @@ export class HuntEncounter {
     }
   }
 
+  // Ordinary pursuit may route around solid scenery; announced charges never use this.
+  private travel(target: Creature, goal: Point, step: number, blocked?: (point: Point) => boolean) {
+    let route = this.detours.get(target)
+    if (route && distance(route.goal, goal) > 2) {
+      this.detours.delete(target)
+      route = undefined
+    }
+    while (route?.waypoints.length && distance(target, route.waypoints[0]!) < .08) route.waypoints.shift()
+    const waypoint = route?.waypoints[0] ?? goal
+    const gap = distance(target, waypoint)
+    if (gap < .001) return
+    const length = Math.min(step, gap)
+    const x = target.x, z = target.z
+    moveOnGround(target, { x: (waypoint.x-x)*length/gap, z: (waypoint.z-z)*length/gap }, target.radius, blocked, this.ground)
+    if (Math.hypot(target.x-x, target.z-z) < length*.65 && (!route || route.retryAt <= this.elapsed)) {
+      this.detours.set(target, {
+        waypoints: localPath(target, goal, this.ground, undefined, target.radius),
+        goal: { ...goal }, retryAt: this.elapsed+.6,
+      })
+    }
+  }
+
   step(dt: number, point: Point, damage: (amount: number) => void, blocked?: (point: Point) => boolean,
     visibility = 1, night = false, crouched = false, noise = 0, impact?: HuntImpact) {
     if (this.phase !== 'active') return
@@ -331,6 +355,7 @@ export class HuntEncounter {
       target.cooldown = Math.max(0, target.cooldown - dt)
       const gap = distance(target, point)
       if ((species === 'fantasma' && this.containment > 0) || (species === 'demonio' && this.channel > 0)) continue
+      if (target.behavior !== 'watch' && target.behavior !== 'retreat' && target.behavior !== 'echo') this.detours.delete(target)
       if (target.behavior === 'rush') {
         this.rush(target, point, dt, damage, blocked, impact)
         continue
@@ -417,7 +442,7 @@ export class HuntEncounter {
       const speed = species === 'lobisomem' ? this.transformed ? 4.1 : 1.8 : species === 'wendigo' ? 4.45 :
         species === 'fantasma' ? 1.6 : 3.2
       const step = Math.min(length, dt * speed * (nocturnal && (target.behavior === 'watch' || target.behavior === 'echo') ? 1.06 : 1))
-      moveOnGround(target, { x: x / length * step, z: z / length * step }, target.radius, blocked, this.ground)
+      this.travel(target, { x: destination.x + flank, z: destination.z }, step, blocked)
     }
   }
 }

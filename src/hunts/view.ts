@@ -1,12 +1,14 @@
+import { creatureMotion } from './locomotion'
+import type { CreatureMotion } from './locomotion'
 import { createTraceView } from './trace-view'
 import { curseRadius, rushRadius } from './encounter'
 import { preferences } from '../ui/preferences'
 import { survivorView } from './survivor-view'
-import { RingGeometry, Color, InstancedMesh, Object3D, SphereGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three'
+import { RingGeometry, Color, DynamicDrawUsage, InstancedMesh, Object3D, SphereGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three'
 import type { Scene } from 'three'
 import type { Point } from '../world/training-ground'
 import type { SceneResources } from '../world/scene-resources'
-import type { HuntEncounter } from './encounter'
+import type { HuntEncounter, Creature } from './encounter'
 import { distance } from './catalog'
 import type { HuntSite } from './catalog'
 
@@ -41,9 +43,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     [0, .895, .29, .31, .22, .24, 0xc8b999], [0, .84, .36, .18, .15, .23, 0x84796b]]
   const antlers: Part[] = []
   for (const side of [-1, 1]) {
-    mask.push([side * .17, .235, 0, .2, .5, .21, 0x28222a, side * .15],
-      [side * .22, .045, .05, .21, .09, .32, 0x211e21],
-      [side * .1, .91, .38, .11, .06, .06, 0x251920, side * .38],
+    mask.push([side * .1, .91, .38, .11, .06, .06, 0x251920, side * .38],
       [side * .075, .807, .433, .032, .065, .035, 0xefe3c5])
     mask.push([side * .275, .69, .02, .36, .21, .46, 0x332927, side * .38],
       [side * .42, .64, .01, .15, .19, .23, 0x493a31, side * .3],
@@ -59,7 +59,15 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     const root = new Group()
     const body = new Mesh(oval, hide)
     const head = new Mesh(oval, eye)
-    const features = model(mask)
+    const feet: Part[] = []
+    for (const side of [-1,1]) feet.push(
+      [side*.17,.245,0,.2,.47,.21,0x28222a,side*.12],
+      [side*.21,.045,.05,.21,.09,.32,0x211e21])
+    const features = model([...mask,...feet])
+    features.instanceMatrix.setUsage(DynamicDrawUsage)
+    features.computeBoundingSphere()
+    features.boundingSphere!.radius += .25 // conservative bounds for animated feet
+
     const horns = model(antlers)
     root.add(features, horns)
     const cape = model([[0,.62,-.19,.8,.78,.24,0x421929], [0,.83,-.05,.94,.21,.48,0x692438]])
@@ -73,7 +81,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     root.add(body, head, ...limbs, signal)
     root.visible = false
     scene.add(root)
-    return { root, body, head, limbs, signal, features, horns, cape }
+    return { root, body, head, limbs, signal, features, horns, cape, legGait: -1, legPhase: -1, motion: undefined as CreatureMotion | undefined, actor: undefined as Creature | undefined }
   })
   const cues = [clue, clue, clue, station, station].map(material => {
     const cue = new Mesh(assets.box, material)
@@ -83,6 +91,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     scene.add(cue)
     return cue
   })
+  const legPose = new Object3D()
   const captive = survivorView(assets)
   scene.add(captive.root)
   return {
@@ -101,7 +110,11 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
         const { root, body, head, limbs, signal } = figure
         const actor = encounter?.targets[index]
         root.visible = !!actor && actor.hp > 0 && actor.behavior !== 'hidden' && distance(player, actor) < 25
-        if (!actor || !root.visible || !encounter) continue
+        if (!actor || !root.visible || !encounter) {
+          figure.motion = undefined
+          figure.actor = undefined
+          continue
+        }
         const species = encounter.site.species
         const beast = species === 'wendigo' || encounter.transformed
         const ghost = species === 'fantasma'
@@ -117,24 +130,54 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
         figure.cape.scale.y = tall
         hide.color.setHex(encounter.site.color)
         root.position.set(actor.x, 0, actor.z)
-        root.rotation.y = Math.atan2(look.x - actor.x, look.z - actor.z)
+        const facing = Math.atan2(look.x - actor.x, look.z - actor.z)
+        figure.motion = creatureMotion(figure.actor === actor ? figure.motion : undefined, actor, encounter.elapsed, facing, beast ? 2.5 : 1.5)
+        figure.actor = actor
+        const motion = figure.motion
+        const moving = actor.behavior === 'watch' || actor.behavior === 'retreat' || actor.behavior === 'echo'
+        root.rotation.y = moving && motion.speed > .12 ? motion.heading : facing
+        const gait = still || !moving && actor.behavior !== 'rush' ? 0 : Math.min(1,motion.speed/2)
+        const bob = ghost ? 0 : Math.abs(Math.sin(motion.phase))*gait*tall*.025
         const width = beast ? 1.42 : 1
         figure.features.visible = close && !ghost
         figure.horns.visible = close && (species === 'wendigo' || species === 'demonio')
         const bulk = species === 'vampiro' ? .79 : species === 'demonio' ? 1.19 : 1
         figure.features.scale.set(width * bulk, tall, width)
         figure.horns.scale.copy(figure.features.scale)
-        if (species === 'demonio') {
-          figure.horns.scale.y *= .56
-          figure.horns.position.y = tall * .42
-        } else figure.horns.position.y = 0
-        body.position.set(0, tall * 0.56 + float, 0)
+        if (species === 'demonio') figure.horns.scale.y *= .56
+        // Reuse the existing instance batch. Idle/reduced-motion poses require no upload.
+        if (figure.features.visible && (figure.legGait !== gait || gait > 0 && figure.legPhase !== motion.phase)) {
+          for (let i=0;i<2;i++) {
+            const side = i ? 1 : -1
+            const swing = Math.sin(motion.phase+i*Math.PI)*gait
+            const foot = Math.max(0,Math.cos(motion.phase+i*Math.PI))*gait*.07
+            legPose.scale.set(.2,.47,.21)
+            legPose.position.set(side*.17,.245+foot*.5-bob/tall,swing*.065)
+            legPose.rotation.set(swing*.5,0,side*.12)
+            legPose.updateMatrix()
+            figure.features.setMatrixAt(mask.length+i*2,legPose.matrix)
+            legPose.scale.set(.21,.09,.32)
+            legPose.position.set(side*.21,.045+foot-bob/tall,.05+swing*.14)
+            legPose.rotation.set(0,0,0)
+            legPose.updateMatrix()
+            figure.features.setMatrixAt(mask.length+i*2+1,legPose.matrix)
+          }
+          const matrices = figure.features.instanceMatrix
+          matrices.clearUpdateRanges()
+          matrices.addUpdateRange(mask.length*16,4*16)
+          matrices.needsUpdate = true
+          figure.legGait = gait
+          figure.legPhase = motion.phase
+        }
+        figure.features.position.y = figure.horns.position.y = figure.cape.position.y = bob
+        if (species === 'demonio') figure.horns.position.y += tall*.42
+        body.position.set(0, tall * 0.56 + float + bob, 0)
         body.scale.set(beast ? 0.98 : 0.65, tall * 0.72, beast ? 0.95 : 0.55)
         body.rotation.z = ghost ? Math.PI : 0
-        head.position.set(0, tall * .905 + float, .326 * width)
+        head.position.set(0, tall * .905 + float + bob, .326 * width)
         head.scale.set(.23 * width, .047, .055)
         if (!figure.features.visible) {
-          head.position.set(0, tall * .87 + float, .11)
+          head.position.set(0, tall * .87 + float + bob, .11)
           head.scale.set(.34 * width, .37, .32)
         }
         head.material = actor.behavior === 'warning' ? alert : eye
@@ -148,8 +191,8 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
           limb.visible = close && !ghost
           if (!limb.visible) continue
           const lean = actor.behavior === 'warning' ? species === 'demonio' ? -2.4 : -.95 :
-            actor.behavior === 'echo' ? -1.4 : still ? 0 : .3 * Math.sin(now / 125 + side * Math.PI)
-          limb.position.set((side ? 1 : -1) * (beast ? 0.56 : 0.42), tall * 0.445, 0)
+            actor.behavior === 'echo' ? -1.4 : actor.behavior === 'rush' ? -1.15 : actor.behavior === 'recover' ? .35 : -.65*gait*Math.sin(motion.phase+side*Math.PI)
+          limb.position.set((side ? 1 : -1) * (beast ? 0.56 : 0.42), tall * 0.445 + bob, 0)
           limb.scale.set(beast ? .27 : .2, tall * .54, .25)
           limb.rotation.x = lean
           limb.rotation.z = (side ? 1 : -1) * 0.16

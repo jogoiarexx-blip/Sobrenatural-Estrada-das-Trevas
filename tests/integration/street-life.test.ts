@@ -49,3 +49,38 @@ it('freia antes do grupo, espera e retoma o percurso', () => {
   life.step(1/30, player, day, ready, free)
   expect(car.speed).toBeGreaterThan(0)
 })
+
+it('moradora da praça espera e retoma o percurso sem saltar pelo bloqueio',()=>{
+  const life=createStreetLife()
+  const person=life.residents.find(p=>p.local==='lara')!
+  const square={x:-19,z:-1403}
+  const sky={...day,minute:600}
+  life.step(.1,square,sky,ready,free,undefined,true)
+  expect(person.visible).toBe(true)
+  const x=person.x
+  for(let i=0;i<30;i++) life.step(1/30,square,{...sky,minute:601+i/30},ready,free,()=>true,true)
+  expect(person.x).toBe(x)
+  expect(person.stride).toBe(0)
+  life.step(.1,square,{...sky,minute:605},ready,free,undefined,true)
+  expect(Math.abs(person.x-x)).toBeGreaterThan(0)
+  expect(Math.abs(person.x-x)).toBeLessThanOrEqual(.165001)
+})
+
+it('pedestre inverte a direção pelo deslocamento real e não desliza durante a pausa',()=>{
+  const life=createStreetLife()
+  const person=life.residents[0]!
+  let reversed=false
+  let paused=false
+  for(let i=0;i<750;i++){
+    const x=person.x
+    life.step(1/30,focus,day,ready,free)
+    if(person.x<x){
+      expect(person.direction).toBe(-1)
+      reversed=true
+    } else if(person.x===x){
+      expect(person.stride).toBe(0)
+      paused=true
+    }
+  }
+  expect(reversed&&paused).toBe(true)
+})

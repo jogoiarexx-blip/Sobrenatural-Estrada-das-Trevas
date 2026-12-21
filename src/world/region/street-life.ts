@@ -19,21 +19,32 @@ const walks = [...districtPlaces.map(p => ({ stop:p.id, x: p.doors[0]!.outside.x
 export function createStreetLife() {
   const residents = walks.flatMap(({x,z,stop}, i) => [0,1].map(j => ({
     stop, x: x + j * 6, z: z + j * 2, start: x, phase: j * 6, direction: 1,
-    local:undefined as Local|undefined, activity:'', worker: undefined as Worker | undefined, stride: 0, color: paints[(i + j * 3) % paints.length]!, late: !j, visible: false,
+    local:undefined as Local|undefined, activity:'', worker: undefined as Worker | undefined, stride: 0, gait: 0, color: paints[(i + j * 3) % paints.length]!, late: !j, visible: false,
   })))
   for (const worker of workerIds) {
     const { walkX: x, walkZ: z, tint: color } = staff[worker]
-    residents.push({ local:undefined,activity:'',stop:staff[worker].room, x, z, start: x, phase: 0, direction: 1, stride: 0, worker, color, late: true, visible: false })
+    residents.push({ local:undefined,activity:'',stop:staff[worker].room, x, z, start: x, phase: 0, direction: 1, stride: 0, gait: 0, worker, color, late: true, visible: false })
   }
   for (const local of localIds) residents.push({
     stop:'square',local,activity:'',worker:undefined,x:-24,z:-1405,start:-24,phase:0,direction:1,
-    stride:0,color:locals[local].tint,late:true,visible:false,
+    stride:0,gait:0,color:locals[local].tint,late:true,visible:false,
   })
   // The seam lies beyond both playable ends of the road.
   const traffic = Array.from({length: 9}, (_, i) => ({
     x: -2.45, z: -45 - i * 200, speed: 10, braking: false, bounds: placeSedan(rectangle(0,0,0,0), -2.45, -45 - i * 200),
     color: paints[i % paints.length]!, visible: false,
   }))
+  function walk(person: typeof residents[number], x: number, z: number) {
+    const dx = x-person.x
+    const length = Math.hypot(dx,z-person.z)
+    person.x=x
+    person.z=z
+    if (length > .0001) {
+      if (Math.abs(dx) > .0001) person.direction = Math.sign(dx)
+      person.gait = (person.gait+length*5)%(2*Math.PI)
+      person.stride = Math.sin(person.gait)
+    } else person.stride=0
+  }
   return { residents, traffic,
     step(dt: number, focus: Point, sky: Pick<EnvironmentCycle, 'period' | 'weather'> & { minute?: number },
       ready: (z: number) => boolean, blocked: (x: number, z: number) => boolean, occupied?: (box: Rectangle) => boolean, rescued=false) {
@@ -46,21 +57,29 @@ export function createStreetLife() {
             person.visible=false
             continue
           }
-          if (occupied?.(rectangle(next.x,next.z,.52,.52))) {
-            // Pause beside a parked car or hunter instead of walking through it.
-            person.visible=person.visible && person.activity===next.activity &&
-              !occupied(rectangle(person.x,person.z,.52,.52))
+          const taken=(x:number,z:number)=>!!occupied?.(rectangle(x,z,.52,.52))
+          if (!person.visible || person.activity!==next.activity) {
+            // A new shift or a streamed-in resident can start at its timetable position.
+            person.visible=!taken(next.x,next.z)
+            if (person.visible) Object.assign(person,next,{stride:0,gait:0})
+            continue
+          }
+          // Catch up with the clock after yielding without teleporting through the obstruction.
+          const dx=next.x-person.x, dz=next.z-person.z
+          const gap=Math.hypot(dx,dz)
+          const ratio=Math.min(1,dt*1.65/(gap||1))
+          const x=person.x+dx*ratio, z=person.z+dz*ratio
+          if (taken(x,z)) {
             person.stride=0
             continue
           }
-          person.visible=true
-          Object.assign(person,next)
+          walk(person,x,z)
+          if (gap<.001) person.direction=next.direction
           continue
         }
         person.visible = Math.abs(person.z - focus.z) < 62 && Math.abs(person.x - focus.x) < 62 && ready(person.z) &&
           (person.worker ? routine(person.worker, sky.minute ?? 0) === 'round' : person.late || !quiet)
         if (!person.visible) continue
-        const previous = person.x
         const speed = person.worker ? staff[person.worker].speed : person.late ? 1.1 : 1.38
         const pause = person.worker === 'ivo' ? 4.5 : person.worker === 'nara' ? 1.5 : 3
         const phase = (person.phase + dt * speed) % (18 + 2 * pause)
@@ -68,10 +87,8 @@ export function createStreetLife() {
         const next = Math.max(person.start, x)
         if (!blocked(next, person.z)) {
           person.phase = phase
-          person.x = next
-          person.direction = phase < 9 + pause ? 1 : -1
-        }
-        person.stride = person.x === previous ? 0 : Math.sin(phase * 5)
+          walk(person,next,person.z)
+        } else person.stride=0
       }
       for (let i = 0; i < traffic.length; i++) {
         const car = traffic[i]!

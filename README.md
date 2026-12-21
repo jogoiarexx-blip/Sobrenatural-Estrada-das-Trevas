@@ -10,6 +10,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17E — [Criaturas e moradores](docs/QA-cp17e.md):** passadas ligadas ao deslocamento, contorno de obstáculos durante a perseguição e movimentação contínua de moradores na Praça do Turno após uma espera. Sem novos modelos ou texturas.
+
 **CP17D — [Defesa tática](docs/QA-cp17d.md):** na equipe, use Proteger líder para dividir impactos físicos com um parceiro próximo. Os parceiros em cobertura ou proteção reconhecem áreas de perigo, esquivam e podem ficar feridos.
 
 **CP17C — [Ordens de campo](docs/QA-cp17c.md):** abra Equipe para mandar um parceiro investigar vestígios próximos ou dar cobertura durante uma caçada. O parceiro respeita obstáculos, munição e a preparação da criatura. O jogador inicia e finaliza o confronto.

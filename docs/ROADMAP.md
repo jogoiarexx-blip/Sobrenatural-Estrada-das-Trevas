@@ -33,7 +33,8 @@ O CP14 introduziu relações persistentes com facções, reputação regional, c
 - CP17B: primeira melhoria dos modelos procedurais e das animações de Sam e Bob ([QA](QA-cp17b.md)). A equivalência com o GLB de Jim depende de modelos autorais individuais.
 - CP17C: ordens de investigação e cobertura no campo ([QA](QA-cp17c.md)).
 - CP17D: esquivas, proteção do líder e reação de criaturas ao apoio ([QA](QA-cp17d.md)).
-- Próximo: CP17E, revisão de desempenho prolongado, visibilidade e movimentação das criaturas e dos moradores.
+- CP17E: locomoção procedural, desvios de criaturas e continuidade das rotinas dos moradores ([QA](QA-cp17e.md)).
+- Próximo: CP17F, revisão de sessões prolongadas, maior variedade de reações dos moradores e verificação de visibilidade em viagens rápidas.
 
 ## Primeira fatia jogável prioritária
 
