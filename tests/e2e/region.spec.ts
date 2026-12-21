@@ -57,6 +57,10 @@ test('conecta as três cidades, abre os interiores sob demanda e persiste visita
   expect(arrivals).toEqual([])
   await page.keyboard.press('KeyF')
   await expect(metrics).toHaveAttribute('data-seat', 'foot')
+  // Cross behind the stopped sedan first. Braking distance varies with
+  // frame time, so the straight path at the bar's z can intersect the car.
+  await walkTo(page, 'z', Math.max(-926.7, Number(await metrics.getAttribute('data-car-z')) + 4.8), true)
+  await walkTo(page, 'x', 9, true)
   await walkTo(page, 'z', -926.7, true)
   await walkTo(page, 'x', 17, true)
   await expect(page.getByRole('button', { name: 'Entrar no local: Bar do Riacho' })).toBeEnabled()

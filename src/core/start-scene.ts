@@ -2,7 +2,7 @@ import {
   Frustum, Matrix4, Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three'
 import type { createShell } from '../ui/shell'
-import type { Texture } from 'three'
+import type { Object3D, Texture } from 'three'
 import type { Manifests } from '../data/manifests'
 import { loadManifests } from '../data/manifests'
 import { profiles } from '../performance/budgets'
@@ -10,7 +10,7 @@ import type { Quality } from '../performance/budgets'
 import { loadSurfaceAtlas } from '../world/surface-atlas'
 import { createSceneResources, loadGroundTexture } from '../world/scene-resources'
 import { SectorStream } from '../world/sector-stream'
-import { warmShaders } from './shader-warmup'
+import { warmLightVariants } from './shader-warmup'
 import { FixedClock } from './fixed-clock'
 import { createExplorationMode } from './exploration-mode'
 import { createTechnicalMode } from './technical-mode'
@@ -127,13 +127,22 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const rescue = document.querySelector<HTMLDialogElement>('#rescue-dialog')
   const conversation = document.querySelector<HTMLDialogElement>('#line-dialog')
   const canPlay = () => !square?.open && !echo?.open && !fieldLens?.open && !watch?.open && !rescue?.open && !switcher?.open && !conversation?.open && !photo?.open && !equipment?.open && active && !paused && (ui.shell?.canPlay() ?? true) && !journal?.open && !services?.open && !progression?.open && !gps?.open && !property?.open && !network?.open && !radio?.open && !moonDialog?.open && !trainDialog?.open && !lens?.open && !parish?.open && !season?.open && document.hasFocus()
+  async function prepareRoom(root: Object3D) {
+    if (contextLost || signal.aborted) return
+    const begin = performance.now()
+    ui.metrics.dataset.roomShaderWarmup = 'compiling'
+    ui.metrics.dataset.roomShaderWarmup = await warmLightVariants(
+      () => renderer.compileAsync(root, camera, scene), mode.shaderLight, signal, 2400,
+    )
+    ui.metrics.dataset.roomShaderWarmupMs = (performance.now() - begin).toFixed(1)
+  }
   const mode = ui.technical
     ? createTechnicalMode(camera)
     : createExplorationMode(
       scene, camera, resources, canvas, ui.hunter, ui.metrics, signal,
       canPlay,
       region && environment && views ? { ground: region.ground, stream, environment, setWatchLight:views.setWatchLight } : undefined,
-      resetClock,ui.shell?.resumeTravel,
+      resetClock,ui.shell?.resumeTravel,prepareRoom,
     )
   cleanup.push(() => mode.dispose())
   if (ui.technical) {
@@ -207,6 +216,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     if (!active) return
     // A paused title overlay has no live 3D interaction. Keep the last frame until a resize or resume.
     if (square?.open || echo?.open || (ui.shell?.paused && frozen) || (fieldLens?.open && fieldLens.dataset.exposed)) {
+      lastTime=undefined // A suspended render is not a slow gameplay frame.
       frame=requestAnimationFrame(render)
       return
     }
@@ -240,11 +250,13 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     }
     if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0, darkness)
     if(ui.blackwood) {
-      camera.updateMatrixWorld()
-      frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+      if (!interior) {
+        camera.updateMatrixWorld()
+        frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+      }
       mode.drawStreet?.(frustum)
     }
-    stream.update(z, canMove ? direction : 0, routeZ, fog.far,ui.blackwood ? frustum : undefined,delta>.04)
+    stream.update(z, canMove ? direction : 0, routeZ, fog.far,ui.blackwood ? frustum : undefined,delta>.04,!!interior)
     renderer.render(scene, camera)
     if(fieldLens?.open) mode.afterRender?.()
     if (now >= nextMetrics) {
@@ -253,6 +265,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       ui.metrics.dataset.triangles = String(triangles)
       ui.metrics.dataset.fogFar = String(Math.round(fog.far))
       ui.metrics.dataset.sectors = String(stream.size)
+      ui.metrics.dataset.exteriorHidden = String(!!interior)
       ui.metrics.dataset.streamBacklog = String(stream.backlog)
       ui.metrics.dataset.streamWorkMs = stream.lastWorkMs.toFixed(2)
       ui.metrics.dataset.geometries = String(renderer.info.memory.geometries)
@@ -350,11 +363,15 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     ui.metrics.dataset.shaderWarmup='compiling'
     // Upload the shared textures once and compile materials using the real scene's
     // lights, fog, skinning and instancing variants, rather than dummy materials.
-    ui.metrics.dataset.shaderWarmup=await warmShaders(async()=>{
-      renderer.initTexture(texture)
-      if(surfaces) renderer.initTexture(surfaces)
-      await renderer.compileAsync(scene,camera)
-    },signal)
+    let uploaded = false
+    ui.metrics.dataset.shaderWarmup=await warmLightVariants(()=>{
+      if (!uploaded) {
+        renderer.initTexture(texture)
+        if(surfaces) renderer.initTexture(surfaces)
+        uploaded = true
+      }
+      return renderer.compileAsync(scene,camera)
+    },mode.shaderLight,signal)
     ui.metrics.dataset.shaderWarmupMs=(performance.now()-begin).toFixed(1)
     if(signal.aborted) return
   }

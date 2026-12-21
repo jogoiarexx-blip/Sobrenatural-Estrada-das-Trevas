@@ -64,6 +64,9 @@ test('controle e teclado • eixo vertical independente, limites e inversão sal
   await page.locator('#pause-settings').click()
   await page.locator('#settings-invert-y').check()
   await page.reload()
+  // Initial pose metrics can appear while the loading overlay compiles shaders.
+  // Wait for actual gameplay before holding the keyboard input.
+  await expect(page.getByRole('status')).toHaveText('Blackwood pronta.',{timeout:25000})
   await expect(metrics).toHaveAttribute('data-pitch', '0.000')
   await page.locator('#viewport canvas').focus()
   await page.keyboard.down('PageUp')

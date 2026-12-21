@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17G: variantes de iluminação pré-aquecidas no início e na entrada de interiores, setores externos ocultos sem perder o streaming de saída, sombra de contato adaptada à luz ambiente e medição de travadas sem contar pausas de diálogos.
+
 - CP17F: reação dos moradores ao perigo, silhuetas distantes, prioridade nas emendas, pré-aquecimento de shaders e contadores de recursos e travadas.
 
 - CP17E: passadas de criaturas sincronizadas à locomoção, desvios locais em perseguições comuns, atualização parcial do lote instanciado e retomada contínua das rondas da praça.

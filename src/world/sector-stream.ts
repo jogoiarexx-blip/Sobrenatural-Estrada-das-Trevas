@@ -33,6 +33,7 @@ export class SectorStream {
   private route = NaN
   private seam = NaN
   private work = 0
+  private interior = false
   private readonly byRow: Map<number, SectorDef>
 
   constructor(
@@ -88,7 +89,7 @@ export class SectorStream {
     return true
   }
 
-  update(z: number, direction: number, nextZ?: number, far = 430,frustum?:Frustum, slowFrame=false): void {
+  update(z: number, direction: number, nextZ?: number, far = 430,frustum?:Frustum, slowFrame=false, interior=false): void {
     const row = sectorRow(z)
     const heading = Math.sign(direction)
     const predicted = sectorRow(z + direction * 2.5)
@@ -108,7 +109,7 @@ export class SectorStream {
         this.cache.delete(definition.id)
         this.bytes -= cached.bytes
         this.active.set(definition.id, cached.visual)
-        this.scene.add(cached.visual.group)
+        if (!interior) this.scene.add(cached.visual.group)
       }
       for (const [id, sector] of this.active) {
         if (keep.has(id)) continue
@@ -136,19 +137,28 @@ export class SectorStream {
         if (!result.done) continue
         this.pending = undefined
         this.active.set(definition.id, result.value)
-        this.scene.add(result.value.group)
+        if (!interior) this.scene.add(result.value.group)
         this.queue.splice(index, 1)
         continue
       }
       this.queue.shift()
       const sector = this.build(definition, this.resources)
       this.active.set(definition.id, sector)
-      this.scene.add(sector.group)
+      if (!interior) this.scene.add(sector.group)
     }
     this.work = performance.now()-start
-    for (const definition of this.desired) {
-      this.active.get(definition.id)?.updateDetail(Math.abs(definition.row * budgets.sectorSize - z), far, z,frustum)
+    // Rooms are spatially isolated at x=2048. Keep the entrance sectors
+    // loaded for collision/exit but detach the exterior from the renderer.
+    // This also avoids traversing their matrices (hidden meshes still update).
+    if (interior) {
+      if (!this.interior) for (const visual of this.active.values()) visual.group.removeFromParent()
+    } else for (const definition of this.desired) {
+      const visual = this.active.get(definition.id)
+      if (!visual) continue
+      if (this.interior && visual.group.parent !== this.scene) this.scene.add(visual.group)
+      visual.updateDetail(Math.abs(definition.row * budgets.sectorSize - z), far, z,frustum)
     }
+    this.interior = interior
   }
 
   dispose(): void {
@@ -161,6 +171,7 @@ export class SectorStream {
     this.row = NaN
     this.direction = this.route = this.seam = NaN
     this.work = 0
+    this.interior = false
     this.predicted = NaN
     this.desired = []
     this.queue = []

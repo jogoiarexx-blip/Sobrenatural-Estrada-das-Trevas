@@ -6,7 +6,7 @@ import { Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Ob
 import { roomTextureScale, surface as applySurface } from '../surface-atlas'
 import type { BoxGeometry, Texture } from 'three'
 import type { Interior } from './interior-data'
-import { fixtureMesh } from './fixture-geometry'
+import { fixtureMesh, packedInteriorMaterial } from './fixture-geometry'
 import { furnishCreek } from './creek-fixtures'
 import { furnish } from './room-fixtures'
 import type { Piece } from './room-fixtures'
@@ -14,10 +14,23 @@ import type { Piece } from './room-fixtures'
 // O espaço local da sala não ocupa coordenadas jogáveis do exterior.
 export const interiorOffsetX = 2048
 
-export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?: Texture) {
+// A campaign has at most one accessible room view. Retain three material
+// instances (and their compiled programs) across visits, not room geometry.
+export function createInteriorMaterials(atlas?: Texture) {
+  const lamps = new MeshBasicMaterial({ color: 0xffd591 })
+  const surface = applySurface(new MeshLambertMaterial(), atlas, 'wood', roomTextureScale)
+  const packed = packedInteriorMaterial(atlas)
+  return { lamps, surface, packed, dispose() { lamps.dispose(); surface.dispose(); packed.dispose() } }
+}
+
+export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?: Texture, shared?: ReturnType<typeof createInteriorMaterials>) {
   const root = new Group()
   root.position.x = interiorOffsetX
-  const lamps = new MeshBasicMaterial({ color: 0xffd591 })
+  const materials = shared ?? createInteriorMaterials(atlas)
+  const { lamps } = materials
+  lamps.color.setHex(0xffd591)
+  materials.surface.color.setHex(0xffffff)
+  materials.packed.color.setHex(0xffffff)
   const { minX, maxX, minZ, maxZ } = room.ground.bounds
   const w = maxX - minX
   const middle = (minZ + maxZ) / 2
@@ -166,9 +179,9 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   const lights = batch([...lit, ...running], lamps)
   lights.count = lit.length
   // Pack the long gallery relative to its centre so millimetre coordinates fit in signed shorts.
-  const fixed = pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas, room.id === 'galeria' ? middle : undefined) : undefined
+  const fixed = pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas, room.id === 'galeria' ? middle : undefined, materials.packed) : undefined
   const surface = fixed && !drawerParts.length ? fixed.material
-    : applySurface(new MeshLambertMaterial(), atlas, 'wood', roomTextureScale)
+    : materials.surface
   const batches = fixed ? [lights] : [batch(pieces, surface), lights]
   if (fixed) root.add(fixed)
   const drawer = drawerParts.length ? batch(drawerParts, surface) : undefined
@@ -193,9 +206,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
       root.removeFromParent()
       batches.forEach(mesh => mesh.dispose())
       fixed?.geometry.dispose()
-      if (fixed && fixed.material !== surface) fixed.material.dispose()
-      surface.dispose()
-      lamps.dispose()
+      if (!shared) materials.dispose()
     },
   }
 

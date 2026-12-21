@@ -1,9 +1,9 @@
 import { shaftRoom } from '../../mine/shaft'
-import type { BoxGeometry, Scene, Texture } from 'three'
+import type { BoxGeometry, Object3D, Scene, Texture } from 'three'
 import { clearPath } from '../training-ground'
 import type { Point } from '../training-ground'
 import { loadInterior } from './interior-data'
-import { createInteriorView } from './interior-view'
+import { createInteriorMaterials, createInteriorView } from './interior-view'
 import type { Door, Landmark } from './layout'
 
 interface Access {
@@ -11,13 +11,21 @@ interface Access {
   door: Door
 }
 
-export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal: AbortSignal, atlas?: Texture) {
+export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal: AbortSignal, atlas?: Texture, prepare?: (root: Object3D) => Promise<unknown>) {
   const action = document.querySelector<HTMLButtonElement>('#place-action')!
   const status = document.querySelector<HTMLElement>('#place-status')!
+  const materials = createInteriorMaterials(atlas)
   let room: Awaited<ReturnType<typeof loadInterior>> | undefined
   let view: ReturnType<typeof createInteriorView> | undefined
   let entrance: Access | undefined
   let loading = false
+  let released = false
+  function releaseMaterials() {
+    if (released) return
+    released = true
+    materials.dispose()
+  }
+  signal.addEventListener('abort', releaseMaterials, {once:true})
   const light = document.querySelector<HTMLButtonElement>('#room-light')!
   const drawer = document.querySelector<HTMLButtonElement>('#drawer-action')!
   const examine = document.querySelector<HTMLButtonElement>('#photo-action')!
@@ -55,6 +63,7 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
 
   return {
     action,
+    disposeMaterials: releaseMaterials,
     toggleTap(point: Point) {
       if (!nearTap(point) || !view?.tap || !entrance) return
       running = !running
@@ -102,7 +111,7 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
         view?.dispose()
         view=undefined
       } else {
-        view=createInteriorView(geometry,room,atlas)
+        view=createInteriorView(geometry,room,atlas,materials)
         view.setLighting(lit)
         scene.add(view.root)
       }
@@ -126,13 +135,19 @@ export function createInteriorAccess(scene: Scene, geometry: BoxGeometry, signal
         if (signal.aborted) return
         const start = data.doorways.find(portal => portal.door.id === access.door.id)
         if (!start) throw new Error('Entrada não encontrada.')
-        view = createInteriorView(geometry, data, atlas)
+        view = createInteriorView(geometry, data, atlas,materials)
+        // Prepare the exact room materials before committing the portal transition.
+        // The candidate is owned by access during the wait so abort/leave disposes it.
+        await prepare?.(view.root)
+        if (signal.aborted) return
         scene.add(view.root)
         room = data
         entrance = access
         message(`${access.place.name} · Interior`)
         return start.spawn
       } catch {
+        view?.dispose()
+        view = undefined
         if (!signal.aborted) message(`Não foi possível abrir ${access.place.name}. Tente novamente.`)
       } finally {
         loading = false

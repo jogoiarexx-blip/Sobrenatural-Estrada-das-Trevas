@@ -175,3 +175,23 @@ it('mantém limites de cache e libera todos os setores após dez idas e voltas',
     expect(scene.children).toHaveLength(0)
   } finally {stream.dispose();resources.dispose()}
 })
+
+it('mantém a saída pronta sem filtrar o exterior até retornar do interior',()=>{
+  const scene=new Scene(),resources=createSceneResources(new Texture())
+  const updateDetail=vi.fn()
+  const stream=new SectorStream(scene,world.sectors,resources,()=>{
+    const group=new Group()
+    return {group,updateDetail,dispose(){group.removeFromParent()}}
+  })
+  try{
+    for(let i=0;i<10;i++) stream.update(0,0,undefined,430,undefined,false,true)
+    expect(stream.isReady(0)).toBe(true)
+    expect(scene.children).toHaveLength(0)
+    expect(updateDetail).not.toHaveBeenCalled()
+    stream.update(0,0)
+    expect(scene.children).toHaveLength(stream.size)
+    expect(scene.children.every(group=>group.visible)).toBe(true)
+    expect(updateDetail).toHaveBeenCalled()
+    expect(stream.isReady(0)).toBe(true)
+  } finally {stream.dispose();resources.dispose()}
+})

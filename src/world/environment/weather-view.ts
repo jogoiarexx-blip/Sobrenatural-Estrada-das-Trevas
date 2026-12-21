@@ -43,6 +43,7 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
   let lightQuality: Quality | undefined
   let lastLightUpdate = -1
   let inside = false
+  let lastDarkness = -1
 
   return {
     get raining() { return rain.visible },
@@ -57,7 +58,9 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
         material.uniforms.strength!.value = cycle.precipitation
         material.uniforms.origin!.value.copy(camera.position)
       }
-      if (lightQuality === quality && inside === interior && cycle.elapsed - lastLightUpdate < 0.075) return
+      if (lightQuality === quality && inside === interior && cycle.elapsed - lastLightUpdate < 0.075 &&
+          (!interior || lastDarkness === darkness)) return
+      lastDarkness = darkness
       lightQuality = quality
       inside = interior
       horizon.mesh.visible = !interior
@@ -98,6 +101,9 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
         ? Math.sin((pulseTime - 14) * Math.PI / 3) * cycle.precipitation * 0.16 : 0
       light.color.lerpColors(a.sun, b.sun, t).lerp(neutralSun, density * 0.58)
       light.intensity = (a.directed + (b.directed - a.directed) * t) * (1 - density * 0.32) + pulse
+      // Use the existing radial contact-shadow atlas. Softer contrast under
+      // diffuse night/overcast light; no extra shadow maps, textures or passes.
+      resources.shadow.opacity = .56 + .22 * Math.min(1, Math.max(0, light.intensity / 1.4))
       ambient.color.copy(skyLight).lerp(overcast, density * 0.18)
       ambient.intensity = a.ambient + (b.ambient - a.ambient) * t + pulse * 0.45 + 0.36 + range.night * .26 + dusk * .62
       resources.asphalt.color.lerpColors(dryRoad, wetRoad, cycle.wetness)

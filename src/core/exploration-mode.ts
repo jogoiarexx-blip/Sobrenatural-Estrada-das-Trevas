@@ -80,6 +80,7 @@ export function createExplorationMode(
   world?: { ground: GroundLayout; stream: SectorStream; environment: EnvironmentCycle; setWatchLight(color:number):void },
   resetClock?: () => void,
   resumeTravel=false,
+  prepareRoom?: (root: Object3D) => Promise<unknown>,
 ): SceneMode {
   const exploration = new Exploration()
   const wheel = world ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : null
@@ -103,7 +104,7 @@ export function createExplorationMode(
   }, { signal })
   const input = createExplorationInput(canvas, signal, () => !!combat?.engaged(), !!world)
   const training = world ? undefined : createTrainingView(resources.box)
-  const access = world ? createInteriorAccess(scene, resources.box, signal, resources.surfaces) : undefined
+  const access = world ? createInteriorAccess(scene, resources.box, signal, resources.surfaces, prepareRoom) : undefined
   const hunters = createHunterViews(resources.surfaces)
   const readyStreet = (z: number) => !!world?.stream.isReady(z, 2.3)
   const street = world && createStreetView(scene, resources, readyStreet)
@@ -728,6 +729,7 @@ export function createExplorationMode(
     }
   })
   return {
+    shaderLight: wheel ? flashlight : undefined,
     loaded,
     afterRender(){field?.exposeView(canvas)},
     drawStreet(frustum){street?.draw(streetX,streetZ,indoors,frustum)},
@@ -1025,6 +1027,7 @@ export function createExplorationMode(
         depth?.update(metrics)
         access?.updateFurniture(position, !!room && canPlay())
         refreshAction()
+        metrics.dataset.flashlight = String(flashlight.visible)
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)
         metrics.dataset.hunter = exploration.activeId
@@ -1084,6 +1087,7 @@ export function createExplorationMode(
       shadows.dispose()
       carView.dispose()
       access?.leave()
+      access?.disposeMaterials()
       training?.dispose()
       marker.dispose()
     },

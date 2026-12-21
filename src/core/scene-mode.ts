@@ -1,5 +1,6 @@
-import type { Frustum } from 'three'
+import type { Frustum, SpotLight } from 'three'
 export interface SceneMode {
+  shaderLight?: SpotLight
   loaded?:Promise<void>
   afterRender?():void
   drawStreet?(frustum:Frustum):void

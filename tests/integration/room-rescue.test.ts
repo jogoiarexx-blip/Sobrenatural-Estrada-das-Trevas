@@ -10,7 +10,7 @@ import { createHuntView } from '../../src/hunts/view'
 import { scenes } from '../../src/missions/season'
 import { fixtureMesh } from '../../src/world/blackwood/fixture-geometry'
 import { parseInterior } from '../../src/world/blackwood/interior-data'
-import { createInteriorView } from '../../src/world/blackwood/interior-view'
+import { createInteriorMaterials, createInteriorView } from '../../src/world/blackwood/interior-view'
 import { allLandmarks } from '../../src/world/region/places'
 import { createSceneResources } from '../../src/world/scene-resources'
 import { clearPath, isGroundFree, moveOnGround, trainingGround } from '../../src/world/training-ground'
@@ -128,4 +128,29 @@ it('preserva a escala do atlas e o acabamento ao agrupar as peças fixas', () =>
   panel.material.dispose()
   map.dispose()
   box.dispose()
+})
+
+it('reutiliza materiais entre interiores, reinicia a cor e libera só a geometria da visita',()=>{
+  const box=new BoxGeometry(),atlas=new Texture()
+  const materials=createInteriorMaterials(atlas)
+  const packedDispose=vi.spyOn(materials.packed,'dispose')
+  const atlasDispose=vi.spyOn(atlas,'dispose')
+  const first=createInteriorView(box,room(motel),atlas,materials)
+  first.setLighting(false)
+  expect(materials.packed.color.getHex()).toBe(0x8798af)
+  const fixed=first.root.children.find(child=>child instanceof Mesh && !(child instanceof InstancedMesh)) as Mesh
+  const release=vi.spyOn(fixed.geometry,'dispose')
+  first.dispose()
+  expect(release).toHaveBeenCalledOnce()
+  expect(packedDispose).not.toHaveBeenCalled()
+  const second=createInteriorView(box,room(cabin),atlas,materials)
+  expect(materials.packed.color.getHex()).toBe(0xffffff)
+  const secondFixed=second.root.children.find(child=>child instanceof Mesh && !(child instanceof InstancedMesh)) as Mesh
+  expect(secondFixed.material).toBe(materials.packed)
+  expect(secondFixed.geometry).not.toBe(fixed.geometry)
+  second.dispose()
+  materials.dispose()
+  expect(packedDispose).toHaveBeenCalledOnce()
+  expect(atlasDispose).not.toHaveBeenCalled()
+  atlas.dispose();box.dispose()
 })

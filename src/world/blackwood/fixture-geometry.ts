@@ -3,9 +3,15 @@ import type { BoxGeometry, Texture } from 'three'
 import { roomTextureScale, surface } from '../surface-atlas'
 import type { Piece } from './room-fixtures'
 
-// Build the immutable shell once on entry. Keep moving parts and switched
-// lights instanced separately. No other interior holds this buffer.
-export function fixtureMesh(box: BoxGeometry, parts: readonly Piece[], atlas?: Texture, centreZ?: number) {
+// Shader layout shared by packed room shells.
+export function packedInteriorMaterial(atlas?: Texture) {
+  const material = surface(new MeshLambertMaterial({ vertexColors: true }), atlas, 'wood')
+  material.defines = { ...material.defines, PACKED_INTERIOR: 1 }
+  return material
+}
+
+// Build the immutable shell once on entry. No other interior holds this buffer.
+export function fixtureMesh(box: BoxGeometry, parts: readonly Piece[], atlas?: Texture, centreZ?: number, shared?: MeshLambertMaterial) {
   const position = box.getAttribute('position')
   const normal = box.getAttribute('normal')
   const uv = box.getAttribute('uv')
@@ -59,8 +65,7 @@ export function fixtureMesh(box: BoxGeometry, parts: readonly Piece[], atlas?: T
   geometry.setAttribute('color', colors)
   geometry.setAttribute('plaster', new BufferAttribute(tiles, 1))
   geometry.computeBoundingSphere()
-  const material = surface(new MeshLambertMaterial({ vertexColors: true }), atlas, 'wood')
-  material.defines = { ...material.defines, PACKED_INTERIOR: 1 }
+  const material = shared ?? packedInteriorMaterial(atlas)
   const mesh = new Mesh(geometry, material)
   if (compact) {
     mesh.position.z = centreZ

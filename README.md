@@ -10,6 +10,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17G — [Shaders e interiores](docs/QA-cp17g.md):** prepara as variantes da lanterna e os materiais dos cômodos, mantém a saída carregada sem filtrar os setores externos, adapta a sombra de contato ao clima e corrige a atualização da escuridão na mina.
+
 **CP17F — [Perigo e streaming](docs/QA-cp17f.md):** moradores reagem a criaturas visíveis e veículos próximos, silhuetas distantes mantêm detalhes estruturais, e a abertura da campanha pré-aquece shaders. Novas métricas locais ajudam a detectar travadas.
 
 **CP17E — [Criaturas e moradores](docs/QA-cp17e.md):** passadas ligadas ao deslocamento, contorno de obstáculos durante a perseguição e movimentação contínua de moradores na Praça do Turno após uma espera. Sem novos modelos ou texturas.

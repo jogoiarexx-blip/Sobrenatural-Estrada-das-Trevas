@@ -26,6 +26,8 @@ Medição local com o GLB, passo de 1/60 s e 100 quadros após estabilização. 
 
 ### Recuperação e streaming
 
+CP17G: o renderer prepara as variantes com e sem lanterna e usa o grupo real do interior como alvo de compilação antes de inseri-lo na cena. O orçamento de espera é compartilhado entre variantes (5 s na abertura, 2,4 s no portal). Os setores externos permanecem montados para a saída, mas não são filtrados/desenhados enquanto a câmera está no espaço interno. [Medições](QA-cp17g.md).
+
 CP17F: antes de liberar a campanha, o setor inicial é montado e a cena real é pré-compilada de forma assíncrona, com fallback e cancelamento. A escolha da fila prioriza a emenda de 18 m; quando a emenda está pronta, quadros acima de 40 ms limitam o trabalho secundário a 1 ms. O filtro de instâncias reutiliza o resultado apenas com frustum e observador idênticos. [Detalhes e medições](QA-cp17f.md).
 
 
