@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17D: defesa tática dos companheiros, esquiva de áreas anunciadas, flancos que evitam perigo, divisão de impactos físicos e reação limitada de criaturas a disparos de apoio.
+
 - CP17C: ordens de investigação e cobertura, com registro de vestígios pelo parceiro, munição individual, animações de apoio, validação de linha de visão e preservação dos rituais. Ajuste de concorrência nas gravações do Poço Nove e na recuperação do menu.
 
 - CP17B: aprimoramento procedural de Sam e Bob, com torso arredondado compartilhado, acessórios e rosto detalhados, antebraços articulados e oscilação de corrida diferenciada.

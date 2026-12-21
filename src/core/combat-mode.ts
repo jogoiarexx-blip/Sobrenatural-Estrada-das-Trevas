@@ -1,3 +1,4 @@
+import { canGuard, dangerMargin, evadePoint, guardPoint } from '../ai/tactical-defense'
 import { coverPosition, coverTarget, coverWeapon } from '../ai/field-support'
 import type { FieldTask, Order } from '../ai/companions'
 import { combatBenefits } from '../progression/progression'
@@ -15,10 +16,11 @@ import type { CombatPose } from '../combat/combat-clips'
 import { cue } from '../audio/effects'
 import { transmit } from '../ui/dispatch'
 import type { Crew } from '../missions/crews'
-import { hunterIds } from '../characters/exploration'
+import { hunterIds, hunters } from '../characters/exploration'
 import type { Exploration, HunterId } from '../characters/exploration'
 import { createCombatHud } from '../ui/combat-hud'
 import type { createExplorationInput } from '../ui/exploration-input'
+import { clearPath } from '../world/training-ground'
 import type { GroundLayout, Point } from '../world/training-ground'
 import type { SceneResources } from '../world/scene-resources'
 
@@ -31,6 +33,8 @@ interface CombatWorld {
   crew():Crew
   assisting(id:HunterId):boolean
   present(): Partial<Record<HunterId, Point>>
+  tacticalOrder(id: HunterId): Order | undefined
+  free(point: Point, id: HunterId): boolean
   canHandoff(id: HunterId): boolean
   handoff(id: HunterId): void
   inView(figure: Point & { radius: number }): boolean
@@ -50,7 +54,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   const loadouts = new Map<HunterId, ReturnType<typeof combatBenefits>>()
   const preparations = new Set<string>()
   let uses: HuntActivity['uses'] = {}
-  const support = new Map<HunterId, { cooldown: number; shot: number }>()
+  const support = new Map<HunterId, { cooldown: number; shot: number; evade?: Point; evadeWait: number; decide: number; guard?: Point; flank?: Point; flankWait: number }>()
+  let guardCooldown = 0
   const supportPoses = new Map<HunterId, CombatPose>()
   let shot = 0
   let mark = 0
@@ -73,6 +78,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     if (hunt) for (const id of hunterIds) {
       loadouts.set(id, combatBenefits(campaign.state.progression, id, hunt.site.species))
     }
+    guardCooldown = 0
     support.clear()
     supportPoses.clear()
     inventory.reset()
@@ -84,6 +90,9 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   function finishHunt(message?: string, restore = true) {
     const result = message ?? hunts.encounter?.message ?? ''
     hunts.end(message, { lead: exploration.activeId, uses })
+    support.clear()
+    supportPoses.clear()
+    guardCooldown = 0
     if (restore) snapshot.forEach((hp, id) => { exploration.states[id].hp = hp })
     snapshot.clear()
     aiming = false
@@ -173,7 +182,18 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       return
     }
     if (exploration.states[id].hp <= 0) return
-    if (hunts.encounter && !protectedOnce && world.assisting('jim')) {
+    const hunt = hunts.encounter
+    const protector = hunt && guardCooldown === 0 && hunterIds.find(other =>
+      other !== id && world.tacticalOrder(other) === 'protect' && hunt.within(exploration.states[other].position) &&
+      canGuard(hunt, exploration.states[id].position, exploration.states[other].position) &&
+      maneuvers.guard(other))
+    if (protector) {
+      guardCooldown = 9
+      const shared = Math.floor(amount * .4)
+      exploration.damage(protector, shared)
+      amount -= shared
+      transmit(hunters[protector].name, 'Deixa comigo! Dividi o impacto.')
+    } else if (hunt && !protectedOnce && world.assisting('jim')) {
       protectedOnce = true
       amount = Math.ceil(amount / 2)
       transmit('Jim','Eu te cubro! Primeiro impacto reduzido à metade.')
@@ -181,6 +201,22 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     cue('hurt')
     exploration.damage(id, amount)
     ui.announce(hunts.encounter ? 'A criatura acertou o caçador.' : 'O eco acertou o caçador.')
+  }
+
+  function allyImpact(origin: Point, center: Point, radius: number, amount: number) {
+    let hit = false
+    for (const id of hunterIds) {
+      const order = world.tacticalOrder(id)
+      if (order !== 'cover' && order !== 'protect') continue
+      const member = exploration.states[id]
+      if (!hunts.encounter?.within(member.position) || Math.hypot(member.position.x-center.x,member.position.z-center.z)>radius ||
+          !clearPath(origin, member.position, hunts.encounter.ground) || maneuvers.state(id).dodge>0) continue
+      exploration.damage(id, amount)
+      cue('hurt',0,.45)
+      transmit(hunters[id].name, member.hp===0 ? 'Preciso de socorro!' : 'Fui atingido!')
+      hit = true
+    }
+    return hit
   }
 
   return {
@@ -191,18 +227,51 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       const leader = exploration.hunter.position
       if (order === 'investigate') return hunts.investigate(leader, member.position, id)
       const hunt = hunts.encounter
-      if (order !== 'cover' || !hunt || !world.assisting(id) || !hunt.within(member.position)) return
+      if ((order !== 'cover' && order !== 'protect') || !hunt || !world.assisting(id) || !hunt.within(member.position)) return
+      const timing = support.get(id) ?? { cooldown: 0, shot: 0, evadeWait: 0, decide: 0, flankWait: 0 }
+      support.set(id, timing)
+      const state = maneuvers.state(id)
+      if (state.dodge > 0 && timing.evade) {
+        supportPoses.set(id, { clip: 'dodge', progress: 1 - state.dodge / dodgeTime })
+        return { point: timing.evade, speed: 8, reach: .04, activity: 'Esquivando', direct: true }
+      }
+      timing.evade = undefined
+      if (timing.decide === 0) {
+        timing.decide = .12
+        if (timing.evadeWait === 0) {
+          const goal = evadePoint(hunt, member.position, leader, p => world.free(p,id))
+          if (goal && maneuvers.dodge(id, {x:(goal.x-member.position.x)/2.35,z:(goal.z-member.position.z)/2.35}, loadouts.get(id)?.dodgeCost)) {
+            timing.evade = goal
+            timing.evadeWait = 2.2
+            inventory.interrupt(id)
+            supportPoses.set(id, { clip: 'dodge', progress: 0 })
+            cue('dodge',0,.35)
+            return { point: goal, speed: 8, reach: .04, activity: 'Esquivando', direct: true }
+          }
+        }
+        if (order === 'protect') timing.guard = guardPoint(hunt, leader, member.position, p=>world.free(p,id))
+      }
+      if (order === 'protect') {
+        return timing.guard && { point: timing.guard, speed: 5.8, reach: .35, activity: 'Protegendo líder' }
+      }
       const weapon = coverWeapon(hunt)
       if (!weapon) return
       const allies = Object.entries(world.present()).filter(([other]) => other !== id).map(([, point]) => point)
       const range = Math.min(14, weapons[weapon].reach)
-      const target = coverTarget(hunt, member.position, allies, range)
+      const target = dangerMargin(hunt, member.position) > .25 ? coverTarget(hunt, member.position, allies, range) : undefined
       if (!target) {
-        const point = coverPosition(hunt, leader, member.position, allies, range)
+        if (timing.flankWait === 0) {
+          timing.flankWait = .18
+          timing.flank = coverPosition(hunt, leader, member.position, allies, range,
+            point => dangerMargin(hunt, point) > .5 && world.free(point,id))
+          if (!timing.flank && dangerMargin(hunt, member.position) <= .25)
+            timing.flank = guardPoint(hunt, leader, member.position, point => world.free(point,id))
+        }
+        const point = timing.flank
         return point && { point, speed: 5.4, reach: .3, activity: 'Buscando linha de visão' }
       }
-      const timing = support.get(id) ?? { cooldown: 0, shot: 0 }
-      support.set(id, timing)
+      timing.flank = undefined
+      timing.flankWait = 0
       inventory.equip(id, weapon)
       const kit = inventory.state(id)
       exploration.place(id, member.position, Math.atan2(target.x - member.position.x, target.z - member.position.z))
@@ -213,7 +282,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
           timing.cooldown = 1.8
           timing.shot = .17
           const hp = target.hp
-          if (hunt.hit(target, weapon, 8) && target.hp < hp) markUse(id, weapon)
+          if (hunt.supportHit(target, weapon, 8) && target.hp < hp) markUse(id, weapon)
           cue(weapon, 0, .32)
         }
       }
@@ -244,9 +313,13 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     },
     prepare(motion: Motion, dt: number, allowActions: boolean): Point | undefined {
       supportPoses.clear()
+      guardCooldown = Math.max(0, guardCooldown - dt)
       for (const timing of support.values()) {
         timing.cooldown = Math.max(0, timing.cooldown - dt)
         timing.shot = Math.max(0, timing.shot - dt)
+        timing.evadeWait = Math.max(0, timing.evadeWait - dt)
+        timing.decide = Math.max(0, timing.decide - dt)
+        timing.flankWait = Math.max(0, timing.flankWait - dt)
       }
       inventory.update(dt)
       maneuvers.update(dt)
@@ -317,7 +390,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       if (hunt) {
         hunt.step(dt, position, amount => damage(id, amount), blocked,
           world.environment.visibility, world.environment.period === 'night',
-          motion.crouch, motion.fire ? 16 : Math.min(10, exploration.hunter.speed * 1.5))
+          motion.crouch, motion.fire ? 16 : Math.min(10, exploration.hunter.speed * 1.5), allyImpact)
         if (hunt.phase !== 'active') finishHunt(hunt.message, hunt.phase === 'failed')
       } else {
         arena.step(dt, position, amount => damage(id, amount), blocked)
@@ -368,6 +441,12 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
         targets: (hunt?.targets ?? arena.targets).filter(echo => echo.hp > 0).length,
         energy: Math.floor(maneuvers.state(id).energy),
       })
+      const guard = String(Math.ceil(guardCooldown))
+      if (metrics.dataset.guard !== guard) metrics.dataset.guard = guard
+      for (const id of hunterIds) {
+        const key = id + "Evade", value = String(Math.ceil(support.get(id)?.evadeWait ?? 0))
+        if (metrics.dataset[key] !== value) metrics.dataset[key] = value
+      }
       metrics.dataset.combat = arena.phase
       metrics.dataset.ammo = String(load.rounds)
       metrics.dataset.reserve = String(load.reserve)

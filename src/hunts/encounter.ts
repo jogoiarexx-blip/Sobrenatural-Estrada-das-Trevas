@@ -16,6 +16,7 @@ export interface Creature extends Target {
   behavior: Behavior
   time: number
 }
+export type HuntImpact = (origin: Point, center: Point, radius: number, amount: number) => boolean
 export type Strike = WeaponId | 'melee'
 export const curseRadius = 1.9
 export const rushRadius = 1.25
@@ -33,6 +34,7 @@ export class HuntEncounter {
   channel = 0
   elapsed = 0
   message = ''
+  private readonly staggered = new Map<Creature, number>()
   private pursuer = 0
   private flank = 1
   private nextPhase = 3.8
@@ -224,6 +226,21 @@ export class HuntEncounter {
     return true
   }
 
+  supportHit(target: Creature, strike: Strike, amount: number) {
+    const hp = target.hp
+    const hit = this.hit(target, strike, amount)
+    if (hit && target.hp < hp && target.hp > 0 && !this.site.boss &&
+        (this.site.species === 'vampiro' || this.site.species === 'wendigo') &&
+        target.behavior === 'warning' && target.time > .18 &&
+        (this.staggered.get(target) ?? 0) <= this.elapsed) {
+      this.staggered.set(target, this.elapsed + 6)
+      target.behavior = 'recover'
+      target.time = .6
+      this.message = 'O apoio interrompeu o ataque da criatura.'
+    }
+    return hit
+  }
+
   private finish(message: string) {
     this.phase = 'cleared'
     this.message = message
@@ -251,7 +268,7 @@ export class HuntEncounter {
   }
 
   private rush(target: Creature, point: Point, dt: number, damage: (amount: number) => void,
-    blocked?: (point: Point) => boolean) {
+    blocked?: (point: Point) => boolean, impact?: HuntImpact) {
     const gap = distance(target, target.aim)
     const step = Math.min(gap, dt * 12)
     const x = target.x, z = target.z
@@ -260,16 +277,18 @@ export class HuntEncounter {
     }, target.radius, blocked, this.ground)
     const contact = distance(target, point)
     const struck = contact <= rushRadius && this.clear(target, point, contact)
-    if (struck) damage(Math.round(22 * (this.site.threat ?? 1)))
+    const amount = Math.round(22 * (this.site.threat ?? 1))
+    const allyStruck = impact?.(target, target, rushRadius, amount)
+    if (struck) damage(amount)
     // A charge ends at the first obstruction. Do not slide along walls or turn after the player.
-    if (struck || gap <= step + .001 || Math.hypot(target.x-x,target.z-z) < step - .0001 || target.time <= 0) {
+    if (struck || allyStruck || gap <= step + .001 || Math.hypot(target.x-x,target.z-z) < step - .0001 || target.time <= 0) {
       target.behavior = 'recover'
-      target.time = struck ? 1 : 1.65
+      target.time = struck || allyStruck ? 1 : 1.65
     }
   }
 
   step(dt: number, point: Point, damage: (amount: number) => void, blocked?: (point: Point) => boolean,
-    visibility = 1, night = false, crouched = false, noise = 0) {
+    visibility = 1, night = false, crouched = false, noise = 0, impact?: HuntImpact) {
     if (this.phase !== 'active') return
     this.elapsed += dt
     this.containment = Math.max(0, this.containment - dt)
@@ -313,7 +332,7 @@ export class HuntEncounter {
       const gap = distance(target, point)
       if ((species === 'fantasma' && this.containment > 0) || (species === 'demonio' && this.channel > 0)) continue
       if (target.behavior === 'rush') {
-        this.rush(target, point, dt, damage, blocked)
+        this.rush(target, point, dt, damage, blocked, impact)
         continue
       }
       if (target.behavior === 'warning') {
@@ -330,7 +349,10 @@ export class HuntEncounter {
         }
         const inside = species === 'demonio' ? distance(point, target.aim) <= curseRadius :
           gap <= (species === 'fantasma' ? 3.8 : 2.65)
-        if (inside && this.clear(target, point, gap)) damage(Math.round(15 * (this.site.threat ?? 1)))
+        const amount = Math.round(15 * (this.site.threat ?? 1))
+        impact?.(target, species === 'demonio' ? target.aim : target,
+          species === 'demonio' ? curseRadius : species === 'fantasma' ? 3.8 : 2.65, amount)
+        if (inside && this.clear(target, point, gap)) damage(amount)
         continue
       }
       if (target.behavior === 'hidden') {

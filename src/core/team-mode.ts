@@ -139,7 +139,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
     companions.setOrder(id, order)
     if (order !== 'vehicle') reservations.delete(id)
     if (order === 'hold' && recovery.working === id) recovery.cancel()
-    if ((order === 'follow' || order === 'regroup' || order === 'investigate' || order === 'cover') && seated(id) && !seated(exploration.activeId)) {
+    if ((order === 'follow' || order === 'regroup' || order === 'investigate' || order === 'cover' || order === 'protect') && seated(id) && !seated(exploration.activeId)) {
       requestedExit.add(id)
     } else {
       requestedExit.delete(id)
@@ -289,9 +289,9 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
       return point ? destination(id, point, 6.2, 0.22, 'Atravessando porta') : undefined
     }
     if (wantsCar) return boardIntent(id)
-    if ((order === 'investigate' || order === 'cover') && !shouldBeInside && world.canPlay()) {
+    if ((order === 'investigate' || order === 'cover' || order === 'protect') && !shouldBeInside && world.canPlay()) {
       const task = field?.(id, order)
-      if (task) return destination(id, task.point, task.speed, task.reach, task.activity)
+      if (task) return { ...destination(id, task.point, task.speed, task.reach, task.activity), direct: task.direct }
     }
 
     const { position, facing } = exploration.hunter
@@ -314,7 +314,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
         distance(exploration.states[other].position, point) > 0.73))
     if (!goal) return
     if (order === 'regroup' && distance(goal, exploration.states[id].position) < 1.1) companions.setOrder(id, 'follow')
-    return destination(id, goal, order === 'regroup' ? 7.6 : 6.8, 0.67, order === 'regroup' ? 'Reagrupando' : order === 'cover' ? 'Buscando linha de visão' : order === 'investigate' ? 'Procurando vestígios' : visibility < 0.72 ? 'Seguindo de perto' : 'Seguindo')
+    return destination(id, goal, order === 'regroup' ? 7.6 : 6.8, 0.67, order === 'regroup' ? 'Reagrupando' : order === 'protect' ? 'Protegendo líder' : order === 'cover' ? 'Buscando linha de visão' : order === 'investigate' ? 'Procurando vestígios' : visibility < 0.72 ? 'Seguindo de perto' : 'Seguindo')
   }
 
   return {
@@ -326,6 +326,9 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
     finishJoint() { if (crew === 'trio') splitPending = true },
     nearby(id:HunterId, radius:number) {
       return onFoot(id) && distance(exploration.hunter.position,exploration.states[id].position) <= radius
+    },
+    tacticalOrder(id: HunterId) {
+      if (id !== exploration.activeId && onFoot(id) && recovery.working !== id) return companions.order(id)
     },
     present() {
       const members:Partial<Record<HunterId,Point>> = {}

@@ -5,11 +5,11 @@ import { distance, localPath } from './local-navigation'
 
 export const orders = {
   follow: 'Seguir', hold: 'Aguardar', regroup: 'Reagrupar', vehicle: 'Embarcar',
-  investigate: 'Investigar pistas', cover: 'Dar cobertura',
+  investigate: 'Investigar pistas', cover: 'Dar cobertura', protect: 'Proteger líder',
 } as const
 
 export type Order = keyof typeof orders
-export type FieldTask = { point: Point; speed: number; reach: number; activity: string }
+export type FieldTask = { point: Point; speed: number; reach: number; activity: string; direct?: boolean }
 export type Intent = {
   point: Point
   ground: GroundLayout
@@ -18,6 +18,7 @@ export type Intent = {
   speed: number
   reach: number
   activity: string
+  direct?: boolean
 }
 
 interface Agent {
@@ -65,6 +66,13 @@ export class Companions {
       agent.activity = state.hp === 0 ? 'Incapacitado' : intent?.activity ?? (isSeated(id) ? 'No carro' : orders[agent.order])
       if (!intent || distance(state.position, intent.point) <= intent.reach) {
         if (state.speed) this.exploration.place(id, state.position, state.facing)
+        continue
+      }
+      if (intent.direct) {
+        this.invalidate(id)
+        const length = distance(state.position, intent.point)
+        const factor = length ? Math.min(length, intent.speed * dt) / length : 0
+        this.exploration.move(id, { x: (intent.point.x - state.position.x) * factor, z: (intent.point.z - state.position.z) * factor }, dt, intent.blocked, intent.ground)
         continue
       }
       if (this.elapsed >= agent.nextPlan &&

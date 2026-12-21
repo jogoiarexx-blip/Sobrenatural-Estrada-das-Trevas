@@ -39,12 +39,12 @@ export function canRecord(member: Point, sign: Point, ground: GroundLayout) {
 }
 
 // Find a nearby flank without chasing a creature away from the leader.
-export function coverPosition(hunt: HuntEncounter, leader: Point, member: Point, allies: readonly Point[], range: number) {
+export function coverPosition(hunt: HuntEncounter, leader: Point, member: Point, allies: readonly Point[], range: number, allowed: (point: Point) => boolean = () => true) {
   const candidates = Array.from({length:8}, (_,i) => ({
     x:leader.x + Math.cos(i * Math.PI / 4) * 4.5,
     z:leader.z + Math.sin(i * Math.PI / 4) * 4.5,
   }))
   return candidates.sort((a,b) => distance(member,a)-distance(member,b)).find(point =>
-    hunt.within(point) && isGroundFree(point,.55,hunt.ground) &&
+    hunt.within(point) && allowed(point) && isGroundFree(point,.55,hunt.ground) &&
     allies.every(ally => distance(ally,point)>1.3) && !!coverTarget(hunt,point,allies,range))
 }

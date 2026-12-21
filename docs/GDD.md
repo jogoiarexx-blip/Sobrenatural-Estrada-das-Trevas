@@ -69,7 +69,7 @@ O dinheiro principal será compartilhado pelo grupo, assim como veículos, propr
 
 Os companheiros deverão seguir o jogador, entrar e sair dos veículos, dirigir quando solicitado, procurar pistas, investigar áreas diferentes, combater criaturas, proteger testemunhas, utilizar equipamentos adequados, buscar cobertura, socorrer feridos, alertar sobre perigos, conversar durante viagens e executar ordens táticas.
 
-Ordens disponíveis: seguir, aguardar, investigar, atacar, proteger, recuar, preparar armadilha e retornar ao veículo.
+Ordens disponíveis: seguir, aguardar, investigar, dar cobertura, proteger o líder, reagrupar e retornar ao veículo. Preparação de armadilhas e demais ações permanecem no planejamento. A proteção e cobertura ativam a leitura de ataques anunciados, esquivas e dano de área nos aliados; o jogador conserva a responsabilidade pelos rituais. [CP17D](QA-cp17d.md).
 
 Personagens incapacitados poderão ser resgatados. A derrota de toda a equipe reiniciará o último checkpoint. Exemplo de cooperação: Jim combate, Sam identifica a fraqueza da criatura e Bob prepara a armadilha.
 

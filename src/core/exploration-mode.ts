@@ -172,6 +172,8 @@ export function createExplorationMode(
     crew: () => team!.crew,
     assisting: id => team!.nearby(id,7) && exploration.activeId !== id,
     present: () => team!.present(),
+    tacticalOrder: id => team!.tacticalOrder(id),
+    free: (point, id) => exitPositionFree(point, id),
     canHandoff: id => !team?.isReserve(id) && !car.seatOf(id) && !roomParty?.inside(id),
     handoff: id => select(id, true),
     inView: figure => {

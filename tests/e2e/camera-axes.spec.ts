@@ -77,7 +77,8 @@ test('controle e teclado • eixo vertical independente, limites e inversão sal
 })
 
 test('visão a pé • captura real, movimento relativo contínuo e saída segura', async ({ page }) => {
-  test.setTimeout(45000)
+  // On software-rendered CI, CDP pointer lock operations can take longer between frames.
+  test.setTimeout(75000)
   await page.goto('./?jogar=1')
   await expect(page.getByRole('status')).toHaveText('Blackwood pronta.')
   const metrics = page.locator('#metrics')

@@ -37,6 +37,14 @@ export class Maneuvers {
     return true
   }
 
+  guard(id: HunterId): boolean {
+    const state = this.state(id)
+    if (state.energy < 20 || state.lock > 0 || state.attack > 0 || state.dodge > 0) return false
+    state.energy -= 20
+    state.lock = .58
+    return true
+  }
+
   melee(id: HunterId): boolean {
     const state = this.state(id)
     if (state.energy < 16 || state.attack > 0 || state.dodge > 0) return false
