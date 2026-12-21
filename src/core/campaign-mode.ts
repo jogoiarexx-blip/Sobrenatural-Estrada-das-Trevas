@@ -15,6 +15,8 @@ export function createCampaignMode(signal: AbortSignal) {
   let store: Awaited<ReturnType<typeof openCampaignStore>> | undefined
   let ready = false
   let busy = false
+  let settled = Promise.resolve()
+  let settle: (() => void) | undefined
   let message = 'Carregando a campanha…'
   const wallet = document.querySelector<HTMLElement>('#campaign-wallet')!
   const contract = document.querySelector<HTMLElement>('#campaign-contract')!
@@ -44,6 +46,7 @@ export function createCampaignMode(signal: AbortSignal) {
   async function transact(command: CampaignAction): Promise<'applied' | 'ignored' | 'failed'> {
     if (!ready || busy || signal.aborted) return 'failed'
     busy = true
+    settled = new Promise<void>(resolve => { settle = resolve })
     message = store ? 'Salvando campanha…' : 'Armazenamento indisponível. Progresso nesta sessão.'
     const background = command.type === 'world-time' || command.type === 'milestones' || command.type === 'travel' || (command.type === 'market' && command.action.kind === 'road')
     if (!background) render()
@@ -64,11 +67,14 @@ export function createCampaignMode(signal: AbortSignal) {
       return 'failed'
     } finally {
       busy = false
+      settle?.()
+      settle = undefined
       if (!background || message.startsWith('Falha')) render()
     }
   }
 
-  async function execute(command: CampaignAction) {
+  async function execute(command: CampaignAction, waitForSave = false) {
+    while (waitForSave && busy && !signal.aborted) await settled
     const result = await transact(command)
     if (result === 'applied' && !signal.aborted) {
       const sound = receiptSound(command)

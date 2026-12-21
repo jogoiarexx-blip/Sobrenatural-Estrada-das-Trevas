@@ -1,3 +1,5 @@
+import { coverPosition, coverTarget, coverWeapon } from '../ai/field-support'
+import type { FieldTask, Order } from '../ai/companions'
 import { combatBenefits } from '../progression/progression'
 import type { HuntActivity, HuntUse } from '../progression/progression'
 import type { createCampaignMode } from './campaign-mode'
@@ -28,6 +30,7 @@ interface CombatWorld {
   usable(): boolean
   crew():Crew
   assisting(id:HunterId):boolean
+  present(): Partial<Record<HunterId, Point>>
   canHandoff(id: HunterId): boolean
   handoff(id: HunterId): void
   inView(figure: Point & { radius: number }): boolean
@@ -47,6 +50,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   const loadouts = new Map<HunterId, ReturnType<typeof combatBenefits>>()
   const preparations = new Set<string>()
   let uses: HuntActivity['uses'] = {}
+  const support = new Map<HunterId, { cooldown: number; shot: number }>()
+  const supportPoses = new Map<HunterId, CombatPose>()
   let shot = 0
   let mark = 0
   let aiming = false
@@ -68,6 +73,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     if (hunt) for (const id of hunterIds) {
       loadouts.set(id, combatBenefits(campaign.state.progression, id, hunt.site.species))
     }
+    support.clear()
+    supportPoses.clear()
     inventory.reset()
     maneuvers.reset()
     shot = mark = 0
@@ -178,6 +185,44 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
 
   return {
     engaged,
+    fieldTask(id: HunterId, order: Order): FieldTask | undefined {
+      if (!world.usable() || practice() || exploration.hunter.hp <= 0) return
+      const member = exploration.states[id]
+      const leader = exploration.hunter.position
+      if (order === 'investigate') return hunts.investigate(leader, member.position, id)
+      const hunt = hunts.encounter
+      if (order !== 'cover' || !hunt || !world.assisting(id) || !hunt.within(member.position)) return
+      const weapon = coverWeapon(hunt)
+      if (!weapon) return
+      const allies = Object.entries(world.present()).filter(([other]) => other !== id).map(([, point]) => point)
+      const range = Math.min(14, weapons[weapon].reach)
+      const target = coverTarget(hunt, member.position, allies, range)
+      if (!target) {
+        const point = coverPosition(hunt, leader, member.position, allies, range)
+        return point && { point, speed: 5.4, reach: .3, activity: 'Buscando linha de visão' }
+      }
+      const timing = support.get(id) ?? { cooldown: 0, shot: 0 }
+      support.set(id, timing)
+      inventory.equip(id, weapon)
+      const kit = inventory.state(id)
+      exploration.place(id, member.position, Math.atan2(target.x - member.position.x, target.z - member.position.z))
+      if (timing.cooldown === 0) {
+        if (!kit.loads[weapon].rounds) {
+          if (inventory.beginReload(id)) cue('reload', 0, .25)
+        } else if (inventory.fire(id) === 'fired') {
+          timing.cooldown = 1.8
+          timing.shot = .17
+          const hp = target.hp
+          if (hunt.hit(target, weapon, 8) && target.hp < hp) markUse(id, weapon)
+          cue(weapon, 0, .32)
+        }
+      }
+      if (kit.reload > 0) supportPoses.set(id, { clip: 'reload', aiming: true, progress: 1 - kit.reload / kit.reloadLength, weapon })
+      else if (timing.shot > 0) supportPoses.set(id, { clip: 'fire', progress: 1 - timing.shot / .17, weapon })
+      else supportPoses.set(id, { clip: 'aim', progress: 0, weapon })
+      return { point: member.position, speed: 0, reach: 0, activity: kit.reload > 0 ? 'Recarregando' : 'Dando cobertura' }
+    },
+    supportPose(id: HunterId) { return supportPoses.get(id) },
     interactHunt,
     photoSite(){
       if (!engaged() && exploration.hunter.hp > 0 && world.usable()) return hunts.photoSite(exploration.hunter.position)
@@ -198,6 +243,11 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       shot = mark = 0
     },
     prepare(motion: Motion, dt: number, allowActions: boolean): Point | undefined {
+      supportPoses.clear()
+      for (const timing of support.values()) {
+        timing.cooldown = Math.max(0, timing.cooldown - dt)
+        timing.shot = Math.max(0, timing.shot - dt)
+      }
       inventory.update(dt)
       maneuvers.update(dt)
       shot = Math.max(0, shot - dt)

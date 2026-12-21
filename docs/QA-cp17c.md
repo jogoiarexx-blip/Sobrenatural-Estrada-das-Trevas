@@ -1,0 +1,13 @@
+# CP17C — Ordens táticas dos caçadores
+
+- **Investigar pistas:** na área externa de uma caçada, o parceiro procura uma fonte física ainda não registrada, caminha usando a navegação existente e grava a prova pelo sistema de campanha. O alcance de busca é 12 m do líder e 16 m do parceiro; a coleta exige distância máxima de 1,8 m e linha livre. Fontes alternativas narrativas, início da caçada, rituais e recompensas continuam sob controle do jogador.
+- **Dar cobertura:** o parceiro próximo usa a arma fictícia compatível com a fraqueza já ativada. O apoio exige linha de visão e distância segura, verifica aliados na direção do alvo e não dispara em fantasmas, demônios/hospedeiros, criaturas ocultas ou alvos com 24 PV ou menos. Se a linha estiver obstruída, procura um flanco a 4,5 m do líder; sem posição elegível, volta à formação, sem teletransporte. Cada disparo usa munição do próprio arsenal, com intervalo de 1,8 s, dano auxiliar e recarga visual. O apoio não conclui a caçada por conta própria.
+- Resgates, embarque, travessia de interiores e ordens Aguardar/Seguir mantêm prioridade. A ordem não atua durante o treino de combate.
+- Poço Nove: uma gravação de resgate/corrente aguarda a transação anterior terminar antes de gravar sua própria ação; preserva o local capturado e respeita o cancelamento da sessão. Menu: evita criar campanha durante uma transição em andamento; teste de recuperação espera até 20 s pela reinicialização completa, em vez de 5 s.
+- Não foram adicionadas texturas, modelos, sons, dependências ou formato de salvamento. A cobertura usa as animações e o arsenal existentes. A movimentação continua usando o planejador local.
+
+## Verificação
+
+- Typecheck e lint; 239 testes unitários/de integração em 50 arquivos. Chromium: 10 cenários de investigação, recuperação, Poço Nove, embarque, troca e socorro passaram; a cobertura foi aprovada após acrescentar busca de posição lateral. O caso de investigação passou novamente na rodada posterior. A suíte completa do GitHub será executada pela publicação.
+- Pages: 46 arquivos conferidos; tamanho sem manifesto 29.186.364 → 29.189.812 bytes (+3.448).
+- Comparação CP04, seed 1050, viewport 1280×720, perfil baixo, buffer 568×319, Chromium 158/SwiftShader, AMD EPYC 9V45: três amostras de 4 s com 1,5 s de aquecimento por versão, caminhada normal (ordens padrão). Medianas antes → depois: frames 132 → 124; p95 66,6 → 66,7 ms; p99 99,9 → 133,3 ms; chamadas máximas 77 → 77; triângulos máximos 32.218 → 32.218. A mediana de FPS por amostra variou entre 30 e 60; houve piora nas caudas e o teste curto via software não estabelece causalidade. Investigar em sessões mais longas, com ordens ativas e GPU física. GTX 1050 e Android físico não medidos.

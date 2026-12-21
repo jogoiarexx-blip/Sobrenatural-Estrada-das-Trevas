@@ -37,7 +37,7 @@ export function createShaftMode(scene:Scene,box:BoxGeometry,atlas:Texture|undefi
     if (busy) return
     busy=true
     try {
-      const result=await campaign.execute({type:'shaft',room:'galeria',position:{...here()},event})
+      const result=await campaign.execute({type:'shaft',room:'galeria',position:{...here()},event}, true)
       if (signal.aborted) return
       if (result!=='applied') {say('Não foi possível registrar a ação. Tente de novo.');return}
       if (event==='escape') {

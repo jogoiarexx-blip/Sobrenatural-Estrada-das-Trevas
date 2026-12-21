@@ -31,7 +31,8 @@ O CP14 introduziu relações persistentes com facções, reputação regional, c
 
 - CP17A: abertura e interface por toque, com correção do primeiro quadro de Jim ([QA](QA-cp17a.md)).
 - CP17B: primeira melhoria dos modelos procedurais e das animações de Sam e Bob ([QA](QA-cp17b.md)). A equivalência com o GLB de Jim depende de modelos autorais individuais.
-- Próximo: CP17C, participação dos companheiros na investigação e no combate.
+- CP17C: ordens de investigação e cobertura no campo ([QA](QA-cp17c.md)).
+- Próximo: CP17D, reações dos companheiros a ameaças e posicionamento tático mais variado.
 
 ## Primeira fatia jogável prioritária
 

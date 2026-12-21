@@ -5,9 +5,11 @@ import { distance, localPath } from './local-navigation'
 
 export const orders = {
   follow: 'Seguir', hold: 'Aguardar', regroup: 'Reagrupar', vehicle: 'Embarcar',
+  investigate: 'Investigar pistas', cover: 'Dar cobertura',
 } as const
 
 export type Order = keyof typeof orders
+export type FieldTask = { point: Point; speed: number; reach: number; activity: string }
 export type Intent = {
   point: Point
   ground: GroundLayout

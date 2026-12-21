@@ -3,7 +3,7 @@ import { transmit } from '../ui/dispatch'
 import { included } from '../missions/crews'
 import type { Crew } from '../missions/crews'
 import { Companions } from '../ai/companions'
-import type { Intent, Order } from '../ai/companions'
+import type { FieldTask, Intent, Order } from '../ai/companions'
 import { distance } from '../ai/local-navigation'
 import { Recovery, recoveryReach } from '../ai/recovery'
 import { hunterIds, hunterRadius, hunters } from '../characters/exploration'
@@ -139,7 +139,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
     companions.setOrder(id, order)
     if (order !== 'vehicle') reservations.delete(id)
     if (order === 'hold' && recovery.working === id) recovery.cancel()
-    if ((order === 'follow' || order === 'regroup') && seated(id) && !seated(exploration.activeId)) {
+    if ((order === 'follow' || order === 'regroup' || order === 'investigate' || order === 'cover') && seated(id) && !seated(exploration.activeId)) {
       requestedExit.add(id)
     } else {
       requestedExit.delete(id)
@@ -239,7 +239,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
     return destination(id, approach, 7.0, 0.2, car.stopped ? 'Embarcando' : 'A caminho do carro')
   }
 
-  function intentFor(id: HunterId, order: Order): Intent | undefined {
+  function intentFor(id: HunterId, order: Order, field?: (id: HunterId, order: Order) => FieldTask | undefined): Intent | undefined {
     const leader = exploration.activeId
     if (recovery.working === id) return
     if (reserve.has(id) || order === 'hold') return
@@ -289,6 +289,10 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
       return point ? destination(id, point, 6.2, 0.22, 'Atravessando porta') : undefined
     }
     if (wantsCar) return boardIntent(id)
+    if ((order === 'investigate' || order === 'cover') && !shouldBeInside && world.canPlay()) {
+      const task = field?.(id, order)
+      if (task) return destination(id, task.point, task.speed, task.reach, task.activity)
+    }
 
     const { position, facing } = exploration.hunter
     const member = hunterIds.filter(other => other !== leader).indexOf(id)
@@ -310,7 +314,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
         distance(exploration.states[other].position, point) > 0.73))
     if (!goal) return
     if (order === 'regroup' && distance(goal, exploration.states[id].position) < 1.1) companions.setOrder(id, 'follow')
-    return destination(id, goal, order === 'regroup' ? 7.6 : 6.8, 0.67, order === 'regroup' ? 'Reagrupando' : visibility < 0.72 ? 'Seguindo de perto' : 'Seguindo')
+    return destination(id, goal, order === 'regroup' ? 7.6 : 6.8, 0.67, order === 'regroup' ? 'Reagrupando' : order === 'cover' ? 'Buscando linha de visão' : order === 'investigate' ? 'Procurando vestígios' : visibility < 0.72 ? 'Seguindo de perto' : 'Seguindo')
   }
 
   return {
@@ -350,7 +354,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
       if (!pending) pickup = 0
       return pending
     },
-    step(dt: number, sight = 1) {
+    step(dt: number, sight = 1, field?: (id: HunterId, order: Order) => FieldTask | undefined) {
       if (splitPending && canSeparate() && world.canPlay()) {
         form(2)
         transmit('Bob','Vou seguir sozinho. Jim, fique com o Sam.')
@@ -363,7 +367,7 @@ export function createTeamMode(exploration: Exploration, car: TrainingCar, world
         companions.invalidate(result)
         hud.message(`${hunters[result].name} resgatado. 35 PV.`)
       }
-      companions.step(dt, intentFor, seated)
+      companions.step(dt, (id, order) => intentFor(id, order, field), seated)
     },
     playerRecovering() { return recovery.working === exploration.activeId },
     update() {

@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17C: ordens de investigação e cobertura, com registro de vestígios pelo parceiro, munição individual, animações de apoio, validação de linha de visão e preservação dos rituais. Ajuste de concorrência nas gravações do Poço Nove e na recuperação do menu.
+
 - CP17B: aprimoramento procedural de Sam e Bob, com torso arredondado compartilhado, acessórios e rosto detalhados, antebraços articulados e oscilação de corrida diferenciada.
 
 - CP17A: controles por toque divididos em três grupos, barra inferior reservada e equipe separada do objetivo. Atalhos de missão adaptados ao toque, rádio e eventos acessíveis no carro. Jim começa com os braços baixados mesmo antes do primeiro quadro.

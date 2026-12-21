@@ -106,6 +106,7 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   const bind = (id: string, action: () => void) => element(id).addEventListener('click', action, listeners)
 
   fresh.addEventListener('click', () => {
+    if (transitioning || playing) return
     newProfile()
     if (started) void changeProfile(false)
     else void launch()

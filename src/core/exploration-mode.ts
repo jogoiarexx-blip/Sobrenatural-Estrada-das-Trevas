@@ -171,6 +171,7 @@ export function createExplorationMode(
       !roomParty?.inside(exploration.activeId) && !access?.loading,
     crew: () => team!.crew,
     assisting: id => team!.nearby(id,7) && exploration.activeId !== id,
+    present: () => team!.present(),
     canHandoff: id => !team?.isReserve(id) && !car.seatOf(id) && !roomParty?.inside(id),
     handoff: id => select(id, true),
     inView: figure => {
@@ -803,7 +804,7 @@ export function createExplorationMode(
         hunters.views.get(active)!.animate(exploration.hunter.speed, elapsed, pose, motion.crouch && !dodge, pitch,
           strafe ? motion.right : 0, strafe ? motion.forward : 1)
       }
-      team?.step(elapsed, room ? 1 : world?.environment.visibility)
+      team?.step(elapsed, room ? 1 : world?.environment.visibility, combat?.fieldTask)
       if (team) for (const other of hunterIds) {
         const state = exploration.states[other]
         if (other !== id && !team.isReserve(other) && !car.seatOf(other) && state.hp > 0 &&
@@ -811,7 +812,7 @@ export function createExplorationMode(
           const ear = seat ? car.pose : exploration.hunter.position
           const dx = state.position.x-ear.x, dz = state.position.z-ear.z
           const range = Math.hypot(dx,dz)
-          if (range < 44) hunters.views.get(other)!.animate(state.speed, elapsed)
+          if (range < 44) hunters.views.get(other)!.animate(state.speed, elapsed, combat?.supportPose(other))
           if (range < 9 && state.speed > .2 && (partnerStride[other] += elapsed * state.speed) >= 1.45) {
             partnerStride[other] = 0
             const pan = (dx*Math.cos(exploration.yaw) - dz*Math.sin(exploration.yaw)) / Math.max(2,range)

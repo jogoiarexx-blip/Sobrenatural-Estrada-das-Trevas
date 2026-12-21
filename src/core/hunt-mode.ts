@@ -1,8 +1,11 @@
+import { canRecord, investigationSign } from '../ai/field-support'
+import type { FieldTask } from '../ai/companions'
 import { cue } from '../audio/effects'
 import { fieldNotes, remainingSigns, traces } from '../hunts/traces'
 import { crewName, storyCrew } from '../missions/crews'
 import type { Crew } from '../missions/crews'
 import { transmit } from '../ui/dispatch'
+import { hunters } from '../characters/exploration'
 import type { HunterId } from '../characters/exploration'
 import type { HuntActivity } from '../progression/progression'
 import type { Scene } from 'three'
@@ -95,6 +98,20 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
     noticeUntil = performance.now() + 5000
   }
 
+  let nextSearch = 0
+  function record(site: HuntSite, sign: number, actor: HunterId, prefix = '') {
+    const step = storyStep(site)
+    const command: CampaignAction = step >= 0 ? { type: 'story', action: { kind: 'sign', step, sign } }
+      : isGenerated(site)
+      ? { type: 'evidence', id: campaign.offer.id, sign, actor } : { type: 'fixed-evidence', species: site.species, sign, actor }
+    void campaign.execute(command).then(saved => {
+      if (saved !== 'applied') return say('O vestígio ainda não foi salvo. Confira o contrato no diário.')
+      const trace = site.signs![sign]!
+      say(prefix + trace.text)
+      cue(traces[trace.kind].sound, 0, .45)
+    })
+  }
+
   async function pay() {
     const receipt = pending
     if (!receipt) return
@@ -119,6 +136,21 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       if (site && storyStep(site)<0 && !completed(site) && site.signs) return {site,mask:seen(site)}
     },
     get encounter() { return encounter },
+    investigate(leader: Point, member: Point, actor: HunterId): FieldTask | undefined {
+      if (!campaign.ready || campaign.busy || encounter || pending) return
+      const site = near(leader)
+      if (!site || completed(site) || crewBlock(site)) return
+      const index = investigationSign(site, seen(site), leader, member)
+      if (index === undefined) return
+      const clue = site.signs![index]!
+      const arrived = canRecord(member, clue.at, ground)
+      if (arrived && performance.now() >= nextSearch) {
+        nextSearch = performance.now() + 1200
+        record(site, index, actor, hunters[actor].name + ': ')
+      }
+      return { point: arrived ? member : clue.at, speed: 5.2, reach: arrived ? 0 : .35,
+        activity: arrived ? 'Registrando vestígio' : 'Investigando vestígio' }
+    },
     interact(point: Point, ghostReady: boolean, actor: HunterId, rite = 1) {
       if (encounter) {
         encounter.counter(point, rite)
@@ -132,17 +164,7 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       }
       if (!candidate.site) return false
       if (candidate.sign !== undefined) {
-        const { site, sign } = candidate
-        const step = storyStep(site)
-        const command: CampaignAction = step >= 0 ? { type: 'story', action: { kind: 'sign', step, sign } }
-          : isGenerated(site)
-          ? { type: 'evidence', id: campaign.offer.id, sign, actor } : { type: 'fixed-evidence', species: site.species, sign, actor }
-        void campaign.execute(command).then(saved => {
-          if (saved !== 'applied') return say('O vestígio ainda não foi salvo. Confira o contrato no diário.')
-          const trace = site.signs![sign]!
-          say(trace.text)
-          cue(traces[trace.kind].sound, 0, .45)
-        })
+        record(candidate.site, candidate.sign, actor)
         return false
       }
       encounter = new HuntEncounter(candidate.site, ground)
