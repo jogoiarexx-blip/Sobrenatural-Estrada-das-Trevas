@@ -41,7 +41,7 @@ export function createDepthMode(scene:Scene, box:BoxGeometry, campaign:ReturnTyp
     busy=true
     field.focus()
     try {
-      const result=await campaign.execute({type:'circuit',bit:target.bit,position,room:'galeria'})
+      const result=await campaign.execute({type:'circuit',bit:target.bit,position,room:'galeria'}, true)
       if (signal.aborted) return
       if (result==='applied') {
         if (target.bit===4) {cue('success');field.finish();say('Bombas ligadas. O ruído parou.')}

@@ -23,13 +23,14 @@ it('a montagem parcelada mantém todas as instâncias e libera lotes ao cancelar
     return records
   }
   try {
-    for (const row of [0, -3, -8, -12]) {
-      const definition = world.sectors.find(sector => sector.row === row)!
+    for (const definition of world.sectors) {
       const immediate = views.build(definition)
       const task = views.prepare(definition)
       let result = task.next(), slices = 0
       while (!result.done) { slices++; result = task.next() }
       expect(slices).toBeGreaterThan(10)
+      // The builder should yield for local structures, not the entire map.
+      expect(slices).toBeLessThan(45)
       expect(instances(result.value.group)).toEqual(instances(immediate.group))
       expect(result.value.estimatedBytes).toBeGreaterThan(0)
       immediate.dispose()

@@ -78,6 +78,8 @@ test('Ramal azul primeiro • o barulho atrai o Cego e os botões funcionam em t
   await lever.click()
   await expect(m).toHaveAttribute('data-circuit','3')
   await approachSwitch(page)
+  await expect(lever).toHaveText('Baixar a chave geral')
+  await expect(lever).toBeEnabled()
   await lever.click()
   await expect(m).toHaveAttribute('data-circuit','7')
   await expect(m).toHaveAttribute('data-shadow','faded')

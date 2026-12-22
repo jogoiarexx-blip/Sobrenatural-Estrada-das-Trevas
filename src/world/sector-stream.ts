@@ -3,7 +3,7 @@ import type { SectorDef } from '../data/manifests'
 import { budgets } from '../performance/budgets'
 import { createDemoSector } from './demo-sector'
 import type { SceneResources } from './scene-resources'
-import { sectorRow, seamRow, selectSectors } from './sector-selection'
+import { sectorRow, seamRow, selectSectors, prefetchRow, criticalSector } from './sector-selection'
 
 export interface SectorVisual {
   group: ReturnType<typeof createDemoSector>['group']
@@ -33,6 +33,8 @@ export class SectorStream {
   private route = NaN
   private seam = NaN
   private work = 0
+  private cancelled = 0
+  private hits = 0
   private interior = false
   private readonly byRow: Map<number, SectorDef>
 
@@ -54,12 +56,20 @@ export class SectorStream {
   get cachedCount(): number { return this.cache.size }
   get backlog(): number { return this.queue.length }
   get lastWorkMs(): number { return this.work }
+  get urgentBacklog(): number {
+    return this.queue.filter(def => criticalSector(def.row,this.row,this.seam,this.predicted)).length
+  }
+  get cancelledTasks(): number { return this.cancelled }
+  get cacheHits(): number { return this.hits }
 
   private cancelPending() {
     const pending = this.pending
     this.pending = undefined
     // return() executes the builder's finally block, releasing partial batches.
-    pending?.task.return(undefined as never)
+    if (pending) {
+      this.cancelled++
+      pending.task.return(undefined as never)
+    }
   }
 
   private retain(id: string, visual: SectorVisual) {
@@ -91,8 +101,9 @@ export class SectorStream {
 
   update(z: number, direction: number, nextZ?: number, far = 430,frustum?:Frustum, slowFrame=false, interior=false): void {
     const row = sectorRow(z)
-    const heading = Math.sign(direction)
-    const predicted = sectorRow(z + direction * 2.5)
+    const velocity = interior ? 0 : direction
+    const heading = Math.sign(velocity)
+    const predicted = prefetchRow(z, velocity)
     const route = nextZ === undefined ? 0 : Math.sign(nextZ - z)
     const seam = seamRow(z)
     if (seam !== this.seam || route !== this.route || row !== this.row || heading !== this.direction || predicted !== this.predicted) {
@@ -101,12 +112,13 @@ export class SectorStream {
       this.row = row
       this.direction = heading
       this.predicted = predicted
-      this.desired = selectSectors(this.sectors, z, direction, nextZ)
+      this.desired = selectSectors(this.sectors, z, velocity, nextZ)
       const keep = new Set(this.desired.map(sector => sector.id))
       for (const definition of this.desired) {
         const cached = this.cache.get(definition.id)
         if (!cached) continue
         this.cache.delete(definition.id)
+        this.hits++
         this.bytes -= cached.bytes
         this.active.set(definition.id, cached.visual)
         if (!interior) this.scene.add(cached.visual.group)
@@ -117,8 +129,18 @@ export class SectorStream {
         this.active.delete(id)
       }
       this.queue = this.desired.filter(sector => !this.active.has(sector.id))
-      if (this.pending && (!keep.has(this.pending.id) ||
-          !this.isReady(z,18) && this.pending.id !== this.queue[0]?.id)) this.cancelPending()
+      if (this.pending && !keep.has(this.pending.id)) this.cancelPending()
+    }
+    // When the corridor becomes urgent, interrupt only an unrelated task.
+    // A partially built critical sector continues unless the current seam
+    // itself is missing; this avoids repeated cancellation on speed changes.
+    const critical = (def: SectorDef) => criticalSector(def.row,row,seam,predicted)
+    const immediate = this.queue.find(def => def.row === row || def.row === seam)
+    const urgent = this.queue.some(critical)
+    if (this.pending) {
+      const pendingDef = this.queue.find(def => def.id === this.pending!.id)
+      if (!pendingDef || immediate && pendingDef.id !== immediate.id ||
+          (urgent || interior) && !critical(pendingDef)) this.cancelPending()
     }
 
     const start = performance.now()
@@ -126,11 +148,18 @@ export class SectorStream {
     // partial sector as ready: movement keeps using the existing safety gate.
     // Slow rendering only throttles background prefetch, never the sector
     // under the hunter or the seam directly ahead.
-    const urgent = !this.isReady(z,18)
-    const budget = slowFrame && !urgent ? 1 : budgets.sectorWorkMs
-    while (this.queue.length && performance.now() - start < budget) {
+    let advanced = false
+    while (this.queue.length) {
+      // In interiors only prepare the exit and its immediate seam. On slow
+      // or coarse clocks, guarantee one cooperative step even if budget is
+      // already exhausted at the first clock read.
       const index = this.pending ? this.queue.findIndex(item => item.id === this.pending!.id) : 0
       const definition = this.queue[index]!
+      const priority = critical(definition)
+      if (interior && !priority) break
+      const budget = slowFrame && !priority ? 1 : budgets.sectorWorkMs
+      if (performance.now() - start >= budget && advanced) break
+      advanced = true
       if (this.options.prepare) {
         this.pending ??= { id: definition.id, task: this.options.prepare(definition) }
         const result = this.pending.task.next()
@@ -171,6 +200,7 @@ export class SectorStream {
     this.row = NaN
     this.direction = this.route = this.seam = NaN
     this.work = 0
+    this.cancelled = this.hits = 0
     this.interior = false
     this.predicted = NaN
     this.desired = []

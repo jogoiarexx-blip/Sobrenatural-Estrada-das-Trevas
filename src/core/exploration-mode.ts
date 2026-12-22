@@ -409,6 +409,7 @@ export function createExplorationMode(
   let engineInterval = 0
   const heard = {bob:new Set<number>(), partners:new Set<number>()}
   let braking = false
+  let streamStops = 0
   let interactHeld = false
   let doorHeld = false
   let carLook = 0
@@ -833,8 +834,14 @@ export function createExplorationMode(
       if (!canDrive) car.speed = 0
       const x = car.pose.x
       const z = car.pose.z
-      const impact = car.step(id, canDrive && seat && !team?.waitingForPickup() ? motion.forward : 0, seat ? motion.right : 0, elapsed, pose =>
-        carBlocked(pose) || (!!world && !world.stream.isReady(pose.z, 2.6)), services?.speedFactor,
+      const impact = car.step(id, canDrive && seat && !team?.waitingForPickup() ? motion.forward : 0, seat ? motion.right : 0, elapsed, pose => {
+        if (carBlocked(pose)) return true
+        if (world && !world.stream.isReady(pose.z, 2.6)) {
+          streamStops++
+          return true
+        }
+        return false
+      }, services?.speedFactor,
         campaign && seat === 'driver' && motion.right ? steeringFactor(campaign.state.progression, id) : 1,
       world?.environment.grip)
       const metres = Math.hypot(car.pose.x - x, car.pose.z - z)
@@ -1033,6 +1040,7 @@ export function createExplorationMode(
         refreshAction()
         metrics.dataset.flashlight = String(flashlight.visible)
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
+        metrics.dataset.streamStops = String(streamStops)
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)
         metrics.dataset.hunter = exploration.activeId
         metrics.dataset.x = (seat ? car.pose.x : position.x).toFixed(2)

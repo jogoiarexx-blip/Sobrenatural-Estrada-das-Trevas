@@ -12,12 +12,22 @@ export function seamRow(z: number) {
   return left!==current?left:right!==current?right:current
 }
 
+// Predict the travel corridor rather than just the next seam. Never request
+// additional sectors outside the existing window; the horizon is bounded.
+export function prefetchRow(z: number, velocity: number): number {
+  const lead = Math.min(budgets.sectorSize, 18 + Math.abs(velocity) * 4)
+  return sectorRow(z + Math.sign(velocity) * lead)
+}
+export function criticalSector(row: number, current: number, seam: number, predicted: number): boolean {
+  return row === seam || row >= Math.min(current, predicted) && row <= Math.max(current, predicted)
+}
+
 export function selectSectors(sectors: readonly SectorDef[], z: number, direction: number, nextZ?: number): SectorDef[] {
   const current = sectorRow(z)
   const route = nextZ === undefined ? 0 : Math.sign(nextZ - z)
   const seam=seamRow(z)
   const ahead = current + (Math.sign(direction) || route)
-  const predicted = sectorRow(z + direction * 2.5)
+  const predicted = prefetchRow(z, direction)
   return sectors.filter(sector => Math.abs(sector.row - current) <= budgets.farSectors)
     .sort((first, second) => priority(first.row) - priority(second.row) || first.row - second.row)
 
@@ -25,8 +35,8 @@ export function selectSectors(sectors: readonly SectorDef[], z: number, directio
     const distance = Math.abs(row - current)
     if (distance === 0) return 0
     if (row === seam) return .5
-    if (row === ahead) return 1
-    if (row === predicted) return 1.5
+    if (criticalSector(row,current,seam,predicted)) return 1 + distance * .1
+    if (row === ahead) return 1.5
     if (route && row === current + route) return 1.75
     return distance + 1 - (Math.sign(row - current) === Math.sign(direction) ? 0.25 : 0)
   }

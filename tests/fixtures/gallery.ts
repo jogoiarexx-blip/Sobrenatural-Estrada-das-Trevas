@@ -16,6 +16,8 @@ export async function enter(page:Page,powered=false) {
   await page.goto('./?jogar=1')
   const metrics=page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-ready','true',{timeout:25000})
+  await expect(page.locator('#status')).toHaveClass(/scene-ready/,{timeout:25000})
+  await expect(page.locator('#game-interface:not([inert])')).toBeVisible()
   await page.locator('#viewport canvas').focus()
   await page.keyboard.press('KeyN')
   await page.locator('#side-tab').click()

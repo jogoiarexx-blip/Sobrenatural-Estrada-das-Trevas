@@ -26,6 +26,8 @@ Medição local com o GLB, passo de 1/60 s e 100 quadros após estabilização. 
 
 ### Recuperação e streaming
 
+CP17I: a fila mantém a janela de nove setores e o cache de quatro. A faixa crítica inclui a emenda de 18 m e o corredor projetado por 4 s de velocidade longitudinal (limitado a 128 m). Tarefas críticas mantêm a montagem; uma tarefa secundária pode ceder ao corredor ou à saída do interior. O índice de prédios por linha usa a mesma atribuição de centro das malhas anteriores. O jogo registra paradas do sedã por falta de setor, cancelamentos, reuso do cache e fila crítica.
+
 CP17H: cada criatura mantém um lote dinâmico de três instâncias (torso e braços), reduzido a uma fora do detalhe próximo. O sedã distante usa nove cuboides com cores por instância. A cadência visual de companheiros é reduzida a 15/8 Hz a partir de 12/28 m, com retorno imediato ao combate e sem alterar sua simulação.
 
 CP17G: o renderer prepara as variantes com e sem lanterna e usa o grupo real do interior como alvo de compilação antes de inseri-lo na cena. O orçamento de espera é compartilhado entre variantes (5 s na abertura, 2,4 s no portal). Os setores externos permanecem montados para a saída, mas não são filtrados/desenhados enquanto a câmera está no espaço interno. [Medições](QA-cp17g.md).

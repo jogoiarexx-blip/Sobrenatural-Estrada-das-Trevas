@@ -89,6 +89,7 @@ it('reutiliza o cache na volta e expulsa o setor menos usado pelo limite de byte
     stream.update(0, 0)
     expect(scene.children[0]).toBe(original)
     expect(build).toHaveBeenCalledTimes(2)
+    expect(stream.cacheHits).toBe(1)
     stream.update(2560, 0)
     expect(disposed).toContain('10')
     expect(disposed).not.toContain('0')
@@ -194,4 +195,61 @@ it('mantém a saída pronta sem filtrar o exterior até retornar do interior',()
     expect(updateDetail).toHaveBeenCalled()
     expect(stream.isReady(0)).toBe(true)
   } finally {stream.dispose();resources.dispose()}
+})
+
+it('antecipa o corredor a 15 m/s e interrompe só a montagem de fundo obsoleta',()=>{
+  const scene=new Scene(), resources=createSceneResources(new Texture())
+  const started:number[]=[], aborted:number[]=[]
+  const prepare=function*(definition:typeof world.sectors[number]):SectorTask {
+    started.push(definition.row)
+    let complete=false
+    const group=new Group()
+    try {
+      yield; yield
+      complete=true
+      return {group,updateDetail(){},dispose(){group.removeFromParent()}}
+    } finally {if(!complete) aborted.push(definition.row)}
+  }
+  const stream=new SectorStream(scene,world.sectors,resources,undefined,{prepare})
+  let time=0
+  const now=vi.spyOn(performance,'now').mockImplementation(()=>++time)
+  try{
+    for(let i=0;i<4;i++) stream.update(0,0)
+    expect(started).toEqual([0,-1])
+    expect(stream.isReady(0)).toBe(true)
+    stream.update(0,15,undefined,430,undefined,true)
+    expect(aborted).toEqual([-1])
+    expect(started).toEqual([0,-1,1])
+    expect(stream.urgentBacklog).toBe(1)
+    // Speed fluctuations do not restart the already critical neighbor.
+    stream.update(0,14,undefined,430,undefined,true)
+    stream.update(0,15,undefined,430,undefined,true)
+    expect(stream.isReady(128)).toBe(true)
+    expect(stream.urgentBacklog).toBe(0)
+    expect(stream.cancelledTasks).toBe(1)
+    expect(stream.size).toBe(2)
+  }finally{now.mockRestore();stream.dispose();resources.dispose()}
+})
+
+it('avança ao menos uma etapa em relógio grosseiro e não monta fundo no interior',()=>{
+  const scene=new Scene(), resources=createSceneResources(new Texture())
+  const built:number[]=[]
+  const stream=new SectorStream(scene,world.sectors,resources,definition=>{
+    built.push(definition.row)
+    const group=new Group()
+    return {group,updateDetail(){},dispose(){group.removeFromParent()}}
+  })
+  let time=0
+  const now=vi.spyOn(performance,'now').mockImplementation(()=>time+=5)
+  try{
+    for(let i=0;i<8;i++) stream.update(55,0,undefined,430,undefined,true,true)
+    expect(built).toEqual([0,1])
+    expect(stream.isReady(55,18)).toBe(true)
+    expect(stream.urgentBacklog).toBe(0)
+    expect(stream.backlog).toBeGreaterThan(0)
+    expect(scene.children).toHaveLength(0)
+    stream.update(55,0,undefined,430,undefined,true,false)
+    expect(built).toHaveLength(3)
+    expect(scene.children).toHaveLength(3)
+  }finally{now.mockRestore();stream.dispose();resources.dispose()}
 })

@@ -12,6 +12,7 @@ import type { BufferGeometry, Material } from 'three'
 import type { SectorDef } from '../../data/manifests'
 import { surface } from '../surface-atlas'
 import { budgets } from '../../performance/budgets'
+import { sectorRow } from '../sector-selection'
 import type { SceneResources } from '../scene-resources'
 import type { SectorVisual, SectorTask } from '../sector-stream'
 import type { Rectangle } from '../training-ground'
@@ -45,6 +46,21 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
   surface(paving, resources.surfaces, 'plaster', 2)
   const places = regional ? allLandmarks : landmarks
   const structures = regional ? [...buildings, ...extensionBuildings] : buildings
+  // Geometry ownership uses the same half-open interval as sectorRow. Avoid
+  // iterating (and yielding for) every building in the region for each sector.
+  const structuresByRow = new Map<number, (typeof structures)[number][]>()
+  for (const building of structures) {
+    const row = sectorRow((building.bounds.minZ + building.bounds.maxZ) / 2)
+    let local = structuresByRow.get(row)
+    if (!local) structuresByRow.set(row, local = [])
+    local.push(building)
+  }
+  const mainRoad = regional ? rectangle(0, (streets[0]!.maxZ + regionalPavement.minZ) / 2, 10, streets[0]!.maxZ - regionalPavement.minZ) : streets[0]!
+  // The northern connection in Blackwood already exists in streets.
+  const sideRoads = regional ? districtRoads.filter(box => !streets.slice(1).some(street =>
+    street.minX <= box.minX && street.maxX >= box.maxX - 1 && street.minZ <= box.minZ && street.maxZ >= box.maxZ)) : []
+  const roadBoxes = [mainRoad, ...streets.slice(1), ...sideRoads, ...(regional?laybys:[]),
+    ...(regional?[rectangle(-7.75,-1402.5,5.5,14)]:[]), ...places.map(place => place.lot)]
   const labels = [
     ...places.map(place => ({ text: place.sign, width: place.id === 'cabana' ? 5 : 8 })),
     ...(regional ? counters.map(id=>({text:squareSites[id].name.toUpperCase(),width:5.45})):[]),
@@ -135,11 +151,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
     let completed = false
     try {
       const filters:{mesh:InstancedMesh; filter:ReturnType<typeof instanceFilter>}[]=[]
-      const mainRoad = regional ? rectangle(0, (streets[0]!.maxZ + regionalPavement.minZ) / 2, 10, streets[0]!.maxZ - regionalPavement.minZ) : streets[0]!
-      // The northern connection in Blackwood already exists in streets.
-      const sideRoads = regional ? districtRoads.filter(box => !streets.slice(1).some(street =>
-        street.minX <= box.minX && street.maxX >= box.maxX - 1 && street.minZ <= box.minZ && street.maxZ >= box.maxZ)) : []
-      const roadParts = [mainRoad, ...streets.slice(1), ...sideRoads, ...(regional?laybys:[]), ...(regional?[rectangle(-7.75,-1402.5,5.5,14)]:[]), ...places.map(place => place.lot)].flatMap(box => {
+      const roadParts = roadBoxes.flatMap(box => {
         const clipped = clip(box)
         if (!clipped) return []
         const { minX, maxX, minZ, maxZ } = clipped
@@ -223,11 +235,10 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
       const roofs: Part[] = []
       const windows: Part[] = []
       const doors: Part[] = []
-      for (const building of structures) {
+      for (const building of structuresByRow.get(definition.row) ?? []) {
         yield
         const box = building.bounds
         const z = (box.minZ + box.maxZ) / 2
-        if (z < center - size / 2 || z >= center + size / 2) continue
         const x = (box.minX + box.maxX) / 2
         const width = box.maxX - box.minX
         const depth = box.maxZ - box.minZ

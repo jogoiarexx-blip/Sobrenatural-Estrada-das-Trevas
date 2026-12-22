@@ -93,7 +93,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       let cachedSectors = 0, cacheBytes = 0
       const cities = new Set<string>()
       let streamGaps = 0
-      let maxGeometries=0,maxTextures=0,maxPrograms=0,maxBacklog=0,maxWorkMs=0
+      let maxGeometries=0,maxTextures=0,maxPrograms=0,maxBacklog=0,maxWorkMs=0,maxUrgent=0
       const resourceSamples:{ms:number;geometries:number;textures:number;programs:number;heap:number|null;cache:number}[]=[]
       let nextResourceSample=0
       let stoppedAtEnd = false
@@ -142,6 +142,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
             maxTextures=Math.max(maxTextures,Number(metrics.dataset.textures)||0)
             maxPrograms=Math.max(maxPrograms,Number(metrics.dataset.programs)||0)
             maxBacklog=Math.max(maxBacklog,Number(metrics.dataset.streamBacklog)||0)
+            maxUrgent=Math.max(maxUrgent,Number(metrics.dataset.streamUrgent)||0)
             maxWorkMs=Math.max(maxWorkMs,Number(metrics.dataset.streamWorkMs)||0)
             cachedSectors = Math.max(cachedSectors, Number(metrics.dataset.cachedSectors) || 0)
             cacheBytes = Math.max(cacheBytes, Number(metrics.dataset.sectorCacheBytes) || 0)
@@ -192,6 +193,10 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         frames: intervals.length,
         visitedCities: regional ? Array.from(cities) : undefined,
         streamGaps: regional ? streamGaps : undefined,
+        streamStops: regional ? Number(metrics.dataset.streamStops)||0 : undefined,
+        streamUrgent: maxUrgent,
+        streamCancelled: Number(metrics.dataset.streamCancelled)||0,
+        streamCacheHits: Number(metrics.dataset.streamCacheHits)||0,
         gpsArrived: regional ? !metrics.dataset.gpsNext : undefined,
         rain: mode === 'CP12' ? rainyFrames : undefined,
         weather: mode === 'CP12' ? Array.from(weather) : undefined,
@@ -227,6 +232,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     if (regional && sampleMs >= 120_000) {
       expect(stats.visitedCities).toEqual(['blackwood', 'silent-creek', 'raven-falls'])
       expect(stats.streamGaps).toBe(0)
+      expect(stats.streamStops).toBe(0)
       expect(stats.gpsArrived).toBe(true)
       if (mode === 'CP12') {
         expect(stats.weather).toContain('storm')
