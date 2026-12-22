@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { InstancedMesh, Texture } from 'three'
+import { InstancedMesh, Scene, Texture } from 'three'
 import type { Group } from 'three'
 import { createSceneResources } from '../../src/world/scene-resources'
 import { createBlackwoodViews } from '../../src/world/blackwood/sector-view'
@@ -32,6 +32,19 @@ it('a montagem parcelada mantém todas as instâncias e libera lotes ao cancelar
       // The builder should yield for local structures, not the entire map.
       expect(slices).toBeLessThan(45)
       expect(instances(result.value.group)).toEqual(instances(immediate.group))
+      const scene = new Scene()
+      const root = result.value.group
+      scene.add(root)
+      const floor = root.children[0]!
+      const expected = root.matrix.clone().multiply(floor.matrix)
+      const recalculate = vi.spyOn(floor,'updateMatrix')
+      scene.updateMatrixWorld(true)
+      root.removeFromParent()
+      scene.add(root)
+      scene.updateMatrixWorld(true)
+      expect(floor.matrixWorld.equals(expected)).toBe(true)
+      expect(recalculate).not.toHaveBeenCalled()
+      recalculate.mockRestore()
       expect(result.value.estimatedBytes).toBeGreaterThan(0)
       immediate.dispose()
       result.value.dispose()

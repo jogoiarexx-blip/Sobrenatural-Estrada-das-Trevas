@@ -506,6 +506,13 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         })))
       yield
 
+      // The stream attaches sectors directly to the identity scene, even
+      // after cache reuse. LOD, tint and instance buffers remain dynamic.
+      root.updateMatrixWorld(true)
+      root.traverse(node => {
+        node.matrixAutoUpdate = false
+        node.matrixWorldAutoUpdate = false
+      })
       completed = true
       return {
         group: root,

@@ -13,6 +13,12 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
   const batch = new InstancedMesh(resources.box, paint, (parked.length + life.traffic.length) * 16 + life.residents.length * 16)
   batch.instanceMatrix.setUsage(DynamicDrawUsage)
   batch.frustumCulled = false
+  // Allocate colours before warm-up so the very first visible car uses
+  // the same shader variant. Remember each slot across culling and LOD changes.
+  const shades = new Int32Array(batch.count).fill(-1)
+  batch.setColorAt(0,new Color())
+  batch.instanceColor!.setUsage(DynamicDrawUsage)
+  let firstMatrix = Infinity, lastMatrix = -1, firstColor = Infinity, lastColor = -1
   batch.count = 0
   const part = new Object3D()
   const tint = new Color()
@@ -22,8 +28,31 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
     part.rotation.z = tilt
     part.scale.set(w,h,d)
     part.updateMatrix()
-    batch.setMatrixAt(batch.count, part.matrix)
-    batch.setColorAt(batch.count++, tint.setHex(color))
+    const index = batch.count++
+    const data = batch.instanceMatrix.array, next = part.matrix.elements
+    for (let i=0;i<16;i++) {
+      if (data[index*16+i] === Math.fround(next[i]!)) continue
+      batch.setMatrixAt(index,part.matrix)
+      firstMatrix = Math.min(firstMatrix,index)
+      lastMatrix = index
+      break
+    }
+    if (shades[index] !== color) {
+      shades[index] = color
+      batch.setColorAt(index,tint.setHex(color))
+      firstColor = Math.min(firstColor,index)
+      lastColor = index
+    }
+  }
+  function upload(attribute: typeof batch.instanceMatrix, first:number, last:number) {
+    if (last < 0) return
+    // A hidden batch may still have a pending upload from an earlier frame.
+    const pending = attribute.updateRanges[0]
+    const start = Math.min(first*attribute.itemSize, pending?.start ?? Infinity)
+    const end = Math.max((last+1)*attribute.itemSize, pending ? pending.start+pending.count : 0)
+    attribute.clearUpdateRanges()
+    attribute.addUpdateRange(start,end-start)
+    attribute.needsUpdate = true
   }
   function sedan(x: number, z: number, color: number, parkedCar: boolean, close: boolean, braking = false) {
     function panel(a: number, y: number, b: number, w: number, h: number, d: number, shade: number) {
@@ -56,6 +85,8 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
       batch.count = counts.residents = counts.traffic = counts.parked = counts.alarmed = 0
       batch.visible = false
       if (inside) return
+      firstMatrix = firstColor = Infinity
+      lastMatrix = lastColor = -1
       for (const p of parked) {
         const distance = Math.hypot(x-p.x,z-p.z)
         if (distance > 82 || !ready(p.z)) continue
@@ -110,11 +141,8 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
       }
       if (batch.count) {
         batch.visible = true
-        for(const attribute of [batch.instanceMatrix,batch.instanceColor!]) {
-          attribute.clearUpdateRanges()
-          attribute.addUpdateRange(0,batch.count*attribute.itemSize)
-          attribute.needsUpdate=true
-        }
+        upload(batch.instanceMatrix,firstMatrix,lastMatrix)
+        upload(batch.instanceColor!,firstColor,lastColor)
       }
     },
     dispose() { scene.remove(batch); batch.dispose(); paint.dispose() },

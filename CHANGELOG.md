@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17L reduz testes de visibilidade, conserva as transformações dos setores estáticos e evita reenvios de posições e cores idênticas no trânsito.
+
 - CP17K acrescenta dois postos com lojas, a Prisão do Desfiladeiro, o caso persistente O nome apagado, faróis automáticos, lanterna com foco variável e efeitos de combate em lote.
 
 - CP17J: neblina baixa nas superfícies externas, estrelas procedurais, luz direcional adaptada ao anoitecer e à noite, reflexo analítico dependente do clima e brilho do asfalto molhado. Uniformes compartilhados e reinício dos efeitos externos ao entrar em cômodos. Sem novas texturas ou passes.
