@@ -1,3 +1,4 @@
+import { prisonPlan } from "./prison"
 import { cabinets, end, walls } from '../../mine/depths'
 import { siteUrl } from '../../data/manifests'
 import type { GroundLayout, Point, Rectangle } from '../training-ground'
@@ -35,8 +36,8 @@ const color = (value: unknown): value is number => within(value, 0, 0xffffff) &&
 
 export function parseInterior(raw: unknown, place: Landmark): Interior {
   if (!isObject(raw) || raw.schemaVersion !== 1 || raw.id !== place.id ||
-      !within(raw.width, 6, 24) || !within(raw.depth, 6, 18) || !within(raw.height, 2.6, 5) ||
-      !color(raw.walls) || !color(raw.floor) || !Array.isArray(raw.furniture) || raw.furniture.length > 24) throw invalid()
+      !within(raw.width, 6, place.id === 'prisao' ? 34 : 24) || !within(raw.depth, 6, place.id === 'prisao' ? 50 : 18) || !within(raw.height, 2.6, 5) ||
+      !color(raw.walls) || !color(raw.floor) || !Array.isArray(raw.furniture) || raw.furniture.length > (place.id === 'prisao' ? 72 : 24)) throw invalid()
   const { width, depth, height } = raw
   const bounds = rectangle(0, 0, width, depth)
   const obstacles: Rectangle[] = []
@@ -80,7 +81,10 @@ export function parseInterior(raw: unknown, place: Landmark): Interior {
 }
 
 export async function loadInterior(place: Landmark, signal: AbortSignal): Promise<Interior> {
+  if (place.id === 'prisao') return parseInterior(prisonPlan().data, place)
   const response = await fetch(siteUrl(place.interiorPath ?? `assets/world/blackwood/${place.id}-interior.json`), { signal })
   if (!response.ok) throw new Error('O interior está indisponível.')
-  return parseInterior(await response.json(), place)
+  const raw = await response.json()
+  if ((place.id === 'vale' || place.id === 'ponte') && raw?.id === 'posto') raw.id = place.id
+  return parseInterior(raw, place)
 }

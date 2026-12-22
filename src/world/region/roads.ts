@@ -6,7 +6,7 @@ import { rescueStop } from '../../missions/road-rescue'
 import { receivers } from '../../missions/crews'
 import { rectangle } from '../blackwood/layout'
 import type { Point } from '../training-ground'
-import { cityNames, districtNames, districtPlaces, regionalPlaces, towns } from './places'
+import { cityNames, districtNames, districtPlaces, regionalPlaces, roadside, towns } from './places'
 
 export interface RoadNode extends Point {
   name: string
@@ -76,6 +76,12 @@ export const roadNodes = {
   farm: { x: 21, z: -852, name: 'Fazenda Holloway' },
   'silent-creek': { x: lane, z: towns['silent-creek'].z, name: cityNames['silent-creek'] },
   bar: { x: 17, z: -922, name: 'Bar do Riacho' },
+  valeIn: access(-749, 'Entrada do Vale'),
+  vale: {x:20,z:-749,name:'Posto do Vale · Conveniência'},
+  prisonIn: access(-1069, 'Acesso à prisão'),
+  prisao: {x:30,z:-1069,name:'Prisão do Desfiladeiro'},
+  ponteIn: access(-1199, 'Entrada do posto da Ponte'),
+  ponte: {x:20,z:-1199,name:'Posto da Ponte · Conveniência'},
   cemeteryIn: access(-1000, 'Entrada do cemitério'),
   cemetery: { x: -7.5, z: -1000, name: 'Cemitério da Colina' },
   churchIn: access(-959, 'Entrada da igreja'),
@@ -99,8 +105,8 @@ export const roadNodes = {
 
 export type RoadNodeId = keyof typeof roadNodes
 const highway: readonly RoadNodeId[] = [
-  'north', 'maraIn', 'mailIn', 'watchIn', 'curve', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'groveIn', 'bunkerIn', 'cabana', 'junction', 'overlook', 'farmIn', 'irisIn', 'silent-creek',
-  'churchIn', 'cemeteryIn', 'lakeOut', 'bridge', 'ascent', 'refuge', 'squareIn', 'raven-falls', 'railIn', 'mineIn', 'galleryIn', 'railOut', 'end',
+  'north', 'maraIn', 'mailIn', 'watchIn', 'curve', 'motelIn', 'cedarsIn', 'cedarsOut', 'blackwood', 'groveIn', 'bunkerIn', 'cabana', 'junction', 'overlook', 'valeIn', 'farmIn', 'irisIn', 'silent-creek',
+  'churchIn', 'cemeteryIn', 'lakeOut', 'prisonIn', 'ponteIn', 'bridge', 'ascent', 'refuge', 'squareIn', 'raven-falls', 'railIn', 'mineIn', 'galleryIn', 'railOut', 'end',
 ]
 const dirtLinks = [
   ['junction', 'westNorth'], ['westNorth', 'westCreek'], ['westCreek', 'silent-creek'],
@@ -116,6 +122,7 @@ const sideLinks = [
   ['railIn','railSouth'], ['railSouth','railPark'], ['railPark','railNorth'], ['railNorth','railOut'],
 ] as const
 const parkingLinks = [
+  ['valeIn','vale'], ['ponteIn','ponte'], ['prisonIn','prisao'],
   ['groveTurn','pineVillage'], ['waterTurn','waterVillage'], ['furnaceTurn','foundry'],
   ['squareIn','square'], ['stationIn','station'], ['mineIn','mine'], ['galleryIn','gallery'],
   ['irisIn','iris'], ['farmIn','farm'], ['silent-creek','bar'], ['churchIn','church'], ['cemeteryIn','cemetery'],
@@ -145,7 +152,7 @@ export const dirtRoads = roads.filter(edge => edge.dirt).map(({ from, to }) => {
 
 export const destinations = [
   'blackwood', 'mara', 'bunker', 'motel', 'posto', 'mercado', 'radio', 'leal', 'cabana', 'silent-creek', 'farm', 'iris', 'bar', 'church', 'cemetery', 'pousada',
-  'pineVillage', 'waterVillage', 'foundry',
+  'pineVillage', 'waterVillage', 'foundry', 'vale', 'ponte', 'prisao',
   'raven-falls', 'refuge', 'square', 'station', 'mine', 'gallery', 'garagem', 'east', 'west', 'motelIn', 'curve', 'watch', 'overlook', 'ascent', 'mailWest', 'mailEast',
 ] as const satisfies readonly RoadNodeId[]
 export type Destination = (typeof destinations)[number]
@@ -158,7 +165,7 @@ export const routeSigns = [
   { x: 7.5, z: -1450, name: 'Serra · Leste' },
   { x: 7.5, z: -550, name: 'Silent Creek / Raven Falls' },
   { x: 7.5, z: -821, name: 'Silent Creek' },
-  { x: 7.5, z: -1200, name: 'Ponte / Raven Falls' },
+  { x: 7.5, z: -1182, name: 'Ponte / Raven Falls' },
   { x: 7.5, z: -1345, name: 'Raven Falls' },
 ] as const
 
@@ -167,4 +174,4 @@ export const visitWaypoints = [
   { index:0, point:roadNodes['silent-creek'] }, { index:0, point:roadNodes.lakeEast },
   { index:1, point:roadNodes['raven-falls'] }, { index:1, point:roadNodes.furnaceSouth },
 ] as const
-export const regionalLots = [...regionalPlaces, ...districtPlaces].map(place => place.lot)
+export const regionalLots = [...regionalPlaces, ...districtPlaces, ...roadside].map(place => place.lot)

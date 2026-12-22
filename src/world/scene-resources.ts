@@ -51,9 +51,10 @@ export function createSceneResources(groundTexture: Texture, surfaces?: Texture)
           pavementPoint = instanceMatrix * pavementPoint;
         #endif
         pavingXZ = (modelMatrix * pavementPoint).xz;`)
+    shader.uniforms.roadBeam = lighting.roadBeam
     shader.uniforms.sceneReflection = lighting.sceneReflection
     shader.uniforms.surfaceWetness = lighting.surfaceWetness
-    shader.fragmentShader = 'varying vec2 pavingXZ; uniform vec3 sceneReflection; uniform float surfaceWetness;\n' + shader.fragmentShader.replace(
+    shader.fragmentShader = 'varying vec2 pavingXZ; uniform vec4 roadBeam; uniform vec3 sceneReflection; uniform float surfaceWetness;\n' + shader.fragmentShader.replace(
       '#include <map_fragment>', `
         vec3 grain = texture2D(map, pavingXZ * .28).rgb;
         float x = abs(pavingXZ.x);
@@ -64,6 +65,14 @@ export function createSceneResources(groundTexture: Texture, surfaces?: Texture)
         vec3 wetView = normalize(cameraPosition - vec3(pavingXZ.x, .025, pavingXZ.y));
         float grazing = 1. - smoothstep(.03, .48, abs(wetView.y));
         outgoingLight += sceneReflection * surfaceWetness * grazing * (.025 + .055 * grain.r);
+        vec2 deltaBeam = pavingXZ - roadBeam.xy;
+        float along = dot(deltaBeam, roadBeam.zw);
+        if (along > 2.2 && along < 40.) {
+          float sideBeam = abs(dot(deltaBeam, vec2(roadBeam.w,-roadBeam.z)));
+          float beam = 1. - smoothstep(.08, .42 + along*.22, abs(sideBeam-.69));
+          float falloff = smoothstep(2.2,4.,along) * (1.-smoothstep(4.,40.,along));
+          outgoingLight += vec3(1.,.79,.45) * beam * falloff * (.095+.14*grain.r);
+        }
         #include <opaque_fragment>
       `)
   }

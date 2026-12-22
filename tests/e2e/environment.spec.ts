@@ -39,6 +39,8 @@ test('renderiza tempestade no exterior, protege o interior e salva a espera sem 
   await expect(metrics).toHaveAttribute('data-rain', 'true')
 
   await boardHunter(page, 'jim', 'driver')
+  await expect(metrics).toHaveAttribute('data-headlights','true')
+  await expect(metrics).toHaveAttribute('data-flashlight','false')
   await page.keyboard.down('KeyW')
   try {
     await page.waitForFunction(() => Number(document.querySelector<HTMLElement>('#metrics')?.dataset.carZ) < -98.5,
@@ -49,6 +51,7 @@ test('renderiza tempestade no exterior, protege o interior e salva a espera sem 
   await expect.poll(async () => Math.abs(Number(await metrics.getAttribute('data-car-speed'))), { timeout: 6000 }).toBeLessThanOrEqual(0.35)
   await page.keyboard.press('KeyF')
   await expect(metrics).toHaveAttribute('data-seat', 'foot')
+  await expect(metrics).toHaveAttribute('data-headlights','false')
   await approachMotel(page)
   await page.keyboard.press('KeyG')
   await expect(metrics).toHaveAttribute('data-room', 'motel')

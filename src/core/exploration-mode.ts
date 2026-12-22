@@ -17,6 +17,7 @@ import { transmit } from '../ui/dispatch'
 import { createCrewPicker } from '../ui/crew-picker'
 import { scenes } from '../missions/season'
 import { roadCalls } from '../missions/crews'
+import { createEpitaphMode } from './epitaph-mode'
 import { createSignalMode } from './signal-mode'
 import { inclineCamera, overlapsReticleRow, verticalLook } from '../characters/vertical-view'
 import { atDesk } from '../world/region/roster'
@@ -86,6 +87,7 @@ export function createExplorationMode(
   const exploration = new Exploration()
   const wheel = world ? document.querySelector<HTMLDialogElement>('#equipment-wheel') : null
   const bag = wheel?.querySelector<HTMLButtonElement>('[value=bag]')
+  const qualitySelector = document.querySelector<HTMLSelectElement>('#quality')
   const flashlight = new SpotLight(0xffefd0, 32, 23, .43, .58, 1.45)
   flashlight.visible = false
   if (wheel) scene.add(flashlight, flashlight.target)
@@ -295,6 +297,10 @@ export function createExplorationMode(
     position: () => exploration.hunter.position,
     usable: () => canPlay() && !access?.loading && !combat?.engaged() && exploration.hunter.hp > 0,
   }
+  const updateEpitaph = campaign && createEpitaphMode(campaign, signal, () =>
+    interiorWorld.usable() && !car.seatOf(exploration.activeId)
+      ? { room: interiorWorld.room() ?? 'outdoor', point: exploration.hunter.position } : undefined,
+    id => { season?.clearTracking(); regional?.choose(id,false) })
   const updateCases = season && campaign && createInteriorCaseMode(scene, resources, campaign, signal, {
     ...interiorWorld, report: season.report, duo: () => team?.crew === 'partners',
   })
@@ -957,8 +963,28 @@ export function createExplorationMode(
       watch?.frame(z,world!.environment.elapsed,reducedMotion.matches)
       const photographing=!!field?.frame(camera)
       const framing = photographing || !!iris?.frame() || !!rescue?.frame(camera,z,reducedMotion.matches,world!.environment.elapsed)
-      flashlight.visible = lightOn && !seat && !framing
-      if (flashlight.visible) {
+      const headlamps = !!seat && !!world && !room && !framing &&
+        (world.environment.period !== 'day' || world.environment.mist > .22)
+      const projected = headlamps && qualitySelector?.value === 'low'
+      if (projected) resources.lighting.roadBeam.value.set(px,pz,-Math.sin(heading),-Math.cos(heading))
+      else resources.lighting.roadBeam.value.set(0,0,0,0)
+      flashlight.visible = (headlamps && !projected) || (lightOn && !seat && !framing)
+      carView.lights.color.setScalar(headlamps ? 2.5 : 1)
+      if (headlamps && !projected) {
+        const dx = -Math.sin(heading), dz = -Math.cos(heading)
+        flashlight.position.set(px+dx*2.28,.84,pz+dz*2.28)
+        flashlight.target.position.set(px+dx*20,.08,pz+dz*20)
+        flashlight.color.setHex(0xffe1a8)
+        flashlight.intensity = 145
+        flashlight.distance = 46
+        flashlight.angle = .39
+        flashlight.penumbra = .72
+      } else if (flashlight.visible) {
+        flashlight.color.setHex(0xffefd0)
+        flashlight.intensity = room ? 29 : 48
+        flashlight.distance = room ? 19 : 31
+        flashlight.angle = combat?.aiming ? .29 : room ? .54 : .45
+        flashlight.penumbra = .76
         const originX = x + (room ? interiorOffsetX : 0)
         flashlight.position.set(originX + Math.cos(yaw) * .24, 1.47, z - Math.sin(yaw) * .24)
         const reach = 8 * Math.cos(pitch)
@@ -1013,6 +1039,7 @@ export function createExplorationMode(
           }
         }
         season?.update()
+        updateEpitaph?.()
         updateCases?.()
         updateBroadcast?.()
         updateMoon?.()
@@ -1038,7 +1065,8 @@ export function createExplorationMode(
         depth?.update(metrics)
         access?.updateFurniture(position, !!room && canPlay())
         refreshAction()
-        metrics.dataset.flashlight = String(flashlight.visible)
+        metrics.dataset.headlights = String(headlamps)
+        metrics.dataset.flashlight = String(flashlight.visible && !headlamps)
         metrics.dataset.room = access?.loading ? 'loading' : room ? access?.entrance?.place.id ?? 'outdoor' : 'outdoor'
         metrics.dataset.streamStops = String(streamStops)
         metrics.dataset.streamingZ = (room ? roomParty?.portal?.outside.z ?? z : z).toFixed(2)

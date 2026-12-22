@@ -1,3 +1,5 @@
+import { resolveEpitaph } from './epitaph'
+import type { EpitaphAction } from './epitaph'
 import { applyFrequency, validFrequency } from './frequency'
 import type { FrequencyAction, FrequencyStage } from './frequency'
 import { resolveShaft, validShaft } from '../mine/shaft'
@@ -55,6 +57,7 @@ interface WorldProgress {
 export interface Campaign {
   pact?: Pact
   frequency?: FrequencyStage
+  epitaph?: number
   shaft?: ShaftStage
   circuit?: Circuit
   echo?: EchoStage
@@ -86,6 +89,7 @@ export interface Campaign {
 }
 
 export type CampaignAction =
+  | EpitaphAction
   | PactAction
   | FrequencyAction
   | ShaftAction
@@ -139,6 +143,7 @@ function linkEvidence(state: Campaign): Campaign {
 }
 
 export function applyCampaign(state: Campaign, action: CampaignAction): Campaign {
+  if (action.type === 'epitaph') return resolveEpitaph(state,action)
   if (action.type === 'frequency') return applyFrequency(state,action)
   if (action.type === 'shaft') return resolveShaft(state,action)
   if (action.type === 'circuit') return reconnect(state,action)
@@ -333,13 +338,14 @@ function checksum(state: unknown) {
 }
 
 export function encodeCampaign(state: Campaign) {
-  const { frequency, shaft, circuit, echo, pact, watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
+  const { epitaph, frequency, shaft, circuit, echo, pact, watch, cargo, rescue, passenger, signalStage, negatives, gallery, train, broadcast, cases, relay, season, world, estate, relations, progression, ...campaign } = state
   const { regionalRoute, ...legacy } = progression
   const payload = { ...campaign, progression: legacy }
   const integrityHash = checksum(payload)
   const envelope = { schemaVersion: 3, gameVersion: '0.15.0', timestamp: Date.now(), slotId: 'blackwood', payload, integrityHash }
   return {
     ...envelope,
+    ...(epitaph ? {epitaph,epitaphHash:checksum([integrityHash,epitaph])} : {}),
     ...(frequency ? { frequency, frequencyHash: checksum([integrityHash, shaft, frequency]) } : {}),
     ...(shaft ? { shaft, shaftHash: checksum([integrityHash, circuit, shaft]) } : {}),
     ...(circuit ? { circuit, circuitHash: checksum([integrityHash, circuit]) } : {}),
@@ -373,6 +379,10 @@ export function decodeCampaign(raw: unknown) {
   const { economy: _economy, ...v1 } = v2
   const integrity = checksum(raw.schemaVersion === 1 ? v1 : raw.schemaVersion === 2 ? v2 : state)
   if (raw.integrityHash !== integrity) return
+  if (raw.epitaph !== undefined || raw.epitaphHash !== undefined) {
+    if (raw.schemaVersion !== 3 || !integer(raw.epitaph,1,3) || raw.epitaphHash !== checksum([integrity,raw.epitaph])) return
+    state.epitaph = raw.epitaph
+  }
   if (raw.regionalRoute !== undefined || raw.regionalIntegrityHash !== undefined) {
     if (raw.schemaVersion !== 3 || !integer(raw.regionalRoute, 0, 3) ||
         raw.regionalIntegrityHash !== checksum([integrity, raw.regionalRoute])) return

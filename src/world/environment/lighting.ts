@@ -1,9 +1,10 @@
-import { Color, ShaderChunk } from 'three'
+import { Color, ShaderChunk, Vector4 } from 'three'
 import type { Material } from 'three'
 
 // Stable uniform references: weather changes never recompile a material.
 export function createAtmosphereUniforms() {
   return {
+    roadBeam: { value: new Vector4(0,0,0,0) },
     groundHaze: { value: 0 },
     sceneReflection: { value: new Color().setRGB(.38, .54, .68) },
     surfaceWetness: { value: 0 },

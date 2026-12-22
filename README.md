@@ -10,6 +10,10 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17K — [Postos, prisão e O nome apagado](docs/QA-cp17k.md)**
+
+Escolha Posto do Vale ou Posto da Ponte no GPS, estacione sob a cobertura e use L para abastecer ou reparar. Entre com G para comprar suprimentos. No Cemitério da Colina, procure a vela perto da estrada e leia a lápide para começar o caso. O GPS indica a etapa atual. Na Prisão do Desfiladeiro, siga pelo corredor central até o arquivo.
+
 **CP17J — [Atmosfera e iluminação](docs/QA-cp17j.md):** neblina baixa, céu estrelado, reflexo do clima na pintura do sedã e brilho do asfalto molhado, usando os materiais existentes.
 
 **CP17I — [Streaming de viagens](docs/QA-cp17i.md):** prioriza o corredor de deslocamento, indexa os prédios por setor, pausa a montagem externa secundária em interiores e aguarda gravações concorrentes na chave geral da mina.

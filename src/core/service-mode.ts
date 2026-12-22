@@ -4,7 +4,7 @@ import type { Exploration, HunterId } from '../characters/exploration'
 import { applyMarket, conditionMax, fuelCapacity, fuelCost, fuelPercent, fuelQuote, onReserve, rangeMetres, goodIds, goods, servicePrices } from '../economy/market'
 import type { Economy, MarketAction } from '../economy/market'
 import type { TrainingCar } from '../vehicles/training-car'
-import { allLandmarks, cityAt, cityNames } from '../world/region/places'
+import { stations, allLandmarks, cityAt, cityNames } from '../world/region/places'
 import type { Landmark } from '../world/blackwood/layout'
 import { dollars } from './campaign-mode'
 import type { createCampaignMode } from './campaign-mode'
@@ -12,7 +12,7 @@ import type { createCampaignMode } from './campaign-mode'
 const posto = allLandmarks.find(place => place.id === 'posto')!
 const ravenWorkshop = allLandmarks.find(place => place.id === 'oficina-raven')!
 const railGarage = allLandmarks.find(place => place.id === 'garagem')!
-const shops = [posto.id, 'bar', ravenWorkshop.id, 'mercado', railGarage.id]
+const shops = [...stations.map(shop => shop.id), posto.id, 'bar', ravenWorkshop.id, 'mercado', railGarage.id]
 const shelters = ['motel', 'bar', 'refugio-raven', 'pousada']
 const placeName = (id: Room) => allLandmarks.find(place => place.id === id)?.name
 const percent = (value: number, maximum: number) => value > 0 ? Math.max(1, Math.floor(100 * value / maximum)) : 0
@@ -108,7 +108,7 @@ export function createServiceMode(
   const rescue = button({ kind: 'aid' }, 'Solicitar combustível de emergência')
   aid.replaceChildren(shelter, rescue)
 
-  const pads = [posto, ravenWorkshop, railGarage, ...serviceBays]
+  const pads = [...stations.map(shop => ({...shop, lot:{...shop.lot,minX:8}})), posto, ravenWorkshop, railGarage, ...serviceBays]
   const activeRoom = () => world.room(party.activeId)
   const pending = () => fuelCost(Math.floor(distance))
   const fuel = () => Math.max(0, campaign.state.economy.fuel - pending())

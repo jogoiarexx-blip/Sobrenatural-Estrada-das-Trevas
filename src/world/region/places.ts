@@ -31,6 +31,14 @@ export const ravenFallsPlaces = [
   place('estacao', 'Estação da Serra', 'raven-falls', -22, -1450, 19, 12, 5.35, 0x935d48),
   place('galeria', 'Galeria do Eco', 'raven-falls', -20, -1524, 20, 16, 5.9, 0x504843),
 ]
+export const stations = [
+  place('vale', 'Posto do Vale', 'silent-creek', 20, -760, 16, 10, 3.8, 0x487874),
+  place('ponte', 'Posto da Ponte', 'raven-falls', 20, -1210, 16, 10, 3.8, 0x965139),
+]
+for (const shop of stations) shop.interiorPath = 'assets/world/blackwood/posto-interior.json'
+export const pumps = stations.flatMap(shop => [14, 26].map(x => ({x, z: shop.bounds.maxZ + 9})))
+export const prison = place('prisao', 'Prisão do Desfiladeiro', 'silent-creek', 30, -1100, 36, 50, 7, 0x636961)
+export const roadside = [...stations, prison]
 export const regionalPlaces = [...silentCreekPlaces, ...ravenFallsPlaces]
 export const bunker = place('bunker', 'Bunker dos Caçadores', 'blackwood', -45, -438, 17, 12, 2.8, 0x62625c)
 bunker.lot = rectangle(-44,-426,26,12)
@@ -50,7 +58,7 @@ export const districtPlaces = [
   storefront('garagem', 'Garagem do Trilho', 'raven-falls', 23, -1486, 17, 14, 7.6, 0x645958),
 ]
 export const districtNames = { mercado: 'Vila dos Cedros', pousada: 'Alameda do Lago', garagem: 'Pátio Ferroviário' }
-export const allLandmarks = [...landmarks, bunker, ...regionalPlaces, ...districtPlaces, ...centerPlaces]
+export const allLandmarks = [...landmarks, bunker, ...roadside, ...regionalPlaces, ...districtPlaces, ...centerPlaces]
 
 export const towns = {
   blackwood: { z: -245, start: -590 },
@@ -65,7 +73,7 @@ export function cityAt(z: number): CityId | undefined {
 }
 
 export const extensionBuildings = [
-  bunker,
+  bunker, ...roadside,
   ...regionalPlaces,
   ...highlandBuildings,
   { bounds: rectangle(20, -975, 13, 9), height: 3.8, color: 0x746d59 },

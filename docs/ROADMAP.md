@@ -39,6 +39,7 @@ O CP14 introduziu relações persistentes com facções, reputação regional, c
 - CP17H: lotes de criaturas, silhueta do sedã e cadência de animação de companheiros ([QA](QA-cp17h.md)).
 - CP17G: variantes da lanterna e dos interiores, suspensão de filtragem externa e estabilidade de recursos em travessias de portais ([QA](QA-cp17g.md)).
 - CP17J: atmosfera, iluminação, reflexo analítico e neblina baixa sem novos passes ([QA](QA-cp17j.md)).
+- CP17K acrescenta [postos, prisão e investigação no cemitério](QA-cp17k.md), iluminação contextual e efeitos de combate.
 - Próximo: validar sessões de dezenas de minutos e GTX 1050 física, refinar animações e efeitos de combate não pré-aquecidos.
 
 ## Primeira fatia jogável prioritária

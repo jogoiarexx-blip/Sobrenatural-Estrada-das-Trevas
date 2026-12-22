@@ -1,3 +1,4 @@
+import { prisonPlan } from "./prison"
 import { furnishDepths } from '../../mine/fixtures'
 import { furnishBunker } from './bunker-fixtures'
 import { furnishIris } from './iris-fixtures'
@@ -45,7 +46,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     ...[minX, maxX].map(x => ({
       x, y: h / 2, z: middle, w: 0.18, h, d, tint: room.walls,
     })),
-    ...room.furniture.filter(item => item !== table && !item.kind).map(item => ({
+    ...room.furniture.filter(item => item !== table && !item.kind && !(room.id === 'prisao' && item.width === .25)).map(item => ({
       x: item.x, y: item.height / 2, z: item.z,
       w: item.width, d: item.depth, h: item.height, tint: item.color,
     })),
@@ -60,6 +61,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   if (room.id === 'iris') furnishIris(pieces, lit, running)
   furnishCreek(room.id, pieces, lit)
   furnishRaven(room.id, pieces, lit)
+  if (room.id === 'prisao') { const plan = prisonPlan(); pieces.push(...plan.pieces); lit.push(...plan.lit) }
   if (room.id === 'galeria') furnishDepths(pieces,lit)
   if (cabin) {
     const timber = 0x523728
@@ -117,7 +119,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
     }
   }
   for (const item of room.furniture) {
-    if (room.id === 'galeria' || item.kind || item === cabinet || item.height < 1.25 || item.width < .75) continue
+    if (room.id === 'prisao' || room.id === 'galeria' || item.kind || item === cabinet || item.height < 1.25 || item.width < .75) continue
     const front = item.z + item.depth / 2
     for (const side of [-1, 1]) {
       pieces.push({ x: item.x + side * item.width * .245, y: item.height / 2, z: front,
@@ -179,7 +181,7 @@ export function createInteriorView(geometry: BoxGeometry, room: Interior, atlas?
   const lights = batch([...lit, ...running], lamps)
   lights.count = lit.length
   // Pack the long gallery relative to its centre so millimetre coordinates fit in signed shorts.
-  const fixed = pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas, room.id === 'galeria' ? middle : undefined, materials.packed) : undefined
+  const fixed = pieces.length >= 100 ? fixtureMesh(geometry, pieces, atlas, room.id === 'galeria' || room.id === 'prisao' ? middle : undefined, materials.packed) : undefined
   const surface = fixed && !drawerParts.length ? fixed.material
     : materials.surface
   const batches = fixed ? [lights] : [batch(pieces, surface), lights]

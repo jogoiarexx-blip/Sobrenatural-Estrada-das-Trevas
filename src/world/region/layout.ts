@@ -13,7 +13,7 @@ import { relays } from '../environment/relays'
 import { roadEvents } from '../environment/road-events'
 import { sectorRow } from '../sector-selection'
 import type { GroundLayout, Rectangle } from '../training-ground'
-import { bunker, extensionBuildings, regionalTerrain, towns } from './places'
+import { pumps, bunker, extensionBuildings, regionalTerrain, towns } from './places'
 import { districtRoads, dirtRoads, regionalLots, regionalPavement, routeSigns } from './roads'
 
 const wreck = rectangle(roadEvents.cache.position.x, roadEvents.cache.position.z, 1.9, 4.4)
@@ -85,7 +85,7 @@ export function createRegionalLayout(sectors: readonly SectorDef[]) {
     }
   }
   const obstacles = [
-    ...squareObstacles,
+    ...squareObstacles, ...pumps.map(p => rectangle(p.x,p.z,1.2,1)),
     ...serviceBays.map(bay=>bay.pump),
     rectangle(mast.x,mast.z,.62,.62),
     ...Object.values(receivers).map(phone => rectangle(phone.x,phone.z,.67,.5)),

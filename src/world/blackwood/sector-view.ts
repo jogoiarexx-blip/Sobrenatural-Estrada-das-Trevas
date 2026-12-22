@@ -22,7 +22,7 @@ import type { Landmark, Tree } from './layout'
 import { relays } from '../environment/relays'
 import { sectorDetail } from '../environment/visibility'
 import { roadEvents } from '../environment/road-events'
-import { allLandmarks, districtPlaces, extensionBuildings, regionalTerrain } from '../region/places'
+import { pumps, allLandmarks, districtPlaces, extensionBuildings, regionalTerrain } from '../region/places'
 import { districtRoads, dirtRoads, regionalPavement, routeSigns } from '../region/roads'
 
 import { furnishHighlands } from '../region/highland-view'
@@ -371,6 +371,8 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         if (clip(regionalTerrain.cemetery)) {
           for (const { x, z } of regionalTerrain.graves) {
             if (z < center - size / 2 || z >= center + size / 2) continue
+            details.push({at:[x,.08,z-center],scale:[.82,.16,.46],color:0x565953})
+            if (x === -12 || x === -24) lights.push({at:[x,.65,z-center],scale:[.1,.22,.1],color:0xffb65a})
             body.push({ at: [x, 0.27, z - center], scale: [0.55, 0.54, 0.23], color: 0x8b8a81 })
           }
         }
@@ -568,6 +570,24 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         } else if (place.id === 'motel') {
           roofs.push({ at: [25, 2.88, localZ + 7.1], scale: [27.2, 0.23, 2.35] })
           for (const x of [12.3, 24, 37.7]) posts.push({ at: [x, 1.45, localZ + 8.1], scale: [0.18, 2.9, 0.18] })
+        } else if (place.id === 'vale' || place.id === 'ponte') {
+          const z = place.bounds.maxZ + 9 - center
+          body.push({at:[20,4,z],scale:[16,.4,7],color:place.color})
+          lights.push({at:[20,3.76,z],scale:[14,.08,.28],color:0xffe1aa})
+          for (const pump of pumps) if (pump.z === place.bounds.maxZ + 9) {
+            posts.push({at:[pump.x,2,z],scale:[.24,4,.24]})
+            body.push({at:[pump.x,.8,z],scale:[1.2,1.6,1],color:0xc25132})
+            details.push({at:[pump.x,1.2,z+.51],scale:[.93,.52,.05],color:0x192329})
+            lights.push({at:[pump.x,1.3,z+.55],scale:[.61,.13,.04],color:0xa6edc9})
+          }
+        } else if (place.id === 'prisao') {
+          for (const x of [14,46]) {
+            body.push({at:[x,5,localZ+22],scale:[4,10,4],color:0x515550})
+            windows.push({at:[x,9,localZ+24.05],scale:[3.6,1,.1]})
+            roofs.push({at:[x,10.2,localZ+22],scale:[5,.4,5]})
+          }
+          for (let x=17;x<=43;x+=.55) if (Math.abs(x-30)>1.5)
+            posts.push({at:[x,3.4,localZ+25.16],scale:[.08,6.8,.09]})
         } else if (place.id === 'posto') {
           body.push({ at: [-20, 4.05, localZ + 15.5], scale: [15.4, 0.5, 8.3], color: 0x937e4f })
           details.push({ at: [-20, 4.12, localZ + 19.67], scale: [15.45, .18, .08], color: 0xc35336 })

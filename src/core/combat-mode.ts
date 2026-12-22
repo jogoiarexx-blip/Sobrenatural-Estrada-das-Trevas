@@ -1,3 +1,4 @@
+import { createStrikeView } from '../combat/strike-view'
 import { canGuard, dangerMargin, evadePoint, guardPoint } from '../ai/tactical-defense'
 import { coverPosition, coverTarget, coverWeapon } from '../ai/field-support'
 import type { FieldTask, Order } from '../ai/companions'
@@ -48,6 +49,8 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
   let protectedOnce = false
   const inventory = new Arsenal()
   const maneuvers = new Maneuvers()
+  const sparks = createStrikeView(scene,assets.box)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const sprites = createPracticeView(scene, assets)
   const ui = createCombatHud()
   const snapshot = new Map<HunterId, number>()
@@ -128,6 +131,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     const visible = aiming ? world.inView : undefined
     if (hunt) {
       const target = targetAhead(position, exploration.yaw, hunt.visibleTargets(), hunt.ground.obstacles, range, assist, visible)
+      sparks.emit(position,exploration.yaw,strike,target)
       if (target) {
         const hp = target.hp
         const id = exploration.activeId
@@ -139,6 +143,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       return
     }
     const target = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, range, assist, visible)
+    sparks.emit(position,exploration.yaw,strike,target)
     if (!target) return
     arena.hit(target, amount)
     mark = 0.19
@@ -281,6 +286,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
         } else if (inventory.fire(id) === 'fired') {
           timing.cooldown = 1.8
           timing.shot = .17
+          sparks.emit(member.position,Math.atan2(member.position.x-target.x,member.position.z-target.z),weapon,target)
           const hp = target.hp
           if (hunt.supportHit(target, weapon, 8) && target.hp < hp) markUse(id, weapon)
           cue(weapon, 0, .32)
@@ -324,6 +330,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
       }
       inventory.update(dt)
       maneuvers.update(dt)
+      sparks.update(dt,reduced.matches)
       shot = Math.max(0, shot - dt)
       mark = Math.max(0, mark - dt)
       if (pendingMelee) pendingMelee.delay -= dt
@@ -459,6 +466,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     },
     dispose() {
       hunts.dispose()
+      sparks.dispose()
       sprites.dispose()
     },
   }
