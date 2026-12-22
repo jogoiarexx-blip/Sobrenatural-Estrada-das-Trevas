@@ -10,6 +10,7 @@ import {
 } from 'three'
 import type { BufferGeometry, Material } from 'three'
 import type { SectorDef } from '../../data/manifests'
+import { applyGroundHaze } from '../environment/lighting'
 import { surface } from '../surface-atlas'
 import { budgets } from '../../performance/budgets'
 import { sectorRow } from '../sector-selection'
@@ -44,6 +45,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
   surface(roof, resources.surfaces, 'roof', 3)
   surface(darkGlass, resources.surfaces, 'wood', 1.8)
   surface(paving, resources.surfaces, 'plaster', 2)
+  for (const material of [walls, concrete, roof, paving, darkGlass, glow, dirt, water]) applyGroundHaze(material, resources.lighting)
   const places = regional ? allLandmarks : landmarks
   const structures = regional ? [...buildings, ...extensionBuildings] : buildings
   // Geometry ownership uses the same half-open interval as sectorRow. Avoid

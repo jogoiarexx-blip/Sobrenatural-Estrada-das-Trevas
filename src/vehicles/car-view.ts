@@ -4,13 +4,15 @@ import {
   MeshLambertMaterial, Object3D, RingGeometry,
 } from 'three'
 import { axles, buildSedan, buildWheel, tyreRadius } from './coachwork'
+import { createAtmosphereUniforms } from '../world/environment/lighting'
+import type { AtmosphereUniforms } from '../world/environment/lighting'
 import { surface } from '../world/surface-atlas'
 import type { Texture, BoxGeometry, BufferGeometry, Material } from 'three'
 
 type Triplet = readonly [number, number, number]
 type Part = readonly [Triplet, Triplet]
 
-export function createCarView(box: BoxGeometry, atlas?: Texture) {
+export function createCarView(box: BoxGeometry, atlas?: Texture, lighting: AtmosphereUniforms = createAtmosphereUniforms()) {
   const root = new LOD()
   const wheelGeometry = buildWheel()
   const panels = buildSedan()
@@ -20,13 +22,15 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
   const enamel = new MeshPhongMaterial({ side: DoubleSide, vertexColors: true, specular: 0x566777, shininess: 38 })
   // A sky gradient reflected along the curved shoulders, without a cube map or extra pass.
   enamel.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+    shader.uniforms.sceneReflection = lighting.sceneReflection
+    shader.uniforms.surfaceWetness = lighting.surfaceWetness
+    shader.fragmentShader = 'uniform vec3 sceneReflection; uniform float surfaceWetness;\n' + shader.fragmentShader.replace('#include <opaque_fragment>', `
       vec3 eye = normalize(vViewPosition);
       vec3 reflection = transformDirectionByInverseViewMatrix(reflect(-eye, normal), viewMatrix);
       float edge = pow(1.0 - clamp(dot(eye, normal), 0.0, 1.0), 3.0);
       float sky = smoothstep(-.04, .22, reflection.y);
       float horizon = exp(-abs(reflection.y - .14) * 17.);
-      outgoingLight += vec3(.38,.54,.68) * (sky*.035 + edge*.07 + horizon*.049);
+      outgoingLight += sceneReflection * (sky*.035 + edge*(.07+.035*surfaceWetness) + horizon*(.049+.025*surfaceWetness));
       #include <opaque_fragment>
     `)
   }

@@ -3,6 +3,7 @@ import {
   PlaneGeometry, RepeatWrapping, SRGBColorSpace, TextureLoader,
 } from 'three'
 import type { Texture } from 'three'
+import { applyGroundHaze, createAtmosphereUniforms } from './environment/lighting'
 import { surface } from './surface-atlas'
 import { siteUrl } from '../data/manifests'
 import type { AssetRecord } from '../data/manifests'
@@ -19,6 +20,7 @@ export async function loadGroundTexture(asset: AssetRecord): Promise<Texture> {
 
 // Única instância por cena. Setores descartam buffers próprios sem tocar nestes recursos.
 export function createSceneResources(groundTexture: Texture, surfaces?: Texture) {
+  const lighting = createAtmosphereUniforms()
   const ground = new PlaneGeometry(1, 1)
   const box = new BoxGeometry()
   const detailedCrown = new ConeGeometry(1, 1, 10)
@@ -49,13 +51,20 @@ export function createSceneResources(groundTexture: Texture, surfaces?: Texture)
           pavementPoint = instanceMatrix * pavementPoint;
         #endif
         pavingXZ = (modelMatrix * pavementPoint).xz;`)
-    shader.fragmentShader = 'varying vec2 pavingXZ;\n' + shader.fragmentShader.replace(
+    shader.uniforms.sceneReflection = lighting.sceneReflection
+    shader.uniforms.surfaceWetness = lighting.surfaceWetness
+    shader.fragmentShader = 'varying vec2 pavingXZ; uniform vec3 sceneReflection; uniform float surfaceWetness;\n' + shader.fragmentShader.replace(
       '#include <map_fragment>', `
         vec3 grain = texture2D(map, pavingXZ * .28).rgb;
         float x = abs(pavingXZ.x);
         float track = 1. - smoothstep(.08,.48,abs(abs(x-2.35)-.86));
         float edge = smoothstep(4.1,5.,x)*(1.-step(5.,x));
         diffuseColor.rgb *= max(vec3(.1), (grain - .5)*1.48 + .58) * (1. - .21*track - .4*edge);
+      `).replace('#include <opaque_fragment>', `
+        vec3 wetView = normalize(cameraPosition - vec3(pavingXZ.x, .025, pavingXZ.y));
+        float grazing = 1. - smoothstep(.03, .48, abs(wetView.y));
+        outgoingLight += sceneReflection * surfaceWetness * grazing * (.025 + .055 * grain.r);
+        #include <opaque_fragment>
       `)
   }
   const stripe = new MeshBasicMaterial({ color: 0xae8b56 })
@@ -63,8 +72,9 @@ export function createSceneResources(groundTexture: Texture, surfaces?: Texture)
   const leaves = new MeshLambertMaterial({ color: 0x526c51 })
   surface(bark, surfaces, 'bark', 1.5)
   surface(leaves, surfaces, 'leaves')
+  for (const material of [terrain, asphalt, stripe, bark, leaves, window]) applyGroundHaze(material, lighting)
   return {
-    surfaces, pine, pool, shadow, window, ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves,
+    lighting, surfaces, pine, pool, shadow, window, ground, box, detailedCrown, simpleCrown, canopyProxy, terrain, asphalt, stripe, bark, leaves,
     dispose() {
       surfaces?.dispose()
       for (const resource of [

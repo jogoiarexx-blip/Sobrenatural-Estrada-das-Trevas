@@ -51,12 +51,16 @@ export function createHorizon(sky: Color, travel=false) {
         float disc = 1. - smoothstep(.018, .021, d);
         float glow = max(0., 1. - d * 8.);
         color += night * clarity * vec3(.72,.84,1.) * (disc + .11 * glow * glow);
+        if (night > .1 && dir.y > .22) {
+          vec2 cells = dir.xz / max(.065, dir.y) * 55.;
+          float star = fract(sin(dot(floor(cells), vec2(33.19,9.17))) * 34893.);
+          float point = 1. - smoothstep(.05, .27, length(fract(cells) - .5));
+          color += night * clarity * step(.998, star) * point * .45 * smoothstep(.22,.58,dir.y);
+        }
         ${travel?`
         vec2 uv=dir.xz/max(.065,dir.y);
         float belt=.5+.25*sin(uv.x*1.1+sin(uv.y*3.))+.25*sin(uv.y*4.+sin(uv.x*1.7));
         color=mix(color,horizon,.21*belt*smoothstep(.06,.38,dir.y));
-        float star=fract(sin(dot(floor(uv*55.),vec2(33.19,9.17)))*34893.);
-        color+=night*clarity*step(.998,star)*.36*smoothstep(.22,.58,dir.y);
         color+=vec3(1.,.62,.26)*warm*exp(-sun*9.5);
         `:''}
         gl_FragColor = vec4(color, 1.);

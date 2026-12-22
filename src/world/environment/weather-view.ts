@@ -39,6 +39,12 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
   const dryRoad = resources.asphalt.color.clone()
   const neutralSun = light.color.clone()
   const skyLight = ambient.color.clone()
+  const neutralDirection = light.position.clone()
+  const moonDirection = horizon.moon.clone().setY(.85).normalize().multiplyScalar(neutralDirection.length())
+  const sunsetDirection = horizon.sun.clone().setY(.85).normalize().multiplyScalar(neutralDirection.length())
+  const shadowColor = new Color(0x050611)
+  const nightShadow = new Color(0x102039)
+  const lighting = resources.lighting
   let lastQuality: Quality | undefined
   let lightQuality: Quality | undefined
   let lastLightUpdate = -1
@@ -67,6 +73,12 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
       lastLightUpdate = cycle.elapsed
       if (interior) {
         resources.pool.opacity = 0
+        resources.shadow.opacity = .78
+        resources.shadow.color.copy(shadowColor)
+        lighting.groundHaze.value = 0
+        lighting.surfaceWetness.value = 0
+        lighting.sceneReflection.value.setRGB(.38, .54, .68)
+        light.position.copy(neutralDirection)
         setFar(camera, 64)
         background.copy(fallbackSky)
         fog.color.copy(fallbackSky)
@@ -103,6 +115,11 @@ export function createWeatherView(scene: Scene, fog: Fog, light: DirectionalLigh
       light.intensity = (a.directed + (b.directed - a.directed) * t) * (1 - density * 0.32) + pulse
       // Use the existing radial contact-shadow atlas. Softer contrast under
       // diffuse night/overcast light; no extra shadow maps, textures or passes.
+      light.position.copy(neutralDirection).lerp(sunsetDirection, dusk * .55).lerp(moonDirection, range.night * .65)
+      lighting.groundHaze.value = .24 * density + .07 * range.night + .035 * dusk
+      lighting.surfaceWetness.value = cycle.wetness
+      lighting.sceneReflection.value.copy(light.color).lerp(sky, .38).multiplyScalar(.75 - .2 * range.night)
+      resources.shadow.color.lerpColors(shadowColor, nightShadow, range.night)
       resources.shadow.opacity = .56 + .22 * Math.min(1, Math.max(0, light.intensity / 1.4))
       ambient.color.copy(skyLight).lerp(overcast, density * 0.18)
       ambient.intensity = a.ambient + (b.ambient - a.ambient) * t + pulse * 0.45 + 0.36 + range.night * .26 + dusk * .62

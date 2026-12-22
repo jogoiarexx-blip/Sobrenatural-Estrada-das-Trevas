@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17J: neblina baixa nas superfícies externas, estrelas procedurais, luz direcional adaptada ao anoitecer e à noite, reflexo analítico dependente do clima e brilho do asfalto molhado. Uniformes compartilhados e reinício dos efeitos externos ao entrar em cômodos. Sem novas texturas ou passes.
+
 - CP17I: corredor de prefetch proporcional à velocidade, montagem de prédios indexada por setor e interrupção seletiva de tarefas secundárias. Interior preserva a saída sem montar setores de fundo. Diagnóstico de paradas por streaming, cache e fila urgente; a chave geral da galeria aguarda a gravação concorrente.
 
 - CP17H: lote instanciado para corpo e braços de criaturas, preparação antecipada dos materiais, LOD de veículos com vidros e rodas em um lote e cadência visual dos companheiros conforme a distância. Espera explícita pela liberação dos controles nos testes de viagem e bunker.

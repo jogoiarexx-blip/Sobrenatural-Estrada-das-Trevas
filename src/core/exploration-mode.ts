@@ -132,7 +132,7 @@ export function createExplorationMode(
     }
     return false
   }
-  const carView = createCarView(resources.box, resources.surfaces)
+  const carView = createCarView(resources.box, resources.surfaces, resources.lighting)
   const riders = createRiders(carView.seated,hunters.views)
   const outsideProjection = {fov:camera.fov,near:camera.near}
   const cabinButton = document.querySelector<HTMLButtonElement>('#cabin-view')!
