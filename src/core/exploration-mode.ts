@@ -1,3 +1,4 @@
+import { companionAnimation } from '../characters/animation-lod'
 import { createSquareMode } from './square-mode'
 import { wet, shaftRoom } from '../mine/shaft'
 import { createDepthMode } from './depth-mode'
@@ -403,6 +404,7 @@ export function createExplorationMode(
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let lastSnapshot = -Infinity
   const partnerStride = {jim:0, sam:0, bob:0}
+  const partnerAnimation = {jim:companionAnimation(), sam:companionAnimation(), bob:companionAnimation()}
   let stride = 0
   let engineInterval = 0
   const heard = {bob:new Set<number>(), partners:new Set<number>()}
@@ -817,13 +819,15 @@ export function createExplorationMode(
           const ear = seat ? car.pose : exploration.hunter.position
           const dx = state.position.x-ear.x, dz = state.position.z-ear.z
           const range = Math.hypot(dx,dz)
-          if (range < 44) hunters.views.get(other)!.animate(state.speed, elapsed, combat?.supportPose(other))
+          const support = combat?.supportPose(other)
+          const visualDt = partnerAnimation[other].step(elapsed, range, !!support)
+          if (visualDt !== undefined) hunters.views.get(other)!.animate(state.speed, visualDt, support)
           if (range < 9 && state.speed > .2 && (partnerStride[other] += elapsed * state.speed) >= 1.45) {
             partnerStride[other] = 0
             const pan = (dx*Math.cos(exploration.yaw) - dz*Math.sin(exploration.yaw)) / Math.max(2,range)
             cue(room ? 'floor' : Math.abs(state.position.x) < 5 ? 'road' : 'earth',pan,(1-range/9)*.34,other==='sam'?1.12:.89)
           }
-        }
+        } else partnerAnimation[other].reset()
       }
       const canDrive = !services || services.fuel > 0
       if (!canDrive) car.speed = 0

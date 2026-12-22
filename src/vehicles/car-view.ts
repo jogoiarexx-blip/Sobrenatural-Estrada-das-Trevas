@@ -1,6 +1,6 @@
 import { createCabin } from './cabin'
 import {
-  CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, MeshPhongMaterial, InstancedMesh, LOD, Mesh, MeshBasicMaterial,
+  Color, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, MeshPhongMaterial, InstancedMesh, LOD, Mesh, MeshBasicMaterial,
   MeshLambertMaterial, Object3D, RingGeometry,
 } from 'three'
 import { axles, buildSedan, buildWheel, tyreRadius } from './coachwork'
@@ -87,7 +87,18 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
     batch(rimGeometry, tires, wheelParts(tyreRadius, .23, .818), true),
     batch(box, tailLights, [-1, 1].map(side => [[side * .583, .757, 2.21], [.54, .14, .055]])),
   )
-  far.add(batch(box, paint, [chassis, cabin]))
+  // Keep a recognizable silhouette at long range in one draw call.
+  // Per-instance tint avoids separate materials for glass, wheels and tail lamps.
+  const distantParts: Part[] = [chassis, cabin, [[0, 1.46, .18], [1.44, .13, 1.84]],
+    ...[-1, 1].flatMap(side => axles.map(z =>
+      [[side * .818, .415, z], [.23, .65, .65]] satisfies Part)),
+    ...[-1, 1].map(side => [[side * .583, .757, 2.21], [.54, .14, .055]] satisfies Part)]
+  const distant = new MeshLambertMaterial({color: 0xffffff})
+  const silhouette = batch(box, distant, distantParts)
+  silhouette.name = 'distant-car-silhouette'
+  distantParts.forEach((_, i) => silhouette.setColorAt(i, new Color(
+    i === 1 ? 0x405361 : i < 3 ? 0x141c24 : i < 7 ? 0x18191a : 0xb04938)))
+  far.add(silhouette)
   root.addLevel(near, 0)
   root.addLevel(medium, 20, 0.12)
   root.addLevel(far, 60, 0.12)
@@ -109,7 +120,7 @@ export function createCarView(box: BoxGeometry, atlas?: Texture) {
       for (const panel of Object.values(panels)) panel.dispose()
       wheelGeometry.dispose()
       rimGeometry.dispose()
-      for (const material of [paint, enamel, tires, glass, opaqueGlass, lights, brakes, alloys, tailLights]) material.dispose()
+      for (const material of [paint, enamel, tires, glass, opaqueGlass, lights, brakes, alloys, tailLights, distant]) material.dispose()
     },
   }
 

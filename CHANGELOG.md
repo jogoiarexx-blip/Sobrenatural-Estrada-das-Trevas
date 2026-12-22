@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17H: lote instanciado para corpo e braços de criaturas, preparação antecipada dos materiais, LOD de veículos com vidros e rodas em um lote e cadência visual dos companheiros conforme a distância. Espera explícita pela liberação dos controles nos testes de viagem e bunker.
+
 - CP17G: variantes de iluminação pré-aquecidas no início e na entrada de interiores, setores externos ocultos sem perder o streaming de saída, sombra de contato adaptada à luz ambiente e medição de travadas sem contar pausas de diálogos.
 
 - CP17F: reação dos moradores ao perigo, silhuetas distantes, prioridade nas emendas, pré-aquecimento de shaders e contadores de recursos e travadas.

@@ -116,6 +116,9 @@ test('Central no bunker • sinal noturno, estoque já recolhido e rota para o k
   await page.goto('./?jogar=1')
   const metrics=page.locator('#metrics')
   await expect(metrics).toHaveAttribute('data-watch','delivered',{timeout:20000})
+  // Saved metrics can appear before the startup shader pass and input unlock.
+  await expect(page.locator('#status')).toHaveClass(/scene-ready/,{timeout:25000})
+  await expect(page.locator('#game-interface:not([inert])')).toBeVisible()
   await page.locator('#viewport canvas').focus()
   await approachBunker(page)
   await page.keyboard.press('KeyG')

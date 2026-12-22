@@ -15,6 +15,9 @@ async function resume(page:Page,x:number,z:number) {
   await page.addInitScript(()=>history.replaceState({resumeTravel:true},''))
   await page.goto('./?jogar=1')
   await expect(page.locator('#metrics')).toHaveAttribute('data-seat','driver',{timeout:20000})
+  // Saved metrics can appear before the startup shader pass and input unlock.
+  await expect(page.locator('#status')).toHaveClass(/scene-ready/,{timeout:25000})
+  await expect(page.locator('#game-interface:not([inert])')).toBeVisible()
   await page.locator('#viewport canvas').focus()
 }
 

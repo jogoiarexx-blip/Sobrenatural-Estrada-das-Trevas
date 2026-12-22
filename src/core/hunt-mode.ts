@@ -24,7 +24,8 @@ import type { createCampaignMode } from './campaign-mode'
 
 export function createHuntMode(scene: Scene, assets: SceneResources, ground: GroundLayout, campaign: ReturnType<typeof createCampaignMode>,
   team:{ crew():Crew; assisting(id:HunterId):boolean }) {
-  let view: ReturnType<typeof createHuntView> | undefined
+  // Allocate the reusable encounter meshes before startup shader compilation.
+  const view = createHuntView(scene, assets)
   let showing = false
   const panel = document.querySelector<HTMLElement>('#hunt-hud')!
   const title = document.querySelector<HTMLElement>('#hunt-title')!
@@ -258,19 +259,18 @@ export function createHuntMode(scene: Scene, assets: SceneResources, ground: Gro
       const site = !photographing && nearby && !completed(nearby) ? nearby : undefined
       if (!site && !encounter) {
         if (showing) {
-          view?.update(now, point, undefined, 0, undefined)
-          view?.startMarker(undefined, point)
+          view.update(now, point, undefined, 0, undefined)
+          view.startMarker(undefined, point)
           showing = false
         }
         return
       }
-      view ??= createHuntView(scene, assets)
       view.update(now, point, site, site ? seen(site) : 0, encounter)
       view.startMarker(startVisible ? site?.start : undefined, point)
       showing = true
     },
     dispose() {
-      view?.dispose()
+      view.dispose()
     },
   }
 }

@@ -45,3 +45,16 @@ test('sedã respeita o volume de colisão, gira as rodas, esterça só o eixo di
   expect(disposed).toBe(1)
   box.dispose()
 })
+
+test('o sedã distante conserva vidros, rodas, teto e lanternas em um único lote',()=>{
+  const box=new BoxGeometry(), view=createCarView(box)
+  const far=view.root.levels[2]!.object
+  expect(far.children).toHaveLength(1)
+  const batch=far.children[0] as InstancedMesh
+  expect(batch.count).toBe(9)
+  expect(batch.instanceColor).not.toBeNull()
+  const bounds=new Box3().setFromObject(far,true)
+  expect(bounds.max.y).toBeGreaterThan(1.5)
+  expect(bounds.min.y).toBeLessThan(.1)
+  view.dispose();box.dispose()
+})

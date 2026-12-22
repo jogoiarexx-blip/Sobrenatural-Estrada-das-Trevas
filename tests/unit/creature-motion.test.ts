@@ -83,3 +83,37 @@ it('atualiza só quatro matrizes do lote existente e preserva a direção do avi
     assets.dispose()
   }
 })
+
+it('mantém corpo e braços num lote, alterna LOD e não reenvia a pose parada',async()=>{
+  const {Scene, Texture, InstancedMesh, Matrix4}=await import('three')
+  const {createSceneResources}=await import('../../src/world/scene-resources')
+  const {createHuntView}=await import('../../src/hunts/view')
+  const scene=new Scene(), assets=createSceneResources(new Texture())
+  const view=createHuntView(scene,assets)
+  const site=huntSites.find(s=>s.species==='wendigo')!
+  const hunt=new HuntEncounter(site,{bounds:{minX:-100,maxX:100,minZ:-2000,maxZ:100},obstacles:[]})
+  const actor=hunt.targets[0]!
+  const batch=scene.getObjectByName('creature-body-batch') as InstanceType<typeof InstancedMesh>
+  try {
+    actor.behavior='recover'
+    view.update(0,actor,site,0,hunt)
+    expect(batch.count).toBe(3)
+    const arm=new Matrix4()
+    batch.getMatrixAt(1,arm)
+    const version=batch.instanceMatrix.version
+    view.update(0,actor,site,0,hunt)
+    expect(batch.instanceMatrix.version).toBe(version)
+    view.update(0,{x:actor.x+20,z:actor.z},site,0,hunt)
+    expect(batch.count).toBe(1)
+    actor.behavior='warning'
+    view.update(0,actor,site,0,hunt)
+    expect(batch.count).toBe(3)
+    const warning=new Matrix4()
+    batch.getMatrixAt(1,warning)
+    expect(warning.equals(arm)).toBe(false)
+    let disposed=0
+    batch.addEventListener('dispose',()=>disposed++)
+    view.dispose()
+    expect(disposed).toBe(1)
+  } finally { assets.dispose() }
+})

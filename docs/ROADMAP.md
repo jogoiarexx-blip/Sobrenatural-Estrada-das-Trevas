@@ -35,6 +35,7 @@ O CP14 introduziu relações persistentes com facções, reputação regional, c
 - CP17D: esquivas, proteção do líder e reação de criaturas ao apoio ([QA](QA-cp17d.md)).
 - CP17E: locomoção procedural, desvios de criaturas e continuidade das rotinas dos moradores ([QA](QA-cp17e.md)).
 - CP17F: reação local a perigos, visibilidade progressiva, streaming por emenda e pré-aquecimento de shaders ([QA](QA-cp17f.md)).
+- CP17H: lotes de criaturas, silhueta do sedã e cadência de animação de companheiros ([QA](QA-cp17h.md)).
 - CP17G: variantes da lanterna e dos interiores, suspensão de filtragem externa e estabilidade de recursos em travessias de portais ([QA](QA-cp17g.md)).
 - Próximo: validar sessões de dezenas de minutos e GTX 1050 física, refinar animações e efeitos de combate não pré-aquecidos.
 

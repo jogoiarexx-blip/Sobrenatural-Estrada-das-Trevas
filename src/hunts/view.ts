@@ -4,7 +4,7 @@ import { createTraceView } from './trace-view'
 import { curseRadius, rushRadius } from './encounter'
 import { preferences } from '../ui/preferences'
 import { survivorView } from './survivor-view'
-import { RingGeometry, Color, DynamicDrawUsage, InstancedMesh, Object3D, SphereGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three'
+import { RingGeometry, Color, DynamicDrawUsage, InstancedMesh, Object3D, SphereGeometry, Sphere, Vector3, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three'
 import type { Scene } from 'three'
 import type { Point } from '../world/training-ground'
 import type { SceneResources } from '../world/scene-resources'
@@ -57,7 +57,13 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
   }
   const figures = Array.from({ length: 2 }, () => {
     const root = new Group()
-    const body = new Mesh(oval, hide)
+    const body = new Object3D()
+    const muscle = new InstancedMesh(oval, hide, 3)
+    muscle.name = 'creature-body-batch'
+    muscle.instanceMatrix.setUsage(DynamicDrawUsage)
+    // Covers the tallest boss, including animated arms and floating ghosts.
+    muscle.boundingSphere = new Sphere(new Vector3(0, 1.7, 0), 3)
+    const previousMatrices = new Float32Array(48)
     const head = new Mesh(oval, eye)
     const feet: Part[] = []
     for (const side of [-1,1]) feet.push(
@@ -72,16 +78,16 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
     root.add(features, horns)
     const cape = model([[0,.62,-.19,.8,.78,.24,0x421929], [0,.83,-.05,.94,.21,.48,0x692438]])
     root.add(cape)
-    const limbLeft = new Mesh(oval, hide)
-    const limbRight = new Mesh(oval, hide)
+    const limbLeft = new Object3D()
+    const limbRight = new Object3D()
     const limbs = [limbLeft, limbRight]
     const signal = new Mesh(assets.box, alert)
     signal.scale.set(2.2, 0.025, 2.2)
     signal.position.y = 0.085
-    root.add(body, head, ...limbs, signal)
+    root.add(muscle, head, signal)
     root.visible = false
     scene.add(root)
-    return { root, body, head, limbs, signal, features, horns, cape, legGait: -1, legPhase: -1, motion: undefined as CreatureMotion | undefined, actor: undefined as Creature | undefined }
+    return { root, body, muscle, previousMatrices, head, limbs, signal, features, horns, cape, legGait: -1, legPhase: -1, motion: undefined as CreatureMotion | undefined, actor: undefined as Creature | undefined }
   })
   const cues = [clue, clue, clue, station, station].map(material => {
     const cue = new Mesh(assets.box, material)
@@ -107,7 +113,7 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
         zone.material.color.setHex(frost ? 0x8fddff : 0xde82ff)
       }
       for (const [index, figure] of figures.entries()) {
-        const { root, body, head, limbs, signal } = figure
+        const { root, body, muscle, previousMatrices, head, limbs, signal } = figure
         const actor = encounter?.targets[index]
         root.visible = !!actor && actor.hp > 0 && actor.behavior !== 'hidden' && distance(player, actor) < (root.visible ? 34 : 30)
         if (!actor || !root.visible || !encounter) {
@@ -187,15 +193,34 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
           signal.scale.set(charging ? rushRadius*2 : 2.2, .025, extent)
           signal.position.set(0, .09 / crouch, charging ? extent/2 : 0)
         }
+        muscle.count = close && !ghost ? 3 : 1
+        body.updateMatrix()
+        muscle.setMatrixAt(0, body.matrix)
         for (const [side, limb] of limbs.entries()) {
-          limb.visible = close && !ghost
-          if (!limb.visible) continue
+          if (muscle.count === 1) break
           const lean = actor.behavior === 'warning' ? species === 'demonio' ? -2.4 : -.95 :
             actor.behavior === 'echo' ? -1.4 : actor.behavior === 'rush' ? -1.15 : actor.behavior === 'recover' ? .35 : -.65*gait*Math.sin(motion.phase+side*Math.PI)
           limb.position.set((side ? 1 : -1) * (beast ? 0.56 : 0.42), tall * 0.445 + bob, 0)
           limb.scale.set(beast ? .27 : .2, tall * .54, .25)
           limb.rotation.x = lean
           limb.rotation.z = (side ? 1 : -1) * 0.16
+          limb.updateMatrix()
+          muscle.setMatrixAt(side + 1, limb.matrix)
+        }
+        const matrices = muscle.instanceMatrix
+        const activeElements = muscle.count * 16
+        let changed = false
+        for (let i = 0; i < activeElements; i++) {
+          const value = matrices.array[i]!
+          if (previousMatrices[i] !== value) {
+            previousMatrices[i] = value
+            changed = true
+          }
+        }
+        if (changed) {
+          // Upload all three slots: a second figure update before render may
+          // change LOD again, and inactive arm slots must remain coherent.
+          matrices.needsUpdate = true
         }
       }
       captive.update(now, player, encounter?.rescued ? undefined : encounter?.site)
@@ -229,7 +254,8 @@ export function createHuntView(scene: Scene, assets: SceneResources) {
       zone.removeFromParent()
       zone.geometry.dispose()
       zone.material.dispose()
-      figures.forEach(({ root, features, horns, cape }) => {
+      figures.forEach(({ root, muscle, features, horns, cape }) => {
+        muscle.dispose()
         cape.dispose()
         root.removeFromParent()
         features.dispose()
