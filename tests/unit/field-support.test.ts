@@ -67,3 +67,21 @@ describe('ordens táticas', () => {
     expect(coverTarget(hunt, point, [], 14)).toBeUndefined()
   })
 })
+
+it('prioriza a interrupção apenas com tiro livre e respeita o intervalo de recuperação', () => {
+  const hunt = new HuntEncounter(site, ground)
+  hunt.prepared = true
+  const near = hunt.targets[0]!, far = hunt.targets[1]!
+  const member = { x: 0, z: 0 }
+  Object.assign(near, { x: 4, z: 0 })
+  Object.assign(far, { x: 0, z: -7, behavior: 'warning', time: .45 })
+  expect(coverTarget(hunt, member, [], 14)).toBe(far)
+  expect(coverTarget(hunt, member, [{ x: 0, z: -3 }], 14)).toBe(near)
+  far.time = .1
+  expect(coverTarget(hunt, member, [], 14)).toBe(near)
+  far.time = .45
+  expect(hunt.supportHit(far, 'pulse', 8)).toBe(true)
+  expect(far.behavior).toBe('recover')
+  far.behavior = 'warning'
+  expect(coverTarget(hunt, member, [], 14)).toBe(near)
+})

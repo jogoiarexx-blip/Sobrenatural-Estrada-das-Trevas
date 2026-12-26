@@ -22,16 +22,31 @@ export function coverWeapon(hunt: HuntEncounter): WeaponId | undefined {
 }
 
 export function coverTarget(hunt: HuntEncounter, member: Point, allies: readonly Point[], range: number): Creature | undefined {
-  return hunt.visibleTargets().filter(target => {
+  let best: Creature | undefined
+  let nearest = Infinity
+  let interrupt = false
+  for (const target of hunt.targets) {
+    if (target.behavior === 'hidden' || target.hp <= 24 || hunt.guarding(target)) continue
     const length = distance(member, target)
-    return target.hp > 24 && length >= 3 && length <= range && !hunt.guarding(target) &&
-      clearPath(member, target, hunt.ground) && !allies.some(ally => {
-        const dx = target.x - member.x, dz = target.z - member.z
-        const along = ((ally.x - member.x) * dx + (ally.z - member.z) * dz) / length
-        const side = Math.abs((ally.x - member.x) * dz - (ally.z - member.z) * dx) / length
-        return along >= 0 && along <= length && side < .85
-      })
-  }).sort((a, b) => distance(member, a) - distance(member, b))[0]
+    if (length < 3 || length > range) continue
+    const urgent = hunt.canInterrupt(target)
+    if (urgent === interrupt ? length >= nearest : interrupt) continue
+    const dx = target.x - member.x, dz = target.z - member.z
+    let blocked = false
+    for (const ally of allies) {
+      const x = ally.x - member.x, z = ally.z - member.z
+      const along = (x * dx + z * dz) / length
+      if (along >= 0 && along <= length && Math.abs(x * dz - z * dx) / length < .85) {
+        blocked = true
+        break
+      }
+    }
+    if (blocked || !clearPath(member, target, hunt.ground)) continue
+    best = target
+    nearest = length
+    interrupt = urgent
+  }
+  return best
 }
 
 export function canRecord(member: Point, sign: Point, ground: GroundLayout) {

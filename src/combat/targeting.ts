@@ -11,19 +11,27 @@ export function facing(yaw: number): Point {
 
 export function firstBarrier(origin: Point, direction: Point, walls: Iterable<Rectangle>, range: number): number {
   let nearest = range
+  const parallelX = Math.abs(direction.x) < .00001
+  const parallelZ = Math.abs(direction.z) < .00001
   for (const wall of walls) {
     let enter = 0
     let exit = nearest
-    for (const [axis, minimum, maximum] of [['x', 'minX', 'maxX'], ['z', 'minZ', 'maxZ']] as const) {
-      const component = direction[axis]
-      if (Math.abs(component) < 0.00001) {
-        if (origin[axis] < wall[minimum] || origin[axis] > wall[maximum]) exit = -1
-        continue
-      }
-      const near = (wall[minimum] - origin[axis]) / component
-      const far = (wall[maximum] - origin[axis]) / component
-      enter = Math.max(enter, Math.min(near, far))
-      exit = Math.min(exit, Math.max(near, far))
+    if (parallelX) {
+      if (origin.x < wall.minX || origin.x > wall.maxX) continue
+    } else {
+      const a = (wall.minX - origin.x) / direction.x
+      const b = (wall.maxX - origin.x) / direction.x
+      enter = Math.max(0, Math.min(a, b))
+      exit = Math.min(exit, Math.max(a, b))
+      if (enter > exit) continue
+    }
+    if (parallelZ) {
+      if (origin.z < wall.minZ || origin.z > wall.maxZ) continue
+    } else {
+      const a = (wall.minZ - origin.z) / direction.z
+      const b = (wall.maxZ - origin.z) / direction.z
+      enter = Math.max(enter, Math.min(a, b))
+      exit = Math.min(exit, Math.max(a, b))
     }
     if (enter <= exit) nearest = enter
   }
@@ -31,7 +39,7 @@ export function firstBarrier(origin: Point, direction: Point, walls: Iterable<Re
 }
 
 export function targetAhead<T extends Target>(
-  origin: Point, yaw: number, targets: readonly T[], walls: Iterable<Rectangle>, range: number, assist = 0,
+  origin: Point, yaw: number, targets: readonly T[], walls: readonly Rectangle[], range: number, assist = 0,
   visible?: (figure: T) => boolean,
 ): T | undefined {
   const direction = facing(yaw)
@@ -42,10 +50,18 @@ export function targetAhead<T extends Target>(
     const dx = target.x - origin.x
     const dz = target.z - origin.z
     const projected = dx * direction.x + dz * direction.z
-    const radius = target.radius + assist
+    const radius = target.radius
     const perpendicular = Math.abs(dx * direction.z - dz * direction.x)
-    if (projected < 0 || perpendicular >= radius) continue
-    const contact = Math.max(0, projected - Math.sqrt(radius ** 2 - perpendicular ** 2))
+    if (projected < 0 || perpendicular >= radius + assist) continue
+    // A assistência só corrige erros laterais. Verifique também a linha corrigida.
+    let contact: number
+    if (perpendicular < radius) {
+      contact = Math.max(0, projected - Math.sqrt(radius ** 2 - perpendicular ** 2))
+    } else {
+      const length = Math.hypot(dx, dz)
+      contact = projected
+      if (contact >= nearest || firstBarrier(origin, { x: dx / length, z: dz / length }, walls, length) < length) continue
+    }
     if (contact >= nearest) continue
     nearest = contact
     hit = target

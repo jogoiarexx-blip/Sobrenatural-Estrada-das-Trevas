@@ -125,25 +125,29 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
     world.focus()
   }
 
-  function attack(strike: Strike, amount: number, range: number, assist: number) {
+  function attack(strike: Strike, amount: number, range: number, assist: number, crouched = false) {
     const { position } = exploration.hunter
     const hunt = hunts.encounter
     const visible = aiming ? world.inView : undefined
     if (hunt) {
       const target = targetAhead(position, exploration.yaw, hunt.visibleTargets(), hunt.ground.obstacles, range, assist, visible)
-      sparks.emit(position,exploration.yaw,strike,target)
+      let impact
       if (target) {
         const hp = target.hp
         const id = exploration.activeId
         if (hunt.hit(target, strike, amount * (loadouts.get(id)?.[strike] ?? 1))) {
-          mark = 0.19
-          if (target.hp < hp) markUse(id, strike)
+          if (target.hp < hp) {
+            impact = target
+            mark = 0.19
+            markUse(id, strike)
+          }
         }
       }
+      sparks.emit(position, exploration.yaw, strike, impact, crouched)
       return
     }
     const target = targetAhead(position, exploration.yaw, arena.targets, world.ground.obstacles, range, assist, visible)
-    sparks.emit(position,exploration.yaw,strike,target)
+    sparks.emit(position, exploration.yaw, strike, target, crouched)
     if (!target) return
     arena.hit(target, amount)
     mark = 0.19
@@ -286,9 +290,10 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
         } else if (inventory.fire(id) === 'fired') {
           timing.cooldown = 1.8
           timing.shot = .17
-          sparks.emit(member.position,Math.atan2(member.position.x-target.x,member.position.z-target.z),weapon,target)
           const hp = target.hp
-          if (hunt.supportHit(target, weapon, 8) && target.hp < hp) markUse(id, weapon)
+          const damaged = hunt.supportHit(target, weapon, 8) && target.hp < hp
+          sparks.emit(member.position, Math.atan2(member.position.x-target.x, member.position.z-target.z), weapon, damaged ? target : undefined)
+          if (damaged) markUse(id, weapon)
           cue(weapon, 0, .32)
         }
       }
@@ -389,7 +394,7 @@ export function createCombatMode(scene: Scene, assets: SceneResources, explorati
             if (result === 'fired') {
               cue(kit.equipped)
               shot = 0.17
-              attack(kit.equipped, weapon.damage, weapon.reach, weapon.assist)
+              attack(kit.equipped, weapon.damage, weapon.reach, weapon.assist, motion.crouch)
             }
           }
         }

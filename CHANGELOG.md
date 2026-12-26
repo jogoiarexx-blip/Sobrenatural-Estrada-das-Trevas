@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17N corrige contatos assistidos, sincroniza golpes e clarões e melhora a seleção de alvos pelos companheiros.
 - CP17M unifica os ajustes de resolução e registra quadros lentos próximos a mudanças do buffer ou à montagem de setores.
 
 - CP17L reduz testes de visibilidade, conserva as transformações dos setores estáticos e evita reenvios de posições e cores idênticas no trânsito.

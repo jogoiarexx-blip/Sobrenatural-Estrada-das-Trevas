@@ -228,13 +228,17 @@ export class HuntEncounter {
     return true
   }
 
+  canInterrupt(target: Creature) {
+    return !this.site.boss &&
+        (this.site.species === 'vampiro' || this.site.species === 'wendigo') &&
+        target.behavior === 'warning' && target.time > .18 &&
+        (this.staggered.get(target) ?? 0) <= this.elapsed
+  }
+
   supportHit(target: Creature, strike: Strike, amount: number) {
     const hp = target.hp
     const hit = this.hit(target, strike, amount)
-    if (hit && target.hp < hp && target.hp > 0 && !this.site.boss &&
-        (this.site.species === 'vampiro' || this.site.species === 'wendigo') &&
-        target.behavior === 'warning' && target.time > .18 &&
-        (this.staggered.get(target) ?? 0) <= this.elapsed) {
+    if (hit && target.hp < hp && target.hp > 0 && this.canInterrupt(target)) {
       this.staggered.set(target, this.elapsed + 6)
       target.behavior = 'recover'
       target.time = .6

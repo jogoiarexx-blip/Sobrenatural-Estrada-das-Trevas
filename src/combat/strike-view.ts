@@ -15,7 +15,7 @@ export function createStrikeView(scene:Scene, box:BoxGeometry) {
   batch.visible = false
   batch.name = 'combat-sparks'
   scene.add(batch)
-  const pool = Array.from({length:3},()=>({age:1,x:0,z:0,yaw:0,hit:false,tx:0,tz:0,melee:false,scatter:false}))
+  const pool = Array.from({length:3},()=>({age:1,x:0,y:0,z:0,yaw:0,hit:false,tx:0,tz:0,melee:false,scatter:false}))
   let cursor = 0, count = 0
   function spark(x:number,y:number,z:number,a:number,w:number,h:number,d:number,tint:number) {
     pose.position.set(x,y,z)
@@ -26,12 +26,13 @@ export function createStrikeView(scene:Scene, box:BoxGeometry) {
     batch.setColorAt(count++,color.setHex(tint))
   }
   return {
-    emit(origin:Point,yaw:number,strike:Strike,target?:Point) {
+    emit(origin:Point,yaw:number,strike:Strike,target?:Point,crouched=false) {
       const slot = pool[cursor++ % pool.length]!
       slot.age = 0
       slot.yaw = yaw
       slot.melee = strike === 'melee'
       slot.scatter = strike === 'scatter'
+      slot.y = crouched ? 1.12 : 1.38
       slot.x = origin.x - Math.sin(yaw)*.92 + Math.cos(yaw)*.22
       slot.z = origin.z - Math.cos(yaw)*.92 - Math.sin(yaw)*.22
       slot.hit = !!target
@@ -47,8 +48,8 @@ export function createStrikeView(scene:Scene, box:BoxGeometry) {
         if (reduced) continue
         if (!s.melee && t < .4) {
           const width = (s.scatter ? .19 : .12)*(1-t)
-          spark(s.x,1.38,s.z,s.yaw,width,width,.38,0xffb44c)
-          spark(s.x,1.38,s.z,s.yaw,width*.6,width*1.7,.16,0xfff3bb)
+          spark(s.x,s.y,s.z,s.yaw,width,width,.38,0xffb44c)
+          spark(s.x,s.y,s.z,s.yaw,width*.6,width*1.7,.16,0xfff3bb)
         }
         if (s.hit) for (let i=0;i<6;i++) {
           const a = i*Math.PI/3 + s.yaw, r = .15 + t*.52

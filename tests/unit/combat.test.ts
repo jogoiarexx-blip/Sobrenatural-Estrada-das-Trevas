@@ -81,3 +81,14 @@ it('encerra a rodada com ambos os ecos dissipados', () => {
   expect(fight.phase).toBe('cleared')
   expect(fight.targets.every(echo => echo.hp === 0)).toBe(true)
 })
+
+it('restringe a assistência à lateral e verifica a cobertura na direção corrigida', () => {
+  const origin = { x: 0, z: 0 }
+  const target = { x: 0, z: -5, radius: .7, hp: 50 }
+  const wall = { minX: -1, maxX: 1, minZ: -4.25, maxZ: -4.2 }
+  expect(targetAhead(origin, 0, [target], [wall], 10, .24)).toBeUndefined()
+  expect(targetAhead(origin, 0, [target], [], 4.2, .24)).toBeUndefined()
+  target.x = .8
+  expect(targetAhead(origin, 0, [target], [], 10, .24)).toBe(target)
+  expect(targetAhead(origin, 0, [target], [{ ...wall, minX: .5 }], 10, .24)).toBeUndefined()
+})
