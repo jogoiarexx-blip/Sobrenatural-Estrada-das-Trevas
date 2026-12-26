@@ -100,8 +100,11 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       let rainyFrames = 0
       const weather = new Set<string>()
 
+      const events = ['bufferChanges','hitches','hitchesAfterResize','hitchesAfterStreaming']
+      const readEvent = (key:string) => Number(metrics.dataset[key]) || 0
       // Aquecimento estacionário para começar cada amostra na mesma posição.
       await new Promise(resolve => setTimeout(resolve, warmupMs))
+      const baseline = events.map(readEvent)
       const key = (type: 'keydown' | 'keyup', code: string) =>
         canvas.dispatchEvent(new KeyboardEvent(type, { code }))
       let inspectAt: ReturnType<typeof setTimeout> | undefined
@@ -186,6 +189,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const heap = performance as Performance & { memory?: { usedJSHeapSize: number } }
       return {
         gpu,
+        frameEvents: Object.fromEntries(events.map((name,i) => [name,readEvent(name) - baseline[i]!])),
         shaderWarmup:metrics.dataset.shaderWarmup,
         shaderWarmupMs:Number(metrics.dataset.shaderWarmupMs)||0,
         maxGeometries,maxTextures,maxPrograms,maxBacklog,maxWorkMs,resourceSamples,

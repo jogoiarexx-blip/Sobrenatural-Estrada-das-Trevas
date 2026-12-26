@@ -2,6 +2,8 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17M unifica os ajustes de resolução e registra quadros lentos próximos a mudanças do buffer ou à montagem de setores.
+
 - CP17L reduz testes de visibilidade, conserva as transformações dos setores estáticos e evita reenvios de posições e cores idênticas no trânsito.
 
 - CP17K acrescenta dois postos com lojas, a Prisão do Desfiladeiro, o caso persistente O nome apagado, faróis automáticos, lanterna com foco variável e efeitos de combate em lote.

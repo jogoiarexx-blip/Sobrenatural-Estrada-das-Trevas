@@ -165,6 +165,10 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   let slowFrames = 0
   let stableWindows = 0
 
+  let bufferWidth = 0, bufferHeight = 0, bufferRatio = 0
+  let bufferChanges = 0, lastResizeFrame = -1, renderedFrames = 0
+  let hitchesAfterResize = 0, hitchesAfterStreaming = 0
+
   function resize() {
     frozen=false
     const { clientWidth: width, clientHeight: height } = ui.viewport
@@ -172,13 +176,24 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const requested = ui.quality.value as Quality
     qualityId = Object.hasOwn(profiles, requested) ? requested : 'low'
     const quality = profiles[qualityId]
-    camera.aspect = width / height
-    camera.updateProjectionMatrix()
+    if (camera.aspect !== width / height) {
+      camera.aspect = width / height
+      camera.updateProjectionMatrix()
+    }
     // O perfil baixo reduz a área de desenho 3D dentro do carro, com o HUD na resolução da janela.
     const lowPixels = riding ? 754 * 424 : 845 * 476
     const lowBudget = ui.blackwood && qualityId === 'low' ? Math.min(1, Math.sqrt(lowPixels / (width * height))) : 1
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * quality.scale * lowBudget * (qualityId === 'low' ? scale : 1))
-    renderer.setSize(width, height, false)
+    const ratio = Math.min(devicePixelRatio, 1) * quality.scale * lowBudget * (qualityId === 'low' ? scale : 1)
+    // setPixelRatio internally calls setSize. Commit both dimensions and the
+    // ratio together, even when boarding and adaptive scaling coincide.
+    if (width !== bufferWidth || height !== bufferHeight || ratio !== bufferRatio) {
+      renderer.setDrawingBufferSize(width, height, ratio)
+      bufferWidth = width
+      bufferHeight = height
+      bufferRatio = ratio
+      bufferChanges++
+      lastResizeFrame = renderedFrames
+    }
     const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
     if (surfaces && surfaces.anisotropy !== anisotropy) {
       surfaces.anisotropy = anisotropy
@@ -226,8 +241,14 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const canMove = canPlay()
     if(canMove && delta>0){
       maxFrameMs=Math.max(maxFrameMs,delta*1000)
-      if(delta>.1) hitches++
+      if(delta>.1) {
+        hitches++
+        // Correlation only: requestAnimationFrame includes browser/GPU waits.
+        if (lastResizeFrame >= 0 && renderedFrames - lastResizeFrame <= 1) hitchesAfterResize++
+        if (stream.assembledLastUpdate) hitchesAfterStreaming++
+      }
     }
+    let sizeChanged = false
     // Only adjust the low preset, with hysteresis. Never scale DOM or change simulation time.
     if (ui.blackwood && canMove && qualityId === 'low' && delta > 0 && delta < .15) {
       if (delta > .026) slowFrames++
@@ -237,7 +258,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
         if (slowFrames >= 6) scale = Math.max(.84, scale - .08)
         else if (stableWindows >= 5) { scale = Math.min(1, scale + .08); stableWindows = 0 }
         frames = slowFrames = 0
-        if (previous !== scale) resize()
+        sizeChanged = previous !== scale
       }
     }
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
@@ -246,8 +267,9 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const inVehicle = ui.blackwood && !!seat && seat !== 'foot'
     if (inVehicle !== riding) {
       riding = inVehicle
-      if (qualityId === 'low') resize()
+      if (qualityId === 'low') sizeChanged = true
     }
+    if (sizeChanged) resize()
     if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0, darkness)
     if(ui.blackwood) {
       if (!interior) {
@@ -258,6 +280,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     }
     stream.update(z, canMove ? direction : 0, routeZ, fog.far,ui.blackwood ? frustum : undefined,delta>.04,!!interior)
     renderer.render(scene, camera)
+    renderedFrames++
     if(fieldLens?.open) mode.afterRender?.()
     if (now >= nextMetrics) {
       const { calls, triangles } = renderer.info.render
@@ -275,6 +298,9 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       ui.metrics.dataset.textures = String(renderer.info.memory.textures)
       ui.metrics.dataset.programs = String(renderer.info.programs?.length??0)
       ui.metrics.dataset.hitches = String(hitches)
+      ui.metrics.dataset.bufferChanges = String(bufferChanges)
+      ui.metrics.dataset.hitchesAfterResize = String(hitchesAfterResize)
+      ui.metrics.dataset.hitchesAfterStreaming = String(hitchesAfterStreaming)
       ui.metrics.dataset.maxFrameMs = maxFrameMs.toFixed(1)
       ui.metrics.dataset.cachedSectors = String(stream.cachedCount)
       ui.metrics.dataset.sectorCacheBytes = String(stream.cachedBytes)
@@ -328,6 +354,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   }, listeners)
   canvas.addEventListener('webglcontextrestored', () => {
     contextLost = false
+    bufferRatio = 0 // Restore the GL viewport even if the CSS size is unchanged.
     resize()
     ui.status.textContent = ready
     ui.status.classList.add('scene-ready')

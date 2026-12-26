@@ -142,6 +142,7 @@ it('prioriza a emenda antes de mudar de setor, mesmo quando o quadro está lento
     stream.update(55,-1,undefined,430,undefined,true)
     stream.update(55,-1,undefined,430,undefined,true)
     expect(built).toEqual([0,1])
+    expect(stream.assembledLastUpdate).toBe(true)
     expect(stream.isReady(55,18)).toBe(true)
     expect(stream.backlog).toBeGreaterThan(0)
   } finally{now.mockRestore();stream.dispose();resources.dispose()}
@@ -244,12 +245,14 @@ it('avança ao menos uma etapa em relógio grosseiro e não monta fundo no inter
   try{
     for(let i=0;i<8;i++) stream.update(55,0,undefined,430,undefined,true,true)
     expect(built).toEqual([0,1])
+    expect(stream.assembledLastUpdate).toBe(false)
     expect(stream.isReady(55,18)).toBe(true)
     expect(stream.urgentBacklog).toBe(0)
     expect(stream.backlog).toBeGreaterThan(0)
     expect(scene.children).toHaveLength(0)
     stream.update(55,0,undefined,430,undefined,true,false)
     expect(built).toHaveLength(3)
+    expect(stream.assembledLastUpdate).toBe(true)
     expect(scene.children).toHaveLength(3)
   }finally{now.mockRestore();stream.dispose();resources.dispose()}
 })

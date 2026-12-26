@@ -33,6 +33,7 @@ export class SectorStream {
   private route = NaN
   private seam = NaN
   private work = 0
+  private assembled = false
   private cancelled = 0
   private hits = 0
   private interior = false
@@ -55,6 +56,7 @@ export class SectorStream {
   get cachedBytes(): number { return this.bytes }
   get cachedCount(): number { return this.cache.size }
   get backlog(): number { return this.queue.length }
+  get assembledLastUpdate(): boolean { return this.assembled }
   get lastWorkMs(): number { return this.work }
   get urgentBacklog(): number {
     return this.queue.filter(def => criticalSector(def.row,this.row,this.seam,this.predicted)).length
@@ -175,6 +177,7 @@ export class SectorStream {
       this.active.set(definition.id, sector)
       if (!interior) this.scene.add(sector.group)
     }
+    this.assembled = advanced
     this.work = performance.now()-start
     // Rooms are spatially isolated at x=2048. Keep the entrance sectors
     // loaded for collision/exit but detach the exterior from the renderer.
@@ -199,6 +202,7 @@ export class SectorStream {
     this.bytes = 0
     this.row = NaN
     this.direction = this.route = this.seam = NaN
+    this.assembled = false
     this.work = 0
     this.cancelled = this.hits = 0
     this.interior = false
