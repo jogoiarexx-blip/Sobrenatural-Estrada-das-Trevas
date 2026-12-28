@@ -1,5 +1,6 @@
 export const budgets = {
   sectorSize: 128,
+  lookAheadSeconds: 4,
   nearSectors: 2,
   farSectors: 4,
   sectorWorkMs: 2,

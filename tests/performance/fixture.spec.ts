@@ -105,6 +105,12 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       // Aquecimento estacionário para começar cada amostra na mesma posição.
       await new Promise(resolve => setTimeout(resolve, warmupMs))
       const baseline = events.map(readEvent)
+      // Collect only timing, in the test page. No observer in the shipped game.
+      const stalls: { start: number; end: number }[] = []
+      const tasks: PerformanceEntry[] = []
+      const observer = PerformanceObserver.supportedEntryTypes.includes('longtask')
+        ? new PerformanceObserver(list => tasks.push(...list.getEntries())) : undefined
+      observer?.observe({ type: 'longtask' })
       const key = (type: 'keydown' | 'keyup', code: string) =>
         canvas.dispatchEvent(new KeyboardEvent(type, { code }))
       let inspectAt: ReturnType<typeof setTimeout> | undefined
@@ -136,6 +142,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         requestAnimationFrame(start => {
           let last = start
           function sample(now: number) {
+            if (now - last > 100) stalls.push({ start: last, end: now })
             intervals.push(now - last)
             last = now
             draws = Math.max(draws, Number(metrics.dataset.calls))
@@ -174,6 +181,10 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
           requestAnimationFrame(sample)
         })
       })
+      if (observer) {
+        tasks.push(...observer.takeRecords())
+        observer.disconnect()
+      }
       clearTimeout(turnAt)
       clearTimeout(inspectAt)
       key('keyup', 'KeyA')
@@ -189,6 +200,12 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const heap = performance as Performance & { memory?: { usedJSHeapSize: number } }
       return {
         gpu,
+        mainThread: observer ? {
+          longTasks: tasks.length,
+          longestMs: round(tasks.reduce((max, task) => Math.max(max, task.duration), 0)),
+          stallsWithLongTask: stalls.filter(frame => tasks.some(task =>
+            task.startTime < frame.end && task.startTime + task.duration > frame.start)).length,
+        } : null,
         frameEvents: Object.fromEntries(events.map((name,i) => [name,readEvent(name) - baseline[i]!])),
         shaderWarmup:metrics.dataset.shaderWarmup,
         shaderWarmupMs:Number(metrics.dataset.shaderWarmupMs)||0,

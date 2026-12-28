@@ -74,3 +74,23 @@ it('evita uploads idênticos ao estacionar e restaura o lote após interior e mu
     expect(mesh.instanceColor!.array.slice(0,count*3)).toEqual(colors)
   } finally {street.dispose();resources.dispose()}
 })
+
+it('preserva a transformação dos membros ao alternar passada e repouso', () => {
+  const scene = new Scene(), resources = createSceneResources(new Texture())
+  const street = createStreetView(scene, resources, () => false)
+  const mesh = scene.children[0] as InstancedMesh
+  const person = street.residents[0]!
+  Object.assign(person, { visible: true, x: 0, z: 0, direction: 1 })
+  const matrix = new Matrix4(), expected = new Matrix4()
+  try {
+    for (const stride of [.8, -.5, 0]) {
+      person.stride = stride
+      street.draw(0, 0, false, new Frustum())
+      // Each side of a nearby resident ends in a leg, boot, arm and hand.
+      mesh.getMatrixAt(mesh.count - 4, matrix)
+      expected.makeRotationZ(-.4 * stride).multiply(new Matrix4().makeScale(.19, .8, .2))
+      expected.setPosition(.15 * stride, .46, .125)
+      expected.elements.forEach((value, i) => expect(matrix.elements[i]).toBeCloseTo(value, 6))
+    }
+  } finally { street.dispose(); resources.dispose() }
+})

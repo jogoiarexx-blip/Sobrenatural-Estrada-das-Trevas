@@ -15,7 +15,7 @@ export function seamRow(z: number) {
 // Predict the travel corridor rather than just the next seam. Never request
 // additional sectors outside the existing window; the horizon is bounded.
 export function prefetchRow(z: number, velocity: number): number {
-  const lead = Math.min(budgets.sectorSize, 18 + Math.abs(velocity) * 4)
+  const lead = Math.min(budgets.sectorSize, 18 + Math.abs(velocity) * budgets.lookAheadSeconds)
   return sectorRow(z + Math.sign(velocity) * lead)
 }
 export function criticalSector(row: number, current: number, seam: number, predicted: number): boolean {

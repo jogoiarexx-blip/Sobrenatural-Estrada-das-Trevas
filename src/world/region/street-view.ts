@@ -1,5 +1,5 @@
 import { locals } from './square'
-import { Sphere,Color, DynamicDrawUsage, InstancedMesh, MeshLambertMaterial, Object3D } from 'three'
+import { Sphere,Color, DynamicDrawUsage, InstancedMesh, MeshLambertMaterial, Matrix4 } from 'three'
 import type { Frustum,Scene } from 'three'
 import type { SceneResources } from '../scene-resources'
 import { surface } from '../surface-atlas'
@@ -20,22 +20,23 @@ export function createStreetView(scene: Scene, resources: SceneResources, ready:
   batch.instanceColor!.setUsage(DynamicDrawUsage)
   let firstMatrix = Infinity, lastMatrix = -1, firstColor = Infinity, lastColor = -1
   batch.count = 0
-  const part = new Object3D()
+  const part = new Matrix4()
   const tint = new Color()
   scene.add(batch)
   function box(x: number, y: number, z: number, w: number, h: number, d: number, color: number, tilt = 0) {
-    part.position.set(x,y,z)
-    part.rotation.z = tilt
-    part.scale.set(w,h,d)
-    part.updateMatrix()
+    // Street parts only rotate around Z. Compose directly into the shared
+    // matrix and compare only the eight components that can change.
+    const c = tilt ? Math.cos(tilt) : 1, s = tilt ? Math.sin(tilt) : 0
     const index = batch.count++
-    const data = batch.instanceMatrix.array, next = part.matrix.elements
-    for (let i=0;i<16;i++) {
-      if (data[index*16+i] === Math.fround(next[i]!)) continue
-      batch.setMatrixAt(index,part.matrix)
+    const data = batch.instanceMatrix.array, offset = index * 16
+    if (data[offset+12] !== Math.fround(x) || data[offset+14] !== Math.fround(z) ||
+        data[offset+13] !== Math.fround(y) || data[offset+10] !== Math.fround(d) ||
+        data[offset] !== Math.fround(c*w) || data[offset+1] !== Math.fround(s*w) ||
+        data[offset+4] !== Math.fround(-s*h) || data[offset+5] !== Math.fround(c*h)) {
+      part.set(c*w,-s*h,0,x, s*w,c*h,0,y, 0,0,d,z, 0,0,0,1)
+      batch.setMatrixAt(index,part)
       firstMatrix = Math.min(firstMatrix,index)
       lastMatrix = index
-      break
     }
     if (shades[index] !== color) {
       shades[index] = color

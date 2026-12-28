@@ -1,3 +1,4 @@
+import { prefetchRow } from '../../src/world/sector-selection'
 import { expect, it } from 'vitest'
 import { hunterRadius } from '../../src/characters/exploration'
 import { distanceToCar, fitsInTrainingArea, pointFromCar } from '../../src/vehicles/car-footprint'
@@ -99,4 +100,39 @@ it('orienta o GPS no referencial do carro e avança os pontos em ordem', () => {
   route.update({ x: 5.2, z: -65 })
   expect(route.index).toBe(2)
   expect(route.guidance({ x: 5.2, z: -65, yaw: 0 })).toBeUndefined()
+})
+
+it('modula a entrada do volante pela velocidade e centraliza em dois passos', () => {
+  const car = new TrainingCar()
+  car.board('jim', car.pose)
+  car.step('jim', 0, 1, dt, clear)
+  expect(car.steering).toBeCloseTo(1/3)
+  car.sync()
+  car.speed = 15
+  car.step('jim', 1, 1, dt, clear)
+  expect(car.steering).toBeCloseTo(1/6)
+  const yaw = car.pose.yaw
+  car.step('jim', 1, -1, dt, clear)
+  expect(car.pose.yaw).toBeGreaterThan(yaw)
+  for (let i=0;i<6;i++) car.step('jim', 1, -1, dt, clear)
+  expect(car.steering).toBeCloseTo(-1)
+  for (let i=0;i<2;i++) car.step('jim', 1, 0, dt, clear)
+  expect(car.steering).toBe(0)
+})
+
+it('antecipa a estrada na aceleração e interrompe a previsão no bloqueio', () => {
+  const car = new TrainingCar()
+  car.board('jim', car.pose)
+  car.step('jim', 1, 0, dt, clear)
+  expect(prefetchRow(-10, -car.speed)).toBe(0)
+  expect(prefetchRow(-10, car.travelVelocityZ)).toBe(-1)
+  expect(car.travelVelocityZ).toBeLessThan(-10)
+  expect(car.travelVelocityZ).toBeGreaterThan(-15)
+  car.step('jim', 1, 0, dt, () => true)
+  expect(car.travelVelocityZ).toBe(0)
+  car.step('jim', -1, 0, dt, clear)
+  expect(car.travelVelocityZ).toBeGreaterThan(4)
+  car.pose.yaw = Math.PI / 2
+  car.step('jim', -1, 0, dt, clear)
+  expect(car.travelVelocityZ).toBe(0)
 })

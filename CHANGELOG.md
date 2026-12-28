@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17O suaviza a direção, antecipa setores ao acelerar e evita recompor matrizes inalteradas do tráfego e dos moradores.
 - CP17N corrige contatos assistidos, sincroniza golpes e clarões e melhora a seleção de alvos pelos companheiros.
 - CP17M unifica os ajustes de resolução e registra quadros lentos próximos a mudanças do buffer ou à montagem de setores.
 

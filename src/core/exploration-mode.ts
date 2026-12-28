@@ -856,7 +856,7 @@ export function createExplorationMode(
       if (slowing && !braking && Math.abs(car.speed) > 5) cue('brake')
       if (impact > 1) cue('impact')
       braking = slowing
-      carView.drive(metres * Math.sign(car.speed), driving ? motion.right : 0, slowing)
+      carView.drive(metres * Math.sign(car.speed), driving ? car.steering : 0, slowing)
       services?.track(metres, impact, elapsed)
       const driver = car.occupant('driver')
       if (!room) regional?.gps.update(seat ? car.pose : exploration.hunter.position, elapsed)
@@ -1084,6 +1084,7 @@ export function createExplorationMode(
         metrics.dataset.carX = car.pose.x.toFixed(2)
         metrics.dataset.carZ = car.pose.z.toFixed(2)
         metrics.dataset.carYaw = car.pose.yaw.toFixed(2)
+        metrics.dataset.carSteering = car.steering.toFixed(3)
         metrics.dataset.carSpeed = car.speed.toFixed(2)
         metrics.dataset.route = String(route.index)
         const city = regional?.update(room ? roomParty?.portal?.outside.z ?? z : z)
@@ -1099,7 +1100,8 @@ export function createExplorationMode(
         interior: !!room,
         darkness: depth?.frame(room,z,reducedMotion.matches) ?? 0,
         routeZ: seat ? regional?.gps.next?.z : undefined,
-        direction: room ? 0 : (seat ? car.pose.z - car.previous.z : position.z - previous.z) * (world ? 30 : 1),
+        direction: room ? 0 : seat && world ? car.travelVelocityZ :
+          seat ? car.pose.z - car.previous.z : (position.z - previous.z) * (world ? 30 : 1),
       }
     },
     dispose() {

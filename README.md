@@ -10,6 +10,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17O — [Direção e estrada](docs/QA-cp17o.md)**. Volante progressivo, pré-carregamento durante a aceleração e menos cálculos repetidos na rua.
+
 **CP17N — [Combate e cobertura](docs/QA-cp17n.md)**. Companheiros priorizam ataques interrompíveis. A mira respeita a cobertura e o clarão acompanha o agachamento.
 
 **CP17M — [Resolução e estabilidade](docs/QA-cp17m.md)**. Trocas de perfil e entrada no carro evitam redimensionamentos duplicados, preservando a escala dos quatro perfis.
