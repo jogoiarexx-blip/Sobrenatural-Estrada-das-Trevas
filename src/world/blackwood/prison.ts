@@ -29,6 +29,12 @@ export function prisonPlan() {
     }
   }
   for (let z=-22;z<24;z+=4) lit.push({x:0,y:4.35,z,w:2.8,h:.1,d:.35,tint:0xffe5ad})
+  // Scratched tally by the first bunk and a blue stripe on drawer 17.
+  for (let i=0;i<5;i++) pieces.push({x:16.95,y:1.22,z:13.7+i*.14,w:.08,h:.44,d:.046,tint:0x302d26})
+  lit.push({x:14.8,y:.58,z:14,w:.5,h:.05,d:.36,tint:0xffde92})
+  pieces.push({x:6,y:.71,z:-18.22,w:1.4,h:.34,d:.08,tint:0x226fab},
+    {x:6,y:.71,z:-18.15,w:.42,h:.065,d:.09,tint:0xdac79b})
+  lit.push({x:6,y:1.03,z:-19,w:.44,h:.05,d:.34,tint:0xffdfad})
   solid(0,-23,3,1.3,1.05,0x765436)
   lit.push({x:0,y:1.1,z:-23,w:.65,h:.08,d:.48,tint:0xffcf79})
   return {data:{schemaVersion:1,id:'prisao',width:34,depth:50,height:4.5,walls:0x777f78,floor:0x53585a,furniture},pieces,lit}

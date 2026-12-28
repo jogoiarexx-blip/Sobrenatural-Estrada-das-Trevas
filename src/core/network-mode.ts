@@ -99,6 +99,23 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
       const { faction, region, report } = contacts[contact]
       paragraph(local, `${factions[faction].name} · ${regions[region]}`)
       paragraph(local, report)
+      if (state.epitaph && contact === 'ines') {
+        const point = world.position()
+        if (state.valeLetter === 3) {
+          paragraph(local, 'Inês — Reconheci a letra. Vou levar a foto ao cartório. Ninguém mais vai chamar Elias de fugitivo. Obrigada por trazer a verdade.')
+        } else if (state.valeLetter === 2 && point) {
+          paragraph(local, 'Inês — A gaveta 17? O arquivo jurou que estava vazia.')
+          button(local, 'Mostrar a carta de Elias a Inês', true,
+            { type: 'vale-letter', stage: 2, room: 'outdoor', point: { ...point } })
+        } else {
+          paragraph(local, state.valeLetter
+            ? 'Inês — A gaveta 17 fica na primeira mesa à direita do arquivo. A faixa azul ainda deve estar lá.'
+            : 'Inês — Elias riscava recados na parede ao lado da cama. Procure a primeira cela à direita de quem entra na prisão.')
+        }
+      }
+      if (contact === 'mara' && state.epitaph && state.valeLetter !== 3) {
+        paragraph(local, 'Mara — Inês Vale procurou uma carta de Elias por anos. Ela trabalha perto do bar de Silent Creek.')
+      }
       const outcome = ending(state.pact)
       if (outcome?.contact === contact) {
         const thanks = {
@@ -207,6 +224,7 @@ export function createNetworkMode(scene: Scene, resources: SceneResources, campa
 
   async function execute(action: CampaignAction) {
     if (!dialog.open || busy) return
+    if (action.type === 'vale-letter' && (contact !== 'ines' || nearby() !== 'ines')) return
     busy = true
     render()
     try {

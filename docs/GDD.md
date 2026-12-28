@@ -120,6 +120,8 @@ Motéis e hotéis, bares e restaurantes, postos de combustível, hospitais e del
 
 Na revisão [QA05 e QA06](QA05-06.md), o vapor no espelho do Motel Alvorada indica a ligação com o quarto 12. O jogador ainda precisa investigar a chave ou obter a duplicata. Abrir a torneira é opcional e não altera XP, saldo ou o número de pistas.
 
+Na Prisão do Desfiladeiro, [A última carta](QA-cp17p.md) complementa O nome apagado. Uma inscrição na cela leva ao arquivo e a uma conversa com Inês Vale em Silent Creek. O jogador pode concluir a investigação depois de devolver a placa. A recompensa do cemitério permanece única.
+
 ## 9. Diretor dinâmico de acontecimentos
 
 O sistema gerará casos utilizando combinações coerentes de criaturas, localizações, vítimas, testemunhas, evidências, recompensas, horários, clima, dificuldade, objetivos e consequências.

@@ -300,7 +300,7 @@ export function createExplorationMode(
   const updateEpitaph = campaign && createEpitaphMode(campaign, signal, () =>
     interiorWorld.usable() && !car.seatOf(exploration.activeId)
       ? { room: interiorWorld.room() ?? 'outdoor', point: exploration.hunter.position } : undefined,
-    id => { season?.clearTracking(); regional?.choose(id,false) })
+    id => { season?.clearTracking(); regional?.choose(id,false) }, () => canvas.focus({ preventScroll: true }))
   const updateCases = season && campaign && createInteriorCaseMode(scene, resources, campaign, signal, {
     ...interiorWorld, report: season.report, duo: () => team?.crew === 'partners',
   })
@@ -477,12 +477,13 @@ export function createExplorationMode(
   }
 
   // Reuse the same handlers and availability checks as pointer input.
-  const actions = ['square-action','depth-action','echo-action','watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
+  const actions = ['epitaph-action','square-action','depth-action','echo-action','watch-action','rescue-action','passenger-action','signal-action', 'iris-action', 'train-action', 'moon-action', 'broadcast-action', 'case-action', 'investigate-action', 'hunt-action', 'photo-action', 'drawer-action', 'tap-action', 'place-action', 'local-service', 'room-light', 'team-rescue',
     'contact-action', 'road-event-action', 'vehicle-action', 'neighbor-action'].map(id =>
     document.getElementById(id) as HTMLButtonElement)
   let primary: HTMLButtonElement | undefined
   function refreshAction() {
     // A swap and an interaction can arrive between consecutive HUD snapshots.
+    updateEpitaph?.()
     square?.update(metrics)
     signals?.update(metrics)
     ride?.update(metrics)
@@ -1039,7 +1040,6 @@ export function createExplorationMode(
           }
         }
         season?.update()
-        updateEpitaph?.()
         updateCases?.()
         updateBroadcast?.()
         updateMoon?.()

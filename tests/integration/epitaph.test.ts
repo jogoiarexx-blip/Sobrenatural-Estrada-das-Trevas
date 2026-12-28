@@ -42,3 +42,29 @@ it('prepara o lote antes do primeiro disparo, limita efeitos e respeita moviment
   fx.dispose();box.dispose()
   expect(scene.children.length).toBe(0)
 })
+
+it('preserva a carta entre etapas e rejeita pistas fora de ordem, outra cela e entrega remota',()=>{
+  const first = {type:'vale-letter' as const, stage:0, room:'prisao', point:{x:13.4,z:14}}
+  const second = {...first, stage:1, point:{x:6,z:-17.5}}
+  const end = {...first, stage:2, room:'outdoor', point:{x:12,z:-918}}
+  const original = newCampaign(1050)
+  expect(applyCampaign(original,first)).toBe(original)
+  for (const epitaph of [1,2,3]) {
+    const state = {...original,epitaph}
+    expect(applyCampaign(state,second)).toBe(state)
+    expect(applyCampaign(state,{...first,point:{x:14,z:11.8}})).toBe(state)
+    expect(applyCampaign(state,{...first,room:'bar'})).toBe(state)
+    const cell = decodeCampaign(encodeCampaign(applyCampaign(state,first)))!
+    expect(cell.valeLetter).toBe(1)
+    expect(applyCampaign(cell,end)).toBe(cell)
+    const desk = decodeCampaign(encodeCampaign(applyCampaign(cell,second)))!
+    expect(desk.valeLetter).toBe(2)
+    expect(applyCampaign(desk,{...end,point:{x:-7.5,z:-8}})).toBe(desk)
+    expect(decodeCampaign({...encodeCampaign(desk),valeLetter:3})).toBeUndefined()
+    const finished = decodeCampaign(encodeCampaign(applyCampaign(desk,end)))!
+    expect(finished.valeLetter).toBe(3)
+    expect(finished.epitaph).toBe(epitaph)
+    expect(finished.economy).toEqual(original.economy)
+    expect(applyCampaign(finished,end)).toBe(finished)
+  }
+})
