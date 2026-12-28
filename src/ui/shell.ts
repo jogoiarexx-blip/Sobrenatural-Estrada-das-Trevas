@@ -160,11 +160,13 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
     quality.value = settingsQuality.value
     quality.dispatchEvent(new Event('change'))
   }, listeners)
-  const setRange = (input: HTMLInputElement, kind: 'volume' | 'sensitivity') => {
+  const setRange = (input: HTMLInputElement, kind: 'volume' | 'sensitivity' | 'aimSpeed') => {
+    input.setAttribute('aria-valuetext', input.value + '%')
     input.nextElementSibling!.textContent = `${input.value}%`
     input.addEventListener('input', () => {
       preferences[kind] = Number(input.value)
       if (kind === 'volume') document.dispatchEvent(new Event('volume-change'))
+      input.setAttribute('aria-valuetext', input.value + '%')
       input.nextElementSibling!.textContent = `${input.value}%`
       savePreferences()
     }, listeners)
@@ -178,6 +180,14 @@ export function createShell(quality: HTMLSelectElement, signal: AbortSignal, beg
   }, listeners)
   setRange(volume, 'volume')
   setRange(sensitivity, 'sensitivity')
+  const aimSpeed = element<HTMLInputElement>('settings-aim-speed')
+  aimSpeed.value = String(preferences.aimSpeed)
+  setRange(aimSpeed, 'aimSpeed')
+  for (const [id, key] of [['settings-clear-sight', 'clearSight'], ['settings-captions', 'largeCaptions']] as const) {
+    const input = element<HTMLInputElement>(id)
+    input.checked = preferences[key]
+    input.addEventListener('change', () => { preferences[key] = input.checked; savePreferences() }, listeners)
+  }
   invertY.addEventListener('change', () => { preferences.invertY = invertY.checked; savePreferences() }, listeners)
   invert.addEventListener('change', () => { preferences.invert = invert.checked; savePreferences() }, listeners)
   reduced.addEventListener('change', () => { preferences.reduced = reduced.checked; savePreferences() }, listeners)

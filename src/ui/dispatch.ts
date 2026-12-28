@@ -11,6 +11,8 @@ export function createDispatch(signal:AbortSignal) {
   const label = banner.querySelector('strong')!
   const subtitle = banner.querySelector('span')!
   const status = document.querySelector<HTMLElement>('#voice-support')!
+  const history = document.querySelector<HTMLOListElement>('#radio-log ol')!
+  const empty = document.querySelector<HTMLElement>('#radio-log p')!
   const synth = window.speechSynthesis
   const local = () => synth?.getVoices().filter(v=>v.localService && /^pt(?:-|_|$)/i.test(v.lang)) ?? []
   let timer = 0
@@ -36,11 +38,19 @@ export function createDispatch(signal:AbortSignal) {
   }
   document.addEventListener('dispatch-line', e => {
     const {speaker,text} = (e as CustomEvent<{speaker:string;text:string}>).detail
+    // Keep dialogue received behind menus available without polling the HUD.
+    const entry = document.createElement('li')
+    const name = document.createElement('strong')
+    name.textContent = speaker
+    entry.append(name, document.createTextNode(text))
+    history.prepend(entry)
+    if (history.childElementCount > 12) history.lastElementChild!.remove()
+    empty.hidden = true
     window.clearTimeout(timer)
     banner.hidden = !!document.querySelector('dialog[open]')
     label.textContent = speaker
     subtitle.textContent = text
-    timer = window.setTimeout(()=>{ banner.hidden=true },Math.min(9000,3200+text.length*33))
+    timer = window.setTimeout(()=>{ banner.hidden=true },Math.min(9000,3200+text.length*33) * (preferences.largeCaptions ? 2 : 1))
     stop()
     if (!preferences.voices || !preferences.volume || document.hidden) return
     const choices = local()

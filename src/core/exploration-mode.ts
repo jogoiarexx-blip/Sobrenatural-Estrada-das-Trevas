@@ -1,3 +1,4 @@
+import { preferences } from '../ui/preferences'
 import { companionAnimation } from '../characters/animation-lod'
 import { createSquareMode } from './square-mode'
 import { wet, shaftRoom } from '../mine/shaft'
@@ -746,7 +747,6 @@ export function createExplorationMode(
     step(elapsed) {
       journey?.tick(elapsed)
       const motion = input.read()
-      pitch = verticalLook(pitch, motion, elapsed)
       const interactNow = motion.interact && !interactHeld
       interactHeld = motion.interact
       const doorNow = motion.door && !doorHeld
@@ -767,6 +767,14 @@ export function createExplorationMode(
       const healing = !!team?.playerRecovering()
       const canFight = !seat && !room && !healing
       const dodge = combat?.prepare(motion, elapsed, canFight)
+      if (combat?.aiming && preferences.aimSpeed !== 100) {
+        const factor = preferences.aimSpeed / 100
+        motion.look *= factor
+        motion.turn *= factor
+        motion.rise *= factor
+        motion.tilt *= factor
+      }
+      pitch = verticalLook(pitch, motion, elapsed)
       const walkBlocked = (point: Point) => distanceToCar(car.pose, point) < hunterRadius ||
         (!!world && !world.stream.isReady(point.z, hunterRadius))
       if (seat) {

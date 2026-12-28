@@ -46,6 +46,7 @@ O CP14 introduziu relações persistentes com facções, reputação regional, c
 - CP17N melhora combate, animação e cobertura da equipe ([QA](QA-cp17n.md)).
 - CP17O integra direção progressiva, previsão de viagem e acompanhamento de tarefas longas ([QA](QA-cp17o.md)).
 - CP17P amplia O nome apagado com a investigação opcional [A última carta](QA-cp17p.md).
+- CP17Q amplia o acesso às falas e permite ajustar a mira ([QA](QA-cp17q.md)).
 
 - Próximo: validar sessões de dezenas de minutos e GTX 1050 física, refinar animações e efeitos de combate não pré-aquecidos.
 

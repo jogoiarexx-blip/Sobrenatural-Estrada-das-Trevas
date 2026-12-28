@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171b20">
     <title>Sobrenatural: Estradas das Trevas</title>
-    <script type="module" crossorigin src="./assets/index-DwRTy60_.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D5MpWtl4.css">
+    <script type="module" crossorigin src="./assets/index-V8ZajKK2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CuGIn1Uw.css">
   </head>
   <body>
     <main>
@@ -551,6 +551,11 @@
         <button id="pause-resume" type="button" autofocus>Retomar jogo</button>
         <button id="pause-settings" type="button">Configurações</button>
         <details><summary>Controles e atalhos</summary><p id="pause-help"></p></details>
+        <details id="radio-log">
+          <summary>Últimas falas</summary>
+          <p>Ainda não há falas nesta sessão.</p>
+          <ol aria-label="Falas mais recentes primeiro"></ol>
+        </details>
         <button id="pause-title-menu" type="button">Voltar ao menu inicial</button>
       </dialog>
       <dialog id="settings-dialog" class="shell-dialog" aria-labelledby="settings-title">
@@ -564,10 +569,13 @@
           <label><input id="static-road" type="checkbox"> Menu estático</label>
           <button type="button" id="settings-fullscreen">Ativar tela cheia</button>
           <p id="fullscreen-status" aria-live="polite"></p>
+          <label><input id="settings-clear-sight" type="checkbox"> Mira maior com alto contraste</label>
           <label><input id="settings-motion" type="checkbox"> Reduzir movimento da interface</label>
         </fieldset>
         <fieldset>
-          <legend>Som</legend>
+          <legend>Som e legendas</legend>
+          <label><input id="settings-captions" type="checkbox"> Legendas maiores com o dobro do tempo de leitura</label>
+          <p>Para reler as 12 últimas falas, pause o jogo e abra Últimas falas.</p>
           <label><input id="settings-voices" type="checkbox"> Ler falas por voz local em português</label>
           <p id="voice-support">As falas também aparecem em texto.</p>
           <label class="range-setting">Volume geral <input id="settings-volume" type="range" min="0" max="100" step="5"><output aria-hidden="true"></output></label>
@@ -575,6 +583,8 @@
         <fieldset>
           <legend>Controles</legend>
           <label class="range-setting">Sensibilidade da câmera <input id="settings-sensitivity" type="range" min="50" max="175" step="5"><output aria-hidden="true"></output></label>
+          <label class="range-setting">Velocidade ao mirar <input id="settings-aim-speed" type="range" min="25" max="125" step="5" aria-describedby="aim-speed-help"><output aria-hidden="true"></output></label>
+          <p id="aim-speed-help">100% mantém a velocidade da câmera. Ajuste para mirar com o mouse, teclado ou controle.</p>
           <label><input id="settings-invert" type="checkbox"> Inverter rotação horizontal</label>
           <label><input id="settings-invert-y" type="checkbox"> Inverter rotação vertical</label>
           <p>WASD ou setas para mover e dirigir. Arraste o mouse ou use o analógico direito para olhar ao redor. Vírgula e ponto giram a câmera. Page Up e Page Down inclinam a câmera. Home volta ao horizonte. E ou X executa a ação destacada. F interage com o carro, G abre portas e B age em caçadas.</p>

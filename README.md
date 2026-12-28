@@ -10,6 +10,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17Q — [Mira e legendas](docs/QA-cp17q.md)**. Em Configurações, ajuste a velocidade da mira, o contraste e o tamanho das legendas. Abra Últimas falas na pausa para recuperar uma instrução.
+
 **CP17P — [A última carta](docs/QA-cp17p.md)**. Leia a lápide na entrada do Cemitério da Colina. Na Prisão do Desfiladeiro, entre na primeira cela à direita e examine a cama. O GPS mostra a pista seguinte.
 
 **CP17O — [Direção e estrada](docs/QA-cp17o.md)**. Volante progressivo, pré-carregamento durante a aceleração e menos cálculos repetidos na rua.

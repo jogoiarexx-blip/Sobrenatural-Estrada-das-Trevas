@@ -41,3 +41,31 @@
   #crew-cards :not(svg):not(path) {font-size:.82rem}
   #crew-cards strong {font-size:1.2rem}
 }
+
+.clear-sight #combat-reticle {
+  box-sizing:border-box;
+  width:24px;
+  height:24px;
+  border:3px solid #ffed65;
+  box-shadow:0 0 0 2px #080e11, inset 0 0 0 2px #080e11;
+}
+.clear-sight #combat-reticle.hit { border-color:#91ffe2; border-radius:0; }
+.large-captions #radio-line {
+  font-size:1.13rem;
+  line-height:1.4;
+  background:#081417;
+  color:white;
+  width:min(42vw,34rem);
+  overflow-wrap:anywhere;
+}
+.large-captions #radio-line strong {font-size:.93rem}
+#radio-log {margin:.65rem 0}
+#radio-log summary {color:#ace9cf; padding:.4rem 0}
+#radio-log ol {padding:0; margin:.25rem 0; list-style:none; overflow-wrap:anywhere}
+#radio-log li {padding:.55rem .2rem; border-top:1px solid #54716b; line-height:1.45}
+#radio-log strong {display:block; color:#ace9cf}
+.large-captions #radio-log li {font-size:1.13rem}
+@media(max-width:760px) {
+  .large-captions #radio-line {width:94%;font-size:1rem}
+  .large-captions .playfield:has(#drive-hud:not([hidden])) #radio-line {width:76%}
+}
