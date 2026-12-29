@@ -1,12 +1,32 @@
-# CP17T — Abertura e iluminação noturna
+import type { Page } from '@playwright/test'
+import { bunker } from '../../src/world/region/places'
+import { roadNodes } from '../../src/world/region/roads'
+import { walkTo } from './walk'
 
-Base d6e3a30. Ao iniciar uma sessão, o código 3D, o catálogo e o mapa são solicitados em paralelo. O menu continua sem iniciar a campanha. Falhas cancelam as requisições da tentativa. A métrica local `#metrics[data-launch-ms]` vai do início da tentativa à cena pronta. O carregamento assíncrono do modelo articulado pode terminar depois.
+// Restore a valid roadside save for tests focused on the interior. The watch
+// case separately covers the full outward and return trip on the shoulder.
+export async function nearBunker(page:Page,seed=1050,samHp=100) {
+  await page.evaluate(({seed,z,samHp})=>{
+    const members=['jim','sam','bob'].map((id,i)=>({id,x:-5-i*1.2,z,hp:id==='sam'?samHp:100,facing:0}))
+    localStorage.setItem('sobrenatural-rota',JSON.stringify({seed,updated:Date.now(),seconds:10,
+      position:{actor:'jim',yaw:0,members,crew:'partners',car:{x:-17,z:z-4.6,yaw:Math.PI/2}}}))
+  },{seed,samHp,z:roadNodes.bunker.z+2})
+  await page.addInitScript(()=>history.replaceState({resumeTravel:true},''))
+}
 
-A câmera testa os limites completos dos halos de postes em lotes com mais de uma instância. A ordem original se mantém e o retorno do dia para a noite restaura a visibilidade conforme o enquadramento. Lâmpadas com cor de missão, colisões e navegação permanecem independentes. O asfalto evita o cálculo de reflexão quando a umidade é zero e omite o facho com direção nula. Os materiais e texturas são os existentes.
+export async function approachBunker(page:Page) {
+  const door=bunker.doors[0]!.outside
+  // The parked sedan occupies the north shoulder. Align at walking pace
+  // on the south half of the 7.4 m road, allowing for delayed key release.
+  await walkTo(page,'z',roadNodes.bunker.z + 1.5)
+  // Use the midpoint on the dirt road so each timed leg has a bounded length.
+  // The full round-trip watch test still walks all the way from Blackwood.
+  if (Number(await page.locator('#metrics').getAttribute('data-x')) > -23)
+    await walkTo(page,'x',-23,true)
+  await walkTo(page,'z',roadNodes.bunker.z)
+  await walkTo(page,'x',door.x+4,true)
+  await walkTo(page,'x',door.x)
+  await walkTo(page,'z',door.z)
+}
 
-## Verificação
-
-- Node 24.24.0 em Linux. Passaram typecheck, lint, 292 testes de unidade e integração em 61 arquivos e o pacote de 45 arquivos do Pages.
-- O teste de setor cobre borda parcialmente visível, câmera fora do lote, dia, retorno à noite e restauração das matrizes. O teste de navegador retém o módulo 3D e verifica as requisições antes de liberar o código.
-- O CI mede a abertura e inclui uma amostra CP12 noturna de 15 s após 3 s de aquecimento em Chromium por software, perfil baixo e viewport 1280 × 720. Para a travessia completa, usar o workflow manual. Consultar o resultado da execução do PR para métricas de navegador.
-- O módulo inicial passou de 34.695 para cerca de 38.250 bytes antes da compressão. A mudança antecipa a validação dos manifestos. A economia de tempo depende da rede. A compilação ainda alerta sobre um pacote maior que 500 kB. Não houve medição física em GTX 1050.
+Na primeira execução do PR, a caminhada noturna parou em (−14,51, −427,31) ao lado do carro em (−17, −428,60). O teste agora se alinha caminhando pela metade sul do ramal e volta ao centro após passar o carro. Mantém o ponto de partida, o carro, as colisões, o limite de tempo por trecho e as verificações da central.
