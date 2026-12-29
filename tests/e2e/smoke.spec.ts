@@ -88,3 +88,23 @@ test('diagnóstico local é opcional, registra quadros lentos e ignora a pausa',
   await page.waitForTimeout(350)
   expect((await snapshot()).sampled).toBe(paused)
 })
+
+test('catálogo e região chegam mesmo com o módulo 3D em espera', async ({page}) => {
+  test.setTimeout(60000)
+  let release!: () => void
+  const blocked = new Promise<void>(resolve => { release = resolve })
+  const requested = new Set<string>()
+  page.on('request', request => requested.add(new URL(request.url()).pathname.split('/').at(-1)!))
+  await page.route('**/start-scene-*.js', async route => {
+    await blocked
+    await route.continue()
+  })
+  try {
+    await page.goto('./?jogar=1', {waitUntil:'commit'})
+    await expect.poll(() => Array.from(requested).some(name => name.startsWith('start-scene-'))).toBe(true)
+    await expect.poll(() => requested.has('catalog.json') && requested.has('region.json')).toBe(true)
+    await expect(page.locator('#viewport canvas')).toHaveCount(0)
+  } finally { release() }
+  await expect(page.locator('#status')).toHaveClass(/scene-ready/, {timeout:30000})
+  await expect.poll(async () => Number(await page.locator('#metrics').getAttribute('data-launch-ms'))).toBeGreaterThan(0)
+})

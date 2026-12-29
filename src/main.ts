@@ -1,3 +1,4 @@
+import { loadManifests } from './data/manifests'
 import { fieldBar } from './ui/field-bar'
 import './ui/style.css'
 import './ui/campaign-style.css'
@@ -75,11 +76,16 @@ function launchScene() {
   status.textContent = 'Carregando a cena…'
   pause.disabled = hunter.disabled = true
   game.dataset.loading = 'true'
-  return import('./core/start-scene')
-    .then(async ({ startScene }) => {
+  // Start both JSON requests only after launch, in parallel with the 3D chunk.
+  const begin = performance.now()
+  return Promise.all([
+    import('./core/start-scene'),
+    loadManifests(attempt.signal, blackwood ? 'assets/world/blackwood/region.json' : undefined),
+  ]).then(async ([{ startScene }, manifests]) => {
       attempt.signal.throwIfAborted()
-      await startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical, blackwood, shell }, attempt.signal)
+      await startScene({ viewport, quality, pause, status, metrics, hunter, controls, technical, blackwood, shell }, attempt.signal, manifests)
       attempt.signal.throwIfAborted()
+      metrics.dataset.launchMs = (performance.now() - begin).toFixed(1)
       status.classList.add('scene-ready')
       if (!shell) viewport.querySelector('canvas')?.focus({ preventScroll: true })
     })

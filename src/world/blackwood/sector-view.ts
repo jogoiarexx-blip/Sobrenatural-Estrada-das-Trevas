@@ -735,7 +735,10 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           if (item.color !== undefined) mesh.setColorAt(index, tint.setHex(item.color))
         })
         mesh.computeBoundingSphere()
-        if (range || parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
+        // These transparent pools are static. Preserve order and test the whole
+        // projected quad, including spill from lamps outside the camera view.
+        const staticPools = parent === pools && material === resources.pool && parts.length > 1
+        if (staticPools || range || parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
           filters.push({mesh,filter:instanceFilter(mesh,center,range)})
         }
         parent.add(mesh)

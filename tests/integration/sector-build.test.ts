@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { InstancedMesh, Scene, Texture } from 'three'
+import { Frustum, InstancedMesh, Matrix4, Scene, Texture } from 'three'
 import type { Group } from 'three'
 import { createSceneResources } from '../../src/world/scene-resources'
 import { createBlackwoodViews } from '../../src/world/blackwood/sector-view'
@@ -62,5 +62,50 @@ it('a montagem parcelada mantém todas as instâncias e libera lotes ao cancelar
     resources.dispose()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
+  }
+})
+
+it('filtra halos noturnos sem cortar bordas e restaura os lotes após o dia', () => {
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ fillRect() {}, fillText() {} }) }) })
+  const resources = createSceneResources(new Texture())
+  const views = createBlackwoodViews(resources, createRegionalLayout(world.sectors).treesByRow, true)
+  const sector = views.build(world.sectors.find(s => s.row === 0)!)
+  try {
+    let mesh: InstancedMesh | undefined
+    sector.group.traverse(node => {
+      if (node instanceof InstancedMesh && node.material === resources.pool) mesh = node
+    })
+    const pool = mesh!
+    const count = pool.count
+    expect(count).toBeGreaterThan(1)
+    const original = pool.instanceMatrix.array.slice()
+    const first = new Matrix4()
+    pool.getMatrixAt(0, first)
+    const x = first.elements[12]!, z = first.elements[14]!
+    // Only a slice of the first halo overlaps this narrow orthographic view.
+    const frustum = new Frustum().setFromProjectionMatrix(
+      new Matrix4().makeOrthographic(x + 1, x + 2, 1, -1, -z - 1, -z + 1))
+    resources.pool.opacity = .32
+    sector.updateDetail!(0, 430, 0, frustum)
+    expect(pool.count).toBeGreaterThan(0)
+    expect(pool.count).toBeLessThan(count)
+    expect(pool.instanceMatrix.array.slice(0,16)).toEqual(original.slice(0,16))
+    const away = new Frustum().setFromProjectionMatrix(
+      new Matrix4().makeOrthographic(800, 801, 1, -1, -1, 1))
+    sector.updateDetail!(0, 430, 0, away)
+    expect(pool.count).toBe(0)
+    resources.pool.opacity = 0
+    sector.updateDetail!(0, 430, 0)
+    expect(pool.parent!.visible).toBe(false)
+    resources.pool.opacity = .32
+    sector.updateDetail!(0, 430, 0)
+    expect(pool.parent!.visible).toBe(true)
+    expect(pool.count).toBe(count)
+    expect(pool.instanceMatrix.array).toEqual(original)
+  } finally {
+    sector.dispose()
+    views.dispose()
+    resources.dispose()
+    vi.unstubAllGlobals()
   }
 })

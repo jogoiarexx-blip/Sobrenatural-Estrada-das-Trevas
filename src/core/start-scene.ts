@@ -4,7 +4,6 @@ import {
 import type { createShell } from '../ui/shell'
 import type { Object3D, Texture } from 'three'
 import type { Manifests } from '../data/manifests'
-import { loadManifests } from '../data/manifests'
 import { profiles } from '../performance/budgets'
 import { frameDiagnostics } from '../performance/frame-diagnostics'
 import type { Quality } from '../performance/budgets'
@@ -33,7 +32,7 @@ interface SceneUi {
   shell?: ReturnType<typeof createShell>
 }
 
-export async function startScene(ui: SceneUi, signal: AbortSignal) {
+export async function startScene(ui: SceneUi, signal: AbortSignal, manifests: Manifests) {
   let initialized = false
   let active = false
   let frame = 0
@@ -43,9 +42,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   const renderer = new WebGLRenderer({ canvas, context, antialias: false })
   let texture: Texture
   let surfaces: Texture | undefined
-  let manifests: Manifests
   try {
-    manifests = await loadManifests(signal, ui.blackwood ? 'assets/world/blackwood/region.json' : undefined)
     const atlas = ui.blackwood && manifests.surfaces ? loadSurfaceAtlas(manifests.surfaces) : undefined
     try {
       texture = await loadGroundTexture(manifests.ground)
