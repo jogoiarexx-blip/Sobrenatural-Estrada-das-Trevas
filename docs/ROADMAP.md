@@ -48,6 +48,8 @@ O CP14 introduziu relações persistentes com facções, reputação regional, c
 - CP17P amplia O nome apagado com a investigação opcional [A última carta](QA-cp17p.md).
 - CP17Q amplia o acesso às falas e permite ajustar a mira ([QA](QA-cp17q.md)).
 
+- CP17R corrige a interface de recuperação e separa o diagnóstico de CPU por etapa; inclui relatório curto no CI e travessia longa sob demanda ([QA](QA-cp17r.md)).
+
 - Próximo: validar sessões de dezenas de minutos e GTX 1050 física, refinar animações e efeitos de combate não pré-aquecidos.
 
 ## Primeira fatia jogável prioritária

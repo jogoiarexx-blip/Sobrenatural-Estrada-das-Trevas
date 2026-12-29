@@ -465,6 +465,8 @@ Priorizar hardware de entrada, incluindo GTX 1050.
 - Atlas de texturas, WebP, KTX2/Basis Universal quando compatível e compressão de modelos GLB.
 - Object pooling, sombras adaptativas, IA simplificada em regiões distantes e configurações gráficas escaláveis.
 
+A [CP17R](QA-cp17r.md) melhora a apresentação de falhas de abertura e acrescenta diagnóstico local opcional dos intervalos de quadros, sem mudar o perfil gráfico, regras ou salvamento.
+
 Meta: buscar 30 FPS estáveis no perfil baixo e 60 FPS quando o hardware permitir, mediante testes reais.
 
 ## 43. Roadmap

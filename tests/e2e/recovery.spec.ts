@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test'
 import { applyCampaign, newCampaign } from '../../src/missions/campaign'
 import { seedCampaign } from '../fixtures/campaign-save'
 
-test('WebGL2 indisponível mostra recuperação e permite voltar ao menu', async ({ page }) => {
+for (const viewport of [{width: 1280, height: 720}, {width: 320, height: 568}, {width: 568, height: 320}]) {
+test(`WebGL2 indisponível: mensagem e ações sem sobreposição em ${viewport.width}×${viewport.height}`, async ({ page }) => {
+  await page.setViewportSize(viewport)
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
@@ -11,11 +13,22 @@ test('WebGL2 indisponível mostra recuperação e permite voltar ao menu', async
     } as typeof original
   })
   await page.goto('./?jogar=1')
-  await expect(page.getByRole('status')).toContainText('WebGL2 indisponível')
+  const status = page.getByRole('status')
+  await expect(status).toContainText('WebGL2 indisponível')
+  const recovery = page.locator('#scene-recovery')
+  await expect(recovery).toBeVisible()
+  await expect(recovery.getByRole('button', {name: 'Tentar novamente'})).toBeFocused()
+  const message = (await status.boundingBox())!
+  const actions = (await recovery.boundingBox())!
+  expect(message.y + message.height).toBeLessThanOrEqual(actions.y)
+  expect(actions.x).toBeGreaterThanOrEqual(0)
+  expect(actions.x + actions.width).toBeLessThanOrEqual(viewport.width + 1)
+  expect(actions.y + actions.height).toBeLessThanOrEqual(viewport.height + 1)
   await page.getByRole('button', { name: 'Voltar ao menu', exact: true }).click()
   await expect(page.locator('#launcher')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Nova campanha', exact: true })).toBeEnabled()
 })
+}
 
 test('uma carga interrompida permite tentar novamente na mesma campanha', async ({ page }) => {
   const errors: string[] = []

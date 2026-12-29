@@ -188,6 +188,17 @@
   padding: .6rem; background: var(--panel);
 }
 .campaign-ui #game-interface[data-loading="true"] #status { visibility: hidden; }
+.campaign-ui #scene-status-panel:has(#scene-recovery:not([hidden])) {
+  position: fixed; z-index: 12; inset: 0; display: grid; align-content: safe center;
+  justify-items: center; gap: 1rem; padding: 1rem; box-sizing: border-box;
+  background: #0b1110; overflow: auto;
+}
+.campaign-ui #scene-status-panel:has(#scene-recovery:not([hidden])) #status {
+  position: static; transform: none; width: min(100%, 35rem); max-width: none;
+  margin: 0; padding: 0; box-sizing: border-box; text-align: center;
+  line-height: 1.5; overflow-wrap: anywhere; background: transparent;
+}
+.campaign-ui #scene-recovery { justify-content: center; }
 .campaign-ui #status.scene-ready { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; padding: 0; }
 .campaign-ui dialog {
   color: var(--paper); background: #151d1b;

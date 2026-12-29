@@ -6,6 +6,7 @@ import type { Object3D, Texture } from 'three'
 import type { Manifests } from '../data/manifests'
 import { loadManifests } from '../data/manifests'
 import { profiles } from '../performance/budgets'
+import { frameDiagnostics } from '../performance/frame-diagnostics'
 import type { Quality } from '../performance/budgets'
 import { loadSurfaceAtlas } from '../world/surface-atlas'
 import { createSceneResources, loadGroundTexture } from '../world/scene-resources'
@@ -103,6 +104,9 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   let frozen=false
   let lastTime: number | undefined
   let nextMetrics = 0
+  // No additional per-frame clock reads or history unless explicitly requested.
+  const diagnostics = new URLSearchParams(location.search).get('diagnostico') === '1' ? frameDiagnostics() : undefined
+  delete ui.metrics.dataset.frameDiagnostics
   let hitches = 0, maxFrameMs = 0
   const ready = ui.technical ? 'Cena técnica CP00 pronta.' : ui.blackwood ? 'Blackwood pronta.' : 'Área de treino pronta.'
   const journal = ui.blackwood ? document.querySelector<HTMLDialogElement>('#investigation-journal') : undefined
@@ -208,6 +212,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
   function resetClock() {
     frozen=false
     lastTime = undefined
+    diagnostics?.discontinuity()
     mode.reset()
     clock.reset()
   }
@@ -232,6 +237,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     // A paused title overlay has no live 3D interaction. Keep the last frame until a resize or resume.
     if (square?.open || echo?.open || (ui.shell?.paused && frozen) || (fieldLens?.open && fieldLens.dataset.exposed)) {
       lastTime=undefined // A suspended render is not a slow gameplay frame.
+      diagnostics?.discontinuity()
       frame=requestAnimationFrame(render)
       return
     }
@@ -239,6 +245,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     const delta = lastTime === undefined ? 0 : (now - lastTime) / 1000
     lastTime = now
     const canMove = canPlay()
+    diagnostics?.begin(delta * 1000, canMove)
     if(canMove && delta>0){
       maxFrameMs=Math.max(maxFrameMs,delta*1000)
       if(delta>.1) {
@@ -262,6 +269,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       }
     }
     const alpha = canMove ? clock.advance(delta, elapsed => mode.step(elapsed)) : 1
+    diagnostics?.mark('simulation')
     const { z, direction, routeZ, interior, darkness } = mode.placeCamera(alpha)
     const seat = ui.metrics.dataset.seat
     const inVehicle = ui.blackwood && !!seat && seat !== 'foot'
@@ -270,6 +278,7 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       if (qualityId === 'low') sizeChanged = true
     }
     if (sizeChanged) resize()
+    diagnostics?.mark('presentation')
     if (environment) atmosphere?.update(environment, camera, qualityId, !!interior, reducedMotion.matches, canMove ? alpha * clock.step : 0, darkness)
     if(ui.blackwood) {
       if (!interior) {
@@ -278,10 +287,13 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       }
       mode.drawStreet?.(frustum)
     }
+    diagnostics?.mark('world')
     stream.update(z, canMove ? direction : 0, routeZ, fog.far,ui.blackwood ? frustum : undefined,delta>.04,!!interior)
+    diagnostics?.mark('streaming')
     renderer.render(scene, camera)
     renderedFrames++
     if(fieldLens?.open) mode.afterRender?.()
+    diagnostics?.mark('submission')
     if (now >= nextMetrics) {
       const { calls, triangles } = renderer.info.render
       ui.metrics.dataset.calls = String(calls)
@@ -307,8 +319,11 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
       ui.metrics.dataset.ready = String(stream.isReady(z))
       if (atmosphere) ui.metrics.dataset.rain = String(atmosphere.raining)
       if (ui.technical) ui.metrics.textContent = `${stream.size} setores ativos · ${calls} draw calls · ${triangles} triângulos`
+      if (diagnostics) ui.metrics.dataset.frameDiagnostics = JSON.stringify(diagnostics.report())
       nextMetrics = now + 250
     }
+    diagnostics?.mark('metrics')
+    diagnostics?.finish()
     frame = requestAnimationFrame(render)
   }
 
@@ -356,8 +371,8 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     contextLost = false
     bufferRatio = 0 // Restore the GL viewport even if the CSS size is unchanged.
     resize()
-    ui.status.textContent = ready
-    ui.status.classList.add('scene-ready')
+    ui.status.textContent = initialized ? ready : 'Carregando a cena…'
+    if (initialized) ui.status.classList.add('scene-ready')
     syncLoop()
   }, listeners)
   await mode.loaded
@@ -405,12 +420,15 @@ export async function startScene(ui: SceneUi, signal: AbortSignal) {
     ui.metrics.dataset.shaderWarmupMs=(performance.now()-begin).toFixed(1)
     if(signal.aborted) return
   }
+  // A loss during asset loading/warm-up must not report a playable scene.
+  if (contextLost || context.isContextLost()) throw new Error('Contexto gráfico perdido durante a abertura. Tente novamente.')
   initialized=true
   syncLoop()
   if(active){
     cancelAnimationFrame(frame)
     render(performance.now())
   }
+  if (contextLost || context.isContextLost()) throw new Error('Contexto gráfico perdido durante a abertura. Tente novamente.')
   ui.status.textContent = ready
   ui.pause.disabled = false
 }

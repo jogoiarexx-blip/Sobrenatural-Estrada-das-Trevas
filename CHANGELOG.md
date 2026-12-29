@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17R organiza a recuperação de abertura, detecta perda de contexto durante a inicialização e inclui diagnóstico opt-in dos quadros lentos e verificações de desempenho no CI.
 - CP17Q adiciona um histórico de 12 falas, legendas maiores com tempo de leitura dobrado, mira de alto contraste e velocidade independente da câmera livre.
 - CP17P adiciona A última carta, duas pistas na prisão e diálogos de Mara e Inês. A ação contextual também funciona nas lápides e no livro de detentos.
 - CP17O suaviza a direção, antecipa setores ao acelerar e evita recompor matrizes inalteradas do tráfego e dos moradores.

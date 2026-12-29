@@ -32,7 +32,8 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     }
     if (mode==='CP13') await nearBunker(page)
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
-    await page.goto(blackwood ? './?jogar=1' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
+    const route = blackwood ? './?jogar=1' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino'
+    await page.goto(route + (process.env.CP17R_DIAGNOSTICS === '1' ? '&diagnostico=1' : ''))
     await expect(page.getByRole('status')).toHaveText(blackwood ? 'Blackwood pronta.' : mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')
     await expect.poll(async () => Number(await page.locator('#metrics').getAttribute('data-calls'))).toBeGreaterThan(0)
     await page.bringToFront()
@@ -105,6 +106,10 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       // Aquecimento estacionário para começar cada amostra na mesma posição.
       await new Promise(resolve => setTimeout(resolve, warmupMs))
       const baseline = events.map(readEvent)
+      const readDiagnostics = () => metrics.dataset.frameDiagnostics
+        ? JSON.parse(metrics.dataset.frameDiagnostics) as {sampled:number;slow:number;maxIntervalMs:number;recent:unknown[]}
+        : undefined
+      const baselineDiagnostics = readDiagnostics()
       // Collect only timing, in the test page. No observer in the shipped game.
       const stalls: { start: number; end: number }[] = []
       const tasks: PerformanceEntry[] = []
@@ -198,8 +203,16 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const round = (value: number) => Number(value.toFixed(2))
       const slowest = intervals.slice(-Math.ceil(intervals.length * 0.01))
       const heap = performance as Performance & { memory?: { usedJSHeapSize: number } }
+      const diagnostics = readDiagnostics()
+      const diagnosticSlow = diagnostics && diagnostics.slow - (baselineDiagnostics?.slow ?? 0)
       return {
         gpu,
+        frameDiagnostics: diagnostics ? {
+          sampled: diagnostics.sampled - (baselineDiagnostics?.sampled ?? 0),
+          slow: diagnosticSlow,
+          sessionMaxIntervalMs: diagnostics.maxIntervalMs,
+          recent: diagnosticSlow ? diagnostics.recent.slice(-diagnosticSlow) : [],
+        } : null,
         mainThread: observer ? {
           longTasks: tasks.length,
           longestMs: round(tasks.reduce((max, task) => Math.max(max, task.duration), 0)),
