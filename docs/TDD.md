@@ -55,6 +55,8 @@ Este documento reúne a arquitetura proposta e as decisões implementadas por ch
 
 O módulo assíncrono `jim-model.ts` carrega o GLB e os mapas do catálogo com caminhos relativos ao site. O controle do personagem continua em `Exploration`. Os pivôs do caçador fornecem as poses que o adaptador transfere aos eixos de repouso do rig. A corrida usa o clipe do FBX, com a oscilação local da pelve. A posição de jogo depende do movimento e das colisões.
 
+CP17S: o mapa ORM opaco é convertido em RG8 linear durante o carregamento. G/B da origem tornam-se R/G sem mudar dimensão, orientação, resolução ou filtragem; o shader de Jim lê a amostra uma vez para os dois fatores. Falha da extração mantém RGBA e o shader padrão. O cálculo da cadeia completa de mips é uma estimativa de armazenamento, não a leitura total de VRAM.
+
 Cada cena usa um único esqueleto para Jim. O banco recebe a mesma figura ao embarcar. A mão do motorista acompanha a posição do volante por cinemática inversa. O índice de distância reutiliza os vértices e pesos do modelo principal. Cancelar a cena interrompe a carga e libera as texturas, o esqueleto e as geometrias próprias. [Origem, limites e testes](QA-jim.md).
 
 ## V2 · Abertura e transição

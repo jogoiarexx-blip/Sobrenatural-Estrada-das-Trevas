@@ -17,6 +17,10 @@ export async function nearBunker(page:Page,seed=1050,samHp=100) {
 export async function approachBunker(page:Page) {
   const door=bunker.doors[0]!.outside
   await walkTo(page,'z',roadNodes.bunker.z,true)
+  // Use the midpoint on the dirt road so each timed leg has a bounded length.
+  // The full round-trip watch test still walks all the way from Blackwood.
+  if (Number(await page.locator('#metrics').getAttribute('data-x')) > -23)
+    await walkTo(page,'x',-23,true)
   await walkTo(page,'x',door.x+4,true)
   await walkTo(page,'x',door.x)
   await walkTo(page,'z',door.z)

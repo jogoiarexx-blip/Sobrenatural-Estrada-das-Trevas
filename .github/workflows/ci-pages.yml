@@ -90,6 +90,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Relatório curto com diagnóstico local
         run: npm run perf:report -- --grep 'relatório CP00 ' --repeat-each=1
+      - name: Comparar memória de texturas de Jim (mesma rota, sem instrumentação)
+        run: |
+          CP17R_DIAGNOSTICS=0 CP17S_COMPARE=fallback CP00_SAMPLE_MS=15000 CP00_WARMUP_MS=3000 npm run perf:report -- --grep 'relatório CP14 ' --repeat-each=1
+          CP17R_DIAGNOSTICS=0 CP17S_COMPARE=packed CP00_SAMPLE_MS=15000 CP00_WARMUP_MS=3000 npm run perf:report -- --grep 'relatório CP14 ' --repeat-each=1
       - name: Travessia com chuva e tempestade (execução manual)
         if: github.event_name == 'workflow_dispatch'
         run: npm run perf:report -- --grep 'relatório CP12 ' --repeat-each=3

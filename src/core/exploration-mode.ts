@@ -1087,6 +1087,8 @@ export function createExplorationMode(
         metrics.dataset.cabin = insideCar ? seat : 'outside'
         const jim=hunters.views.get('jim')!
         metrics.dataset.jimModel=jim.status
+        metrics.dataset.jimOrmFormat=jim.model?.ormFormat??'none'
+        metrics.dataset.jimTextureBytes=String(jim.model?.textureBytes??0)
         metrics.dataset.jimMotion=jim.model?.action??'fallback'
         metrics.dataset.riders = riders.seats.filter(r=>r.root.visible).map(r=>r.id).join(',')
         metrics.dataset.carX = car.pose.x.toFixed(2)

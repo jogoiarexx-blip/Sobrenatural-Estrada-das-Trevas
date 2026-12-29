@@ -1,10 +1,11 @@
 import {
-  AnimationClip, AnimationMixer, Box3, Euler, Group, MeshStandardMaterial, Quaternion, SkinnedMesh,
-  Sphere, SRGBColorSpace, Texture, Uint16BufferAttribute, Vector3,
+  AnimationClip, AnimationMixer, Box3, Euler, Group, Quaternion, SkinnedMesh,
+  RGFormat, Sphere, SRGBColorSpace, Texture, Uint16BufferAttribute, Vector3,
 } from 'three'
 import type { Object3D, Material } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
+import { compactJimOrm, jimMaterial, mipBytes } from './jim-textures'
 import { createJimWeapon, handGrip, soleHeight } from './jim-details'
 import { siteUrl } from '../data/manifests'
 import { meleeImpact, meleeTime } from '../combat/maneuvers'
@@ -26,6 +27,7 @@ function ease(t:number){
 
 export async function loadJim(driver:Driver, signal:AbortSignal) {
   const textures:Texture[]=[]
+  let failed=false
   const get=async(path:string)=>{
     const response=await fetch(siteUrl('assets/jim/'+path),{signal})
     if(!response.ok)throw Error('Jim / '+path)
@@ -34,14 +36,18 @@ export async function loadJim(driver:Driver, signal:AbortSignal) {
   async function texture(name:string){
     const blob=await (await get(name+'.webp')).blob()
     const bitmap=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'})
-    if(signal.aborted || bitmap.width!==2048 || bitmap.height!==2048){
+    if(failed || signal.aborted || bitmap.width!==2048 || bitmap.height!==2048){
       bitmap.close()
       throw Error('Jim / textura')
     }
-    const map=new Texture(bitmap)
-    map.flipY=false
-    map.needsUpdate=true
-    map.addEventListener('dispose',()=>bitmap.close())
+    const compact=name==='orm' ? compactJimOrm(bitmap) : undefined
+    const map=compact??new Texture(bitmap)
+    if(compact)bitmap.close()
+    else{
+      map.flipY=false
+      map.needsUpdate=true
+      map.addEventListener('dispose',()=>bitmap.close())
+    }
     textures.push(map)
     return map
   }
@@ -54,14 +60,17 @@ export async function loadJim(driver:Driver, signal:AbortSignal) {
     const model=await new GLTFLoader().parseAsync(glb,'')
     signal.throwIfAborted()
     color.colorSpace=SRGBColorSpace
-    const material=new MeshStandardMaterial({map:color,normalMap:normal,roughnessMap:orm,metalnessMap:orm,
-      metalness:1,roughness:1})
+    const material=jimMaterial(color,normal,orm)
     const jim=bindJim(driver,model,material,new Uint16Array(far))
-    return {...jim,get action(){return jim.action},dispose(){
+    const ormFormat=orm.format===RGFormat?'rg8':'rgba8'
+    // Count each distinct image only once, including its complete mip chain.
+    const textureBytes=mipBytes(2048,2048,ormFormat==='rg8'?10:12)
+    return {...jim,ormFormat,textureBytes,get action(){return jim.action},dispose(){
       jim.dispose()
       for(const map of textures)map.dispose()
     }}
   }catch(error){
+    failed=true
     for(const map of textures)map.dispose()
     throw error
   }
