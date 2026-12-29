@@ -94,6 +94,8 @@ jobs:
         run: |
           CP17R_DIAGNOSTICS=0 CP17S_COMPARE=fallback CP00_SAMPLE_MS=15000 CP00_WARMUP_MS=3000 npm run perf:report -- --grep 'relatório CP14 ' --repeat-each=1
           CP17R_DIAGNOSTICS=0 CP17S_COMPARE=packed CP00_SAMPLE_MS=15000 CP00_WARMUP_MS=3000 npm run perf:report -- --grep 'relatório CP14 ' --repeat-each=1
+      - name: Amostra noturna CP17T com tempestade
+        run: CP17R_DIAGNOSTICS=0 CP00_SAMPLE_MS=15000 CP00_WARMUP_MS=3000 npm run perf:report -- --grep 'relatório CP12 ' --repeat-each=1
       - name: Travessia com chuva e tempestade (execução manual)
         if: github.event_name == 'workflow_dispatch'
         run: npm run perf:report -- --grep 'relatório CP12 ' --repeat-each=3

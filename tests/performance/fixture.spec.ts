@@ -235,6 +235,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
         frameEvents: Object.fromEntries(events.map((name,i) => [name,readEvent(name) - baseline[i]!])),
         jimOrmFormat: metrics.dataset.jimOrmFormat,
         jimTextureBytes: Number(metrics.dataset.jimTextureBytes) || 0,
+        launchMs: Number(metrics.dataset.launchMs) || 0,
         shaderWarmup:metrics.dataset.shaderWarmup,
         shaderWarmupMs:Number(metrics.dataset.shaderWarmupMs)||0,
         maxGeometries,maxTextures,maxPrograms,maxBacklog,maxWorkMs,resourceSamples,

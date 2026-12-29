@@ -10,6 +10,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17T — [Abertura e iluminação noturna](docs/QA-cp17t.md)**. A campanha solicita os dados do mapa durante a carga do código 3D. A câmera filtra a luz dos postes no chão e o asfalto evita cálculos de efeitos inativos.
+
 **CP17S — [Texturas e memória gráfica](docs/QA-cp17s.md)**. Jim conserva os mapas de 2048 × 2048; o material reaproveita uma única textura de rugosidade e metal com dois canais, com fallback para o caminho anterior.
 
 **CP17R — [Recuperação e diagnóstico de quadros](docs/QA-cp17r.md)**. A falha de abertura apresenta a mensagem e ações em uma única tela responsiva. Acrescente `&diagnostico=1` ao endereço da campanha para coletar timings locais por etapa sem alterar o perfil gráfico.
