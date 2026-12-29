@@ -12,6 +12,9 @@ export async function walkTo(page: Page, axis: 'x' | 'z', target: number, sprint
     await page.waitForFunction(({ axis, target, sign }) =>
       sign * (Number(document.querySelector<HTMLElement>('#metrics')?.dataset[axis]) - target) >= -0.3,
     { axis, target, sign }, { timeout: 16_000 })
+  } catch (error) {
+    const metrics = page.locator('#metrics')
+    throw new Error(`Caminhada ${axis}=${target} partindo de ${start}; posição final ${await metrics.getAttribute('data-x')},${await metrics.getAttribute('data-z')}; veículo ${await metrics.getAttribute('data-car-x')},${await metrics.getAttribute('data-car-z')}`, { cause: error })
   } finally {
     await page.keyboard.up(key)
     if (sprint) await page.keyboard.up('Shift')

@@ -73,3 +73,27 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps "${{ matrix.browser }}"
       - run: xvfb-run -a npx playwright test --headed smoke.spec.ts visual-shell.spec.ts --grep 'build sob subcaminho|mostra o menu|roda seleciona'
+
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      CP17R_DIAGNOSTICS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Relatório curto com diagnóstico local
+        run: npm run perf:report -- --grep 'relatório CP00 ' --repeat-each=1
+      - name: Comparar memória de texturas de Jim (mesma rota, sem instrumentação)
+        run: |
+          CP17R_DIAGNOSTICS=0 CP17S_COMPARE=fallback CP00_SAMPLE_MS=15000 CP00_WARMUP_MS=3000 npm run perf:report -- --grep 'relatório CP14 ' --repeat-each=1
+          CP17R_DIAGNOSTICS=0 CP17S_COMPARE=packed CP00_SAMPLE_MS=15000 CP00_WARMUP_MS=3000 npm run perf:report -- --grep 'relatório CP14 ' --repeat-each=1
+      - name: Travessia com chuva e tempestade (execução manual)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm run perf:report -- --grep 'relatório CP12 ' --repeat-each=3

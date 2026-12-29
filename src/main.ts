@@ -61,7 +61,10 @@ const back = document.createElement('button')
 back.textContent = 'Voltar ao menu'
 back.addEventListener('click', () => { recovery.hidden = true; if (shell) shell.showTitle(); else location.assign('./') })
 recovery.append(retry, back)
-status.after(recovery)
+const statusPanel = document.createElement('div')
+statusPanel.id = 'scene-status-panel'
+status.before(statusPanel)
+statusPanel.append(status, recovery)
 
 function launchScene() {
   sceneLifecycle?.abort()
@@ -90,7 +93,7 @@ function launchScene() {
       retry.focus()
       throw error
     })
-    .finally(() => { game.dataset.loading = 'false' })
+    .finally(() => { if (sceneLifecycle === attempt) game.dataset.loading = 'false' })
 }
 
 if (blackwood) {

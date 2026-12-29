@@ -41,6 +41,8 @@ A montagem de setores de Blackwood usa `prepare`, um gerador que cede entre pré
 
 Setores completos fora da janela ficam em cache LRU, separados da cena. O limite é de quatro setores e 16 MiB estimados de recursos exclusivos, o que ocorrer primeiro. A estimativa inclui buffers de instância e margem para objetos/filtros de CPU; não é uma leitura de VRAM. Materiais, geometrias e texturas compartilhados não são duplicados nem descartados na expulsão. Setores desejados são retirados do cache antes de reter os que saem, evitando expulsar o próprio destino na inversão do trajeto. O encerramento da cena libera tarefas, ativos e cache.
 
+CP17R: o status e a recuperação ficam em um painel responsivo único. Uma perda de contexto durante a abertura não libera os controles como se a cena estivesse pronta. A instrumentação opt-in mantém as 24 ocorrências de intervalo acima de 50 ms mais recentes, correlacionando cada intervalo com os tempos de CPU do quadro anterior. A amostragem não altera simulação, LOD ou escala e não atribui o tempo restante à GPU.
+
 Cada tentativa de inicialização tem um AbortController próprio. Falhas liberam recursos já registrados, listeners e observadores da tentativa. O shell só marca a sessão como iniciada depois de a promessa resolver. A mensagem de erro oferece nova tentativa no mesmo perfil ou retorno ao menu. A ausência de WebGL2 continua sendo um requisito explícito, sem simular uma campanha funcional.
 
 Em dispositivos de ponteiro grosso, os controles de toque alimentam o mesmo snapshot de movimento e combate e os mesmos handlers das ações de teclado. Cada dedo tem uma captura independente. Cancelamento, perda de foco, abertura de diálogos e descarte zeram botões e movimento. O joystick controla aceleração/ré e direção ao embarcar; a interface mantém apenas as ações relevantes ao carro e reposiciona o painel para preservar sua leitura.
@@ -52,6 +54,8 @@ Este documento reúne a arquitetura proposta e as decisões implementadas por ch
 ## V2 · Jim articulado
 
 O módulo assíncrono `jim-model.ts` carrega o GLB e os mapas do catálogo com caminhos relativos ao site. O controle do personagem continua em `Exploration`. Os pivôs do caçador fornecem as poses que o adaptador transfere aos eixos de repouso do rig. A corrida usa o clipe do FBX, com a oscilação local da pelve. A posição de jogo depende do movimento e das colisões.
+
+CP17S: o mapa ORM opaco é convertido em RG8 linear durante o carregamento. G/B da origem tornam-se R/G sem mudar dimensão, orientação, resolução ou filtragem; o shader de Jim lê a amostra uma vez para os dois fatores. Falha da extração mantém RGBA e o shader padrão. O cálculo da cadeia completa de mips é uma estimativa de armazenamento, não a leitura total de VRAM.
 
 Cada cena usa um único esqueleto para Jim. O banco recebe a mesma figura ao embarcar. A mão do motorista acompanha a posição do volante por cinemática inversa. O índice de distância reutiliza os vértices e pesos do modelo principal. Cancelar a cena interrompe a carga e libera as texturas, o esqueleto e as geometrias próprias. [Origem, limites e testes](QA-jim.md).
 

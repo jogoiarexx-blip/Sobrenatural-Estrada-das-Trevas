@@ -11,6 +11,8 @@ test('Jim usa o modelo articulado na corrida, ao volante e ao desembarcar',async
   await page.goto('./?jogar=1')
   const m=page.locator('#metrics')
   await expect(m).toHaveAttribute('data-jim-model','ready',{timeout:45000})
+  await expect(m).toHaveAttribute('data-jim-orm-format','rg8')
+  await expect(m).toHaveAttribute('data-jim-texture-bytes','55924050')
   const shot=async(name:string)=>{
     if(process.env.JIM_SHOTS)await page.screenshot({path:process.env.JIM_SHOTS+'/'+name+'.png'})
   }
@@ -51,4 +53,20 @@ test('se o GLB falhar, Jim continua jogável',async({page})=>{
   await expect(m).toHaveAttribute('data-hunter','jim')
   await boardHunter(page,'jim','driver')
   await expect(m).toHaveAttribute('data-seat','driver')
+})
+
+test('Jim mantém as texturas originais se a extração dos canais falhar',async({page})=>{
+  test.setTimeout(60000)
+  await page.addInitScript(()=>{
+    const original=CanvasRenderingContext2D.prototype.getImageData
+    CanvasRenderingContext2D.prototype.getImageData=function(...args:Parameters<typeof original>){
+      if(this.canvas.width===2048 && this.canvas.height===2048)throw new Error('Extração indisponível')
+      return original.apply(this,args)
+    }
+  })
+  await page.goto('./?jogar=1')
+  const m=page.locator('#metrics')
+  await expect(m).toHaveAttribute('data-jim-model','ready',{timeout:45000})
+  await expect(m).toHaveAttribute('data-jim-orm-format','rgba8')
+  await expect(m).toHaveAttribute('data-jim-texture-bytes','67108860')
 })

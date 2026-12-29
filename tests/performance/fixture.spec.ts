@@ -18,7 +18,7 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     const longSample = regional || mode === 'CP13' || mode === 'CP14'
     const sampleMs = Number(requestedMs ?? (longSample ? 120_000 : mode === 'CP03' ? 38_000 : 8000))
     const warmup = longSample && !process.env.CP00_WARMUP_MS ? 30_000 : warmupMs
-    test.setTimeout(warmup + sampleMs + (mode === 'CP07' ? 80_000 : 30_000))
+    test.setTimeout(warmup + sampleMs + (mode === 'CP07' || mode === 'CP14' && process.env.CP17S_COMPARE ? 80_000 : 30_000))
     await page.emulateMedia({ reducedMotion: mode === 'CP12' ? 'no-preference' : 'reduce' })
     if (mode === 'CP13') {
       const eligible = applyCampaign(newCampaign(1050), { type: 'fixed-settle', species: 'fantasma' })
@@ -32,7 +32,16 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
     }
     if (mode==='CP13') await nearBunker(page)
     const blackwood = mode !== 'CP00' && mode !== 'CP01' && mode !== 'CP02'
-    await page.goto(blackwood ? './?jogar=1' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino')
+    const route = blackwood ? './?jogar=1' : mode === 'CP00' ? './?modo=cp00' : './?modo=treino'
+    const compareOrm = mode === 'CP14' && process.env.CP17S_COMPARE
+    if (compareOrm === 'fallback') await page.addInitScript(() => {
+      const original = CanvasRenderingContext2D.prototype.getImageData
+      CanvasRenderingContext2D.prototype.getImageData = function (...args: Parameters<typeof original>) {
+        if (this.canvas.width === 2048 && this.canvas.height === 2048) throw new Error('Extração indisponível')
+        return original.apply(this, args)
+      }
+    })
+    await page.goto(route + (process.env.CP17R_DIAGNOSTICS === '1' ? '&diagnostico=1' : ''))
     await expect(page.getByRole('status')).toHaveText(blackwood ? 'Blackwood pronta.' : mode === 'CP00' ? 'Cena técnica CP00 pronta.' : 'Área de treino pronta.')
     await expect.poll(async () => Number(await page.locator('#metrics').getAttribute('data-calls'))).toBeGreaterThan(0)
     await page.bringToFront()
@@ -74,6 +83,11 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       await expect(page.locator('#metrics')).toHaveAttribute('data-room', 'bunker')
     }
     if (mode === 'CP14') {
+      if (compareOrm) {
+        const metrics = page.locator('#metrics')
+        await expect(metrics).toHaveAttribute('data-jim-model', 'ready', { timeout: 45_000 })
+        await expect(metrics).toHaveAttribute('data-jim-orm-format', compareOrm === 'fallback' ? 'rgba8' : 'rg8')
+      }
       await page.locator('#viewport canvas').focus()
       // Cross before the first southbound sedan, then use the west shoulder.
       await walkTo(page, 'x', -7.5, true)
@@ -105,6 +119,10 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       // Aquecimento estacionário para começar cada amostra na mesma posição.
       await new Promise(resolve => setTimeout(resolve, warmupMs))
       const baseline = events.map(readEvent)
+      const readDiagnostics = () => metrics.dataset.frameDiagnostics
+        ? JSON.parse(metrics.dataset.frameDiagnostics) as {sampled:number;slow:number;maxIntervalMs:number;recent:unknown[]}
+        : undefined
+      const baselineDiagnostics = readDiagnostics()
       // Collect only timing, in the test page. No observer in the shipped game.
       const stalls: { start: number; end: number }[] = []
       const tasks: PerformanceEntry[] = []
@@ -198,8 +216,16 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
       const round = (value: number) => Number(value.toFixed(2))
       const slowest = intervals.slice(-Math.ceil(intervals.length * 0.01))
       const heap = performance as Performance & { memory?: { usedJSHeapSize: number } }
+      const diagnostics = readDiagnostics()
+      const diagnosticSlow = diagnostics && diagnostics.slow - (baselineDiagnostics?.slow ?? 0)
       return {
         gpu,
+        frameDiagnostics: diagnostics ? {
+          sampled: diagnostics.sampled - (baselineDiagnostics?.sampled ?? 0),
+          slow: diagnosticSlow,
+          sessionMaxIntervalMs: diagnostics.maxIntervalMs,
+          recent: diagnosticSlow ? diagnostics.recent.slice(-diagnosticSlow) : [],
+        } : null,
         mainThread: observer ? {
           longTasks: tasks.length,
           longestMs: round(tasks.reduce((max, task) => Math.max(max, task.duration), 0)),
@@ -207,6 +233,8 @@ for (const mode of ['CP00', 'CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP0
             task.startTime < frame.end && task.startTime + task.duration > frame.start)).length,
         } : null,
         frameEvents: Object.fromEntries(events.map((name,i) => [name,readEvent(name) - baseline[i]!])),
+        jimOrmFormat: metrics.dataset.jimOrmFormat,
+        jimTextureBytes: Number(metrics.dataset.jimTextureBytes) || 0,
         shaderWarmup:metrics.dataset.shaderWarmup,
         shaderWarmupMs:Number(metrics.dataset.shaderWarmupMs)||0,
         maxGeometries,maxTextures,maxPrograms,maxBacklog,maxWorkMs,resourceSamples,

@@ -20,6 +20,7 @@ test('build sob subcaminho renderiza e carrega a textura uma vez', async ({ page
   expect(assetRequests.some(path => path.endsWith('catalog.json'))).toBe(true)
   expect(assetRequests.some(path => path.endsWith('cp00-sectors.json'))).toBe(true)
   expect(errors).toEqual([])
+  expect(await page.locator('#metrics').getAttribute('data-frame-diagnostics')).toBeNull()
 })
 
 test('perfil altera resolução e pausa respeita preferência e teclado', async ({ page }) => {
@@ -57,4 +58,33 @@ test('recupera contexto WebGL2 perdido', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Contexto gráfico perdido')
   await expect(page.getByRole('status')).toHaveText('Cena técnica CP00 pronta.')
   await expect(page.locator('#metrics')).toHaveText(/[1-9]\d* draw calls/)
+})
+
+test('diagnóstico local é opcional, registra quadros lentos e ignora a pausa', async ({ page }) => {
+  await page.goto('./?modo=cp00&diagnostico=1')
+  await page.bringToFront()
+  await expect(page.getByRole('status')).toHaveText('Cena técnica CP00 pronta.')
+  const metrics = page.locator('#metrics')
+  const snapshot = async () => JSON.parse(await metrics.getAttribute('data-frame-diagnostics') ?? '{}') as
+    { sampled?: number; slow?: number; recent?: { intervalMs: number; stages: Record<string,number> }[] }
+  await expect.poll(async () => (await snapshot()).sampled ?? 0).toBeGreaterThan(0)
+  // Inject a main-thread delay solely in the test; do not mistake it for a GPU measurement.
+  const before = (await snapshot()).slow ?? 0
+  await page.evaluate(() => new Promise<void>(resolve => {
+    requestAnimationFrame(() => {
+      const until = performance.now() + 95
+      while(performance.now() < until) { /* intentional test delay */ }
+      resolve()
+    })
+  }))
+  await expect.poll(async () => (await snapshot()).slow ?? 0).toBeGreaterThan(before)
+  const report = await snapshot()
+  expect(report.recent?.length).toBeLessThanOrEqual(24)
+  expect(report.recent?.some(item => item.intervalMs > 50 && Object.keys(item.stages).length === 6)).toBe(true)
+  await page.getByRole('button', {name:'Pausar câmera'}).click()
+  // Wait for the next publication of the snapshot, then verify it stays unchanged.
+  await page.waitForTimeout(350)
+  const paused = (await snapshot()).sampled
+  await page.waitForTimeout(350)
+  expect((await snapshot()).sampled).toBe(paused)
 })
