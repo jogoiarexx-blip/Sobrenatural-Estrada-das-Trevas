@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17V varia silhuetas dos carros, roupas, acessórios e pausas dos moradores e cores das janelas residenciais. Pedestres comuns andam mais rápido na chuva e guardam o guarda-chuva para fugir.
 - CP17U agrupa copas de Blackwood, inclui lotes pequenos no filtro de câmera e testa oclusão da vegetação por fachadas.
 - CP17T carrega os manifestos em paralelo com o módulo 3D, filtra os halos estáticos dos postes e evita calcular reflexos em pista seca e fachos desligados.
 - CP17S armazena os dois canais úteis do mapa ORM de Jim em RG8, preserva os mapas em 2K e o fallback RGBA, registra a memória estimada e divide o percurso longo do teste do bunker em trechos verificáveis.

@@ -94,3 +94,32 @@ it('preserva a transformação dos membros ao alternar passada e repouso', () =>
     }
   } finally { street.dispose(); resources.dispose() }
 })
+
+it('desenha os acessórios na chuva e três perfis de teto no lote existente',()=>{
+  const scene=new Scene(),resources=createSceneResources(new Texture())
+  const street=createStreetView(scene,resources,()=>false)
+  const mesh=scene.children[0] as InstancedMesh
+  const frustum=new Frustum()
+  const matrix=new Matrix4(), heights=new Set<number>()
+  try {
+    for(const car of street.traffic){
+      Object.assign(car,{visible:true,z:0})
+      street.draw(0,0,false,frustum)
+      expect(mesh.count).toBe(16)
+      mesh.getMatrixAt(2,matrix)
+      heights.add(matrix.elements[13]!)
+      car.visible=false
+    }
+    expect(heights.size).toBe(3)
+    for(const person of street.residents){
+      Object.assign(person,{visible:true,x:0,z:0,umbrella:person.style>=0})
+      street.draw(0,0,false,frustum)
+      expect(mesh.count).toBeLessThanOrEqual(16)
+      if(person.umbrella)expect(mesh.count).toBe(15)
+      street.draw(45,0,false,frustum)
+      expect(mesh.count).toBe(6)
+      person.visible=false
+    }
+    expect(scene.children).toHaveLength(1)
+  } finally {street.dispose();resources.dispose()}
+})

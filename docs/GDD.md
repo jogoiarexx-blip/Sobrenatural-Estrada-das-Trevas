@@ -465,6 +465,8 @@ Priorizar hardware de entrada, incluindo GTX 1050.
 - Atlas de texturas, WebP, KTX2/Basis Universal quando compatível e compressão de modelos GLB.
 - Object pooling, sombras adaptativas, IA simplificada em regiões distantes e configurações gráficas escaláveis.
 
+A [CP17V](QA-cp17v.md) traz quatro estilos para os pedestres comuns, com reação à chuva e prioridade para fuga. As novas carrocerias de trânsito são visuais e preservam colisões e regras de direção.
+
 A [CP17U](QA-cp17u.md) mantém a vegetação parcialmente visível, colisões e objetivos durante as mudanças de câmera.
 
 A [CP17T](QA-cp17t.md) preserva a iluminação visível nas bordas da câmera, o alcance dos faróis e as regras de chuva.

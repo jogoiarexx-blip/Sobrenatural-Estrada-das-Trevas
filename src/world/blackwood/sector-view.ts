@@ -274,6 +274,9 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
           })
         }
         const residential = (!place || place.id === 'leal') && h < 6
+        // Stable facade palette even when the sector is rebuilt from scratch.
+        const frontage = Math.abs(Math.round(x*7+z*3))%3
+        const frame = residential ? [0x385447,0x623e36,0x364654][frontage]! : 0x393533
         if (residential) {
           const rise = Math.min(width * .16, 2)
           const run = width / 2 + .45
@@ -303,9 +306,11 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         for (let facade = box.minX + 1.8; place?.id !== 'galeria' && facade < box.maxX - 1; facade += 3.3) {
           if (place?.doors.some(door => !door.rear && Math.abs(door.threshold.x - facade) < 1.6)) continue
           for (let y = building===arcade ? 4.63 : 1.95; y < h - .65; y += 2.68) {
-            windows.push({ at: [facade, y, front + .027], scale: [1.35, 1.02, .08], color: 0xfff5dd })
+            const bay = Math.floor((facade-box.minX)/3.3)
+            const dim = residential && (bay+frontage+Math.floor(y))%3 === 0
+            windows.push({ at: [facade, y, front + .027], scale: [1.35, 1.02, .08], color: dim ? 0x545a69 : 0xfff5dd })
             if (residential && Math.floor(facade + z) % 3 !== 0) {
-              const shutter = x > 0 ? 0x394946 : 0x653d35
+              const shutter = frame
               for (const side of [-1, 1]) {
                 details.push({ at: [facade + side * .96, y, front + .064], scale: [.37, 1.15, .085], color: shutter })
                 for (const band of [-.32, .32]) details.push({
@@ -314,9 +319,9 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
               }
             }
             for (const offset of [-.71, 0, .71]) details.push({
-              at: [facade + offset, y, front + .09], scale: [.066, 1.14, .07], color: 0x393533,
+              at: [facade + offset, y, front + .09], scale: [.066, 1.14, .07], color: frame,
             })
-            details.push({ at: [facade, y + .19, front + .09], scale: [1.43, .065, .07], color: 0x393533 })
+            details.push({ at: [facade, y + (residential && frontage === 1 ? -.12 : .19), front + .09], scale: [1.43, .065, .07], color: frame })
             details.push({ at: [facade, y - .58, front + .09], scale: [1.63, .12, .25], color: 0xc8b79d })
           }
         }
