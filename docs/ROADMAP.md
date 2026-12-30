@@ -49,6 +49,7 @@ O CP14 introduziu relações persistentes com facções, reputação regional, c
 - CP17Q amplia o acesso às falas e permite ajustar a mira ([QA](QA-cp17q.md)).
 
 - CP17V introduz variação de pedestres, comportamento sob chuva, carrocerias e fachadas residenciais ([QA](QA-cp17v.md)).
+- CP17W acrescenta encontros sobrenaturais na Rodovia 17 ([QA](QA-cp17w.md)).
 - CP17U reúne as copas em dois lotes no setor inicial e filtra a vegetação encoberta ([QA](QA-cp17u.md)).
 - CP17T cobre abertura em paralelo e iluminação noturna com verificação de câmera e chuva ([QA](QA-cp17t.md)).
 - CP17S otimiza os canais do material de Jim sem redimensionar texturas, com estimativa de memória e comparação A/B no navegador ([QA](QA-cp17s.md)).

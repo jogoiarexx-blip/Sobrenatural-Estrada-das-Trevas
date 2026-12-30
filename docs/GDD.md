@@ -513,3 +513,5 @@ A prioridade é uma primeira cidade funcional, os três protagonistas, o carro e
 ---
 
 **Integração com pré-produção 1.0:** consulte [ROADMAP](ROADMAP.md) para sequência canônica detalhada (CP00 em diante), [BALANCE](BALANCE.md) para parâmetros econômicos e XP, [TDD](TDD.md) para arquitetura e [PERFORMANCE](PERFORMANCE.md) e [ASSETS](ASSETS.md) para regras obrigatórias de otimização. [TESTING](TESTING.md) e [AGENTS](../AGENTS.md) definem a aprovação. As aptidões iniciais são afinidades, não níveis de habilidade já dominados. O GDD V2.0 permanece a base de gameplay; os complementos são propostas técnicas e de produção, sem afirmar implementação.
+
+Na [CP17W](QA-cp17w.md), uma viajante reaparece em três trechos da Rodovia 17. A equipe reconhece a mala e a lanterna a cada encontro. O jogador pode investigar de perto ou seguir viagem sem perder progresso.
