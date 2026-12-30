@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17X adiciona uma perseguição noturna em dois trechos da rodovia. A velocidade decide se o espectro ultrapassa o carro ou perde o sinal.
 - CP17W inclui três encontros noturnos com uma viajante espectral, sussurro direcional, halo e reações da equipe.
 - CP17V varia silhuetas dos carros, roupas, acessórios e pausas dos moradores e cores das janelas residenciais. Pedestres comuns andam mais rápido na chuva e guardam o guarda-chuva para fugir.
 - CP17U agrupa copas de Blackwood, inclui lotes pequenos no filtro de câmera e testa oclusão da vegetação por fachadas.

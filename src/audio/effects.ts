@@ -8,6 +8,7 @@ const tone = (a:number,b:number,t:number,v:number,delay=0):Layer => ['sine',a,b,
 const tick = (hz:number,d=0):Layer => ['triangle',hz,hz*.35,.065,.10,d]
 const radio = (a:number,b:number):Layer[] => [grain(1800,620,.16,.13),tone(a,a,.12,.077,.03),tone(b,b,.20,.068,.14)]
 export const effects = {
+  radioDrift:[grain(2400,650,.38,.21),tone(903,430,.28,.043,.09),grain(750,1900,.54,.14,.34),tone(85,49,1.4,.11)],
   roadWhisper:[grain(1200,420,.8,.14),tone(305,175,1,.045,.14),grain(780,320,.65,.08,.73)],
   nightBird:[tone(534,420,.29,.049),tone(409,359,.53,.043,.42)],
   thunder:[grain(170,44,1.89,.55),tone(62,27,1.77,.11)],

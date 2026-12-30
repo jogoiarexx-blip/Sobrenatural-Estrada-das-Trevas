@@ -10,6 +10,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17X — [Frequência 17](docs/QA-cp17x.md)**. Dirija à noite pela Rodovia 17. Se ouvir estática, olhe para trás.
+
 **CP17W — [A passageira da 17](docs/QA-cp17w.md)**. Viaje à noite pela Rodovia 17 e procure a luz de uma lanterna no acostamento.
 
 **CP17V — [Cidades mais vivas](docs/QA-cp17v.md)**. Observe as calçadas junto ao mercado de Blackwood em tempo seco e durante a chuva. Moradores mudam o passo, usam acessórios e abrem guarda-chuvas. Na rua aparecem sedãs, peruas e cupês.
