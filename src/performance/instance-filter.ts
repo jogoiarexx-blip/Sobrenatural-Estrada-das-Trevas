@@ -11,7 +11,7 @@ export type InstanceRange = {
 
 // A sector's immutable instances are always in world axes relative to its row.
 // Preserve source order and colours. Only the changed span is sent to the GPU.
-export function instanceFilter(mesh:InstancedMesh,centerZ:number,range?:InstanceRange){
+export function instanceFilter(mesh:InstancedMesh,centerZ:number,range?:InstanceRange,hidden?:(bounds:Box3)=>boolean){
   if(!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
   const template=range?.sharedBounds ?? mesh.geometry.boundingBox!
   const matrix=new Matrix4()
@@ -66,6 +66,7 @@ export function instanceFilter(mesh:InstancedMesh,centerZ:number,range?:Instance
         continue
       }
       if(frustum && !frustum.intersectsBox(bounds[i]!)) continue
+      if(frustum && hidden?.(bounds[i]!)) continue
       if(range){
         // Distance to the nearest point of the footprint, so long strips
         // and canopies that overlap the near zone remain fully visible.

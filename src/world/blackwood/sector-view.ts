@@ -1,11 +1,12 @@
 import { arcade, counters, squareSites } from '../region/square'
 import { furnishSquare, squareFloor } from '../region/square-view'
 import type { InstanceRange } from '../../performance/instance-filter'
+import { wallOcclusion } from '../../performance/wall-occlusion'
 import { instanceFilter } from '../../performance/instance-filter'
 import { watchPost } from '../region/watch-view'
 import { mast } from '../../missions/watchlight'
 import {
-  CanvasTexture, Color, Group, LOD, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  CanvasTexture, Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   Object3D, PlaneGeometry, SRGBColorSpace,
 } from 'three'
 import type { BufferGeometry, Material } from 'three'
@@ -31,7 +32,7 @@ import { highlandBlocks, laybys } from '../region/highlands'
 
 const size = budgets.sectorSize
 
-export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<number, Tree[]>, regional = false, eye?:{x:number;z:number}) {
+export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<number, Tree[]>, regional = false, eye?:{x:number;y:number;z:number}) {
   const walls = new MeshLambertMaterial({ color: 0xffffff })
   const concrete = new MeshLambertMaterial({map:resources.terrain.map})
   const roof = new MeshLambertMaterial({ color: 0x424049 })
@@ -152,6 +153,8 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
     const owned: InstancedMesh[] = []
     let completed = false
     try {
+      const localBuildings = structuresByRow.get(definition.row)
+      const wall = eye && localBuildings?.length ? wallOcclusion(localBuildings,eye) : undefined
       const filters:{mesh:InstancedMesh; filter:ReturnType<typeof instanceFilter>}[]=[]
       const roadParts = roadBoxes.flatMap(box => {
         const clipped = clip(box)
@@ -468,26 +471,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         batch(close,resources.ground,resources.shadow,shade)
         yield
       }
-      if (definition.row === 0) {
-        // Four outer groves switch back to full detail when explored on foot.
-        batch(close, resources.pine, resources.leaves, crowns.filter(p => Math.abs(p.at[0]) < 28))
-        yield
-        for (const side of [-1,1]) for (const half of [-1,1]) {
-          const x = side * 45, z = half * 32
-          const grove = crowns.filter(p => side*p.at[0] >= 28 && Math.sign(p.at[2]) === half)
-          if (!grove.length) continue
-          const lod = new LOD()
-          lod.position.set(x,0,z)
-          for (const geometry of [resources.pine, resources.simpleCrown]) {
-            const group = new Group()
-            group.position.set(-x,0,-z)
-            batch(group,geometry,resources.leaves,grove)
-            yield
-            lod.addLevel(group,geometry === resources.pine ? 0 : 39,.1)
-          }
-          close.add(lod)
-        }
-      } else if(eye){
+      if (eye) {
         // The same footprint and hysteresis choose exactly one crown per tree.
         const range={eye,near:43,far:49,sharedBounds:crownBounds}
         batch(close,resources.pine,resources.leaves,crowns,range)
@@ -536,6 +520,7 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
             lastTint=watchTint
           }
           pools.visible = resources.pool.opacity > .005
+          if (root.visible) wall?.update(frustum)
           if (root.visible) for (const {mesh,filter} of filters) {
             let parent=mesh.parent
             while(parent && parent!==root && parent.visible) parent=parent.parent
@@ -738,8 +723,9 @@ export function createBlackwoodViews(resources: SceneResources, treesByRow: Map<
         // These transparent pools are static. Preserve order and test the whole
         // projected quad, including spill from lamps outside the camera view.
         const staticPools = parent === pools && material === resources.pool && parts.length > 1
-        if (staticPools || range || parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
-          filters.push({mesh,filter:instanceFilter(mesh,center,range)})
+        const foliage = material === resources.leaves || material === resources.bark
+        if (staticPools || foliage || range || parts.length>=8 && material!==glow && !material.transparent && (parent===near||parent===close||parent===middle||parent===root||parent===far)){
+          filters.push({mesh,filter:instanceFilter(mesh,center,range,foliage ? wall?.hides : undefined)})
         }
         parent.add(mesh)
         owned.push(mesh)
