@@ -1,3 +1,4 @@
+import { createRoadApparition } from '../world/environment/road-apparition'
 import { preferences } from '../ui/preferences'
 import { companionAnimation } from '../characters/animation-lod'
 import { createSquareMode } from './square-mode'
@@ -419,6 +420,17 @@ export function createExplorationMode(
   let streamStops = 0
   let interactHeld = false
   let doorHeld = false
+  const apparition = world && createRoadApparition(scene,resources,readyStreet,
+    (from,to)=>clearPath(from,to,world.ground), (pan,line)=>{
+      cue('roadWhisper',pan,.6)
+      if (!document.querySelector('#radio-line')?.hasAttribute('hidden')) return
+      const actor = exploration.activeId
+      const other = hunterIds.find(id=>id!==actor && !team?.isReserve(id) && exploration.states[id].hp>0)
+      const remote = other && (roomParty?.inside(other) || (!!car.seatOf(actor)!==!!car.seatOf(other)) ||
+        (!car.seatOf(actor) && Math.hypot(exploration.hunter.position.x-exploration.states[other].position.x,
+          exploration.hunter.position.z-exploration.states[other].position.z)>12))
+      transmit(roster[other ?? actor].name + (remote ? ' · Rádio' : ''),line,false)
+    })
   let carLook = 0
   let pitch = 0
 
@@ -765,6 +777,9 @@ export function createExplorationMode(
       if (world && !room) street?.step(elapsed, seat ? car.pose : exploration.hunter.position, world.environment, readyStreet, streetBlocked, trafficOccupied,campaign?.state.shaft==='safe',
         combat?.streetThreats, (a,b)=>clearPath(a,b,world.ground), Math.abs(car.speed)>5 ? {x:car.pose.x,z:car.pose.z,radius:5} : undefined)
       const healing = !!team?.playerRecovering()
+      if (world && campaign) apparition?.step(elapsed,world.environment.minute,campaign.state.seed,
+        seat ? car.pose : exploration.hunter.position, seat ? car.pose.yaw+carLook : exploration.yaw,
+        !!room || !!access?.loading || healing || !!combat?.engaged(),reducedMotion.matches)
       const canFight = !seat && !room && !healing
       const dodge = combat?.prepare(motion, elapsed, canFight)
       if (combat?.aiming && preferences.aimSpeed !== 100) {
@@ -1056,6 +1071,7 @@ export function createExplorationMode(
         network?.update()
         property?.update()
         environment?.update(metrics)
+        if (apparition) metrics.dataset.apparitionCount = String(apparition.count)
         if (street) {
           metrics.dataset.residents = String(street.counts.residents)
           metrics.dataset.alarmedResidents = String(street.counts.alarmed)
@@ -1121,6 +1137,7 @@ export function createExplorationMode(
       flashlight.removeFromParent()
       flashlight.target.removeFromParent()
       flashlight.dispose()
+      apparition?.dispose()
       street?.dispose()
       navigation?.dispose()
       network?.dispose()

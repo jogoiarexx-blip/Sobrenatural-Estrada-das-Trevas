@@ -43,6 +43,8 @@ Setores completos fora da janela ficam em cache LRU, separados da cena. O limite
 
 CP17V define perfis estáveis por posição na lista de moradores e veículos. A malha instanciada de rua reserva dezesseis peças por entidade. Os acessórios detalhados usam a faixa de proximidade existente, com entrada a 30 m e saída a 36 m. As janelas reutilizam as instâncias dos setores.
 
+CP17W reutiliza a caixa, o plano e a textura radial da cena. Um lote de doze peças e um halo acrescentam até duas chamadas de desenho durante a aparição. A chave da noite muda às 20h e a máscara de locais vistos dura apenas na sessão.
+
 CP17U seleciona no máximo uma face de construção opaca por setor. A caixa de cada instância de vegetação só é descartada quando inteiramente atrás da face e dentro do cone de oclusão. Instâncias da mesma árvore nos dois níveis de detalhe usam limites comuns e histerese de 43 a 49 metros. Ver [verificação](QA-cp17u.md).
 
 CP17T inicia módulo e manifestos no mesmo lançamento. A tentativa controla o cancelamento das requisições. A geometria plana completa de cada halo estático entra no filtro de instâncias, preservando a ordem de transparência e o lote original para a volta da câmera. O asfalto mantém um único programa para pista seca ou molhada e faróis ligados ou apagados.
