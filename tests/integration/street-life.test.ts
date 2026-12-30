@@ -120,3 +120,32 @@ it('moradores com missão ficam disponíveis durante o susto e não atravessam c
   expect(person.x).toBe(x)
   expect(person.stride).toBe(0)
 })
+
+it('varia o passo na chuva e guarda o guarda-chuva durante a fuga',()=>{
+  const life=createStreetLife(), person=life.residents[0]!
+  const rain={...day,weather:'rain'} as const
+  const start=person.x
+  life.step(.1,focus,day,ready,free)
+  const dry=person.x-start
+  const before=person.x
+  life.step(.1,focus,rain,ready,free)
+  expect(person.x-before).toBeCloseTo(dry*1.16)
+  expect(person.umbrella).toBe(true)
+  expect(life.residents.filter(p=>p.worker||p.local).every(p=>!p.umbrella)).toBe(true)
+  life.step(.1,focus,rain,ready,free,undefined,false,[{x:person.x-2,z:person.z}])
+  expect(person.fear).toBeGreaterThan(0)
+  expect(person.umbrella).toBe(false)
+  for(let i=0;i<85;i++) life.step(1/30,focus,rain,ready,free)
+  expect(person.umbrella).toBe(true)
+  life.step(.1,focus,day,ready,free)
+  expect(person.umbrella).toBe(false)
+})
+
+it('mantém três carrocerias e quatro estilos civis estáveis ao reconstruir a rua',()=>{
+  const life=createStreetLife()
+  expect(new Set(life.traffic.map(c=>c.body)).size).toBe(3)
+  expect(new Set(parked.map(c=>c.body)).size).toBe(3)
+  const styles=life.residents.filter(p=>!p.worker&&!p.local).map(p=>p.style)
+  expect(new Set(styles).size).toBe(4)
+  expect(createStreetLife().residents.slice(0,styles.length).map(p=>p.style)).toEqual(styles)
+})

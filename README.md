@@ -10,6 +10,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17V — [Cidades mais vivas](docs/QA-cp17v.md)**. Observe as calçadas junto ao mercado de Blackwood em tempo seco e durante a chuva. Moradores mudam o passo, usam acessórios e abrem guarda-chuvas. Na rua aparecem sedãs, peruas e cupês.
+
 **CP17U — [Visibilidade da vegetação](docs/QA-cp17u.md)**. As copas no início de Blackwood mudam de detalhe por árvore. Fachadas sólidas podem ocultar a vegetação completamente encoberta.
 
 **CP17T — [Abertura e iluminação noturna](docs/QA-cp17t.md)**. A campanha solicita os dados do mapa durante a carga do código 3D. A câmera filtra a luz dos postes no chão e o asfalto evita cálculos de efeitos inativos.
