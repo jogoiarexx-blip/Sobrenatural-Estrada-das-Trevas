@@ -41,6 +41,8 @@ A montagem de setores de Blackwood usa `prepare`, um gerador que cede entre pré
 
 Setores completos fora da janela ficam em cache LRU, separados da cena. O limite é de quatro setores e 16 MiB estimados de recursos exclusivos, o que ocorrer primeiro. A estimativa inclui buffers de instância e margem para objetos/filtros de CPU; não é uma leitura de VRAM. Materiais, geometrias e texturas compartilhados não são duplicados nem descartados na expulsão. Setores desejados são retirados do cache antes de reter os que saem, evitando expulsar o próprio destino na inversão do trajeto. O encerramento da cena libera tarefas, ativos e cache.
 
+CP17U seleciona no máximo uma face de construção opaca por setor. A caixa de cada instância de vegetação só é descartada quando inteiramente atrás da face e dentro do cone de oclusão. Instâncias da mesma árvore nos dois níveis de detalhe usam limites comuns e histerese de 43 a 49 metros. Ver [verificação](QA-cp17u.md).
+
 CP17T inicia módulo e manifestos no mesmo lançamento. A tentativa controla o cancelamento das requisições. A geometria plana completa de cada halo estático entra no filtro de instâncias, preservando a ordem de transparência e o lote original para a volta da câmera. O asfalto mantém um único programa para pista seca ou molhada e faróis ligados ou apagados.
 
 CP17R: o status e a recuperação ficam em um painel responsivo único. Uma perda de contexto durante a abertura não libera os controles como se a cena estivesse pronta. A instrumentação opt-in mantém as 24 ocorrências de intervalo acima de 50 ms mais recentes, correlacionando cada intervalo com os tempos de CPU do quadro anterior. A amostragem não altera simulação, LOD ou escala e não atribui o tempo restante à GPU.

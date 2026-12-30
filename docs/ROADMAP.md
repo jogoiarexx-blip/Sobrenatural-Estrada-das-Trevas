@@ -48,6 +48,7 @@ O CP14 introduziu relações persistentes com facções, reputação regional, c
 - CP17P amplia O nome apagado com a investigação opcional [A última carta](QA-cp17p.md).
 - CP17Q amplia o acesso às falas e permite ajustar a mira ([QA](QA-cp17q.md)).
 
+- CP17U reúne as copas em dois lotes no setor inicial e filtra a vegetação encoberta ([QA](QA-cp17u.md)).
 - CP17T cobre abertura em paralelo e iluminação noturna com verificação de câmera e chuva ([QA](QA-cp17t.md)).
 - CP17S otimiza os canais do material de Jim sem redimensionar texturas, com estimativa de memória e comparação A/B no navegador ([QA](QA-cp17s.md)).
 - CP17R corrige a interface de recuperação e separa o diagnóstico de CPU por etapa; inclui relatório curto no CI e travessia longa sob demanda ([QA](QA-cp17r.md)).

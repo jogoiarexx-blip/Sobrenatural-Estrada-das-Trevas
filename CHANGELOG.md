@@ -2,6 +2,7 @@
 
 ## V2.0 em desenvolvimento
 
+- CP17U agrupa copas de Blackwood, inclui lotes pequenos no filtro de câmera e testa oclusão da vegetação por fachadas.
 - CP17T carrega os manifestos em paralelo com o módulo 3D, filtra os halos estáticos dos postes e evita calcular reflexos em pista seca e fachos desligados.
 - CP17S armazena os dois canais úteis do mapa ORM de Jim em RG8, preserva os mapas em 2K e o fallback RGBA, registra a memória estimada e divide o percurso longo do teste do bunker em trechos verificáveis.
 - CP17R organiza a recuperação de abertura, detecta perda de contexto durante a inicialização e inclui diagnóstico opt-in dos quadros lentos e verificações de desempenho no CI.

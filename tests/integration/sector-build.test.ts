@@ -109,3 +109,36 @@ it('filtra halos noturnos sem cortar bordas e restaura os lotes após o dia', ()
     vi.unstubAllGlobals()
   }
 })
+
+it('mantém uma copa por árvore em até dois lotes ao atravessar a faixa de troca', () => {
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ fillRect() {}, fillText() {} }) }) })
+  const resources = createSceneResources(new Texture())
+  const trees = createRegionalLayout(world.sectors).treesByRow
+  const eye = {x:0,y:2,z:8}
+  const views = createBlackwoodViews(resources,trees,true,eye)
+  const sector = views.build(world.sectors.find(s => s.row === 0)!)
+  try {
+    for (eye.x of [0,40,46,50,46,0]) {
+      sector.updateDetail(8,430,8)
+      const positions: string[] = []
+      const matrix = new Matrix4()
+      let batches = 0
+      sector.group.traverseVisible(node => {
+        if (!(node instanceof InstancedMesh) || node.material !== resources.leaves) return
+        batches++
+        for (let i=0;i<node.count;i++) {
+          node.getMatrixAt(i,matrix)
+          positions.push([matrix.elements[12],matrix.elements[14]].join(','))
+        }
+      })
+      expect(batches).toBeLessThanOrEqual(2)
+      expect(positions).toHaveLength(trees.get(0)!.length)
+      expect(new Set(positions).size).toBe(positions.length)
+    }
+  } finally {
+    sector.dispose()
+    views.dispose()
+    resources.dispose()
+    vi.unstubAllGlobals()
+  }
+})

@@ -10,6 +10,8 @@ Jim usa o mesmo ciclo de passos para caminhar e correr. Ao soltar a mira ou inic
 
 No combate, Jim prepara o golpe com o tronco, mantém a mão esquerda em guarda e estende a direita no instante do dano. Ao mirar e andar de lado, alterna o apoio dos pés. Agachado, dá passos mais curtos e mantém o corpo mais baixo.
 
+**CP17U — [Visibilidade da vegetação](docs/QA-cp17u.md)**. As copas no início de Blackwood mudam de detalhe por árvore. Fachadas sólidas podem ocultar a vegetação completamente encoberta.
+
 **CP17T — [Abertura e iluminação noturna](docs/QA-cp17t.md)**. A campanha solicita os dados do mapa durante a carga do código 3D. A câmera filtra a luz dos postes no chão e o asfalto evita cálculos de efeitos inativos.
 
 **CP17S — [Texturas e memória gráfica](docs/QA-cp17s.md)**. Jim conserva os mapas de 2048 × 2048; o material reaproveita uma única textura de rugosidade e metal com dois canais, com fallback para o caminho anterior.
