@@ -189,3 +189,5 @@ Scripts previstos: dev, build, preview, typecheck, test, test:e2e, lint e perf:r
 ### Visibilidade lateral da serra
 
 Com o mapa mais largo, duas árvores do mesmo setor podem ficar a mais de 150 m uma da outra. O filtro de instâncias usa a distância da câmera à caixa da copa em x e z. A copa detalhada cede lugar à simplificada acima de 49 m e volta a 43 m. As duas usam os mesmos limites para evitar lacunas. Os acabamentos pequenos de fachada alternam a 49 e 55 m. Faixas longas, paredes, sinalização, colisões e navegação continuam independentes dessa seleção.
+
+CP17X usa um lote instanciado de 16 peças e o halo radial compartilhado. O grupo oculto fora da perseguição adiciona até duas chamadas de desenho quando visível. A simulação usa o relógio e os setores ativos, sem incluir o espectro no tráfego físico. A interferência é sintetizada pelo sistema de efeitos.

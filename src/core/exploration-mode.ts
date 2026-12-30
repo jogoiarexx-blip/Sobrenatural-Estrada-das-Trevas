@@ -1,3 +1,4 @@
+import { createPhantomCar, transmissions } from '../world/environment/phantom-car'
 import { createRoadApparition } from '../world/environment/road-apparition'
 import { preferences } from '../ui/preferences'
 import { companionAnimation } from '../characters/animation-lod'
@@ -431,6 +432,15 @@ export function createExplorationMode(
           exploration.hunter.position.z-exploration.states[other].position.z)>12))
       transmit(roster[other ?? actor].name + (remote ? ' · Rádio' : ''),line,false)
     })
+  const frequency = 'Frequência 17'
+  const radioLine = document.querySelector<HTMLElement>('#radio-line')
+  let pendingSignal = '', signalTime = 0
+  const phantom = world && createPhantomCar(scene,resources,readyStreet,(phase,pan)=>{
+    if (!radioLine || (!radioLine.hidden && radioLine.querySelector('strong')?.textContent!==frequency)) return
+    cue('radioDrift',pan,.62,phase==='escaped' ? .75 : 1)
+    pendingSignal = transmissions[phase]
+    signalTime = 6
+  })
   let carLook = 0
   let pitch = 0
 
@@ -780,6 +790,17 @@ export function createExplorationMode(
       if (world && campaign) apparition?.step(elapsed,world.environment.minute,campaign.state.seed,
         seat ? car.pose : exploration.hunter.position, seat ? car.pose.yaw+carLook : exploration.yaw,
         !!room || !!access?.loading || healing || !!combat?.engaged(),reducedMotion.matches)
+      if (world) phantom?.step(elapsed,world.environment.minute,car.pose,car.speed,
+        seat==='driver' && !room && !healing && !combat?.engaged() && !apparition?.visible,reducedMotion.matches)
+      if (pendingSignal && radioLine) {
+        signalTime -= elapsed
+        if (signalTime<=0 || seat!=='driver' || healing || combat?.engaged() ||
+          (!radioLine.hidden && radioLine.querySelector('strong')?.textContent!==frequency)) pendingSignal = ''
+        else if (radioLine.hidden) {
+          transmit(frequency,pendingSignal,false)
+          pendingSignal = ''
+        }
+      }
       const canFight = !seat && !room && !healing
       const dodge = combat?.prepare(motion, elapsed, canFight)
       if (combat?.aiming && preferences.aimSpeed !== 100) {
@@ -1071,6 +1092,7 @@ export function createExplorationMode(
         network?.update()
         property?.update()
         environment?.update(metrics)
+        if (phantom) metrics.dataset.phantomCount = String(phantom.count)
         if (apparition) metrics.dataset.apparitionCount = String(apparition.count)
         if (street) {
           metrics.dataset.residents = String(street.counts.residents)
@@ -1137,6 +1159,7 @@ export function createExplorationMode(
       flashlight.removeFromParent()
       flashlight.target.removeFromParent()
       flashlight.dispose()
+      phantom?.dispose()
       apparition?.dispose()
       street?.dispose()
       navigation?.dispose()
